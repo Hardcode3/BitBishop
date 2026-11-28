@@ -62,7 +62,7 @@ TEST(BitboardTest, ClearSquareFromSquareUint8t) {
   Bitboard bb;
 
   Square e2(Square::E2);
-  const std::uint8_t e2_uint8_t = static_cast<std::uint8_t>(e2.value());
+  const auto e2_uint8_t = static_cast<std::uint8_t>(e2.value());
 
   bb.set(e2_uint8_t);
   EXPECT_TRUE(bb.test(e2_uint8_t));

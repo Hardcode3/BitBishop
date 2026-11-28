@@ -18,7 +18,7 @@ TEST(PieceTest, NameFromTypeHasCorrectName) {
 }
 
 TEST(PieceTest, NameFromTypeHasUnknownType) {
-  Piece::Type invalid_type = static_cast<Piece::Type>(155);
+  auto invalid_type = static_cast<Piece::Type>(155);
   EXPECT_STREQ(Piece::name(invalid_type), "unknown");
 }
 
