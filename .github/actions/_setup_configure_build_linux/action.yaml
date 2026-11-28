@@ -56,43 +56,35 @@ runs:
       uses: actions/cache@v5
       with:
         path: build/${{ inputs.build-preset }}
-        key: ${{ runner.os }}-${{ inputs.arch }}-cmake-${{ inputs.build-preset }}-${{ hashFiles('CMakeLists.txt', 'CMakePresets.json', 'vcpkg.json', '**/*.cmake', '.github/actions/_setup_configure_build_linux/action.yaml') }}
+        key: ${{ runner.os }}-${{ inputs.arch }}-cmake-${{ inputs.build-preset }}-${{ hashFiles('CMakeLists.txt', 'CMakePresets.json', 'vcpkg.json', '**/*.cmake', 'cmake/llvm_major_version.txt', '.github/actions/_setup_configure_build_linux/action.yaml') }}
 
-    - name: Setup LLVM tool aliases
+    - name: Install LLVM
       shell: bash
       run: |
         set -euo pipefail
 
-        # GitHub's Ubuntu runners sometimes expose versioned LLVM binaries
-        # (for example `llvm-cov-18`) without the unversioned names that our
-        # existing CMake lookup expects. Adding a lightweight workspace-local
-        # aliases here instead of reinstalling LLVM packages on every run.
+        # The runner images only ship older LLVM versions (16 to 18 on Ubuntu 24.04): install the
+        # version used by the project from apt.llvm.org, the official LLVM packages.
+        LLVM_MAJOR=$(grep -E '^[0-9]+' cmake/llvm_major_version.txt | tr -d '\r')
+        source /etc/os-release
 
-        TOOL_BIN_DIR="$GITHUB_WORKSPACE/.local/bin"
-        mkdir -p "$TOOL_BIN_DIR"
+        wget -qO- https://apt.llvm.org/llvm-snapshot.gpg.key | sudo tee /etc/apt/trusted.gpg.d/apt.llvm.org.asc > /dev/null
+        echo "deb http://apt.llvm.org/${VERSION_CODENAME}/ llvm-toolchain-${VERSION_CODENAME}-${LLVM_MAJOR} main" \
+          | sudo tee /etc/apt/sources.list.d/llvm.list > /dev/null
+        sudo apt-get update -q
+        sudo apt-get install -y -q --no-install-recommends \
+          "clang-${LLVM_MAJOR}" "libclang-rt-${LLVM_MAJOR}-dev" "llvm-${LLVM_MAJOR}" \
+          "clang-tidy-${LLVM_MAJOR}" "clang-format-${LLVM_MAJOR}"
 
-        ensure_llvm_tool() {
-          local tool="$1"
+        # The unversioned names (clang++, clang-tidy, llvm-cov...) used by the presets and the CMake
+        # lookups must resolve to this version rather than to the runner's default LLVM.
+        LLVM_BIN_DIR="/usr/lib/llvm-${LLVM_MAJOR}/bin"
+        echo "$LLVM_BIN_DIR" >> "$GITHUB_PATH"
 
-          if command -v "$tool" >/dev/null 2>&1; then
-            return 0
-          fi
-
-          for suffix in 20 19 18 17 16; do
-            if candidate=$(command -v "${tool}-${suffix}" 2>/dev/null); then
-              ln -sf "$candidate" "$TOOL_BIN_DIR/$tool"
-              return 0
-            fi
-          done
-
-          echo "::warning::Could not find $tool or a versioned variant in PATH."
-          return 0
-        }
-
-        ensure_llvm_tool llvm-cov
-        ensure_llvm_tool llvm-profdata
-
-        echo "$TOOL_BIN_DIR" >> "$GITHUB_PATH"
+        for tool in clang++ clang-tidy clang-format llvm-cov llvm-profdata; do
+          version_output=$("$LLVM_BIN_DIR/$tool" --version)
+          echo "$tool: $(grep -i -m 1 'version' <<< "$version_output")"
+        done
 
     - name: Configure (${{ inputs.configure-preset }})
       uses: ./.github/actions/_log_to_gh_summary_bash
