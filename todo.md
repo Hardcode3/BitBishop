@@ -95,20 +95,22 @@ inside each section. Nothing here is urgent for correctness.
 - [ ] **Fewer test executables**: every `test_*.cpp` becomes its own executable (110 today), which slows linking
   and forces file name prefixes (`test_b_*`, `test_bb_*`) to avoid target name collisions. One executable per
   module with `gtest_discover_tests()` would keep per-test CTest entries and labels.
-- [ ] **Run clang-tidy on tests too** (the `clang-tidy` target only covers `src/`, `include/` and `main/`).
 
 ## Build and CI
 
-- [ ] **clang-tidy and compiler warnings**: `-Wall -Wextra -Wpedantic` are now enabled, and `.clang-tidy` turns
-  every diagnostic (including `clang-diagnostic-*`) into an error. The code is warning-free with Clang 17 and
-  MSVC; a newer Clang in CI could report new warnings. Either keep the code warning-free on the CI compiler or
-  exclude `clang-diagnostic-*` from `WarningsAsErrors`.
-- [ ] **Pin the clang-format version**: `.clang-format` uses options from clang-format 18+ (clang-format 17 refuses
-  the file). Document the required version, add a format check in CI, and consider
-  `DerivePointerAlignment: false` (a few files use `T &x` instead of `T& x`).
+- [ ] **Configure summary**: print a summary of the environment at the end of the configuration (CMake version,
+  generator, compiler, LLVM tools and their versions, vcpkg), instead of the scattered `clang-tidy found`
+  messages.
+- [ ] **Format check in CI**: LLVM is now pinned (`cmake/llvm_major_version.txt`), so a CI job could check that
+  `clang-format` changes nothing. Also consider `DerivePointerAlignment: false` (a few files use `T &x` instead
+  of `T& x`).
+- [ ] **Bumping LLVM**: `.clang-tidy` turns every diagnostic (including `clang-diagnostic-*`) into an error, so each
+  new LLVM version can break the build. Follow the steps of `docs/dev_environment.md`, or exclude
+  `clang-diagnostic-*` from `WarningsAsErrors`.
 - [ ] **Sanitizer presets**: AddressSanitizer/UndefinedBehaviorSanitizer for the core, ThreadSanitizer for the UCI
   threads.
-- [ ] **Reproducible dependencies**: add a vcpkg `builtin-baseline` to `vcpkg.json`.
+- [ ] **Reproducible dependencies**: add a vcpkg `builtin-baseline` to `vcpkg.json`. The GoogleTest version
+  currently depends on each vcpkg checkout, including the one preinstalled on the CI runners.
 - [ ] **Packaging**: `install()` rules run even when `COMPILE_PACKAGE` is OFF (the option only controls CPack).
   If logging is added back (spdlog was removed as unused), remember the matching `find_dependency()` in
   `cmake/BitBishopConfig.cmake.in`.
