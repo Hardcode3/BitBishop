@@ -49,7 +49,9 @@ TEST(BitboardTest, PrintOutputsCorrectBoard) {
   // Sanity check: must contain 8 lines (ranks 8 → 1)
   int line_count = 0;
   for (char c : output) {
-    if (c == '\n') ++line_count;
+    if (c == '\n') {
+      ++line_count;
+    }
   }
   EXPECT_EQ(line_count, 8);
 }

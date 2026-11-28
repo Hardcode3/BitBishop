@@ -27,7 +27,9 @@ PerftDivideMap convert_perft_divide_to_map(const std::string& input) {
 
   for (const auto& line : split_string(input, "\n")) {
     auto parts = split_string(line, ": ");
-    if (parts.size() != 2) continue;
+    if (parts.size() != 2) {
+      continue;
+    }
 
     const auto& move = parts[0];
     auto count = std::stoull(parts[1]);

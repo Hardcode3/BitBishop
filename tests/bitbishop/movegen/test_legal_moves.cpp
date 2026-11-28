@@ -201,12 +201,24 @@ TEST(GenerateLegalMovesTest, AllPieceTypesGenerate) {
   bool has_queen_move = false;
 
   for (const Move& move : moves) {
-    if (move.from == E1) has_king_move = true;
-    if (move.from == E2) has_pawn_move = true;
-    if (move.from == D1) has_knight_move = true;
-    if (move.from == C1) has_bishop_move = true;
-    if (move.from == A1) has_rook_move = true;
-    if (move.from == B1) has_queen_move = true;
+    if (move.from == E1) {
+      has_king_move = true;
+    }
+    if (move.from == E2) {
+      has_pawn_move = true;
+    }
+    if (move.from == D1) {
+      has_knight_move = true;
+    }
+    if (move.from == C1) {
+      has_bishop_move = true;
+    }
+    if (move.from == A1) {
+      has_rook_move = true;
+    }
+    if (move.from == B1) {
+      has_queen_move = true;
+    }
   }
 
   EXPECT_TRUE(has_king_move);

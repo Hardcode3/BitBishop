@@ -70,10 +70,18 @@ inline bool contains_move_with_flags(const std::vector<Move>& moves, std::option
                               std::optional<bool> is_en_passant = std::nullopt,
                               std::optional<bool> has_promotion = std::nullopt) {
   return std::any_of(moves.begin(), moves.end(), [&](const Move& m) {
-    if (is_capture && m.is_capture != *is_capture) return false;
-    if (is_castling && m.is_castling != *is_castling) return false;
-    if (is_en_passant && m.is_en_passant != *is_en_passant) return false;
-    if (has_promotion && m.promotion.has_value() != *has_promotion) return false;
+    if (is_capture && m.is_capture != *is_capture) {
+      return false;
+    }
+    if (is_castling && m.is_castling != *is_castling) {
+      return false;
+    }
+    if (is_en_passant && m.is_en_passant != *is_en_passant) {
+      return false;
+    }
+    if (has_promotion && m.promotion.has_value() != *has_promotion) {
+      return false;
+    }
     return true;
   });
 }
@@ -90,8 +98,12 @@ inline bool contains_move_with_flags(const std::vector<Move>& moves, std::option
  */
 inline bool has_valid_move_flags(const std::vector<Move>& moves) {
   return std::all_of(moves.begin(), moves.end(), [](const Move& m) {
-    if (m.is_castling) return !m.is_capture && !m.is_en_passant && !m.promotion.has_value();
-    if (m.is_en_passant) return m.is_capture && !m.is_castling;
+    if (m.is_castling) {
+      return !m.is_capture && !m.is_en_passant && !m.promotion.has_value();
+    }
+    if (m.is_en_passant) {
+      return m.is_capture && !m.is_castling;
+    }
     return true;
   });
 }
