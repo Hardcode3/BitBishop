@@ -51,7 +51,7 @@ TEST(BitboardIteratorTest, SingleBitIteration) {
   bb.set(Square::D4);
 
   auto it = bb.begin();
-  auto end = bb.end();
+  auto end = bitbishop::Bitboard::end();
 
   ASSERT_NE(it, end);
   EXPECT_EQ(*it, squares::D4);
