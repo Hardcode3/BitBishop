@@ -23,18 +23,26 @@ struct EnPassantCase {
  */
 TEST(PawnMoveGeneratorTest, WhiteCanCaptureEnPassant) {
   std::vector<EnPassantCase> cases{
-      {squares::A5, squares::B6, Color::WHITE, true}, {squares::B5, squares::A6, Color::WHITE, true},
-      {squares::B5, squares::C6, Color::WHITE, true}, {squares::C5, squares::B6, Color::WHITE, true},
-      {squares::C5, squares::D6, Color::WHITE, true}, {squares::D5, squares::C6, Color::WHITE, true},
-      {squares::D5, squares::E6, Color::WHITE, true}, {squares::E5, squares::D6, Color::WHITE, true},
-      {squares::E5, squares::F6, Color::WHITE, true}, {squares::F5, squares::E6, Color::WHITE, true},
-      {squares::F5, squares::G6, Color::WHITE, true}, {squares::G5, squares::F6, Color::WHITE, true},
-      {squares::G5, squares::H6, Color::WHITE, true}, {squares::H5, squares::G6, Color::WHITE, true},
+      {.from = squares::A5, .en_passant = squares::B6, .color = Color::WHITE, .expected = true},
+      {.from = squares::B5, .en_passant = squares::A6, .color = Color::WHITE, .expected = true},
+      {.from = squares::B5, .en_passant = squares::C6, .color = Color::WHITE, .expected = true},
+      {.from = squares::C5, .en_passant = squares::B6, .color = Color::WHITE, .expected = true},
+      {.from = squares::C5, .en_passant = squares::D6, .color = Color::WHITE, .expected = true},
+      {.from = squares::D5, .en_passant = squares::C6, .color = Color::WHITE, .expected = true},
+      {.from = squares::D5, .en_passant = squares::E6, .color = Color::WHITE, .expected = true},
+      {.from = squares::E5, .en_passant = squares::D6, .color = Color::WHITE, .expected = true},
+      {.from = squares::E5, .en_passant = squares::F6, .color = Color::WHITE, .expected = true},
+      {.from = squares::F5, .en_passant = squares::E6, .color = Color::WHITE, .expected = true},
+      {.from = squares::F5, .en_passant = squares::G6, .color = Color::WHITE, .expected = true},
+      {.from = squares::G5, .en_passant = squares::F6, .color = Color::WHITE, .expected = true},
+      {.from = squares::G5, .en_passant = squares::H6, .color = Color::WHITE, .expected = true},
+      {.from = squares::H5, .en_passant = squares::G6, .color = Color::WHITE, .expected = true},
   };
 
   for (const EnPassantCase& test_case : cases) {
     ASSERT_EQ(can_capture_en_passant(test_case.from, test_case.en_passant, test_case.color), test_case.expected)
-        << "from=" << test_case.from.to_string() << " en_passant=" << test_case.en_passant.to_string() << " color=WHITE";
+        << "from=" << test_case.from.to_string()
+        << " en_passant=" << test_case.en_passant.to_string() << " color=WHITE";
   }
 }
 
@@ -46,18 +54,26 @@ TEST(PawnMoveGeneratorTest, WhiteCanCaptureEnPassant) {
  */
 TEST(PawnMoveGeneratorTest, BlackCanCaptureEnPassant) {
   std::vector<EnPassantCase> cases{
-      {squares::A4, squares::B3, Color::BLACK, true}, {squares::B4, squares::A3, Color::BLACK, true},
-      {squares::B4, squares::C3, Color::BLACK, true}, {squares::C4, squares::B3, Color::BLACK, true},
-      {squares::C4, squares::D3, Color::BLACK, true}, {squares::D4, squares::C3, Color::BLACK, true},
-      {squares::D4, squares::E3, Color::BLACK, true}, {squares::E4, squares::D3, Color::BLACK, true},
-      {squares::E4, squares::F3, Color::BLACK, true}, {squares::F4, squares::E3, Color::BLACK, true},
-      {squares::F4, squares::G3, Color::BLACK, true}, {squares::G4, squares::F3, Color::BLACK, true},
-      {squares::G4, squares::H3, Color::BLACK, true}, {squares::H4, squares::G3, Color::BLACK, true},
+      {.from = squares::A4, .en_passant = squares::B3, .color = Color::BLACK, .expected = true},
+      {.from = squares::B4, .en_passant = squares::A3, .color = Color::BLACK, .expected = true},
+      {.from = squares::B4, .en_passant = squares::C3, .color = Color::BLACK, .expected = true},
+      {.from = squares::C4, .en_passant = squares::B3, .color = Color::BLACK, .expected = true},
+      {.from = squares::C4, .en_passant = squares::D3, .color = Color::BLACK, .expected = true},
+      {.from = squares::D4, .en_passant = squares::C3, .color = Color::BLACK, .expected = true},
+      {.from = squares::D4, .en_passant = squares::E3, .color = Color::BLACK, .expected = true},
+      {.from = squares::E4, .en_passant = squares::D3, .color = Color::BLACK, .expected = true},
+      {.from = squares::E4, .en_passant = squares::F3, .color = Color::BLACK, .expected = true},
+      {.from = squares::F4, .en_passant = squares::E3, .color = Color::BLACK, .expected = true},
+      {.from = squares::F4, .en_passant = squares::G3, .color = Color::BLACK, .expected = true},
+      {.from = squares::G4, .en_passant = squares::F3, .color = Color::BLACK, .expected = true},
+      {.from = squares::G4, .en_passant = squares::H3, .color = Color::BLACK, .expected = true},
+      {.from = squares::H4, .en_passant = squares::G3, .color = Color::BLACK, .expected = true},
   };
 
   for (const EnPassantCase& test_case : cases) {
     ASSERT_EQ(can_capture_en_passant(test_case.from, test_case.en_passant, test_case.color), test_case.expected)
-        << "from=" << test_case.from.to_string() << " en_passant=" << test_case.en_passant.to_string() << " color=BLACK";
+        << "from=" << test_case.from.to_string()
+        << " en_passant=" << test_case.en_passant.to_string() << " color=BLACK";
   }
 }
 
@@ -70,36 +86,37 @@ TEST(PawnMoveGeneratorTest, BlackCanCaptureEnPassant) {
 TEST(PawnMoveGeneratorTest, BlackCannotCaptureEnPassant_InvalidCombinations) {
   std::vector<EnPassantCase> cases{
       // Wrong rank (must be rank 4 for Black)
-      {squares::E5, squares::D4, Color::BLACK, false},
-      {squares::E3, squares::D2, Color::BLACK, false},
-      {squares::E2, squares::F1, Color::BLACK, false},
-      {squares::D6, squares::C5, Color::BLACK, false},
+      {.from = squares::E5, .en_passant = squares::D4, .color = Color::BLACK, .expected = false},
+      {.from = squares::E3, .en_passant = squares::D2, .color = Color::BLACK, .expected = false},
+      {.from = squares::E2, .en_passant = squares::F1, .color = Color::BLACK, .expected = false},
+      {.from = squares::D6, .en_passant = squares::C5, .color = Color::BLACK, .expected = false},
 
       // Same file (not diagonal)
-      {squares::E4, squares::E3, Color::BLACK, false},
-      {squares::C4, squares::C3, Color::BLACK, false},
+      {.from = squares::E4, .en_passant = squares::E3, .color = Color::BLACK, .expected = false},
+      {.from = squares::C4, .en_passant = squares::C3, .color = Color::BLACK, .expected = false},
 
       // Too far away (more than one file)
-      {squares::E4, squares::C3, Color::BLACK, false},
-      {squares::E4, squares::G3, Color::BLACK, false},
+      {.from = squares::E4, .en_passant = squares::C3, .color = Color::BLACK, .expected = false},
+      {.from = squares::E4, .en_passant = squares::G3, .color = Color::BLACK, .expected = false},
 
       // Board edges (no adjacent file)
-      {squares::A4, squares::A3, Color::BLACK, false},
-      {squares::H4, squares::H3, Color::BLACK, false},
-      {squares::A4, squares::H3, Color::BLACK, false},
+      {.from = squares::A4, .en_passant = squares::A3, .color = Color::BLACK, .expected = false},
+      {.from = squares::H4, .en_passant = squares::H3, .color = Color::BLACK, .expected = false},
+      {.from = squares::A4, .en_passant = squares::H3, .color = Color::BLACK, .expected = false},
 
       // Wrong direction (backward move)
-      {squares::E4, squares::D5, Color::BLACK, false},
-      {squares::E4, squares::F5, Color::BLACK, false},
+      {.from = squares::E4, .en_passant = squares::D5, .color = Color::BLACK, .expected = false},
+      {.from = squares::E4, .en_passant = squares::F5, .color = Color::BLACK, .expected = false},
 
       // Wrong color's rank (White positions)
-      {squares::E5, squares::F6, Color::BLACK, false},
-      {squares::C5, squares::B6, Color::BLACK, false},
+      {.from = squares::E5, .en_passant = squares::F6, .color = Color::BLACK, .expected = false},
+      {.from = squares::C5, .en_passant = squares::B6, .color = Color::BLACK, .expected = false},
   };
 
   for (const EnPassantCase& test_case : cases) {
     ASSERT_EQ(can_capture_en_passant(test_case.from, test_case.en_passant, test_case.color), test_case.expected)
-        << "from=" << test_case.from.to_string() << " en_passant=" << test_case.en_passant.to_string() << " color=BLACK";
+        << "from=" << test_case.from.to_string()
+        << " en_passant=" << test_case.en_passant.to_string() << " color=BLACK";
   }
 }
 

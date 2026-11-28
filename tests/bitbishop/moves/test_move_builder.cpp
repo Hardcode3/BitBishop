@@ -17,7 +17,7 @@ TEST(MoveBuilderTest, QuietMoveGeneratesCorrectEffects) {
   Board board = Board::Empty();
   board.set_piece(E2, WHITE_PAWN);
 
-  Move move{E2, E4};
+  Move move{.from = E2, .to = E4};
 
   MoveBuilder builder(board, move);
   MoveExecution exec = builder.build();
@@ -81,7 +81,7 @@ TEST(MoveBuilderTest, EnPassantCaptureCreatesCorrectEffect) {
   state.m_is_white_turn = true;
   board.set_state(state);
 
-  Move move{E5, D6};
+  Move move{.from = E5, .to = D6};
   move.is_en_passant = true;
 
   MoveBuilder builder(board, move);
@@ -123,7 +123,7 @@ TEST(MoveBuilderTest, EnPassantIsResetIfNotUsed) {
   state.m_is_white_turn = true;
   board.set_state(state);
 
-  Move move{G1, F3};
+  Move move{.from = G1, .to = F3};
   move.is_en_passant = false;
 
   MoveBuilder builder(board, move);
@@ -143,7 +143,7 @@ TEST(MoveBuilderTest, PromotionCreatesCorrectEffects) {
   Board board = Board::Empty();
   board.set_piece(E7, WHITE_PAWN);
 
-  Move move{E7, E8};
+  Move move{.from = E7, .to = E8};
   move.promotion = WHITE_QUEEN;
 
   MoveBuilder builder(board, move);
@@ -169,7 +169,7 @@ TEST(MoveBuilderTest, PromotionWithCaptureCreatesCorrectEffects) {
   board.set_piece(E7, WHITE_PAWN);
   board.set_piece(F8, BLACK_QUEEN);
 
-  Move move{E7, F8};
+  Move move{.from = E7, .to = F8};
   move.promotion = WHITE_QUEEN;
 
   MoveBuilder builder(board, move);
@@ -203,7 +203,7 @@ TEST(MoveBuilderTest, CastlingKingsideWhitesGeneratesRookMove) {
   state.m_is_white_turn = true;
   board.set_state(state);
 
-  Move move{E1, G1};
+  Move move{.from = E1, .to = G1};
   move.is_castling = true;
 
   MoveBuilder builder(board, move);
@@ -242,7 +242,7 @@ TEST(MoveBuilderTest, CastlingQueensideWhitesGeneratesRookMove) {
   state.m_is_white_turn = true;
   board.set_state(state);
 
-  Move move{E1, C1};
+  Move move{.from = E1, .to = C1};
   move.is_castling = true;
 
   MoveBuilder builder(board, move);
@@ -281,7 +281,7 @@ TEST(MoveBuilderTest, CastlingKingsideBlacksGeneratesRookMove) {
   state.m_is_white_turn = false;
   board.set_state(state);
 
-  Move move{E8, G8};
+  Move move{.from = E8, .to = G8};
   move.is_castling = true;
 
   MoveBuilder builder(board, move);
@@ -320,7 +320,7 @@ TEST(MoveBuilderTest, CastlingQueensideBlacksGeneratesRookMove) {
   state.m_is_white_turn = false;
   board.set_state(state);
 
-  Move move{E8, C8};
+  Move move{.from = E8, .to = C8};
   move.is_castling = true;
 
   MoveBuilder builder(board, move);
@@ -352,7 +352,7 @@ TEST(MoveBuilderTest, DoublePawnPushSetsEnPassantSquare) {
   Board board = Board::Empty();
   board.set_piece(E2, WHITE_PAWN);
 
-  Move move{E2, E4};
+  Move move{.from = E2, .to = E4};
 
   MoveBuilder builder(board, move);
   MoveExecution exec = builder.build();
@@ -379,7 +379,7 @@ TEST(MoveBuilderTest, KingMoveRevokesCastlingRights) {
   state.m_white_castle_queenside = true;
   board.set_state(state);
 
-  Move move{E1, E2};
+  Move move{.from = E1, .to = E2};
 
   MoveBuilder builder(board, move);
   MoveExecution exec = builder.build();
@@ -412,7 +412,7 @@ TEST(MoveBuilderTest, RookMoveRevokesCastlingRights) {
   state.m_white_castle_queenside = true;
   board.set_state(state);
 
-  Move move{A1, A2};
+  Move move{.from = A1, .to = A2};
 
   MoveBuilder builder(board, move);
   MoveExecution exec = builder.build();
@@ -439,7 +439,7 @@ TEST(MoveBuilderTest, HalfMoveClockResetsOnPawnMove) {
 
   board.set_piece(E2, WHITE_PAWN);
 
-  Move move{E2, E3};
+  Move move{.from = E2, .to = E3};
 
   MoveBuilder builder(board, move);
   MoveExecution exec = builder.build();
@@ -575,7 +575,7 @@ TEST(MoveExecutionTest, SideToMoveFlipsCorrectly) {
   prev_state.m_is_white_turn = true;
   board.set_state(prev_state);
 
-  Move move{E2, E3};
+  Move move{.from = E2, .to = E3};
 
   MoveBuilder builder(board, move);
   MoveExecution exec = builder.build();

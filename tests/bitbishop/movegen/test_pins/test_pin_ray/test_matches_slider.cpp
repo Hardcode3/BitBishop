@@ -21,7 +21,7 @@ TEST(PinRayTest, MatchesSliderRookOnRookRay) {
   const Piece piece = BLACK_ROOK;
   board.set_piece(E8, piece);
 
-  PinRay ray{lookups::ROOK_NORTH_RAYS[E1.value()], RayType::ROOK, RayDir::N};
+  PinRay ray{.ray = lookups::ROOK_NORTH_RAYS[E1.value()], .type = RayType::ROOK, .dir = RayDir::N};
   Bitboard piece_bb = board.rooks(piece.color());
 
   EXPECT_TRUE(ray.matches_slider(piece_bb, board, piece.color()));
@@ -37,7 +37,7 @@ TEST(PinRayTest, MatchesSliderQueenOnRookRay) {
   const Piece piece = BLACK_QUEEN;
   board.set_piece(E8, piece);
 
-  PinRay ray{lookups::ROOK_NORTH_RAYS[E1.value()], RayType::ROOK, RayDir::N};
+  PinRay ray{.ray = lookups::ROOK_NORTH_RAYS[E1.value()], .type = RayType::ROOK, .dir = RayDir::N};
   Bitboard piece_bb = board.queens(piece.color());
 
   EXPECT_TRUE(ray.matches_slider(piece_bb, board, piece.color()));
@@ -53,7 +53,7 @@ TEST(PinRayTest, MatchesSliderBishopOnRookRay) {
   const Piece piece = BLACK_BISHOP;
   board.set_piece(E8, piece);
 
-  PinRay ray{lookups::ROOK_NORTH_RAYS[E1.value()], RayType::ROOK, RayDir::N};
+  PinRay ray{.ray = lookups::ROOK_NORTH_RAYS[E1.value()], .type = RayType::ROOK, .dir = RayDir::N};
   Bitboard piece_bb = board.bishops(piece.color());
 
   EXPECT_FALSE(ray.matches_slider(piece_bb, board, piece.color()));
@@ -69,7 +69,7 @@ TEST(PinRayTest, MatchesSliderBishopOnBishopRay) {
   const Piece piece = BLACK_BISHOP;
   board.set_piece(H8, piece);
 
-  PinRay ray{lookups::BISHOP_NORTHEAST_RAYS[A1.value()], RayType::BISHOP, RayDir::NE};
+  PinRay ray{.ray = lookups::BISHOP_NORTHEAST_RAYS[A1.value()], .type = RayType::BISHOP, .dir = RayDir::NE};
   Bitboard piece_bb = board.bishops(piece.color());
 
   EXPECT_TRUE(ray.matches_slider(piece_bb, board, piece.color()));
@@ -85,7 +85,7 @@ TEST(PinRayTest, MatchesSliderQueenOnBishopRay) {
   const Piece piece = BLACK_QUEEN;
   board.set_piece(H8, piece);
 
-  PinRay ray{lookups::BISHOP_NORTHEAST_RAYS[A1.value()], RayType::BISHOP, RayDir::NE};
+  PinRay ray{.ray = lookups::BISHOP_NORTHEAST_RAYS[A1.value()], .type = RayType::BISHOP, .dir = RayDir::NE};
   Bitboard piece_bb = board.queens(piece.color());
 
   EXPECT_TRUE(ray.matches_slider(piece_bb, board, piece.color()));
@@ -101,7 +101,7 @@ TEST(PinRayTest, MatchesSliderRookOnBishopRay) {
   const Piece piece = BLACK_ROOK;
   board.set_piece(H8, piece);
 
-  PinRay ray{lookups::BISHOP_NORTHEAST_RAYS[A1.value()], RayType::BISHOP, RayDir::NE};
+  PinRay ray{.ray = lookups::BISHOP_NORTHEAST_RAYS[A1.value()], .type = RayType::BISHOP, .dir = RayDir::NE};
   Bitboard piece_bb = board.rooks(piece.color());
 
   EXPECT_FALSE(ray.matches_slider(piece_bb, board, piece.color()));
@@ -117,7 +117,7 @@ TEST(PinRayTest, MatchesSliderKnightOnRay) {
   const Piece piece = BLACK_KNIGHT;
   board.set_piece(E8, piece);
 
-  PinRay ray{lookups::ROOK_NORTH_RAYS[E1.value()], RayType::ROOK, RayDir::N};
+  PinRay ray{.ray = lookups::ROOK_NORTH_RAYS[E1.value()], .type = RayType::ROOK, .dir = RayDir::N};
   Bitboard piece_bb = board.knights(piece.color());
 
   EXPECT_FALSE(ray.matches_slider(piece_bb, board, piece.color()));
@@ -133,7 +133,7 @@ TEST(PinRayTest, MatchesSliderPawnOnRay) {
   const Piece piece = BLACK_PAWN;
   board.set_piece(E8, piece);
 
-  PinRay ray{lookups::ROOK_NORTH_RAYS[E1.value()], RayType::ROOK, RayDir::N};
+  PinRay ray{.ray = lookups::ROOK_NORTH_RAYS[E1.value()], .type = RayType::ROOK, .dir = RayDir::N};
   Bitboard piece_bb = board.pawns(piece.color());
 
   EXPECT_FALSE(ray.matches_slider(piece_bb, board, piece.color()));
@@ -149,7 +149,7 @@ TEST(PinRayTest, MatchesSliderWhiteRookAsEnemy) {
   const Piece piece = WHITE_ROOK;
   board.set_piece(E1, piece);
 
-  PinRay ray{lookups::ROOK_SOUTH_RAYS[E8.value()], RayType::ROOK, RayDir::S};
+  PinRay ray{.ray = lookups::ROOK_SOUTH_RAYS[E8.value()], .type = RayType::ROOK, .dir = RayDir::S};
   Bitboard piece_bb = board.rooks(piece.color());
 
   EXPECT_TRUE(ray.matches_slider(piece_bb, board, piece.color()));

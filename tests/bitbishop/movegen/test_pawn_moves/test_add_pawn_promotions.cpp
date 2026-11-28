@@ -58,10 +58,10 @@ TEST_F(PawnPromotionTest, WhitePromotionContainsSpecificMoves) {
 
   add_pawn_promotions(moves, from, to, Color::WHITE, false);
 
-  Move queen_promo = {from, to, pieces::WHITE_QUEEN, false, false, false};
-  Move rook_promo = {from, to, pieces::WHITE_ROOK, false, false, false};
-  Move bishop_promo = {from, to, pieces::WHITE_BISHOP, false, false, false};
-  Move knight_promo = {from, to, pieces::WHITE_KNIGHT, false, false, false};
+  Move queen_promo = {.from = from, .to = to, .promotion = pieces::WHITE_QUEEN};
+  Move rook_promo = {.from = from, .to = to, .promotion = pieces::WHITE_ROOK};
+  Move bishop_promo = {.from = from, .to = to, .promotion = pieces::WHITE_BISHOP};
+  Move knight_promo = {.from = from, .to = to, .promotion = pieces::WHITE_KNIGHT};
 
   EXPECT_TRUE(contains_move(moves, queen_promo));
   EXPECT_TRUE(contains_move(moves, rook_promo));
@@ -133,10 +133,10 @@ TEST_F(PawnPromotionTest, WhitePromotionCaptureContainsSpecificMoves) {
 
   add_pawn_promotions(moves, from, to, Color::WHITE, true);
 
-  Move queen_promo = {from, to, pieces::WHITE_QUEEN, true, false, false};
-  Move rook_promo = {from, to, pieces::WHITE_ROOK, true, false, false};
-  Move bishop_promo = {from, to, pieces::WHITE_BISHOP, true, false, false};
-  Move knight_promo = {from, to, pieces::WHITE_KNIGHT, true, false, false};
+  Move queen_promo = {.from = from, .to = to, .promotion = pieces::WHITE_QUEEN, .is_capture = true};
+  Move rook_promo = {.from = from, .to = to, .promotion = pieces::WHITE_ROOK, .is_capture = true};
+  Move bishop_promo = {.from = from, .to = to, .promotion = pieces::WHITE_BISHOP, .is_capture = true};
+  Move knight_promo = {.from = from, .to = to, .promotion = pieces::WHITE_KNIGHT, .is_capture = true};
 
   EXPECT_TRUE(contains_move(moves, queen_promo));
   EXPECT_TRUE(contains_move(moves, rook_promo));
@@ -182,10 +182,10 @@ TEST_F(PawnPromotionTest, BlackPromotionContainsSpecificMoves) {
 
   add_pawn_promotions(moves, from, to, Color::BLACK, false);
 
-  Move queen_promo = {from, to, pieces::BLACK_QUEEN, false, false, false};
-  Move rook_promo = {from, to, pieces::BLACK_ROOK, false, false, false};
-  Move bishop_promo = {from, to, pieces::BLACK_BISHOP, false, false, false};
-  Move knight_promo = {from, to, pieces::BLACK_KNIGHT, false, false, false};
+  Move queen_promo = {.from = from, .to = to, .promotion = pieces::BLACK_QUEEN};
+  Move rook_promo = {.from = from, .to = to, .promotion = pieces::BLACK_ROOK};
+  Move bishop_promo = {.from = from, .to = to, .promotion = pieces::BLACK_BISHOP};
+  Move knight_promo = {.from = from, .to = to, .promotion = pieces::BLACK_KNIGHT};
 
   EXPECT_TRUE(contains_move(moves, queen_promo));
   EXPECT_TRUE(contains_move(moves, rook_promo));
@@ -257,10 +257,10 @@ TEST_F(PawnPromotionTest, BlackPromotionCaptureContainsSpecificMoves) {
 
   add_pawn_promotions(moves, from, to, Color::BLACK, true);
 
-  Move queen_promo = {from, to, pieces::BLACK_QUEEN, true, false, false};
-  Move rook_promo = {from, to, pieces::BLACK_ROOK, true, false, false};
-  Move bishop_promo = {from, to, pieces::BLACK_BISHOP, true, false, false};
-  Move knight_promo = {from, to, pieces::BLACK_KNIGHT, true, false, false};
+  Move queen_promo = {.from = from, .to = to, .promotion = pieces::BLACK_QUEEN, .is_capture = true};
+  Move rook_promo = {.from = from, .to = to, .promotion = pieces::BLACK_ROOK, .is_capture = true};
+  Move bishop_promo = {.from = from, .to = to, .promotion = pieces::BLACK_BISHOP, .is_capture = true};
+  Move knight_promo = {.from = from, .to = to, .promotion = pieces::BLACK_KNIGHT, .is_capture = true};
 
   EXPECT_TRUE(contains_move(moves, queen_promo));
   EXPECT_TRUE(contains_move(moves, rook_promo));
@@ -272,8 +272,8 @@ TEST_F(PawnPromotionTest, BlackPromotionCaptureContainsSpecificMoves) {
  * @test Verifies promotions are appended to existing moves without clearing the vector.
  */
 TEST_F(PawnPromotionTest, PromotionAppendsToExistingMoves) {
-  moves.push_back({squares::E2, squares::E4, std::nullopt, false, false, false});
-  moves.push_back({squares::D2, squares::D4, std::nullopt, false, false, false});
+  moves.push_back({.from = squares::E2, .to = squares::E4});
+  moves.push_back({.from = squares::D2, .to = squares::D4});
 
   size_t initial_size = moves.size();
 
