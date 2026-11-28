@@ -11,7 +11,7 @@ using PerftDivideMap = std::unordered_map<std::string, std::uint64_t>;
 /**
  * @brief Test helper to split output of perft divide by lines and check its result.
  */
-std::vector<std::string> split_string(const std::string& input, const std::string sep) {
+std::vector<std::string> split_string(const std::string& input, const std::string& sep) {
   std::vector<std::string> result;
   for (auto&& part : input | std::ranges::views::split(sep)) {
     result.emplace_back(part.begin(), part.end());
