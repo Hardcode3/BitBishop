@@ -4,6 +4,8 @@
 #include <bitbishop/interface/uci_engine.hpp>
 #include <bitbishop/movegen/legal_moves.hpp>
 #include <cctype>
+#include <exception>
+#include <tuple>
 
 namespace bitbishop {
 
@@ -79,9 +81,15 @@ void Uci::UciEngine::loop() {
 }
 
 void Uci::UciEngine::dispatch(const std::vector<std::string>& line) {
-  std::ignore = command_registry.dispatch(line);
-  // unknown lines are discarded silently following uci rules
-};
+  // Unknown commands are discarded silently, following the UCI specification.
+  // A malformed known command (invalid FEN, non-numeric search limit, ...) must not take the engine down:
+  // the error is reported to the GUI as an "info string" and the engine keeps running.
+  try {
+    std::ignore = command_registry.dispatch(line);
+  } catch (const std::exception& error) {
+    out_stream << "info string error: " << error.what() << "\n" << std::flush;
+  }
+}
 
 void Uci::UciEngine::register_handlers() {
   command_registry.register_handler("uci", [this](const std::vector<std::string>& line) {

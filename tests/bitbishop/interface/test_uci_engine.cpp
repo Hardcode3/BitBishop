@@ -350,6 +350,26 @@ TEST_F(UciEngineTest, IllegalMoveStopsFurtherProcessing) {
       << "Actual FEN: " << engine->get_board().get_fen();
 }
 
+TEST_F(UciEngineTest, MalformedGoCommandKeepsEngineAlive) {
+  input.write(
+      "go depth not_a_number\n"
+      "isready\n");
+
+  assert_output_contains(output, "info string error");
+  assert_output_contains(output, "readyok");
+}
+
+TEST_F(UciEngineTest, InvalidFenKeepsEngineAliveAndBoardUnchanged) {
+  // 'X' is not a piece
+  input.write(
+      "position fen rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNX w KQkq - 0 1\n"
+      "isready\n");
+
+  assert_output_contains(output, "info string error");
+  assert_output_contains(output, "readyok");
+  EXPECT_EQ(engine->get_board(), Board::StartingPosition());
+}
+
 TEST_F(UciEngineTest, PositionMovesPlaysEnPassantCaptures) {
   input.write("position startpos moves e2e4 a7a6 e4e5 d7d5 e5d6\n");
 

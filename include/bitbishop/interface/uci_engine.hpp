@@ -4,7 +4,6 @@
 #include <bitbishop/interface/uci_command_channel.hpp>
 #include <bitbishop/interface/uci_command_registry.hpp>
 #include <bitbishop/moves/position.hpp>
-#include <exception>
 #include <iostream>
 #include <optional>
 #include <sstream>
