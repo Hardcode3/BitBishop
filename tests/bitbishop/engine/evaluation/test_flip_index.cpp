@@ -4,7 +4,7 @@
 
 namespace bitbishop::testing {
 
-using namespace Eval;
+using namespace engine;
 
 TEST(FlipIndex, IsInvolution) {
   for (std::size_t i = 0; i < BOARD_SIZE; ++i) {

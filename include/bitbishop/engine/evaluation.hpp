@@ -8,7 +8,7 @@
 #include <cstddef>
 #include <cstdint>
 
-namespace bitbishop::Eval {
+namespace bitbishop::engine {
 
 using PieceSquareTable = std::array<int, BOARD_SIZE>;
 
@@ -39,8 +39,18 @@ CX_FN PieceSquareTable flip_psqt(const PieceSquareTable& psqt) {
 
 /**
  * @brief Material values in centipawns.
+ *
+ * Grouped in a struct rather than an unscoped enum: the values do not leak into the engine namespace as
+ * engine::PAWN, engine::KNIGHT..., while still being plain integers usable in arithmetic.
  */
-enum MaterialValue : std::uint16_t { PAWN = 100, KNIGHT = 320, BISHOP = 330, ROOK = 500, QUEEN = 900, KING = 20'000 };
+struct MaterialValue {
+  static CX_VALUE int PAWN = 100;
+  static CX_VALUE int KNIGHT = 320;
+  static CX_VALUE int BISHOP = 330;
+  static CX_VALUE int ROOK = 500;
+  static CX_VALUE int QUEEN = 900;
+  static CX_VALUE int KING = 20'000;
+};
 
 CX_INLINE int MATE_SCORE = 1'000'000;
 CX_INLINE int MATE_THRESHOLD = 999'000;
@@ -221,4 +231,4 @@ CX_INLINE PieceSquareTable KING_MIDGAME_PSQT_BLACK = flip_psqt(KING_MIDGAME_PSQT
  */
 [[nodiscard]] int evaluate_for_side_to_move(const Board& board) noexcept;
 
-}  // namespace bitbishop::Eval
+}  // namespace bitbishop::engine

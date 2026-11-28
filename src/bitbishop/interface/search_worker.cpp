@@ -95,8 +95,6 @@ void Uci::SearchWorker::push_report(SearchReport report) {
 }
 
 void Uci::SearchWorker::run() {
-  using namespace Search;
-
   // scope_exit function  is not yet shipped in all stdlibs (linux is fine, not windows nor macos - 2026-04-29)
   // const auto guard = std::experimental::scope_exit([this] { finished.store(true); });
   // Replacing it by a struct with custom destructor.
@@ -105,7 +103,7 @@ void Uci::SearchWorker::run() {
     ~FinishGuard() { finished_ref.store(true); }
   } guard{finished};
 
-  SearchStats stats{};
+  engine::SearchStats stats{};
   SearchReport current_best_report{.kind = SearchReportKind::Iteration};
 
   const auto side = board.get_side_to_move();
@@ -116,7 +114,9 @@ void Uci::SearchWorker::run() {
   }
 
   auto perform_search_at_depth = [&](int depth) {
-    auto result = negamax(position, depth, ALPHA_INIT, BETA_INIT, 0, stats, &stop_flag);
+    const engine::BestMove result =
+        engine::negamax(position, static_cast<std::size_t>(depth), engine::ALPHA_INIT, engine::BETA_INIT, 0, stats,
+                        &stop_flag);
 
     if (!stop_flag.load()) {
       current_best_report.best = result;

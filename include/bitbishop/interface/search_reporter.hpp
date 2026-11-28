@@ -24,7 +24,7 @@ struct SearchReporter {
    * @param depth Depth reached in the current iteration.
    * @param stats Accumulated search statistics.
    */
-  virtual void on_iteration(const Search::BestMove& /*best*/, int /*depth*/, const Search::SearchStats& /*stats*/) {}
+  virtual void on_iteration(const engine::BestMove& /*best*/, int /*depth*/, const engine::SearchStats& /*stats*/) {}
 
   /**
    * @brief Called once when the search finishes.
@@ -34,7 +34,7 @@ struct SearchReporter {
    * @param best  Final best move found by the search.
    * @param stats Final search statistics.
    */
-  virtual void on_finish(const Search::BestMove& best, const Search::SearchStats& stats) = 0;
+  virtual void on_finish(const engine::BestMove& best, const engine::SearchStats& stats) = 0;
 };
 
 /**
@@ -67,7 +67,7 @@ struct UciReporter : SearchReporter {
    * @param best  Final best move found by the search.
    * @param stats Final search statistics (unused).
    */
-  void on_finish(const Search::BestMove& best, const Search::SearchStats& stats) override;
+  void on_finish(const engine::BestMove& best, const engine::SearchStats& stats) override;
 };
 
 /**
@@ -110,7 +110,7 @@ struct BenchReporter : SearchReporter {
    * @param best  Final best move found by the search (unused).
    * @param stats Final search statistics.
    */
-  void on_finish(const Search::BestMove& best, const Search::SearchStats& stats) override;
+  void on_finish(const engine::BestMove& best, const engine::SearchStats& stats) override;
 };
 
 }  // namespace bitbishop

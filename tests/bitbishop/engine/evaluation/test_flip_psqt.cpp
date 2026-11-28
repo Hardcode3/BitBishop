@@ -4,7 +4,7 @@
 
 namespace bitbishop::testing {
 
-using namespace Eval;
+using namespace engine;
 
 class TestFlipPSqT : public ::testing::Test {
  protected:

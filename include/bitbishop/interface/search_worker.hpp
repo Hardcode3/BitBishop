@@ -63,9 +63,9 @@ enum class SearchReportKind : std::uint8_t {
  */
 struct SearchReport {
   SearchReportKind kind = SearchReportKind::Finish;
-  Search::BestMove best;
+  engine::BestMove best;
   int depth = 0;
-  Search::SearchStats stats{};
+  engine::SearchStats stats{};
 };
 
 /**

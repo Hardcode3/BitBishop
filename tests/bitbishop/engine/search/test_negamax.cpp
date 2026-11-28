@@ -9,7 +9,7 @@
 namespace bitbishop::testing {
 
 using namespace moves;
-using namespace Search;
+using namespace engine;
 using namespace pieces;
 using namespace squares;
 
@@ -41,7 +41,7 @@ TEST(NegaMaxTest, FindsScolarsMateInOne) {
 
   BestMove best = negamax(pos, 2, ALPHA_INIT, BETA_INIT, 0, stats);
 
-  EXPECT_GT(best.score, Eval::MATE_THRESHOLD);
+  EXPECT_GT(best.score, engine::MATE_THRESHOLD);
   EXPECT_TRUE(best.move.has_value());
   EXPECT_EQ(best.move->from, F3);
   EXPECT_EQ(best.move->to, F7);
@@ -54,7 +54,7 @@ TEST(NegaMaxTest, FindsCornerMateInOne) {
 
   BestMove best = negamax(pos, 2, ALPHA_INIT, BETA_INIT, 0, stats);
 
-  EXPECT_GT(best.score, Eval::MATE_THRESHOLD);
+  EXPECT_GT(best.score, engine::MATE_THRESHOLD);
   EXPECT_TRUE(best.move.has_value());
   EXPECT_EQ(best.move->from, G6);
   EXPECT_EQ(best.move->to, H5);
@@ -177,7 +177,7 @@ TEST(NegaMaxTest, BlackCapturesHangingQueenAtEveryDepth) {
 
 /**
  * @test Search returns a draw score on threefold repetition.
- * @brief Validates the new repetition cut-off in `Search::negamax(Position&, ...)` and `Search::quiesce(Position&,
+ * @brief Validates the new repetition cut-off in `engine::negamax(Position&, ...)` and `engine::quiesce(Position&,
  * ...)`.
  *
  * We explicitly pre-load the Position history to a threefold repetition, then assert the search returns `0`

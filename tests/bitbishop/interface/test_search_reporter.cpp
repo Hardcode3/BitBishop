@@ -6,7 +6,7 @@
 
 namespace bitbishop::testing {
 
-using namespace Search;
+using namespace engine;
 
 class SearchReporterTest : public ::testing::Test {
  protected:

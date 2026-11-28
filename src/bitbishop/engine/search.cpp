@@ -3,10 +3,10 @@
 #include <bitbishop/movegen/legal_moves.hpp>
 #include <bitbishop/moves/position.hpp>
 
-namespace bitbishop {
+namespace bitbishop::engine {
 
 // https://www.chessprogramming.org/Quiescence_Search
-int Search::quiesce(moves::Position& position, int alpha, int beta, SearchStats& stats, std::atomic<bool>* stop_flag) {
+int quiesce(moves::Position& position, int alpha, int beta, SearchStats& stats, std::atomic<bool>* stop_flag) {
   stats.quiescence_nodes++;
 
   if (stop_flag != nullptr && stop_flag->load()) {
@@ -28,8 +28,8 @@ int Search::quiesce(moves::Position& position, int alpha, int beta, SearchStats&
   }
 
   if (!position.is_in_check()) {
-    // Negamax scores are relative to the side to move (Eval::evaluate() is white-relative).
-    const int stand_pat = Eval::evaluate_for_side_to_move(board);
+    // Negamax scores are relative to the side to move (evaluate() is white-relative).
+    const int stand_pat = evaluate_for_side_to_move(board);
     if (stand_pat >= beta) {
       return beta;
     }
@@ -63,8 +63,8 @@ int Search::quiesce(moves::Position& position, int alpha, int beta, SearchStats&
   return alpha;
 }
 
-Search::BestMove Search::negamax(moves::Position& position, std::size_t depth, int alpha, int beta, int ply,
-                                 SearchStats& stats, std::atomic<bool>* stop_flag) {
+BestMove negamax(moves::Position& position, std::size_t depth, int alpha, int beta, int ply, SearchStats& stats,
+                 std::atomic<bool>* stop_flag) {
   stats.negamax_nodes++;
 
   const Board& board = position.get_board();
@@ -96,7 +96,7 @@ Search::BestMove Search::negamax(moves::Position& position, std::size_t depth, i
 
   if (legal_moves.empty()) {
     if (position.is_in_check()) {
-      best.score = -Eval::MATE_SCORE + ply;
+      best.score = -MATE_SCORE + ply;
     } else {  // stalemate
       best.score = 0;
     }
@@ -142,4 +142,4 @@ Search::BestMove Search::negamax(moves::Position& position, std::size_t depth, i
   return best;
 }
 
-}  // namespace bitbishop
+}  // namespace bitbishop::engine
