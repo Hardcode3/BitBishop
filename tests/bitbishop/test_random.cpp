@@ -6,10 +6,10 @@
 namespace bitbishop::testing {
 
 namespace {
-static constexpr uint64_t INITIAL_SEED = 0xdd40af6e35fd248ULL;
+constexpr uint64_t INITIAL_SEED = 0xdd40af6e35fd248ULL;
 
 // Known-good values generated from the SplitMix64 reference implementation
-static constexpr uint64_t KNOWN_SEED_SEQUENCE[] = {0xbd9e4ea9d61be97bULL, 0x17da6008d8998017ULL, 0x4a5427b076bdfcb1ULL,
+constexpr uint64_t KNOWN_SEED_SEQUENCE[] = {0xbd9e4ea9d61be97bULL, 0x17da6008d8998017ULL, 0x4a5427b076bdfcb1ULL,
                                                    0x5df4deae0f2ad481ULL};
 }  // namespace
 

@@ -9,7 +9,7 @@ using namespace squares;
 using namespace pieces;
 
 namespace {
-static const std::regex uci_move_regex("^[a-z1-8]{4,5}$");
+const std::regex uci_move_regex("^[a-z1-8]{4,5}$");
 }
 
 TEST(MoveTest, NormalMove_NoCapture) {
