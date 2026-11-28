@@ -44,6 +44,43 @@ TEST(SearchControllerTest, StartPublishesFinishReportWithInfiniteSearch) {
   }));
 }
 
+TEST(SearchControllerTest, DepthLimitIsHonoredWithATimeLimit) {
+  Board board = Board::StartingPosition();
+  Uci::SearchLimits limits;
+  limits.depth = 2;
+  limits.movetime = 60'000;  // way longer than a depth 2 search
+
+  Uci::SearchWorker controller(board, limits);
+  controller.start();
+  const auto start = std::chrono::steady_clock::now();
+  while (!controller.is_finished() && std::chrono::steady_clock::now() - start < std::chrono::seconds(10)) {
+    std::this_thread::sleep_for(std::chrono::milliseconds(10));
+  }
+  ASSERT_TRUE(controller.is_finished()) << "the search should stop at depth 2 without waiting for the clock";
+  controller.wait();
+
+  const auto reports = controller.drain_reports();
+  ASSERT_FALSE(reports.empty());
+  EXPECT_EQ(reports.back().kind, Uci::SearchReportKind::Finish);
+  EXPECT_EQ(reports.back().depth, 2);
+  EXPECT_TRUE(reports.back().best.move.has_value());
+}
+
+TEST(SearchControllerTest, NonPositiveDepthStillProducesAMove) {
+  Board board = Board::StartingPosition();
+  Uci::SearchLimits limits;
+  limits.depth = 0;
+
+  Uci::SearchWorker controller(board, limits);
+  controller.start();
+  controller.wait();
+
+  const auto reports = controller.drain_reports();
+  ASSERT_FALSE(reports.empty());
+  EXPECT_EQ(reports.back().kind, Uci::SearchReportKind::Finish);
+  EXPECT_TRUE(reports.back().best.move.has_value());
+}
+
 TEST(SearchControllerTest, MovetimeStopsSearchAutomatically) {
   Board board = Board::StartingPosition();
   Uci::SearchLimits limits;

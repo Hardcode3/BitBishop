@@ -128,12 +128,17 @@ void Uci::SearchWorker::run() {
     return false;
   };
 
-  if (limits.depth && !limits.infinite && !think_time) {
+  // A depth limit is ignored by "go infinite" and kept within [1, MAX_DEPTH] otherwise
+  // (depth 0 would only run a quiescence search, which never returns a move).
+  const bool has_depth_limit = limits.depth.has_value() && !limits.infinite;
+  const int max_depth = has_depth_limit ? std::clamp(*limits.depth, 1, MAX_DEPTH) : MAX_DEPTH;
+
+  if (has_depth_limit && !think_time) {
     // Case: Fixed depth search (e.g., "go depth 10")
-    perform_search_at_depth(*limits.depth);
+    perform_search_at_depth(max_depth);
   } else {
-    // Case: Iterative deepening (Infinite or Time-limited)
-    for (int depth = 1; depth <= MAX_DEPTH && !stop_flag.load(); ++depth) {
+    // Case: Iterative deepening (infinite or time-limited, optionally capped by a depth limit)
+    for (int depth = 1; depth <= max_depth && !stop_flag.load(); ++depth) {
       if (!perform_search_at_depth(depth)) {
         break;
       }
