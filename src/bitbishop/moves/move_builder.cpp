@@ -164,7 +164,8 @@ void MoveBuilder::update_half_move_clock() {
 }
 
 void MoveBuilder::update_full_move_number() {
-  if (!next_state.m_is_white_turn) {
+  // FEN fullmove number: starts at 1 and is incremented after Black's move.
+  if (!prev_state.m_is_white_turn) {
     next_state.m_fullmove_number++;
   }
 }

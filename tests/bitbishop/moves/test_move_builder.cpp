@@ -586,7 +586,7 @@ TEST(MoveExecutionTest, SideToMoveFlipsCorrectly) {
   EXPECT_FALSE(board.get_state().m_is_white_turn);
 }
 
-TEST(MoveBuilderTest, FullMoveIncrementsOnWhiteMove) {
+TEST(MoveBuilderTest, FullMoveDoesNotIncrementOnWhiteMove) {
   Board board = Board::Empty();
   board.set_piece(E2, WHITE_PAWN);
 
@@ -601,10 +601,10 @@ TEST(MoveBuilderTest, FullMoveIncrementsOnWhiteMove) {
 
   exec.apply(board);
 
-  EXPECT_EQ(board.get_state().m_fullmove_number, st.m_fullmove_number + 1);
+  EXPECT_EQ(board.get_state().m_fullmove_number, st.m_fullmove_number);
 }
 
-TEST(MoveBuilderTest, FullMoveDoesNotIncrementOnBlackMove) {
+TEST(MoveBuilderTest, FullMoveIncrementsOnBlackMove) {
   Board board = Board::Empty();
   board.set_piece(E7, BLACK_PAWN);
 
@@ -619,7 +619,7 @@ TEST(MoveBuilderTest, FullMoveDoesNotIncrementOnBlackMove) {
 
   exec.apply(board);
 
-  EXPECT_EQ(board.get_state().m_fullmove_number, st.m_fullmove_number);
+  EXPECT_EQ(board.get_state().m_fullmove_number, st.m_fullmove_number + 1);
 }
 
 TEST(MoveBuilderTest, FullMoveNumberSequentialTurns) {
@@ -632,14 +632,14 @@ TEST(MoveBuilderTest, FullMoveNumberSequentialTurns) {
   st.m_is_white_turn = true;
   board.set_state(st);
 
-  // White moves -> should increment to 5
+  // White moves -> no increment
   Move wmove = Move::make(E2, E4, false);
   MoveBuilder wbuild(board, wmove);
   MoveExecution wexec = wbuild.build();
   wexec.apply(board);
-  EXPECT_EQ(board.get_state().m_fullmove_number, st.m_fullmove_number + 1);
+  EXPECT_EQ(board.get_state().m_fullmove_number, st.m_fullmove_number);
 
-  // Black moves -> no increment
+  // Black moves -> should increment to 5
   Move bmove = Move::make(E7, E5, false);
   MoveBuilder bbuild(board, bmove);
   MoveExecution bexec = bbuild.build();
@@ -649,14 +649,15 @@ TEST(MoveBuilderTest, FullMoveNumberSequentialTurns) {
 
 TEST(MoveExecutionTest, FullMoveNumberRestoredOnRevert) {
   Board board = Board::Empty();
-  board.set_piece(E2, WHITE_PAWN);
+  board.set_piece(E7, BLACK_PAWN);
 
   BoardState before = board.get_state();
   before.m_fullmove_number = 6;
-  before.m_is_white_turn = true;
+  before.m_is_white_turn = false;
   board.set_state(before);
 
-  Move move = Move::make(E2, E4, false);
+  // A black move increments the fullmove number, so the revert has something to restore.
+  Move move = Move::make(E7, E5, false);
   MoveBuilder builder(board, move);
   MoveExecution exec = builder.build();
 
