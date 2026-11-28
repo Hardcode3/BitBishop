@@ -7,6 +7,11 @@ Default runner images are used for CI (most of the softwares needed for configur
 already installed).
 See the [official GitHub runner images](https://github.com/actions/runner-images) for more information.
 
+The exception is LLVM: the Ubuntu images only provide LLVM 16 to 18, so the Linux jobs install the version
+from `cmake/llvm_major_version.txt` from [apt.llvm.org](https://apt.llvm.org) and put it first in the `PATH`.
+Linux builds, coverage and clang-tidy therefore use the same LLVM version as developers, see
+[Development environment and tool versions](./dev_environment.md).
+
 ## Quick PR Checks (default)
 
 When a pull request targets `main`, the baseline checks run automatically.

@@ -25,16 +25,21 @@ aligned before implementation. This is especially helpful for:
 
 ### Prerequisites
 
-- CMake 3.27 or newer (on Windows, a CMake that knows the `Visual Studio 18 2026` generator, such as the one shipped with Visual Studio 2026)
+- CMake 3.27 or newer (4.2 or newer on Windows)
 - vcpkg with `VCPKG_ROOT` configured
-- Clang plus Ninja on Unix-like systems, or Visual Studio 2026 on Windows
+- Clang plus Ninja on Linux, Apple Clang plus Ninja on macOS, or Visual Studio 2026 on Windows
 
-Optional tools:
+Optional tools, all from LLVM 22:
 
 - `clang-format`
 - `clang-tidy`
 - `llvm-cov`
 - `llvm-profdata`
+
+The project uses the same LLVM major version everywhere, because clang-tidy and clang-format give different
+results from one version to the next. See
+[Development environment and tool versions](./docs/dev_environment.md) for the versions and how to install
+them. CMake warns when it finds another version.
 
 ### Configure and Build
 
