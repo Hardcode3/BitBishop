@@ -35,7 +35,7 @@ void Position::reset() {
   zobrist_hashes_history.push_back(board.get_zobrist_hash());
 }
 
-[[nodiscard]] int Position::repetition_count() const noexcept {
+int Position::repetition_count() const noexcept {
   assert(!zobrist_hashes_history.empty());
 
   const Zobrist::Key key = zobrist_hashes_history.back();
@@ -75,12 +75,13 @@ void Position::reset() {
   return count;
 }
 
-[[nodiscard]] bool Position::is_in_check() const {
-  Color us = board.get_side_to_move();
-  Color them = ColorUtil::opposite(us);
-  Square king_square = board.king_square(us).value();
-  const Bitboard checkers = compute_checkers(board, king_square, them);
-  return checkers.any();
+bool Position::is_in_check() const {
+  const Color us = board.get_side_to_move();
+  const std::optional<Square> king_square = board.king_square(us);
+  if (!king_square.has_value()) {
+    return false;
+  }
+  return compute_checkers(board, *king_square, ColorUtil::opposite(us)).any();
 }
 
 }  // namespace bitbishop

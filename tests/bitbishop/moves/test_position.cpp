@@ -42,6 +42,35 @@ TEST(PositionTest, ApplyMovesKeepsFenCountersInSync) {
   EXPECT_EQ(pos.get_board().get_fen(), "rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2");
 }
 
+TEST(PositionTest, IsInCheckDetectsAttackedKingOfTheSideToMove) {
+  Board board("4k3/8/8/8/8/8/8/4K2r w - - 0 1");
+  Position pos(board);
+
+  EXPECT_TRUE(pos.is_in_check());
+}
+
+TEST(PositionTest, IsInCheckIsFalseWhenOnlyTheOpponentIsInCheck) {
+  // The black king is attacked by the rook, but it is White's turn.
+  Board board("4k3/8/8/8/8/8/8/K3R3 w - - 0 1");
+  Position pos(board);
+
+  EXPECT_FALSE(pos.is_in_check());
+}
+
+TEST(PositionTest, IsInCheckIsFalseInTheStartingPosition) {
+  Board board = Board::StartingPosition();
+  Position pos(board);
+
+  EXPECT_FALSE(pos.is_in_check());
+}
+
+TEST(PositionTest, IsInCheckIsFalseWithoutKing) {
+  Board board("4k3/8/8/8/8/8/8/7r w - - 0 1");
+  Position pos(board);
+
+  EXPECT_FALSE(pos.is_in_check());
+}
+
 TEST(PositionTest, RevertMoveRestoresBoard) {
   Board board = Board::Empty();
   board.set_piece(E2, WHITE_PAWN);
