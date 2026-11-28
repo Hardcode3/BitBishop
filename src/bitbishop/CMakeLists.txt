@@ -30,9 +30,6 @@ target_sources(${target_name}
         ${ROOT_HEADERS}
 )
 
-# Link dependencies to the library
-target_link_libraries(${target_name} PRIVATE spdlog::spdlog)
-
 # Specify include directories for build and install interfaces separately
 # - BUILD_INTERFACE is used while building the library from source
 # - INSTALL_INTERFACE is used when the library is consumed after installation

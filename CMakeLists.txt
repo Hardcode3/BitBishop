@@ -34,8 +34,6 @@ include(cmake/clang_tidy.cmake)
 include(cmake/compile_options.cmake)
 include(cmake/coverage/define_coverage_targets.cmake)
 
-find_package(spdlog CONFIG REQUIRED)
-
 add_subdirectory(src)
 
 # Add the main executable if COMPILE_EXEC is ON

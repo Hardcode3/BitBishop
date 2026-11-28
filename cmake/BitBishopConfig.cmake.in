@@ -5,7 +5,7 @@
  #
  # @PACKAGE_INIT@ sets up necessary variables and paths (like CMAKE_CURRENT_LIST_DIR).
  # We then include the BitBishopTargets.cmake file, which defines the library targets
- # so the consumer can link with BitBishop::BitBishopLib.
+ # so the consumer can link with BitBishop::Bitbishop.
  #
  # This file is processed by configure_package_config_file() in CMakeLists.txt to produce
  # the final installed config file.
