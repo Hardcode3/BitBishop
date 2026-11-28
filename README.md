@@ -73,11 +73,11 @@ protocol coverage and search strength are not yet "finished engine" level.
 ### Prerequisites
 
 - CMake 3.27 or newer (4.2 or newer on Windows)
-- Clang on Linux, Apple Clang on macOS, or MSVC from Visual Studio 2026 on Windows
+- Clang from LLVM 23 on Linux and macOS, or MSVC from Visual Studio 2026 on Windows
 - vcpkg with `VCPKG_ROOT` configured
 - Ninja on Linux and macOS
 
-Optional developer tools, all from LLVM 22:
+Optional developer tools, all from LLVM 23 (on Windows too):
 
 - `clang-format` (code formatting)
 - `clang-tidy` (code linting)

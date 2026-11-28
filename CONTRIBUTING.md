@@ -27,19 +27,19 @@ aligned before implementation. This is especially helpful for:
 
 - CMake 3.27 or newer (4.2 or newer on Windows)
 - vcpkg with `VCPKG_ROOT` configured
-- Clang plus Ninja on Linux, Apple Clang plus Ninja on macOS, or Visual Studio 2026 on Windows
+- Clang from LLVM 23 plus Ninja on Linux and macOS, or Visual Studio 2026 on Windows
 
-Optional tools, all from LLVM 22:
+Optional tools, all from LLVM 23 (on Windows too):
 
 - `clang-format`
 - `clang-tidy`
 - `llvm-cov`
 - `llvm-profdata`
 
-The project uses the same LLVM major version everywhere, because clang-tidy and clang-format give different
-results from one version to the next. See
-[Development environment and tool versions](./docs/dev_environment.md) for the versions and how to install
-them. CMake warns when it finds another version.
+The Linux CI runs clang-tidy and the coverage with LLVM 23. clang-tidy and clang-format give different
+results from one LLVM version to the next, so install the same version to get the same results as the CI.
+See [Development environment and tool versions](./docs/dev_environment.md) for the versions and how to
+install them. CMake warns when it finds another version.
 
 ### Configure and Build
 

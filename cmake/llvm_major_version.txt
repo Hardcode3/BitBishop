@@ -1,3 +1,4 @@
-# LLVM major version used everywhere (clang-tidy, clang-format, coverage, Clang builds on Linux).
-# Read by cmake/llvm_tools.cmake and by the Linux CI. See docs/dev_environment.md before changing it.
-22
+# LLVM major version installed by the Linux CI (clang, clang-tidy, clang-format, coverage tools).
+# Developers install the same version to get the same results. Read by cmake/llvm_tools.cmake and by the
+# Linux CI. See docs/dev_environment.md before changing it.
+23
