@@ -164,18 +164,13 @@ void Board::move_piece(Square from, Square to) noexcept {
     return;
   }
 
-  if (auto captured = get_piece(to)) {
-    remove_piece(to);
-  }
-
-  auto moving_piece = get_piece(from);
+  const std::optional<Piece> moving_piece = get_piece(from);
   if (!moving_piece) {
     return;
   }
 
   remove_piece(from);
-
-  set_piece(to, moving_piece.value());
+  set_piece(to, *moving_piece);  // set_piece() removes any piece standing on `to` (capture)
 }
 
 void Board::set_piece(Square square, Piece piece) noexcept {

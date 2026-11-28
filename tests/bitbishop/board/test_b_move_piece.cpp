@@ -69,6 +69,23 @@ TEST(BoardMovePieceTest, MoveFromEmptySquare) {
 }
 
 /**
+ * @test Move from empty square keeps the destination piece.
+ * @brief Confirms move_piece() leaves the board untouched when the source square is empty,
+ *        even if the destination square is occupied.
+ */
+TEST(BoardMovePieceTest, MoveFromEmptySquareKeepsDestinationPiece) {
+  Board board = Board::Empty();
+  board.set_piece(E4, WHITE_KNIGHT);
+  const Board before = board;
+
+  board.move_piece(E2, E4);
+
+  EXPECT_EQ(board.get_piece(E4), WHITE_KNIGHT);
+  EXPECT_EQ(board, before);
+  EXPECT_EQ(board.get_zobrist_hash(), before.get_zobrist_hash());
+}
+
+/**
  * @test Move white pawn.
  * @brief Confirms move_piece() correctly handles white pawn movement.
  */
