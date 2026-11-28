@@ -1,6 +1,7 @@
 #include <algorithm>
 #include <bitbishop/interface/search_worker.hpp>
 #include <bitbishop/interface/time_guard.hpp>
+#include <bitbishop/movegen/legal_moves.hpp>
 #include <chrono>
 #include <cstddef>
 
@@ -53,6 +54,13 @@ void SearchWorker::run() {
       push_report(current_best_report);
       return true;
     }
+
+    // Interrupted iteration: the root moves searched before the stop were fully searched, so its best move is
+    // still meaningful. Keep it only when no iteration has completed yet (better than having no move at all).
+    if (!current_best_report.best.move.has_value() && result.move.has_value()) {
+      current_best_report.best = result;
+      current_best_report.depth = depth;
+    }
     return false;
   };
 
@@ -70,6 +78,16 @@ void SearchWorker::run() {
       if (!perform_search_at_depth(depth)) {
         break;
       }
+    }
+  }
+
+  // The search may have been stopped before any root move was fully searched (tiny time budget, early "stop"):
+  // "bestmove 0000" is only acceptable when there is no legal move, so fall back to the first legal move.
+  if (!current_best_report.best.move.has_value() && board.king_square(side).has_value()) {
+    std::vector<Move> legal_moves;
+    movegen::generate_legal_moves(legal_moves, board);
+    if (!legal_moves.empty()) {
+      current_best_report.best.move = legal_moves.front();
     }
   }
 
