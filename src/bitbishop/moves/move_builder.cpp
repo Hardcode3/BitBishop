@@ -54,7 +54,6 @@ void MoveBuilder::handle_en_passant_capture() {
     return;
   }
 
-  using namespace Const;
   int direction = prev_state.m_is_white_turn ? -BOARD_WIDTH : +BOARD_WIDTH;
   Square en_passant_sq(move.to.value() + direction);
   Piece captured_piece = *board.get_piece(en_passant_sq);
@@ -74,7 +73,6 @@ void MoveBuilder::handle_rook_castling() {
     return;
   }
 
-  using namespace Const;
   const bool is_kingside = move.to.value() > move.from.value();
   const int from_rank = move.from.rank();
   Color color = prev_state.m_is_white_turn ? Color::WHITE : Color::BLACK;

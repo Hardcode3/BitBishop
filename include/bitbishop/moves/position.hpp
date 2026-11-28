@@ -82,14 +82,14 @@ class Position {
    * @brief Returns true if the current position occurred 3 or more times.
    */
   [[nodiscard]] bool is_threefold_repetition() const noexcept {
-    return repetition_count() >= Const::THREEFOLD_REPETITION_COUNT;
+    return repetition_count() >= THREEFOLD_REPETITION_COUNT;
   }
 
   /**
    * @brief Returns true if the current position occurred 5 or more times.
    */
   [[nodiscard]] bool is_fivefold_repetition() const noexcept {
-    return repetition_count() >= Const::FIVEFOLD_REPETITION_COUNT;
+    return repetition_count() >= FIVEFOLD_REPETITION_COUNT;
   }
 
   /**

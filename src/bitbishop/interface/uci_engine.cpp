@@ -139,8 +139,6 @@ void Uci::UciEngine::handle_new_game() {
 }
 
 void Uci::UciEngine::handle_position(const std::vector<std::string>& line) {
-  using namespace Const;
-
   if (line.size() < 2) {
     return;
   }

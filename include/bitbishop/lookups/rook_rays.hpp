@@ -19,8 +19,6 @@ namespace bitbishop::Lookups {
  * @return Bitboard containing all squares on the north ray.
  */
 CX_FN uint64_t rook_north_ray(int square) {
-  using namespace Const;
-
   uint64_t ray = 0ULL;
   int rank = square / BOARD_WIDTH;
   int file = square % BOARD_WIDTH;
@@ -41,8 +39,6 @@ CX_FN uint64_t rook_north_ray(int square) {
  * @return Bitboard containing all squares on the south ray.
  */
 CX_FN uint64_t rook_south_ray(int square) {
-  using namespace Const;
-
   uint64_t ray = 0ULL;
   int rank = square / BOARD_WIDTH;
   int file = square % BOARD_WIDTH;
@@ -63,8 +59,6 @@ CX_FN uint64_t rook_south_ray(int square) {
  * @return Bitboard containing all squares on the east ray.
  */
 CX_FN uint64_t rook_east_ray(int square) {
-  using namespace Const;
-
   uint64_t ray = 0ULL;
   int rank = square / BOARD_WIDTH;
   int file = square % BOARD_WIDTH;
@@ -85,8 +79,6 @@ CX_FN uint64_t rook_east_ray(int square) {
  * @return Bitboard containing all squares on the west ray.
  */
 CX_FN uint64_t rook_west_ray(int square) {
-  using namespace Const;
-
   uint64_t ray = 0ULL;
   int rank = square / BOARD_WIDTH;
   int file = square % BOARD_WIDTH;
@@ -117,9 +109,7 @@ CX_FN uint64_t rook_rays_for_square(int square) {
  *
  * Indexed by square (0–63).
  */
-CX_INLINE std::array<Bitboard, Const::BOARD_SIZE> ROOK_RAYS = [] CX_EXEC {
-  using namespace Const;
-
+CX_INLINE std::array<Bitboard, BOARD_SIZE> ROOK_RAYS = [] CX_EXEC {
   std::array<Bitboard, BOARD_SIZE> table{};
   for (int sq = 0; sq < BOARD_SIZE; ++sq) {
     table[sq] = Bitboard(rook_rays_for_square(sq));
@@ -133,9 +123,7 @@ CX_INLINE std::array<Bitboard, Const::BOARD_SIZE> ROOK_RAYS = [] CX_EXEC {
  *
  * Indexed by square (0–63).
  */
-CX_INLINE std::array<Bitboard, Const::BOARD_SIZE> ROOK_NORTH_RAYS = [] CX_EXEC {
-  using namespace Const;
-
+CX_INLINE std::array<Bitboard, BOARD_SIZE> ROOK_NORTH_RAYS = [] CX_EXEC {
   std::array<Bitboard, BOARD_SIZE> table{};
   for (int sq = 0; sq < BOARD_SIZE; ++sq) {
     table[sq] = Bitboard(rook_north_ray(sq));
@@ -149,9 +137,7 @@ CX_INLINE std::array<Bitboard, Const::BOARD_SIZE> ROOK_NORTH_RAYS = [] CX_EXEC {
  *
  * Indexed by square (0–63).
  */
-CX_INLINE std::array<Bitboard, Const::BOARD_SIZE> ROOK_SOUTH_RAYS = [] CX_EXEC {
-  using namespace Const;
-
+CX_INLINE std::array<Bitboard, BOARD_SIZE> ROOK_SOUTH_RAYS = [] CX_EXEC {
   std::array<Bitboard, BOARD_SIZE> table{};
   for (int sq = 0; sq < BOARD_SIZE; ++sq) {
     table[sq] = Bitboard(rook_south_ray(sq));
@@ -165,9 +151,7 @@ CX_INLINE std::array<Bitboard, Const::BOARD_SIZE> ROOK_SOUTH_RAYS = [] CX_EXEC {
  *
  * Indexed by square (0–63).
  */
-CX_INLINE std::array<Bitboard, Const::BOARD_SIZE> ROOK_EAST_RAYS = [] CX_EXEC {
-  using namespace Const;
-
+CX_INLINE std::array<Bitboard, BOARD_SIZE> ROOK_EAST_RAYS = [] CX_EXEC {
   std::array<Bitboard, BOARD_SIZE> table{};
   for (int sq = 0; sq < BOARD_SIZE; ++sq) {
     table[sq] = Bitboard(rook_east_ray(sq));
@@ -181,9 +165,7 @@ CX_INLINE std::array<Bitboard, Const::BOARD_SIZE> ROOK_EAST_RAYS = [] CX_EXEC {
  *
  * Indexed by square (0–63).
  */
-CX_INLINE std::array<Bitboard, Const::BOARD_SIZE> ROOK_WEST_RAYS = [] CX_EXEC {
-  using namespace Const;
-
+CX_INLINE std::array<Bitboard, BOARD_SIZE> ROOK_WEST_RAYS = [] CX_EXEC {
   std::array<Bitboard, BOARD_SIZE> table{};
   for (int sq = 0; sq < BOARD_SIZE; ++sq) {
     table[sq] = Bitboard(rook_west_ray(sq));
@@ -207,6 +189,6 @@ CX_INLINE std::array<Bitboard, Const::BOARD_SIZE> ROOK_WEST_RAYS = [] CX_EXEC {
  *
  * Indexed by target square (0–63).
  */
-CX_INLINE std::array<Bitboard, Const::BOARD_SIZE> ROOK_ATTACKER_RAYS = ROOK_RAYS;
+CX_INLINE std::array<Bitboard, BOARD_SIZE> ROOK_ATTACKER_RAYS = ROOK_RAYS;
 
 }  // namespace bitbishop::Lookups

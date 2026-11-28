@@ -53,8 +53,6 @@ class Square {
    * @throw std::invalid_argument if square_index is out of range.
    */
   explicit Square(int square_index) : m_value(static_cast<Value>(square_index)) {
-    using namespace Const;
-
     if (square_index < 0 || square_index >= BOARD_SIZE) {
       const std::string msg = std::format("Invalid flattened square index {}, must stay in range [0,63]", square_index);
       throw std::invalid_argument(msg);
@@ -95,8 +93,6 @@ class Square {
    * @throw std::invalid_argument if file or rank are out of range.
    */
   explicit Square(int file, int rank) {
-    using namespace Const;
-
     // Rank refers to the eight horizontal rows on the board, labelled 1 to 8.
     // File refers to the eight vertical columns on the board, labelled a to h.
     if (file < FILE_A_IND || file > FILE_H_IND || rank < RANK_1_IND || rank > RANK_8_IND) {
@@ -112,8 +108,6 @@ class Square {
    * @throw std::invalid_argument if the string is malformed or out of range.
    */
   explicit Square(const std::string& str) {
-    using namespace Const;
-
     if (str.size() != 2) {
       const std::string msg = std::format("Invalid Square string '{}', must be built out of two characters", str);
       throw std::invalid_argument(msg);
@@ -151,7 +145,6 @@ class Square {
    * @return Integer 0–7, where 0 = 'a' and 7 = 'h'.
    */
   [[nodiscard]] CX_FN int file() const noexcept {
-    using namespace Const;
     return static_cast<int>(m_value) % BOARD_WIDTH;
   }
 
@@ -160,7 +153,6 @@ class Square {
    * @return Integer 0–7, where 0 = '1' and 7 = '8'.
    */
   [[nodiscard]] CX_FN int rank() const noexcept {
-    using namespace Const;
     return static_cast<int>(m_value) / BOARD_WIDTH;
   }
 

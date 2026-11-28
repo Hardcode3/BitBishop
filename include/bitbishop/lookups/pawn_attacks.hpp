@@ -16,9 +16,7 @@ namespace bitbishop::Lookups {
  * For each square, contains a bitboard with the destination square if a white pawn moves one square forward.
  * Only valid for squares on ranks 1 to 7 (0-based), as pawns on rank 8 cannot move forward.
  */
-CX_INLINE std::array<Bitboard, Const::BOARD_SIZE> WHITE_PAWN_SINGLE_PUSH = [] CX_EXEC {
-  using namespace Const;
-
+CX_INLINE std::array<Bitboard, BOARD_SIZE> WHITE_PAWN_SINGLE_PUSH = [] CX_EXEC {
   std::array<Bitboard, BOARD_SIZE> table{};
   for (int sq = 0; sq < BOARD_SIZE; ++sq) {
     // ranks 1..7 can push north (+8) for white pawns
@@ -35,9 +33,7 @@ CX_INLINE std::array<Bitboard, Const::BOARD_SIZE> WHITE_PAWN_SINGLE_PUSH = [] CX
  * For each square, contains a bitboard with the destination square if a black pawn moves one square forward.
  * Only valid for squares on ranks 2 to 8 (0-based), as pawns on rank 1 cannot move forward.
  */
-CX_INLINE std::array<Bitboard, Const::BOARD_SIZE> BLACK_PAWN_SINGLE_PUSH = [] CX_EXEC {
-  using namespace Const;
-
+CX_INLINE std::array<Bitboard, BOARD_SIZE> BLACK_PAWN_SINGLE_PUSH = [] CX_EXEC {
   std::array<Bitboard, BOARD_SIZE> table{};
   for (int sq = 0; sq < BOARD_SIZE; ++sq) {
     // ranks 2..8 can push south for black pawns
@@ -54,9 +50,7 @@ CX_INLINE std::array<Bitboard, Const::BOARD_SIZE> BLACK_PAWN_SINGLE_PUSH = [] CX
  * For each square, contains a bitboard with the destination square if a white pawn moves two squares forward.
  * Only valid for squares on rank 2 (0-based), as only pawns on their starting rank can double push.
  */
-CX_INLINE std::array<Bitboard, Const::BOARD_SIZE> WHITE_PAWN_DOUBLE_PUSH = [] CX_EXEC {
-  using namespace Const;
-
+CX_INLINE std::array<Bitboard, BOARD_SIZE> WHITE_PAWN_DOUBLE_PUSH = [] CX_EXEC {
   std::array<Bitboard, BOARD_SIZE> table{};
   for (int sq = 0; sq < BOARD_SIZE; ++sq) {
     // white can only double push from rank 2
@@ -73,9 +67,7 @@ CX_INLINE std::array<Bitboard, Const::BOARD_SIZE> WHITE_PAWN_DOUBLE_PUSH = [] CX
  * For each square, contains a bitboard with the destination square if a black pawn moves two squares forward.
  * Only valid for squares on rank 7 (0-based), as only pawns on their starting rank can double push.
  */
-CX_INLINE std::array<Bitboard, Const::BOARD_SIZE> BLACK_PAWN_DOUBLE_PUSH = [] CX_EXEC {
-  using namespace Const;
-
+CX_INLINE std::array<Bitboard, BOARD_SIZE> BLACK_PAWN_DOUBLE_PUSH = [] CX_EXEC {
   std::array<Bitboard, BOARD_SIZE> table{};
   for (int sq = 0; sq < BOARD_SIZE; ++sq) {
     // black can only double push from rank 7
@@ -92,8 +84,7 @@ CX_INLINE std::array<Bitboard, Const::BOARD_SIZE> BLACK_PAWN_DOUBLE_PUSH = [] CX
  * For each square, contains a bitboard with the destination squares if a white pawn captures diagonally (NW and NE).
  * Only valid for squares on ranks 1 to 7 (0-based), as pawns on rank 8 cannot attack forward.
  */
-CX_INLINE std::array<Bitboard, Const::BOARD_SIZE> WHITE_PAWN_ATTACKS = [] CX_EXEC {
-  using namespace Const;
+CX_INLINE std::array<Bitboard, BOARD_SIZE> WHITE_PAWN_ATTACKS = [] CX_EXEC {
   using namespace Bitmasks;
 
   std::array<Bitboard, BOARD_SIZE> table{};
@@ -125,9 +116,7 @@ CX_INLINE std::array<Bitboard, Const::BOARD_SIZE> WHITE_PAWN_ATTACKS = [] CX_EXE
  * For each square, contains a bitboard with the destination squares if a black pawn captures diagonally (SW and SE).
  * Only valid for squares on ranks 2 to 8 (0-based), as pawns on rank 1 cannot attack forward.
  */
-CX_INLINE std::array<Bitboard, Const::BOARD_SIZE> BLACK_PAWN_ATTACKS = [] CX_EXEC {
-  using namespace Const;
-
+CX_INLINE std::array<Bitboard, BOARD_SIZE> BLACK_PAWN_ATTACKS = [] CX_EXEC {
   std::array<Bitboard, BOARD_SIZE> table{};
 
   for (int sq = 0; sq < BOARD_SIZE; ++sq) {
@@ -169,7 +158,7 @@ CX_INLINE std::array<Bitboard, Const::BOARD_SIZE> BLACK_PAWN_ATTACKS = [] CX_EXE
  *
  * Indexed by target square (0–63).
  */
-CX_INLINE std::array<Bitboard, Const::BOARD_SIZE> WHITE_PAWN_ATTACKERS = BLACK_PAWN_ATTACKS;
+CX_INLINE std::array<Bitboard, BOARD_SIZE> WHITE_PAWN_ATTACKERS = BLACK_PAWN_ATTACKS;
 
 /**
  * @brief Precomputed bitboards of BLACK pawn attackers (reverse pawn attacks).
@@ -188,7 +177,7 @@ CX_INLINE std::array<Bitboard, Const::BOARD_SIZE> WHITE_PAWN_ATTACKERS = BLACK_P
  *
  * Indexed by target square (0–63).
  */
-CX_INLINE std::array<Bitboard, Const::BOARD_SIZE> BLACK_PAWN_ATTACKERS = WHITE_PAWN_ATTACKS;
+CX_INLINE std::array<Bitboard, BOARD_SIZE> BLACK_PAWN_ATTACKERS = WHITE_PAWN_ATTACKS;
 
 /**
  * @brief Precomputed single-push destinations for pawns of both colors.
@@ -205,9 +194,7 @@ CX_INLINE std::array<Bitboard, Const::BOARD_SIZE> BLACK_PAWN_ATTACKERS = WHITE_P
  *
  * Indexed as [color][source_square].
  */
-CX_INLINE std::array<std::array<Bitboard, Const::BOARD_SIZE>, ColorUtil::SIZE> PAWN_SINGLE_PUSH = [] CX_EXEC {
-  using namespace Const;
-
+CX_INLINE std::array<std::array<Bitboard, BOARD_SIZE>, ColorUtil::SIZE> PAWN_SINGLE_PUSH = [] CX_EXEC {
   std::array<std::array<Bitboard, BOARD_SIZE>, ColorUtil::SIZE> table{};
 
   for (Color color : ColorUtil::ALL) {
@@ -241,9 +228,7 @@ CX_INLINE std::array<std::array<Bitboard, Const::BOARD_SIZE>, ColorUtil::SIZE> P
  *
  * Indexed as [color][source_square].
  */
-CX_INLINE std::array<std::array<Bitboard, Const::BOARD_SIZE>, ColorUtil::SIZE> PAWN_DOUBLE_PUSH = [] CX_EXEC {
-  using namespace Const;
-
+CX_INLINE std::array<std::array<Bitboard, BOARD_SIZE>, ColorUtil::SIZE> PAWN_DOUBLE_PUSH = [] CX_EXEC {
   std::array<std::array<Bitboard, BOARD_SIZE>, ColorUtil::SIZE> table{};
 
   for (Color color : ColorUtil::ALL) {
@@ -276,9 +261,7 @@ CX_INLINE std::array<std::array<Bitboard, Const::BOARD_SIZE>, ColorUtil::SIZE> P
  *
  * Indexed as [color][source_square].
  */
-CX_INLINE std::array<std::array<Bitboard, Const::BOARD_SIZE>, ColorUtil::SIZE> PAWN_ATTACKS = [] CX_EXEC {
-  using namespace Const;
-
+CX_INLINE std::array<std::array<Bitboard, BOARD_SIZE>, ColorUtil::SIZE> PAWN_ATTACKS = [] CX_EXEC {
   std::array<std::array<Bitboard, BOARD_SIZE>, ColorUtil::SIZE> table{};
 
   for (Color color : ColorUtil::ALL) {

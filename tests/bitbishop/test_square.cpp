@@ -301,7 +301,7 @@ TEST(SquareTest, SameFileRankEdgeCases) {
 }
 
 TEST(SquareTest, SquareColorMatchesBoardLogic) {
-  for (int i = 0; i < Const::BOARD_SIZE; ++i) {
+  for (int i = 0; i < BOARD_SIZE; ++i) {
     Square sq(i);
     Color expected = ((sq.file() + sq.rank()) % 2 == 0) ? Color::WHITE : Color::BLACK;
 
@@ -310,7 +310,7 @@ TEST(SquareTest, SquareColorMatchesBoardLogic) {
 }
 
 TEST(SquareTest, VerticalSquaresHaveDifferentColors) {
-  for (int i = 0; i < Const::BOARD_SIZE - 8; ++i) {
+  for (int i = 0; i < BOARD_SIZE - 8; ++i) {
     Square bottom(i);
     Square top(i + 8);
 
@@ -319,7 +319,7 @@ TEST(SquareTest, VerticalSquaresHaveDifferentColors) {
 }
 
 TEST(SquareTest, DiagonalSquaresHaveSameColors) {
-  for (int i = 0; i < Const::BOARD_SIZE - 9; ++i) {
+  for (int i = 0; i < BOARD_SIZE - 9; ++i) {
     if ((i + 1) % 8 == 0) {
       continue;
     }

@@ -359,8 +359,8 @@ inline void generate_en_passant(std::vector<Move>& moves, Square from, Color us,
     return;
   }
 
-  Square cap_sq = (us == Color::WHITE) ? Square(epsq.flat_index() - Const::BOARD_WIDTH)
-                                       : Square(epsq.flat_index() + Const::BOARD_WIDTH);
+  Square cap_sq = (us == Color::WHITE) ? Square(epsq.flat_index() - BOARD_WIDTH)
+                                       : Square(epsq.flat_index() + BOARD_WIDTH);
 
   Board tmp(board);
   tmp.remove_piece(cap_sq);
@@ -395,8 +395,8 @@ inline void generate_en_passant(std::vector<Move>& moves, Square from, Color us,
 
   const Color them = ColorUtil::opposite(us);
   Square epsq = epsq_opt.value();
-  Square cap_sq = (us == Color::WHITE) ? Square(epsq.flat_index() - Const::BOARD_WIDTH)
-                                       : Square(epsq.flat_index() + Const::BOARD_WIDTH);
+  Square cap_sq = (us == Color::WHITE) ? Square(epsq.flat_index() - BOARD_WIDTH)
+                                       : Square(epsq.flat_index() + BOARD_WIDTH);
 
   Board tmp(board);
   tmp.remove_piece(cap_sq);

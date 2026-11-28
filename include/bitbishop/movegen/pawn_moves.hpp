@@ -36,7 +36,6 @@ CX_INLINE std::array<Piece, 4> BLACK_PROMOTIONS = {
  * @return true if the square is on the starting rank for the given color, false otherwise
  */
 CX_FN bool is_starting_rank(Square square, Color color) {
-  using namespace Const;
   return color == Color::WHITE ? (square.rank() == RANK_2_IND) : (square.rank() == RANK_7_IND);
 }
 
@@ -50,7 +49,6 @@ CX_FN bool is_starting_rank(Square square, Color color) {
  * @return true if the square is on the promotion rank for the given color, false otherwise
  */
 CX_FN bool is_promotion_rank(Square square, Color color) {
-  using namespace Const;
   return color == Color::WHITE ? (square.rank() == RANK_8_IND) : (square.rank() == RANK_1_IND);
 }
 
@@ -72,8 +70,6 @@ CX_FN bool is_promotion_rank(Square square, Color color) {
  * @return true if the capture geometry is valid for en passant, false otherwise
  */
 CX_FN bool can_capture_en_passant(Square from, Square epsq, Color side) noexcept {
-  using namespace Const;
-
   // MSVC have not yet made std::abs() constexpr for C++ 23, forcing us to define a generic constexpr one...
   // For this, lets apply the abs() function manually. This is sad, but you know, MSVC...
   // The code should not adapt to the compiler for the same language, the compiler should...
@@ -237,8 +233,8 @@ inline void generate_en_passant(std::vector<Move>& moves, Square from, Color us,
 
   const Color them = ColorUtil::opposite(us);
   Square epsq = epsq_opt.value();
-  Square cap_sq = (us == Color::WHITE) ? Square(epsq.flat_index() - Const::BOARD_WIDTH)
-                                       : Square(epsq.flat_index() + Const::BOARD_WIDTH);
+  Square cap_sq = (us == Color::WHITE) ? Square(epsq.flat_index() - BOARD_WIDTH)
+                                       : Square(epsq.flat_index() + BOARD_WIDTH);
 
   Board tmp(board);
   tmp.remove_piece(cap_sq);

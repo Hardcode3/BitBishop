@@ -66,7 +66,7 @@ int Position::repetition_count() const noexcept {
   for (int i = static_cast<int>(zobrist_hashes_history.size()) - 3; i >= stop_index; i -= 2) {
     if (zobrist_hashes_history[static_cast<std::size_t>(i)] == key) {
       ++count;
-      if (count >= Const::FIVEFOLD_REPETITION_COUNT) {
+      if (count >= FIVEFOLD_REPETITION_COUNT) {
         break;
       }
     }

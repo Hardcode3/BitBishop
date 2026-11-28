@@ -56,9 +56,9 @@ CX_INLINE uint64_t SEED = 0x994c3ac5e71fafcbULL;
  * probability) for a given chess position.
  */
 struct Tables {
-  std::array<std::array<Key, Const::BOARD_SIZE>, Piece::DISTINCT_PIECES_COUNT> pieces{};
-  std::array<Key, Const::CASTLING_RIGHTS_STATES_COUNT> castling{};
-  std::array<Key, Const::EN_PASSANT_STATES_COUNT> en_passant{};
+  std::array<std::array<Key, BOARD_SIZE>, Piece::DISTINCT_PIECES_COUNT> pieces{};
+  std::array<Key, CASTLING_RIGHTS_STATES_COUNT> castling{};
+  std::array<Key, EN_PASSANT_STATES_COUNT> en_passant{};
   Key side{};
 };
 
@@ -75,8 +75,6 @@ struct Tables {
  */
 CX_FN Tables generate() noexcept {
   using namespace Random;
-  using namespace Const;
-
   Tables zobrist_tbl{};
   uint64_t seed = Zobrist::SEED;
 

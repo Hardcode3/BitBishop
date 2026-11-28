@@ -10,7 +10,7 @@
 
 namespace bitbishop::Eval {
 
-using PieceSquareTable = std::array<int, Const::BOARD_SIZE>;
+using PieceSquareTable = std::array<int, BOARD_SIZE>;
 
 /**
  * @brief Flips a chess board index with respect to the ranks.
@@ -19,8 +19,8 @@ using PieceSquareTable = std::array<int, Const::BOARD_SIZE>;
  * @return Horizontally symmetric index.
  */
 CX_FN std::size_t flip_index_vertically(std::size_t index) {
-  constexpr std::size_t WIDTH = Const::BOARD_WIDTH;
-  constexpr std::size_t SIZE = Const::BOARD_SIZE;
+  constexpr std::size_t WIDTH = BOARD_WIDTH;
+  constexpr std::size_t SIZE = BOARD_SIZE;
   return (SIZE - 1) - (index / WIDTH * WIDTH) - ((SIZE - 1 - index) % WIDTH);
 }
 
@@ -30,7 +30,6 @@ CX_FN std::size_t flip_index_vertically(std::size_t index) {
  * @return Horizontally symmetric piece square table.
  */
 CX_FN PieceSquareTable flip_psqt(const PieceSquareTable& psqt) {
-  using namespace Const;
   PieceSquareTable result;
   for (std::size_t i = 0; i < BOARD_SIZE; ++i) {
     result[flip_index_vertically(i)] = psqt[i];

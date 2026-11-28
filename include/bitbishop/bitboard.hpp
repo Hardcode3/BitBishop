@@ -243,8 +243,6 @@ class Bitboard {
    *       Use `msb()` if you want to inspect the most significant bit *without* modification.
    */
   [[nodiscard]] CX_FN std::optional<Square> pop_msb() noexcept {
-    using namespace Const;
-
     if (!*this) {
       return std::nullopt;
     }
@@ -328,8 +326,6 @@ class Bitboard {
    * @note This method is const and does not modify the underlying bitboard.
    */
   [[nodiscard]] CX_FN std::optional<Square> msb() const noexcept {
-    using namespace Const;
-
     if (!*this) {
       return std::nullopt;
     }

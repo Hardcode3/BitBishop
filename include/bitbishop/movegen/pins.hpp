@@ -97,7 +97,7 @@ struct PinRay {
  */
 struct PinResult {
   Bitboard pinned = Bitboard::Zeros();
-  std::array<Bitboard, Const::BOARD_SIZE> pin_ray{};
+  std::array<Bitboard, BOARD_SIZE> pin_ray{};
 };
 
 /**

@@ -38,13 +38,13 @@ CX_FN int direction(Square from, Square to) {
     return (to.file() > from.file()) ? +1 : -1;
   }
   if (from.same_file(to)) {
-    return (to.rank() > from.rank()) ? +Const::BOARD_WIDTH : -Const::BOARD_WIDTH;
+    return (to.rank() > from.rank()) ? +BOARD_WIDTH : -BOARD_WIDTH;
   }
   if (from.same_ne_sw_diag(to)) {
-    return (to.rank() > from.rank()) ? +(Const::BOARD_WIDTH + 1) : -(Const::BOARD_WIDTH + 1);
+    return (to.rank() > from.rank()) ? +(BOARD_WIDTH + 1) : -(BOARD_WIDTH + 1);
   }
   if (from.same_nw_se_diag(to)) {
-    return (to.rank() > from.rank()) ? +(Const::BOARD_WIDTH - 1) : -(Const::BOARD_WIDTH - 1);
+    return (to.rank() > from.rank()) ? +(BOARD_WIDTH - 1) : -(BOARD_WIDTH - 1);
   }
 
   return 0;
@@ -102,9 +102,7 @@ CX_FN Bitboard ray_between(Square from, Square to) {
  *
  * The table is indexed as BETWEEN[from][to].
  */
-CX_INLINE std::array<std::array<Bitboard, Const::BOARD_SIZE>, Const::BOARD_SIZE> BETWEEN = [] CX_EXEC {
-  using namespace Const;
-
+CX_INLINE std::array<std::array<Bitboard, BOARD_SIZE>, BOARD_SIZE> BETWEEN = [] CX_EXEC {
   std::array<std::array<Bitboard, BOARD_SIZE>, BOARD_SIZE> table{};
 
   for (int from = 0; from < BOARD_SIZE; ++from) {

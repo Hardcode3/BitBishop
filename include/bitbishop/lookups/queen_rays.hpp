@@ -32,9 +32,7 @@ CX_FN uint64_t queen_rays_for_square(int square) {
  *
  * Indexed by square (0–63).
  */
-CX_INLINE std::array<Bitboard, Const::BOARD_SIZE> QUEEN_RAYS = [] CX_EXEC {
-  using namespace Const;
-
+CX_INLINE std::array<Bitboard, BOARD_SIZE> QUEEN_RAYS = [] CX_EXEC {
   std::array<Bitboard, BOARD_SIZE> table{};
   for (int sq = 0; sq < BOARD_SIZE; ++sq) {
     table[sq] = Bitboard(queen_rays_for_square(sq));
@@ -58,6 +56,6 @@ CX_INLINE std::array<Bitboard, Const::BOARD_SIZE> QUEEN_RAYS = [] CX_EXEC {
  *
  * Indexed by target square (0–63).
  */
-CX_INLINE std::array<Bitboard, Const::BOARD_SIZE> QUEEN_ATTACKER_RAYS = QUEEN_RAYS;
+CX_INLINE std::array<Bitboard, BOARD_SIZE> QUEEN_ATTACKER_RAYS = QUEEN_RAYS;
 
 }  // namespace bitbishop::Lookups

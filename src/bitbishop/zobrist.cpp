@@ -68,7 +68,7 @@ Zobrist::Key Zobrist::compute_hash(const Board& board) noexcept {
 
   Key key = NULL_HASH;
 
-  for (int sq = 0; sq < Const::BOARD_SIZE; ++sq) {
+  for (int sq = 0; sq < BOARD_SIZE; ++sq) {
     Square square(sq);
     std::optional<Piece> piece = board.get_piece(square);
     if (piece) {

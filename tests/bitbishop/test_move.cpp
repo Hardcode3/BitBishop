@@ -169,8 +169,8 @@ TEST(MoveTest, FromUciWhiteKingsideCastlingMove) {
                                         Move::from_uci("e8c8")};
 
   for (const Move& m : castling_moves) {
-    EXPECT_EQ(m.from.file(), Const::FILE_E_IND);
-    EXPECT_TRUE((m.to.file() == Const::FILE_C_IND) || (m.to.file() == Const::FILE_G_IND));
+    EXPECT_EQ(m.from.file(), FILE_E_IND);
+    EXPECT_TRUE((m.to.file() == FILE_C_IND) || (m.to.file() == FILE_G_IND));
     EXPECT_FALSE(m.promotion.has_value());
     EXPECT_FALSE(m.is_capture);
     EXPECT_FALSE(m.is_en_passant);

@@ -45,11 +45,11 @@ Move Move::from_uci(const std::string& str) {
       throw std::runtime_error(std::format("Invalid UCI move '{}', unknown promotion piece '{}'", str, str.at(4)));
     }
 
-    if (to.rank() != Const::RANK_8_IND && to.rank() != Const::RANK_1_IND) {
+    if (to.rank() != RANK_8_IND && to.rank() != RANK_1_IND) {
       throw std::runtime_error(std::format("Invalid UCI move '{}', promotion must land on rank 1 or 8", str));
     }
 
-    const Color color = (to.rank() == Const::RANK_8_IND) ? Color::WHITE : Color::BLACK;
+    const Color color = (to.rank() == RANK_8_IND) ? Color::WHITE : Color::BLACK;
     move.promotion = Piece(promo_piece.type(), color);
   }
 

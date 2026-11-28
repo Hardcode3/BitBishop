@@ -3,7 +3,7 @@
 #include <bitbishop/config.hpp>
 
 /**
- * @namespace Const
+ * @file constants.hpp
  * @brief Core chess board constants for indexing and dimensions.
  *
  * Defines fundamental constants used throughout the chess engine for board
@@ -14,14 +14,17 @@
  * These indices are used to convert between square representations and to
  * access specific ranks/files in bitboard operations.
  *
+ * They live directly in the bitbishop namespace: their UPPER_CASE names are already explicit
+ * (BOARD_SIZE, RANK_1_IND, ...), so no extra qualification is needed to use them.
+ *
  * @example Converting a square to rank and file indices
  * @code
  * Square e4(28);  // Square e4 is at index 28
- * int rank = e4.value() / Const::BOARD_WIDTH;  // rank = 3 (rank 4)
- * int file = e4.value() % Const::BOARD_WIDTH;  // file = 4 (file E)
+ * int rank = e4.value() / BOARD_WIDTH;  // rank = 3 (rank 4)
+ * int file = e4.value() % BOARD_WIDTH;  // file = 4 (file E)
  * @endcode
  */
-namespace bitbishop::Const {
+namespace bitbishop {
 
 // Board dimensions
 CX_INLINE int BOARD_WIDTH = 8;                         // Chess board is 8x8
@@ -98,4 +101,4 @@ CX_INLINE int FEN_NOTATION_MAX_CHAR_COUNT = BOARD_SIZE  // 64 chessboard squares
                                             + 1         // fullmove
     ;
 
-}  // namespace bitbishop::Const
+}  // namespace bitbishop

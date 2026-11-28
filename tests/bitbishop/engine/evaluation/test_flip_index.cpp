@@ -7,15 +7,13 @@ namespace bitbishop::testing {
 using namespace Eval;
 
 TEST(FlipIndex, IsInvolution) {
-  for (std::size_t i = 0; i < Const::BOARD_SIZE; ++i) {
+  for (std::size_t i = 0; i < BOARD_SIZE; ++i) {
     const std::size_t flipped_index = flip_index_vertically(i);
     EXPECT_EQ(i, flip_index_vertically(flipped_index)) << "at index " << i;
   }
 }
 
 TEST(FlipIndex, PreservesFileAndFlipsRank) {
-  using namespace Const;
-
   for (std::size_t rank = 0; rank < BOARD_WIDTH; ++rank) {
     for (std::size_t file = 0; file < BOARD_WIDTH; ++file) {
       std::size_t i = rank * BOARD_WIDTH + file;

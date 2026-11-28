@@ -24,8 +24,6 @@ Board::Board(const std::string& fen) {
    *
    * Example FEN for starting position: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
    */
-  using namespace Const;
-
   std::istringstream iss(fen);
   std::string token;
   iss >> token;
@@ -76,8 +74,6 @@ Board::Board(const std::string& fen) {
 }
 
 std::ostream& operator<<(std::ostream& out, const Board& board) noexcept {
-  using namespace Const;
-
   const std::string separator = "+---+---+---+---+---+---+---+---+\n";
   const std::string files = "  a   b   c   d   e   f   g   h  \n";
 
@@ -321,8 +317,6 @@ bool Board::has_insufficient_material() const noexcept {
 }
 
 std::string Board::get_fen() const noexcept {
-  using namespace Const;
-
   std::string fen;
   fen.reserve(FEN_NOTATION_MAX_CHAR_COUNT);
 
