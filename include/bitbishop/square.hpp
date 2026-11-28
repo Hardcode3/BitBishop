@@ -52,12 +52,22 @@ class Square {
    * @param square_index Integer in range [0, 63].
    * @throw std::invalid_argument if square_index is out of range.
    */
-  explicit Square(int square_index) : m_value(static_cast<Value>(square_index)) {
+  explicit Square(int square_index) : m_value(validated_value(square_index)) {}
+
+ private:
+  /**
+   * @brief Checks a flattened square index before converting it to a Value.
+   * @throw std::invalid_argument if square_index is out of range.
+   */
+  static Value validated_value(int square_index) {
     if (square_index < 0 || square_index >= BOARD_SIZE) {
       const std::string msg = std::format("Invalid flattened square index {}, must stay in range [0,63]", square_index);
       throw std::invalid_argument(msg);
     }
+    return static_cast<Value>(square_index);
   }
+
+ public:
 
   /**
    * @brief Construct a Square from a raw integer value (flattened index).
