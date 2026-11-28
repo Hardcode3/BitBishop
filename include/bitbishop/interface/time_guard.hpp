@@ -1,11 +1,12 @@
 #pragma once
 
 #include <atomic>
+#include <chrono>
 #include <condition_variable>
 #include <mutex>
 #include <thread>
 
-namespace bitbishop::Tools {
+namespace bitbishop::uci {
 
 /**
  * @class TimeGuard
@@ -16,6 +17,7 @@ namespace bitbishop::Tools {
  *
  * @note This is designed for search algorithms where a search must
  * be terminated after a certain amount of time.
+ * It is the clock used by the UCI search worker for "go movetime" and "go wtime/btime" limits.
  */
 class TimeGuard {
  private:
@@ -75,4 +77,4 @@ class TimeGuard {
   void cancel();
 };
 
-}  // namespace bitbishop::Tools
+}  // namespace bitbishop::uci

@@ -1,6 +1,6 @@
 #include <algorithm>
 #include <bitbishop/interface/search_worker.hpp>
-#include <bitbishop/tools/time_guard.hpp>
+#include <bitbishop/interface/time_guard.hpp>
 #include <limits>
 
 namespace bitbishop::uci {
@@ -108,7 +108,7 @@ void SearchWorker::run() {
 
   const auto side = board.get_side_to_move();
   const auto think_time = limits.infinite ? std::nullopt : limits.think_time_ms(side);
-  std::optional<Tools::TimeGuard> timeguard;
+  std::optional<TimeGuard> timeguard;
   if (think_time) {
     timeguard.emplace(stop_flag, std::chrono::milliseconds(*think_time));
   }

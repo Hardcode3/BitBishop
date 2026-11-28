@@ -1,6 +1,6 @@
-#include <bitbishop/tools/time_guard.hpp>
+#include <bitbishop/interface/time_guard.hpp>
 
-namespace bitbishop::Tools {
+namespace bitbishop::uci {
 
 TimeGuard::TimeGuard(std::atomic<bool>& stop_flag, std::chrono::steady_clock::duration timeout)
     : m_stop_flag(stop_flag), m_timeout(timeout) {
@@ -33,4 +33,4 @@ void TimeGuard::cancel() {
   }
 }
 
-}  // namespace bitbishop::Tools
+}  // namespace bitbishop::uci

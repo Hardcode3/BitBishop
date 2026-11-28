@@ -1,11 +1,11 @@
 #include <gtest/gtest.h>
 
-#include <bitbishop/tools/time_guard.hpp>
+#include <bitbishop/interface/time_guard.hpp>
 #include <functional>
 
 namespace bitbishop::testing {
 
-using Tools::TimeGuard;
+using uci::TimeGuard;
 
 /**
  * @brief Repeatedly evaluates the predicate until it returns true or timeout is reached.
