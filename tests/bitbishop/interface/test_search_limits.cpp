@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
 
-#include <bitbishop/interface/search_worker.hpp>
+#include <bitbishop/interface/search_limits.hpp>
 
 namespace bitbishop::testing {
 
