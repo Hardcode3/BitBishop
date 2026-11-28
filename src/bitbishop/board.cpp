@@ -6,7 +6,7 @@
 
 namespace bitbishop {
 
-Board::Board() : Board("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1") {}
+Board::Board() : Board(std::string(STARTING_POSITION_FEN)) {}
 
 Board::Board(const std::string& fen) {
   /*
@@ -399,7 +399,5 @@ bool Board::operator==(const Board& other) const noexcept {
          m_state.m_black_castle_kingside == other.m_state.m_black_castle_kingside &&
          m_state.m_black_castle_queenside == other.m_state.m_black_castle_queenside;
 }
-
-bool Board::operator!=(const Board& other) const noexcept { return !this->operator==(other); }
 
 }  // namespace bitbishop

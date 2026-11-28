@@ -83,8 +83,9 @@ struct PinRay {
    * @return true if the piece can create a pin along this ray
    */
   [[nodiscard]] bool matches_slider(const Bitboard& piece, const Board& board, Color them) const {
-    return (type == RayType::BISHOP) ? (piece & (board.bishops(them) | board.queens(them)))
-                                     : (piece & (board.rooks(them) | board.queens(them)));
+    const Bitboard sliders = (type == RayType::BISHOP) ? (board.bishops(them) | board.queens(them))
+                                                       : (board.rooks(them) | board.queens(them));
+    return (piece & sliders).any();
   }
 };
 

@@ -252,14 +252,7 @@ class Square {
    * @param other Another Square.
    * @return true if both refer to the same square.
    */
-  [[nodiscard]] CX_FN bool operator==(const Square& other) const noexcept { return m_value == other.m_value; }
-
-  /**
-   * @brief Inequality operator.
-   * @param other Another Square.
-   * @return true if the squares differ.
-   */
-  [[nodiscard]] CX_FN bool operator!=(const Square& other) const noexcept { return m_value != other.m_value; }
+  [[nodiscard]] CX_FN bool operator==(const Square& other) const noexcept = default;
 };
 
 namespace squares {

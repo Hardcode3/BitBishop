@@ -1,6 +1,7 @@
 #pragma once
 
 #include <bitbishop/config.hpp>
+#include <string_view>
 
 /**
  * @file constants.hpp
@@ -100,5 +101,8 @@ CX_INLINE int FEN_NOTATION_MAX_CHAR_COUNT = BOARD_SIZE  // 64 chessboard squares
                                             + 1         // halfmove
                                             + 1         // fullmove
     ;
+
+/** FEN of the standard starting position. */
+inline CX_VALUE std::string_view STARTING_POSITION_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 
 }  // namespace bitbishop

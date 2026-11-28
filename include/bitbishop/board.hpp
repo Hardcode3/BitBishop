@@ -33,19 +33,8 @@ struct BoardState {
   int m_halfmove_clock = 0;   ///< Counts halfmoves since last pawn move or capture
   int m_fullmove_number = 1;  ///< Move number (starts at 1, incremented after Black’s move)
 
-  [[nodiscard]] bool operator==(const BoardState& other) const noexcept {
-    if (this == &other) {
-      return true;
-    }
-    return m_is_white_turn == other.m_is_white_turn && m_en_passant_sq == other.m_en_passant_sq &&
-           m_white_castle_kingside == other.m_white_castle_kingside &&
-           m_white_castle_queenside == other.m_white_castle_queenside &&
-           m_black_castle_kingside == other.m_black_castle_kingside &&
-           m_black_castle_queenside == other.m_black_castle_queenside && m_halfmove_clock == other.m_halfmove_clock &&
-           m_fullmove_number == other.m_fullmove_number;
-  }
-
-  [[nodiscard]] bool operator!=(const BoardState& other) const noexcept { return !(*this == other); }
+  /// Two states are equal when all their fields are equal (operator!= is generated from it).
+  [[nodiscard]] bool operator==(const BoardState& other) const noexcept = default;
 };
 
 /**
@@ -95,7 +84,7 @@ class Board {
   explicit Board(const std::string& fen);
 
   [[nodiscard]] static Board StartingPosition() noexcept {
-    return Board("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
+    return Board(std::string(STARTING_POSITION_FEN));
   }
 
   [[nodiscard]] static Board Empty() noexcept { return Board("8/8/8/8/8/8/8/8 b - - 0 1"); }
@@ -360,21 +349,12 @@ class Board {
    *
    * Compares piece placement, side to move, en passant square, and castling rights.
    * Ignores half-move clock and full-move number.
+   * Since C++20, `a != b` is rewritten as `!(a == b)`: no operator!= needs to be written.
    *
    * @param other The board to compare against
    * @return true if positions are identical, false otherwise
    */
   [[nodiscard]] bool operator==(const Board& other) const noexcept;
-
-  /**
-   * @brief Checks if two boards represent different positions.
-   *
-   * Logical negation of operator==().
-   *
-   * @param other The board to compare against
-   * @return true if positions differ, false otherwise
-   */
-  [[nodiscard]] bool operator!=(const Board& other) const noexcept;
 };
 
 }  // namespace bitbishop

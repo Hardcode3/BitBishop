@@ -217,16 +217,7 @@ class Piece {
    * @param other Piece to compare against
    * @return true if both type and color match
    */
-  [[nodiscard]] CX_FN bool operator==(const Piece& other) const noexcept {
-    return m_type == other.m_type && m_color == other.m_color;
-  }
-
-  /**
-   * @brief Inequality operator.
-   * @param other Piece to compare against
-   * @return true if type or color differ
-   */
-  [[nodiscard]] CX_FN bool operator!=(const Piece& other) const noexcept { return !(*this == other); }
+  [[nodiscard]] CX_FN bool operator==(const Piece& other) const noexcept = default;
 };
 
 namespace pieces {

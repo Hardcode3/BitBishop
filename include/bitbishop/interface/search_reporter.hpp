@@ -55,7 +55,7 @@ struct UciReporter : SearchReporter {
    *
    * @param out Output stream where UCI messages will be written.
    */
-  UciReporter(std::ostream& out);
+  explicit UciReporter(std::ostream& out);
 
   /**
    * @brief Outputs the final best move in UCI format.
@@ -98,7 +98,7 @@ struct BenchReporter : SearchReporter {
    *
    * @param out Output stream where benchmark results will be written.
    */
-  BenchReporter(std::ostream& out);
+  explicit BenchReporter(std::ostream& out);
   BenchReporter(std::ostream& out, std::function<Clock::time_point()> now_fn);
 
   /**

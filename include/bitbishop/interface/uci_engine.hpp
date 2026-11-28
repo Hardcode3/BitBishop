@@ -65,7 +65,7 @@ class UciEngine {
    * @param input Reference to input stream (default: std::cin)
    * @param output Reference to output stream (default: std::cout)
    */
-  UciEngine(std::istream &input = std::cin, std::ostream &output = std::cout);
+  explicit UciEngine(std::istream &input = std::cin, std::ostream &output = std::cout);
 
   /**
    * @brief Main loop to process incoming UCI commands.

@@ -2,7 +2,7 @@
 
 namespace bitbishop {
 
-[[nodiscard]] std::string Move::to_uci() const {
+std::string Move::to_uci() const {
   std::string uci;
   uci.reserve(UCI_MOVE_PROMOTION_CHAR_REPR_SIZE);
 

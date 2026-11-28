@@ -26,7 +26,7 @@ class Position {
 
  public:
   Position() = delete;  ///< Default construction not allowed
-  Position(Board& board) : board(board) { zobrist_hashes_history.push_back(board.get_zobrist_hash()); }
+  explicit Position(Board& board) : board(board) { zobrist_hashes_history.push_back(board.get_zobrist_hash()); }
 
   /**
    * @brief Applies a move to the board and records it for undo.
