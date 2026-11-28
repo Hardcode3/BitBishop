@@ -14,7 +14,7 @@ using namespace std::chrono_literals;
 
 TEST(UciCommandChannelTest, WaitAndPopReturnsFalseWhenNotStarted) {
   std::istringstream input("uci\n");
-  Uci::UciCommandChannel channel(input);
+  uci::UciCommandChannel channel(input);
   // UciCommandChannel was not started so nothing is listening for commands
 
   std::string line;
@@ -24,7 +24,7 @@ TEST(UciCommandChannelTest, WaitAndPopReturnsFalseWhenNotStarted) {
 
 TEST(UciCommandChannelTest, ReadsCommandsInOrderAndSignalsEof) {
   std::istringstream input("uci\nisready\n");
-  Uci::UciCommandChannel channel(input);
+  uci::UciCommandChannel channel(input);
 
   channel.start();
 
@@ -43,7 +43,7 @@ TEST(UciCommandChannelTest, ReadsCommandsInOrderAndSignalsEof) {
 
 TEST(UciCommandChannelTest, WaitAndPopTimesOutWhenNoInputYet) {
   BlockingIStream input;  // needs input.close() to signal eof
-  Uci::UciCommandChannel channel(input);
+  uci::UciCommandChannel channel(input);
 
   channel.start();
 
@@ -58,7 +58,7 @@ TEST(UciCommandChannelTest, WaitAndPopTimesOutWhenNoInputYet) {
 
 TEST(UciCommandChannelTest, ReceivesCommandProducedAfterStart) {
   BlockingIStream input;  // needs input.close() to signal eof
-  Uci::UciCommandChannel channel(input);
+  uci::UciCommandChannel channel(input);
 
   channel.start();
 
@@ -81,7 +81,7 @@ TEST(UciCommandChannelTest, ReceivesCommandProducedAfterStart) {
 
 TEST(UciCommandChannelTest, StopDoesNotHangWhenReaderIsBlockedByInputStream) {
   BlockingIStream input;  // needs input.close() to signal eof
-  Uci::UciCommandChannel channel(input);
+  uci::UciCommandChannel channel(input);
 
   channel.start();
   // The thread is now stuck in std::getline

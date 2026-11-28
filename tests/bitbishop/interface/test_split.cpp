@@ -5,7 +5,7 @@
 namespace bitbishop::testing {
 
 TEST(UciSplitTest, BasicTokens) {
-  const auto tokens = Uci::split("position startpos moves e2e4 e7e5");
+  const auto tokens = uci::split("position startpos moves e2e4 e7e5");
 
   ASSERT_EQ(tokens.size(), 5u);
   EXPECT_EQ(tokens[0], "position");
@@ -16,7 +16,7 @@ TEST(UciSplitTest, BasicTokens) {
 }
 
 TEST(UciSplitTest, CollapsesWhitespace) {
-  const auto tokens = Uci::split("  go\t  depth   3  ");
+  const auto tokens = uci::split("  go\t  depth   3  ");
 
   ASSERT_EQ(tokens.size(), 3u);
   EXPECT_EQ(tokens[0], "go");

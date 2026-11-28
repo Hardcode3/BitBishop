@@ -1,14 +1,14 @@
 #include <bitbishop/interface/search_session.hpp>
 #include <cassert>
 
-namespace bitbishop {
+namespace bitbishop::uci {
 
-Uci::SearchSession::SearchSession(std::ostream& out_stream)
+SearchSession::SearchSession(std::ostream& out_stream)
     : out_stream(out_stream), worker(nullptr), reporter(nullptr) {}
 
-Uci::SearchSession::~SearchSession() { stop_and_join(); }
+SearchSession::~SearchSession() { stop_and_join(); }
 
-void Uci::SearchSession::start_go(Board board, SearchLimits limits) {
+void SearchSession::start_go(Board board, SearchLimits limits) {
   stop_and_join();
 
   reporter = std::make_unique<UciReporter>(out_stream);
@@ -17,7 +17,7 @@ void Uci::SearchSession::start_go(Board board, SearchLimits limits) {
   worker->start();
 }
 
-void Uci::SearchSession::start_bench(Board board, SearchLimits limits) {
+void SearchSession::start_bench(Board board, SearchLimits limits) {
   stop_and_join();
 
   if (limits.infinite) {
@@ -31,13 +31,13 @@ void Uci::SearchSession::start_bench(Board board, SearchLimits limits) {
   worker->start();
 }
 
-void Uci::SearchSession::request_stop() {
+void SearchSession::request_stop() {
   if (worker) {
     worker->request_stop();
   }
 }
 
-void Uci::SearchSession::emit_reports() {
+void SearchSession::emit_reports() {
   if (!worker || !reporter) {
     return;
   }
@@ -52,7 +52,7 @@ void Uci::SearchSession::emit_reports() {
   }
 }
 
-void Uci::SearchSession::finalize_if_done() {
+void SearchSession::finalize_if_done() {
   if (!worker || !worker->is_finished()) {
     return;
   }
@@ -63,12 +63,12 @@ void Uci::SearchSession::finalize_if_done() {
   reporter.reset();
 }
 
-void Uci::SearchSession::poll() {
+void SearchSession::poll() {
   emit_reports();
   finalize_if_done();
 }
 
-void Uci::SearchSession::stop_and_join() {
+void SearchSession::stop_and_join() {
   if (worker) {
     worker->stop();
     emit_reports();
@@ -77,4 +77,4 @@ void Uci::SearchSession::stop_and_join() {
   reporter.reset();
 }
 
-}  // namespace bitbishop
+}  // namespace bitbishop::uci

@@ -4,7 +4,7 @@
 #include <chrono>
 #include <functional>
 
-namespace bitbishop {
+namespace bitbishop::uci {
 
 /**
  * @brief Interface for reporting progress and results of a search.
@@ -113,4 +113,4 @@ struct BenchReporter : SearchReporter {
   void on_finish(const engine::BestMove& best, const engine::SearchStats& stats) override;
 };
 
-}  // namespace bitbishop
+}  // namespace bitbishop::uci

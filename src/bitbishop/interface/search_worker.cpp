@@ -3,7 +3,7 @@
 #include <bitbishop/tools/time_guard.hpp>
 #include <limits>
 
-namespace bitbishop {
+namespace bitbishop::uci {
 
 namespace {
 
@@ -30,7 +30,7 @@ constexpr int MAX_DEPTH = 50;
 
 }  // namespace
 
-Uci::SearchLimits Uci::SearchLimits::from_uci_cmd(const std::vector<std::string>& line) {
+SearchLimits SearchLimits::from_uci_cmd(const std::vector<std::string>& line) {
   SearchLimits limits;
 
   for (std::size_t i = 1; i < line.size(); ++i) {
@@ -66,11 +66,11 @@ Uci::SearchLimits Uci::SearchLimits::from_uci_cmd(const std::vector<std::string>
   return limits;
 }
 
-bool Uci::SearchLimits::has_time_limit() const {
+bool SearchLimits::has_time_limit() const {
   return movetime.has_value() || wtime.has_value() || btime.has_value() || winc.has_value() || binc.has_value();
 }
 
-std::optional<int> Uci::SearchLimits::think_time_ms(Color side_to_move) const {
+std::optional<int> SearchLimits::think_time_ms(Color side_to_move) const {
   if (movetime.has_value()) {
     return std::max(*movetime, MIN_THINK_TIME_MS);
   }
@@ -84,17 +84,17 @@ std::optional<int> Uci::SearchLimits::think_time_ms(Color side_to_move) const {
   return estimate_clock_think_time_ms(*remaining_opt, increment_opt.value_or(0));
 }
 
-Uci::SearchWorker::SearchWorker(Board board, SearchLimits limits)
+SearchWorker::SearchWorker(Board board, SearchLimits limits)
     : board(board), position(this->board), limits(limits) {}
 
-Uci::SearchWorker::~SearchWorker() { stop(); }
+SearchWorker::~SearchWorker() { stop(); }
 
-void Uci::SearchWorker::push_report(SearchReport report) {
+void SearchWorker::push_report(SearchReport report) {
   std::scoped_lock lock(reports_mutex);
   reports.push_back(report);
 }
 
-void Uci::SearchWorker::run() {
+void SearchWorker::run() {
   // scope_exit function  is not yet shipped in all stdlibs (linux is fine, not windows nor macos - 2026-04-29)
   // const auto guard = std::experimental::scope_exit([this] { finished.store(true); });
   // Replacing it by a struct with custom destructor.
@@ -149,7 +149,7 @@ void Uci::SearchWorker::run() {
   push_report(current_best_report);
 }
 
-void Uci::SearchWorker::start() {
+void SearchWorker::start() {
   stop();
   stop_flag.store(false);
   finished.store(false);
@@ -160,24 +160,24 @@ void Uci::SearchWorker::start() {
   worker = std::thread(&SearchWorker::run, this);
 }
 
-void Uci::SearchWorker::wait() {
+void SearchWorker::wait() {
   if (worker.joinable()) {
     worker.join();
   }
 }
 
-void Uci::SearchWorker::request_stop() { stop_flag.store(true); }
+void SearchWorker::request_stop() { stop_flag.store(true); }
 
-void Uci::SearchWorker::stop() {
+void SearchWorker::stop() {
   request_stop();
   wait();
 }
 
-std::vector<Uci::SearchReport> Uci::SearchWorker::drain_reports() {
+std::vector<SearchReport> SearchWorker::drain_reports() {
   std::scoped_lock lock(reports_mutex);
   std::vector<SearchReport> drained;
   drained.swap(reports);
   return drained;
 }
 
-}  // namespace bitbishop
+}  // namespace bitbishop::uci

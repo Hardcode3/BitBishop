@@ -5,7 +5,7 @@
 namespace bitbishop::testing {
 
 TEST(SearchLimitsTest, DefaultsAreEmptyAndNotInfinite) {
-  Uci::SearchLimits limits;
+  uci::SearchLimits limits;
 
   EXPECT_FALSE(limits.depth.has_value());
   EXPECT_FALSE(limits.movetime.has_value());
@@ -17,7 +17,7 @@ TEST(SearchLimitsTest, DefaultsAreEmptyAndNotInfinite) {
 }
 
 TEST(SearchLimitsTest, HasTimeLimitDetectsAnyClockField) {
-  Uci::SearchLimits limits;
+  uci::SearchLimits limits;
   EXPECT_FALSE(limits.has_time_limit());
 
   limits.wtime = 10'000;
@@ -25,7 +25,7 @@ TEST(SearchLimitsTest, HasTimeLimitDetectsAnyClockField) {
 }
 
 TEST(SearchLimitsTest, ThinkTimeUsesMovetimeWhenProvided) {
-  Uci::SearchLimits limits{
+  uci::SearchLimits limits{
       .movetime = 750,
       .wtime = 10'000,
       .btime = 8'000,
@@ -38,7 +38,7 @@ TEST(SearchLimitsTest, ThinkTimeUsesMovetimeWhenProvided) {
 }
 
 TEST(SearchLimitsTest, ThinkTimeUsesSideSpecificClockAndIncrement) {
-  Uci::SearchLimits limits{
+  uci::SearchLimits limits{
       .wtime = 10'000,
       .btime = 8'000,
       .winc = 100,
@@ -50,7 +50,7 @@ TEST(SearchLimitsTest, ThinkTimeUsesSideSpecificClockAndIncrement) {
 }
 
 TEST(SearchLimitsTest, ThinkTimeUsesDefaultRemainingTimeIfInvalidLowerEqZero) {
-  Uci::SearchLimits limits{
+  uci::SearchLimits limits{
       .wtime = -10'000,
       .btime = 0,
   };
@@ -62,7 +62,7 @@ TEST(SearchLimitsTest, ThinkTimeUsesDefaultRemainingTimeIfInvalidLowerEqZero) {
 struct SearchLimitsFromUciTestCase {
   std::string test_name;
   std::vector<std::string> command_line;
-  Uci::SearchLimits expected;
+  uci::SearchLimits expected;
 };
 
 struct SearchLimitsParamName {
@@ -76,7 +76,7 @@ class SearchLimitsFromUciTest : public ::testing::TestWithParam<SearchLimitsFrom
 
 TEST_P(SearchLimitsFromUciTest, ParsesCorrectly) {
   const auto& param = GetParam();
-  auto result = Uci::SearchLimits::from_uci_cmd(param.command_line);
+  auto result = uci::SearchLimits::from_uci_cmd(param.command_line);
 
   EXPECT_EQ(result.depth, param.expected.depth);
   EXPECT_EQ(result.movetime, param.expected.movetime);
@@ -96,7 +96,7 @@ INSTANTIATE_TEST_SUITE_P(
     SearchLimitsFromUciTestCase{
       "EmptyCommand",
       {"go"},
-      Uci::SearchLimits{
+      uci::SearchLimits{
         .depth = std::nullopt,
         .movetime = std::nullopt,
         .wtime = std::nullopt,
@@ -111,7 +111,7 @@ INSTANTIATE_TEST_SUITE_P(
     SearchLimitsFromUciTestCase{
       "ExplicitInfinite",
       {"go", "infinite"},
-      Uci::SearchLimits{
+      uci::SearchLimits{
         .depth = std::nullopt,
         .movetime = std::nullopt,
         .wtime = std::nullopt,
@@ -126,7 +126,7 @@ INSTANTIATE_TEST_SUITE_P(
     SearchLimitsFromUciTestCase{
       "DepthOnly",
       {"go", "depth", "10"},
-      Uci::SearchLimits{
+      uci::SearchLimits{
         .depth = 10,
         .movetime = std::nullopt,
         .wtime = std::nullopt,
@@ -141,7 +141,7 @@ INSTANTIATE_TEST_SUITE_P(
     SearchLimitsFromUciTestCase{
       "DepthAndInfinite",
       {"go", "depth", "8", "infinite"},
-      Uci::SearchLimits{
+      uci::SearchLimits{
         .depth = 8,
         .movetime = std::nullopt,
         .wtime = std::nullopt,
@@ -156,7 +156,7 @@ INSTANTIATE_TEST_SUITE_P(
     SearchLimitsFromUciTestCase{
       "TimeAndInfinite",
       {"go", "wtime", "10000", "btime", "8000", "winc", "100", "binc", "200", "infinite"},
-      Uci::SearchLimits{
+      uci::SearchLimits{
         .depth = std::nullopt,
         .movetime = std::nullopt,
         .wtime = 10'000,
@@ -171,7 +171,7 @@ INSTANTIATE_TEST_SUITE_P(
     SearchLimitsFromUciTestCase{
       "MovetimeOnly",
       {"go", "movetime", "5000"},
-      Uci::SearchLimits{
+      uci::SearchLimits{
         .depth = std::nullopt,
         .movetime = 5'000,
         .wtime = std::nullopt,
@@ -186,7 +186,7 @@ INSTANTIATE_TEST_SUITE_P(
     SearchLimitsFromUciTestCase{
       "TimeControls",
       {"go", "wtime", "10000", "btime", "8000", "winc", "100", "binc", "200"},
-      Uci::SearchLimits{
+      uci::SearchLimits{
         .depth = std::nullopt,
         .movetime = std::nullopt,
         .wtime = 10000,
@@ -201,7 +201,7 @@ INSTANTIATE_TEST_SUITE_P(
     SearchLimitsFromUciTestCase{
       "DepthAndTime",
       {"go", "depth", "12", "wtime", "10000"},
-      Uci::SearchLimits{
+      uci::SearchLimits{
         .depth = 12,
         .movetime = std::nullopt,
         .wtime = 10000,
@@ -216,7 +216,7 @@ INSTANTIATE_TEST_SUITE_P(
     SearchLimitsFromUciTestCase{
       "UnknownTokensIgnored",
       {"go", "foo", "bar", "depth", "6"},
-      Uci::SearchLimits{
+      uci::SearchLimits{
         .depth = 6,
         .movetime = std::nullopt,
         .wtime = std::nullopt,

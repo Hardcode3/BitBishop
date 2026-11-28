@@ -1,7 +1,7 @@
 #include <bitbishop/interface/search_reporter.hpp>
 #include <utility>
 
-namespace bitbishop {
+namespace bitbishop::uci {
 
 UciReporter::UciReporter(std::ostream& out) : out_stream(out) {}
 
@@ -30,4 +30,4 @@ void BenchReporter::on_finish(const engine::BestMove& /*best*/, const engine::Se
              << std::flush;
 }
 
-}  // namespace bitbishop
+}  // namespace bitbishop::uci

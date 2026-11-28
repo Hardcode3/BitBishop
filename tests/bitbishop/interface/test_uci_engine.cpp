@@ -81,14 +81,14 @@ class UciEngineTest : public ::testing::Test {
  protected:
   BlockingIStream input;                   ///< Simulated stdin
   std::stringstream output;                ///< Captured stdout
-  std::unique_ptr<Uci::UciEngine> engine;  ///< Engine under test
+  std::unique_ptr<uci::UciEngine> engine;  ///< Engine under test
   std::thread engine_thread;               ///< Engine execution thread
 
   /**
    * @brief Start engine loop in a separate thread.
    */
   void SetUp() override {
-    engine = std::make_unique<Uci::UciEngine>(input, output);
+    engine = std::make_unique<uci::UciEngine>(input, output);
     engine_thread = std::thread([this] { engine->loop(); });
   }
 
@@ -588,7 +588,7 @@ TEST_F(UciEngineTest, GoInfiniteTakesPrecedenceOverDepth) {
 }
 
 TEST_F(UciEngineTest, GoWtimeWincUsesCorrectBudgetForWhites) {
-  Uci::SearchLimits limits;
+  uci::SearchLimits limits;
   limits.wtime = 10'000;  // 10 seconds
   limits.winc = 100;      // 100 millisecond increment
 
@@ -610,7 +610,7 @@ TEST_F(UciEngineTest, GoWtimeWincUsesCorrectBudgetForWhites) {
 }
 
 TEST_F(UciEngineTest, GoBtimeBincUsesCorrectBudgetForBlacks) {
-  Uci::SearchLimits limits;
+  uci::SearchLimits limits;
   limits.btime = 10'000;  // 10 seconds
   limits.binc = 100;      // 100 millisecond increment
 
@@ -632,7 +632,7 @@ TEST_F(UciEngineTest, GoBtimeBincUsesCorrectBudgetForBlacks) {
 }
 
 TEST_F(UciEngineTest, GoWtimeWincGoesInfiniteWhenItsBlackTurn) {
-  Uci::SearchLimits limits;
+  uci::SearchLimits limits;
   limits.wtime = 10'000;  // 10 seconds
   limits.winc = 100;      // 100 millisecond increment
 
@@ -647,7 +647,7 @@ TEST_F(UciEngineTest, GoWtimeWincGoesInfiniteWhenItsBlackTurn) {
 }
 
 TEST_F(UciEngineTest, GoBtimeBincGoesInfiniteWhenItsWhiteTurn) {
-  Uci::SearchLimits limits;
+  uci::SearchLimits limits;
   limits.btime = 10'000;  // 10 seconds
   limits.binc = 100;      // 100 millisecond increment
 

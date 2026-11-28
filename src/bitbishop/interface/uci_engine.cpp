@@ -7,9 +7,9 @@
 #include <exception>
 #include <tuple>
 
-namespace bitbishop {
+namespace bitbishop::uci {
 
-std::vector<std::string> Uci::split(const std::string& str) {
+std::vector<std::string> split(const std::string& str) {
   std::vector<std::string> tokens;
   std::istringstream token_stream{str};
   std::string token;
@@ -19,7 +19,7 @@ std::vector<std::string> Uci::split(const std::string& str) {
   return tokens;
 }
 
-std::optional<Move> Uci::find_legal_move(const Board& board, const std::string& uci_move) {
+std::optional<Move> find_legal_move(const Board& board, const std::string& uci_move) {
   // Legal move generation is only defined when the side to move has a king.
   if (!board.king_square(board.get_side_to_move()).has_value()) {
     return std::nullopt;
@@ -39,7 +39,7 @@ std::optional<Move> Uci::find_legal_move(const Board& board, const std::string& 
   return *match;
 }
 
-Uci::UciEngine::UciEngine(std::istream& input, std::ostream& output)
+UciEngine::UciEngine(std::istream& input, std::ostream& output)
     : board(Board::StartingPosition()),
       position(this->board),
       command_channel(input),
@@ -50,7 +50,7 @@ Uci::UciEngine::UciEngine(std::istream& input, std::ostream& output)
   register_handlers();
 }
 
-void Uci::UciEngine::loop() {
+void UciEngine::loop() {
   constexpr const std::chrono::milliseconds LINE_POLL_INTERVAL_MS(5);
 
   send_startup_msg();
@@ -80,7 +80,7 @@ void Uci::UciEngine::loop() {
   command_channel.stop();
 }
 
-void Uci::UciEngine::dispatch(const std::vector<std::string>& line) {
+void UciEngine::dispatch(const std::vector<std::string>& line) {
   // Unknown commands are discarded silently, following the UCI specification.
   // A malformed known command (invalid FEN, non-numeric search limit, ...) must not take the engine down:
   // the error is reported to the GUI as an "info string" and the engine keeps running.
@@ -91,7 +91,7 @@ void Uci::UciEngine::dispatch(const std::vector<std::string>& line) {
   }
 }
 
-void Uci::UciEngine::register_handlers() {
+void UciEngine::register_handlers() {
   command_registry.register_handler("uci", [this](const std::vector<std::string>& line) {
     (void)line;
     handle_uci();
@@ -126,19 +126,19 @@ void Uci::UciEngine::register_handlers() {
   command_registry.register_handler("bench", [this](const std::vector<std::string>& line) { handle_bench(line); });
 }
 
-void Uci::UciEngine::handle_uci() {
+void UciEngine::handle_uci() {
   out_stream << "id name " << BITBISHOP_PROJECT_NAME << "\n"
              << "id author Hardcode (Baptiste Penot)\n"
              << "uciok\n"
              << std::flush;
 }
 
-void Uci::UciEngine::handle_new_game() {
+void UciEngine::handle_new_game() {
   board = Board::StartingPosition();
   position.reset();
 }
 
-void Uci::UciEngine::handle_position(const std::vector<std::string>& line) {
+void UciEngine::handle_position(const std::vector<std::string>& line) {
   if (line.size() < 2) {
     return;
   }
@@ -180,19 +180,19 @@ void Uci::UciEngine::handle_position(const std::vector<std::string>& line) {
   }
 }
 
-void Uci::UciEngine::handle_go(const std::vector<std::string>& line) {
+void UciEngine::handle_go(const std::vector<std::string>& line) {
   SearchLimits limits = SearchLimits::from_uci_cmd(line);
   search_session.start_go(board, limits);
 }
 
-void Uci::UciEngine::handle_stop() { search_session.request_stop(); }
+void UciEngine::handle_stop() { search_session.request_stop(); }
 
-void Uci::UciEngine::handle_quit() {
+void UciEngine::handle_quit() {
   search_session.request_stop();
   is_running = false;
 }
 
-void Uci::UciEngine::handle_display() {
+void UciEngine::handle_display() {
   out_stream << "\n";
   out_stream << board << "\n";
   out_stream << "FEN notation: " << board.get_fen() << "\n";
@@ -200,7 +200,7 @@ void Uci::UciEngine::handle_display() {
   out_stream << std::flush;
 }
 
-void Uci::UciEngine::handle_help() {
+void UciEngine::handle_help() {
   // NOLINTBEGIN(modernize-avoid-c-arrays)
   static constexpr char HELP_MSG[] = BITBISHOP_PROJECT_NAME
       " "
@@ -213,13 +213,13 @@ For any further information, visit its GitHub repository: https://github.com/Har
   out_stream << HELP_MSG;
 }
 
-void Uci::UciEngine::send_startup_msg() {
+void UciEngine::send_startup_msg() {
   out_stream << BITBISHOP_PROJECT_NAME << " " << BITBISHOP_VERSION << " " << "by Hardcode3 (Baptiste Penot).\n";
 }
 
-void Uci::UciEngine::handle_bench(const std::vector<std::string>& line) {
+void UciEngine::handle_bench(const std::vector<std::string>& line) {
   SearchLimits limits = SearchLimits::from_uci_cmd(line);
   search_session.start_bench(board, limits);
 }
 
-}  // namespace bitbishop
+}  // namespace bitbishop::uci

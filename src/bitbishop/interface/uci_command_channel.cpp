@@ -1,14 +1,14 @@
 #include <bitbishop/interface/uci_command_channel.hpp>
 #include <utility>
 
-namespace bitbishop {
+namespace bitbishop::uci {
 
-Uci::UciCommandChannel::UciCommandChannel(std::istream& input_stream) : input_stream(input_stream), state(nullptr) {}
+UciCommandChannel::UciCommandChannel(std::istream& input_stream) : input_stream(input_stream), state(nullptr) {}
 
-Uci::UciCommandChannel::~UciCommandChannel() { stop(); }
+UciCommandChannel::~UciCommandChannel() { stop(); }
 
 // NOLINTNEXTLINE(performance-unnecessary-value-param)
-void Uci::UciCommandChannel::reader_loop(std::istream& input_stream, std::shared_ptr<State> state) {
+void UciCommandChannel::reader_loop(std::istream& input_stream, std::shared_ptr<State> state) {
   std::string line;
   while (!state->stop_requested.load() && std::getline(input_stream, line)) {
     {
@@ -22,7 +22,7 @@ void Uci::UciCommandChannel::reader_loop(std::istream& input_stream, std::shared
   state->lines_cv.notify_all();
 }
 
-void Uci::UciCommandChannel::start() {
+void UciCommandChannel::start() {
   stop();
 
   auto new_state = std::make_shared<State>();
@@ -35,7 +35,7 @@ void Uci::UciCommandChannel::start() {
   reader_thread = std::move(new_reader);
 }
 
-void Uci::UciCommandChannel::stop() {
+void UciCommandChannel::stop() {
   if (!state) {
     return;
   }
@@ -54,7 +54,7 @@ void Uci::UciCommandChannel::stop() {
   state.reset();
 }
 
-bool Uci::UciCommandChannel::wait_and_pop_line(std::string& line, std::chrono::milliseconds timeout) {
+bool UciCommandChannel::wait_and_pop_line(std::string& line, std::chrono::milliseconds timeout) {
   if (!state) {
     return false;
   }
@@ -73,6 +73,6 @@ bool Uci::UciCommandChannel::wait_and_pop_line(std::string& line, std::chrono::m
   return true;
 }
 
-bool Uci::UciCommandChannel::eof() const { return state && state->eof_reached.load(); }
+bool UciCommandChannel::eof() const { return state && state->eof_reached.load(); }
 
-}  // namespace bitbishop
+}  // namespace bitbishop::uci

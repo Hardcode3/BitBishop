@@ -10,7 +10,7 @@
 #include <string>
 #include <thread>
 
-namespace bitbishop::Uci {
+namespace bitbishop::uci {
 
 /**
  * @brief Thread-safe command line channel for UCI input.
@@ -71,4 +71,4 @@ class UciCommandChannel {
   [[nodiscard]] bool eof() const;
 };
 
-}  // namespace bitbishop::Uci
+}  // namespace bitbishop::uci

@@ -4,7 +4,7 @@
 
 namespace bitbishop::testing {
 
-using namespace Uci;
+using namespace uci;
 
 TEST(UciCommandRegistryTest, RegistersCorreclyHandlerFunction) {
   UciCommandRegistry cmd_registry;

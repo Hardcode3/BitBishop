@@ -11,7 +11,7 @@ namespace bitbishop::testing {
 
 using namespace std::chrono_literals;
 
-bool wait_until_idle(Uci::SearchSession& session, std::chrono::milliseconds timeout = 1000ms) {
+bool wait_until_idle(uci::SearchSession& session, std::chrono::milliseconds timeout = 1000ms) {
   return wait_for(
       [&session] {
         session.poll();
@@ -22,7 +22,7 @@ bool wait_until_idle(Uci::SearchSession& session, std::chrono::milliseconds time
 
 TEST(SearchSessionTest, StartsIdleAndPollIsNoopWhenNoSearchIsRunning) {
   std::stringstream output;
-  Uci::SearchSession session(output);
+  uci::SearchSession session(output);
 
   EXPECT_TRUE(session.is_idle());
   session.poll();
@@ -32,9 +32,9 @@ TEST(SearchSessionTest, StartsIdleAndPollIsNoopWhenNoSearchIsRunning) {
 
 TEST(SearchSessionTest, StartGoDepthOneProducesBestMoveAndBecomesIdle) {
   std::stringstream output;
-  Uci::SearchSession session(output);
+  uci::SearchSession session(output);
 
-  Uci::SearchLimits limits{.depth = 1};
+  uci::SearchLimits limits{.depth = 1};
 
   session.start_go(Board::StartingPosition(), limits);
 
@@ -46,9 +46,9 @@ TEST(SearchSessionTest, StartGoDepthOneProducesBestMoveAndBecomesIdle) {
 
 TEST(SearchSessionTest, StartBenchDepthOneProducesBenchSummaryAndBecomesIdle) {
   std::stringstream output;
-  Uci::SearchSession session(output);
+  uci::SearchSession session(output);
 
-  Uci::SearchLimits limits{.depth = 1};
+  uci::SearchLimits limits{.depth = 1};
 
   session.start_bench(Board::StartingPosition(), limits);
 
@@ -63,9 +63,9 @@ TEST(SearchSessionTest, StartBenchDepthOneProducesBenchSummaryAndBecomesIdle) {
 
 TEST(SearchSessionTest, RequestStopInterruptsInfiniteSearchAndStillFinalizes) {
   std::stringstream output;
-  Uci::SearchSession session(output);
+  uci::SearchSession session(output);
 
-  Uci::SearchLimits limits{.infinite = true};
+  uci::SearchLimits limits{.infinite = true};
 
   session.start_go(Board::StartingPosition(), limits);
   std::this_thread::sleep_for(20ms);
@@ -77,12 +77,12 @@ TEST(SearchSessionTest, RequestStopInterruptsInfiniteSearchAndStillFinalizes) {
 
 TEST(SearchSessionTest, StartBenchWithInfiniteLimitCompletesWithoutManualStop) {
   std::stringstream output;
-  Uci::SearchSession session(output);
+  uci::SearchSession session(output);
 
   // Stalemate position keeps the converted fixed-depth bench path very fast.
   Board board("K7/8/8/8/8/8/5Q2/7k b - - 0 1");
 
-  Uci::SearchLimits limits{.infinite = true};
+  uci::SearchLimits limits{.infinite = true};
 
   session.start_bench(board, limits);
 
