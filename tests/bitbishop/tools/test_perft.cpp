@@ -26,7 +26,7 @@ class PerftExhaustiveTest : public ::testing::TestWithParam<PerftTestCase> {};
 template <typename T>
 void RunPerftTest(const PerftTestCase& param) {
   Board board(param.fen);
-  uint64_t nodes = Tools::perft(board, param.depth);
+  uint64_t nodes = tools::perft(board, param.depth);
   EXPECT_EQ(nodes, param.expected_nodes_count) << "FEN: " << param.fen << "\nDepth: " << param.depth;
 }
 
@@ -311,8 +311,8 @@ TEST(PerftTest, SymmetricPositionsEqual) {
   Board white_to_move = Board::StartingPosition();
   Board black_to_move("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 1");
 
-  uint64_t white_nodes = Tools::perft(white_to_move, 1);
-  uint64_t black_nodes = Tools::perft(black_to_move, 1);
+  uint64_t white_nodes = tools::perft(white_to_move, 1);
+  uint64_t black_nodes = tools::perft(black_to_move, 1);
 
   EXPECT_EQ(white_nodes, black_nodes);
 }

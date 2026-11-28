@@ -4,7 +4,7 @@
 #include <iomanip>
 #include <iostream>
 
-namespace bitbishop::Tools {
+namespace bitbishop::tools {
 
 uint64_t perft(Board& board, std::size_t depth) {
   uint64_t nodes = 0;
@@ -44,4 +44,4 @@ void perft_divide(Board& board, std::size_t depth) {
   std::cout << "\nNodes searched: " << total_nodes << "\n";
 }
 
-}  // namespace bitbishop::Tools
+}  // namespace bitbishop::tools

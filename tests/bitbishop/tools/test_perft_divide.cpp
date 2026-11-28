@@ -64,7 +64,7 @@ void RunPerftDivideTest(const PerftDivideTestCase& param) {
   std::ostringstream oss;
   auto* old = std::cout.rdbuf(oss.rdbuf());
 
-  Tools::perft_divide(board, param.depth);
+  tools::perft_divide(board, param.depth);
 
   std::cout.rdbuf(old);
 
