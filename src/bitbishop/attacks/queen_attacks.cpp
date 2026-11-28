@@ -5,10 +5,7 @@
 namespace bitbishop::attacks {
 
 Bitboard queen_attacks(Square from, const Bitboard& occupied) {
-  Bitboard attacks;
-  attacks |= rook_attacks(from, occupied);
-  attacks |= bishop_attacks(from, occupied);
-  return attacks;
+  return rook_attacks(from, occupied) | bishop_attacks(from, occupied);
 }
 
 }  // namespace bitbishop::attacks
