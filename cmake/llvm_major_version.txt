@@ -1,0 +1,3 @@
+# LLVM major version used everywhere (clang-tidy, clang-format, coverage, Clang builds on Linux).
+# Read by cmake/llvm_tools.cmake and by the Linux CI. See docs/dev_environment.md before changing it.
+22

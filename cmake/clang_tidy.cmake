@@ -18,11 +18,12 @@
 # It only works if clang-tidy is found.
 # -----------------------------------------------------------------------------------
 
-find_program(CLANG_TIDY_BIN NAMES clang-tidy)
+bitbishop_find_llvm_tool(CLANG_TIDY_BIN clang-tidy
+    "On Windows, clang-tidy reads the Visual Studio standard library, which needs a recent LLVM "
+    "(20 or newer for Visual Studio 2026). "
+)
 
 if(CLANG_TIDY_BIN)
-    message(STATUS "clang-tidy found: ${CLANG_TIDY_BIN}")
-
     file(GLOB_RECURSE CLANG_TIDY_SOURCES
         "${CMAKE_SOURCE_DIR}/src/*.cpp"
         "${CMAKE_SOURCE_DIR}/include/*.hpp"

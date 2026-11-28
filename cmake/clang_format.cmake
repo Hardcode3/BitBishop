@@ -10,11 +10,9 @@
 # - Can hit the command line character limit if there are too much files to reformat
 # -----------------------------------------------------------------------------------
 
-find_program(CLANG_FORMAT_BIN NAMES clang-format)
+bitbishop_find_llvm_tool(CLANG_FORMAT_BIN clang-format)
 
 if(CLANG_FORMAT_BIN)
-    message(STATUS "clang-format found: ${CLANG_FORMAT_BIN}")
-
     if(NOT CLANG_FORMAT_SOURCES)
         file(GLOB_RECURSE CLANG_FORMAT_SOURCES
             "${CMAKE_SOURCE_DIR}/src/*.cpp"

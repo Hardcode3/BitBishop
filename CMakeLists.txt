@@ -29,6 +29,7 @@ option(COMPILE_TESTS "Compile tests or discard them" ON)
 # Optionally enable packaging and install/export configuration
 option(COMPILE_PACKAGE "Packages and exports library and binaries" ON)
 
+include(cmake/llvm_tools.cmake)
 include(cmake/clang_format.cmake)
 include(cmake/clang_tidy.cmake)
 include(cmake/compile_options.cmake)
