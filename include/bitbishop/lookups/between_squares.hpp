@@ -4,6 +4,7 @@
 #include <bitbishop/bitboard.hpp>
 #include <bitbishop/config.hpp>
 #include <bitbishop/constants.hpp>
+#include <utility>
 
 namespace bitbishop::lookups {
 

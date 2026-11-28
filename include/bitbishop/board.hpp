@@ -7,6 +7,8 @@
 #include <bitbishop/square.hpp>
 #include <bitbishop/zobrist.hpp>
 #include <optional>
+#include <ostream>
+#include <string>
 #include <vector>
 
 namespace bitbishop {

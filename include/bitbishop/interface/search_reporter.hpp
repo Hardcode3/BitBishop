@@ -3,6 +3,7 @@
 #include <bitbishop/engine/search.hpp>
 #include <chrono>
 #include <functional>
+#include <ostream>
 
 namespace bitbishop::uci {
 

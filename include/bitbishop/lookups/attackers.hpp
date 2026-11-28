@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <bitbishop/bitboard.hpp>
 #include <bitbishop/color.hpp>
 #include <bitbishop/config.hpp>
@@ -10,6 +11,8 @@
 #include <bitbishop/lookups/queen_rays.hpp>
 #include <bitbishop/lookups/rook_rays.hpp>
 #include <bitbishop/square.hpp>
+#include <cstddef>
+#include <utility>
 
 namespace bitbishop::lookups {
 

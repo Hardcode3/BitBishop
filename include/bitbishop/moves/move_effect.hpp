@@ -3,7 +3,7 @@
 #include <bitbishop/board.hpp>
 #include <bitbishop/piece.hpp>
 #include <bitbishop/square.hpp>
-#include <bitbishop/zobrist.hpp>
+#include <cstdint>
 
 namespace bitbishop::moves {
 

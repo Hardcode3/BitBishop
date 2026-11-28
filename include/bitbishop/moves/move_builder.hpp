@@ -1,6 +1,7 @@
 #pragma once
 
 #include <bitbishop/moves/move_execution.hpp>
+#include <optional>
 
 namespace bitbishop::moves {
 

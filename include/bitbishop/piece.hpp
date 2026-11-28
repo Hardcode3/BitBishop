@@ -1,8 +1,11 @@
 #pragma once
 
+#include <array>
 #include <bitbishop/color.hpp>
 #include <bitbishop/config.hpp>
 #include <cctype>
+#include <cstddef>
+#include <cstdint>
 #include <format>
 #include <stdexcept>
 

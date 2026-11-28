@@ -4,8 +4,10 @@
 #include <bitbishop/config.hpp>
 #include <bitbishop/constants.hpp>
 #include <bitbishop/square.hpp>
+#include <cstdint>
 #include <iostream>
 #include <optional>
+#include <utility>
 
 namespace bitbishop {
 

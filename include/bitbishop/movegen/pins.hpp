@@ -1,11 +1,13 @@
 #pragma once
 
+#include <array>
 #include <bitbishop/bitboard.hpp>
 #include <bitbishop/board.hpp>
 #include <bitbishop/lookups/between_squares.hpp>
 #include <bitbishop/lookups/bishop_rays.hpp>
 #include <bitbishop/lookups/rook_rays.hpp>
 #include <bitbishop/square.hpp>
+#include <cstdint>
 
 namespace bitbishop::movegen {
 

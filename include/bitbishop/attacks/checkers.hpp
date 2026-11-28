@@ -1,7 +1,8 @@
 #pragma once
+
+#include <bitbishop/bitboard.hpp>
 #include <bitbishop/board.hpp>
 #include <bitbishop/color.hpp>
-#include <bitbishop/config.hpp>
 #include <bitbishop/square.hpp>
 
 namespace bitbishop::attacks {

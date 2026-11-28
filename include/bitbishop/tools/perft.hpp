@@ -1,6 +1,8 @@
 #pragma once
 
 #include <bitbishop/board.hpp>
+#include <cstddef>
+#include <cstdint>
 
 namespace bitbishop::tools {
 
