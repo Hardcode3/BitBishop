@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include <array>
 #include <bitbishop/piece.hpp>
 
 namespace bitbishop::testing {
@@ -9,8 +10,14 @@ TEST(PieceTest, NameFromTypeHasCorrectName) {
     Piece::Type type;
     const char* expected;
   };
-  TestCase cases[] = {{Piece::PAWN, "pawn"}, {Piece::KNIGHT, "knight"}, {Piece::BISHOP, "bishop"},
-                      {Piece::ROOK, "rook"}, {Piece::QUEEN, "queen"},   {Piece::KING, "king"}};
+  const std::array<TestCase, 6> cases = {{
+      {Piece::PAWN, "pawn"},
+      {Piece::KNIGHT, "knight"},
+      {Piece::BISHOP, "bishop"},
+      {Piece::ROOK, "rook"},
+      {Piece::QUEEN, "queen"},
+      {Piece::KING, "king"},
+  }};
 
   for (const auto& [type, expected] : cases) {
     EXPECT_STREQ(Piece::name(type), expected);
