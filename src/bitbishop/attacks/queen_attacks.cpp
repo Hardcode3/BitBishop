@@ -2,7 +2,7 @@
 #include <bitbishop/attacks/queen_attacks.hpp>
 #include <bitbishop/attacks/rook_attacks.hpp>
 
-namespace bitbishop {
+namespace bitbishop::attacks {
 
 Bitboard queen_attacks(Square from, const Bitboard& occupied) {
   Bitboard attacks;
@@ -11,4 +11,4 @@ Bitboard queen_attacks(Square from, const Bitboard& occupied) {
   return attacks;
 }
 
-}  // namespace bitbishop
+}  // namespace bitbishop::attacks

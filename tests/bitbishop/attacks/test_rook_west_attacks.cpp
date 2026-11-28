@@ -6,6 +6,7 @@
 
 namespace bitbishop::testing {
 
+using namespace attacks;
 /**
  * @test rook_west_attacks() with no blockers
  * @brief Verifies that rook_west_attacks returns all squares to the west when unobstructed.

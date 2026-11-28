@@ -6,6 +6,7 @@
 
 namespace bitbishop::testing {
 
+using namespace attacks;
 /**
  * @test bishop_north_east_attacks() with no blockers
  * @brief Verifies that bishop_north_east_attacks returns all squares in the NE diagonal when unobstructed.

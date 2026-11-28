@@ -59,7 +59,7 @@ inline void generate_rook_legal_moves(std::vector<Move>& moves, const Board& boa
   while (auto from_opt = rooks.pop_lsb()) {
     Square from = from_opt.value();
 
-    Bitboard candidates = rook_attacks(from, occupied);
+    Bitboard candidates = attacks::rook_attacks(from, occupied);
     candidates &= ~own;
     candidates &= check_mask;
     candidates &= allowed_targets;

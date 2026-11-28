@@ -34,10 +34,10 @@ inline void generate_legal_moves_with_scope(std::vector<Move>& moves, const Boar
 
   Square king_sq = board.king_square(us).value();
 
-  Bitboard checkers = compute_checkers(board, king_sq, them);
+  Bitboard checkers = attacks::compute_checkers(board, king_sq, them);
   Bitboard check_mask = compute_check_mask(king_sq, checkers, board);
   PinResult pins = compute_pins(king_sq, board, us);
-  Bitboard enemy_attacks = generate_attacks(board, them);
+  Bitboard enemy_attacks = attacks::generate_attacks(board, them);
   Bitboard enemy = board.enemy(us);
   Bitboard allowed_targets = captures_only ? enemy : Bitboard::Ones();
 

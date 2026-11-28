@@ -1,7 +1,7 @@
 #include <bitbishop/attacks/rook_attacks.hpp>
 #include <bitbishop/lookups/rook_rays.hpp>
 
-namespace bitbishop {
+namespace bitbishop::attacks {
 
 Bitboard rook_north_attacks(Square from, const Bitboard& occupied) {
   Bitboard n_ray = lookups::ROOK_NORTH_RAYS[from.value()];
@@ -76,4 +76,4 @@ Bitboard rook_attacks(Square from, const Bitboard& occupied) {
   return attacks;
 }
 
-}  // namespace bitbishop
+}  // namespace bitbishop::attacks

@@ -58,7 +58,7 @@ inline void generate_bishop_legal_moves(std::vector<Move>& moves, const Board& b
   while (auto from_opt = bishops.pop_lsb()) {
     Square from = from_opt.value();
 
-    Bitboard candidates = bishop_attacks(from, occupied);
+    Bitboard candidates = attacks::bishop_attacks(from, occupied);
     candidates &= ~own;
     candidates &= check_mask;
     candidates &= allowed_targets;

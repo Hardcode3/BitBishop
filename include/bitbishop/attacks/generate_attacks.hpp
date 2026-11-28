@@ -11,7 +11,7 @@
 #include <bitbishop/lookups/knight_attacks.hpp>
 #include <bitbishop/lookups/pawn_attacks.hpp>
 
-namespace bitbishop {
+namespace bitbishop::attacks {
 
 /**
  * @brief Computes the set of squares attacked by all pieces of a given side,
@@ -79,4 +79,4 @@ inline Bitboard generate_attacks(const Board& board, Color enemy) {
   return attacks;
 }
 
-}  // namespace bitbishop
+}  // namespace bitbishop::attacks

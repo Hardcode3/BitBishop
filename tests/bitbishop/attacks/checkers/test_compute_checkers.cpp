@@ -7,6 +7,7 @@
 
 namespace bitbishop::testing {
 
+using namespace attacks;
 using namespace squares;
 using namespace pieces;
 

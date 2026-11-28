@@ -6,6 +6,7 @@
 
 namespace bitbishop::testing {
 
+using namespace attacks;
 /**
  * @test bishop_south_west_attacks() with no blockers
  * @brief Verifies that bishop_south_west_attacks returns all squares in the SW diagonal when unobstructed.

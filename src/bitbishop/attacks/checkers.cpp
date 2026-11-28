@@ -11,7 +11,7 @@
 #include <bitbishop/lookups/rook_rays.hpp>
 #include <bitbishop/square.hpp>
 
-namespace bitbishop {
+namespace bitbishop::attacks {
 
 Bitboard compute_checkers(const Board& board, Square king_sq, Color attacker) {
   using namespace lookups;
@@ -48,4 +48,4 @@ Bitboard compute_checkers(const Board& board, Square king_sq, Color attacker) {
   return checkers;
 }
 
-}  // namespace bitbishop
+}  // namespace bitbishop::attacks

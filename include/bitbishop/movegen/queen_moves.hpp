@@ -59,7 +59,7 @@ inline void generate_queen_legal_moves(std::vector<Move>& moves, const Board& bo
   while (auto from_opt = queens.pop_lsb()) {
     Square from = from_opt.value();
 
-    Bitboard candidates = queen_attacks(from, occupied);
+    Bitboard candidates = attacks::queen_attacks(from, occupied);
     candidates &= ~own;
     candidates &= check_mask;
     candidates &= allowed_targets;

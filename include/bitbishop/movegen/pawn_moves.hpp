@@ -240,7 +240,7 @@ inline void generate_en_passant(std::vector<Move>& moves, Square from, Color us,
   tmp.remove_piece(cap_sq);
   tmp.move_piece(from, epsq);
 
-  Bitboard attackers = generate_attacks(tmp, them);
+  Bitboard attackers = attacks::generate_attacks(tmp, them);
 
   if (!attackers.test(king_sq)) {
     moves.emplace_back(Move::make_en_passant(from, epsq));

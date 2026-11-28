@@ -1,7 +1,7 @@
 #include <bitbishop/attacks/bishop_attacks.hpp>
 #include <bitbishop/lookups/bishop_rays.hpp>
 
-namespace bitbishop {
+namespace bitbishop::attacks {
 
 Bitboard bishop_north_east_attacks(Square from, const Bitboard& occupied) {
   Bitboard ne_ray = lookups::BISHOP_NORTHEAST_RAYS[from.value()];
@@ -76,4 +76,4 @@ Bitboard bishop_attacks(Square from, const Bitboard& occupied) {
   return attacks;
 }
 
-}  // namespace bitbishop
+}  // namespace bitbishop::attacks

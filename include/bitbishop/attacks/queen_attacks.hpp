@@ -3,7 +3,7 @@
 #include <bitbishop/bitboard.hpp>
 #include <bitbishop/square.hpp>
 
-namespace bitbishop {
+namespace bitbishop::attacks {
 
 /**
  * @brief Computes all queen attacks from a square, given board occupancy.
@@ -27,4 +27,4 @@ namespace bitbishop {
  */
 Bitboard queen_attacks(Square from, const Bitboard& occupied);
 
-}  // namespace bitbishop
+}  // namespace bitbishop::attacks

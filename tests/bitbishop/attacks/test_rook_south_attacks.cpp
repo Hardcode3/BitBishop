@@ -6,6 +6,7 @@
 
 namespace bitbishop::testing {
 
+using namespace attacks;
 /**
  * @test rook_south_attacks() with no blockers
  * @brief Verifies that rook_south_attacks returns all squares to the south when unobstructed.
