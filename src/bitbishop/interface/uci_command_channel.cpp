@@ -28,7 +28,7 @@ void UciCommandChannel::start() {
   auto new_state = std::make_shared<State>();
   std::thread new_reader(&UciCommandChannel::reader_loop, std::ref(input_stream), new_state);
 
-  // Move values after being sure that thread construction is successfull
+  // Move values after being sure that thread construction is successful
   // avoiding successfully built state and failed thread.
   // Either state and thread are created successfully, or neither of them is.
   state = std::move(new_state);

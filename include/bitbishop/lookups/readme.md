@@ -17,25 +17,25 @@ flowchart TD
     TopLevelHeaders("`
         **Top Level Headers**
         -
-        inlcude/bitbishop/*.hpp
+        include/bitbishop/*.hpp
     `")
     LookupTables("`
         **Lookup Tables**
         Compile-time geometry and precomputed tables
         -
-        inlcude/bitbishop/lookups/*.hpp
+        include/bitbishop/lookups/*.hpp
     `")
     Attacks("`
         **Attacks**
         Occupancy-aware attack queries
         -
-        inlcude/bitbishop/attacks/*.hpp
+        include/bitbishop/attacks/*.hpp
     `")
     MoveGen("`
         **Move Generation**
         Legal move generation and king safety
         -
-        inlcude/bitbishop/movegen/*.hpp
+        include/bitbishop/movegen/*.hpp
     `")
 
     LookupTables --> TopLevelHeaders

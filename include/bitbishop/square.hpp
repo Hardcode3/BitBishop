@@ -96,7 +96,7 @@ class Square {
     // Rank refers to the eight horizontal rows on the board, labelled 1 to 8.
     // File refers to the eight vertical columns on the board, labelled a to h.
     if (file < FILE_A_IND || file > FILE_H_IND || rank < RANK_1_IND || rank > RANK_8_IND) {
-      const std::string msg = std::format("Invalid file ({}) or rank({}), must stay within ranke [0,7].", file, rank);
+      const std::string msg = std::format("Invalid file ({}) or rank({}), must stay within range [0,7].", file, rank);
       throw std::invalid_argument(msg);
     }
     m_value = static_cast<Value>((rank * BOARD_WIDTH) + file);
@@ -135,7 +135,7 @@ class Square {
   [[nodiscard]] CX_FN Value value() const noexcept { return m_value; }
 
   /**
-   * @brief Get the underlying flqttened square index.
+   * @brief Get the underlying flattened square index.
    * @return std::uint8_t Flattened index corresponding to this square.
    */
   [[nodiscard]] CX_FN std::uint8_t flat_index() const noexcept { return static_cast<std::uint8_t>(m_value); }

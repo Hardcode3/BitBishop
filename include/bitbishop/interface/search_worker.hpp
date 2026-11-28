@@ -71,7 +71,7 @@ class SearchWorker {
   void start();
 
   /**
-   * @brief Requests the worker thread to stop naturaly the best move search.
+   * @brief Requests the worker thread to stop naturally the best move search.
    *
    * Thread finishes when a best move has been found.
    */

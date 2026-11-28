@@ -10,7 +10,7 @@ std::string Move::to_uci() const {
   uci += to.to_string();
 
   if (promotion && promotion->is_promotion()) {
-    // Turn to lowecase by ORing the char with 0010 0000 = 0x20 = 32
+    // Turn to lowercase by ORing the char with 0010 0000 = 0x20 = 32
     static const char CHAR_TO_LOWER_OR_VALUE = 0x20;
     uci += (promotion->to_char() | CHAR_TO_LOWER_OR_VALUE);
   }

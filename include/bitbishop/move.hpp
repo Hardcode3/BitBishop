@@ -48,8 +48,12 @@ struct Move {
    *
    * @return Move A new Move object initialized with the provided UCI string.
    *
-   * Note that promotion piece is always lowercase because it's color is implicitely described by the destination
+   * Note that promotion piece is always lowercase because its color is implicitly described by the destination
    * square.
+   *
+   * @warning The move is built without a position: is_capture and is_en_passant are never set, and is_castling
+   * is guessed from the squares only (e1g1, e1c1, e8g8, e8c8), whatever piece moves. To play a move received
+   * from a GUI, use uci::find_legal_move(), which returns the legal move of the position with every flag set.
    *
    * @see https://www.chessprogramming.org/Algebraic_Chess_Notation
    */

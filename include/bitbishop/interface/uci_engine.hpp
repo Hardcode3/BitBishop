@@ -153,7 +153,7 @@ class UciEngine {
   void handle_quit();
 
   /**
-   * @brief Displays the current board state as well as usefull information.
+   * @brief Displays the current board state as well as useful information.
    *
    * Other information includes:
    *

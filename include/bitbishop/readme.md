@@ -40,6 +40,39 @@ include/bitbishop/\
 ├── [moves](moves/readme.md) - Reversible move execution and move history\
 └── [tools](tools/readme.md) - Perft and other developer tools
 
+## Namespaces
+
+Every library symbol lives in the `bitbishop` namespace, and **the namespace of a symbol follows the folder
+of its header**: knowing one tells you the other.
+
+| Header folder                     | Namespace              | Examples                                                         |
+| --------------------------------- | ---------------------- | ---------------------------------------------------------------- |
+| `include/bitbishop/*.hpp`         | `bitbishop`            | `Board`, `Bitboard`, `Square`, `opposite()`, `BOARD_SIZE`        |
+| `include/bitbishop/lookups/`      | `bitbishop::lookups`   | `lookups::KNIGHT_ATTACKS`, `lookups::BETWEEN`                    |
+| `include/bitbishop/attacks/`      | `bitbishop::attacks`   | `attacks::rook_attacks()`, `attacks::compute_checkers()`         |
+| `include/bitbishop/movegen/`      | `bitbishop::movegen`   | `movegen::generate_legal_moves()`, `movegen::PinResult`          |
+| `include/bitbishop/moves/`        | `bitbishop::moves`     | `moves::Position`, `moves::MoveBuilder`                          |
+| `include/bitbishop/engine/`       | `bitbishop::engine`    | `engine::negamax()`, `engine::evaluate()`                        |
+| `include/bitbishop/interface/`    | `bitbishop::uci`       | `uci::UciEngine`, `uci::SearchSession`                           |
+| `include/bitbishop/tools/`        | `bitbishop::tools`     | `tools::perft()`                                                 |
+| `tests/bitbishop/`                | `bitbishop::testing`   | test helpers such as `testing::wait_for()`                       |
+
+Conventions:
+
+- **Namespaces are lowercase**, like `std`. Types are `PascalCase`, functions and variables `snake_case`, and
+  constants `UPPER_CASE`.
+- **`interface/` is the only exception to the folder rule**: its namespace is `uci`, the protocol it implements,
+  because `interface` is a macro in some Windows SDK headers.
+- **A few top-level headers group families of values or helpers in a nested namespace** named after them:
+  `bitbishop::squares` (`squares::E4`), `bitbishop::pieces` (`pieces::WHITE_KING`), `bitbishop::bitmasks`
+  (`bitmasks::FILE_A`) and `bitbishop::zobrist` (`zobrist::compute_hash()`). Self-explanatory constants such as
+  `BOARD_SIZE` or `RANK_1_IND`, and helpers of a core type such as `opposite(Color)`, stay in `bitbishop`.
+- **Inside a layer, refer to other layers through their namespace** (`attacks::generate_attacks(...)` in
+  `movegen/`): the call site shows which layer it depends on.
+- **`using namespace` only in source files and tests**, never in headers. Tests typically start with
+  `using namespace squares;` and import the namespace of the layer they test.
+- **Helpers private to a source file go in an anonymous namespace** (see `zobrist.cpp` or `search_limits.cpp`).
+
 ## Layering
 
 > [!NOTE] The arrows below represent the usual flow of information between layers, not necessarily every direct include dependency.
@@ -50,49 +83,49 @@ flowchart TD
     TopLevelHeaders("`
         **Top Level Headers**
         -
-        inlcude/bitbishop/*.hpp
+        include/bitbishop/*.hpp
     `")
     LookupTables("`
         **Lookup Tables**
         Compile-time geometry and precomputed tables
         -
-        inlcude/bitbishop/lookups/*.hpp
+        include/bitbishop/lookups/*.hpp
     `")
     Attacks("`
         **Attacks**
         Occupancy-aware attack queries
         -
-        inlcude/bitbishop/attacks/*.hpp
+        include/bitbishop/attacks/*.hpp
     `")
     MoveGen("`
         **Move Generation**
         Legal move generation and king safety
         -
-        inlcude/bitbishop/movegen/*.hpp
+        include/bitbishop/movegen/*.hpp
     `")
     Moves("`
         **Move Execution**
         Reversible move execution and move history
         -
-        inlcude/bitbishop/moves/*.hpp
+        include/bitbishop/moves/*.hpp
     `")
     Engine("`
         **Search Engine**
         Evaluation and search
         -
-        inlcude/bitbishop/engine/*.hpp
+        include/bitbishop/engine/*.hpp
     `")
     Interface("`
         **Interface**
         UCI protocol and search orchestration
         -
-        inlcude/bitbishop/interface/*.hpp
+        include/bitbishop/interface/*.hpp
     `")
     Tools("`
         **Dev tools**
         Perft and other developer tools
         -
-        inlcude/bitbishop/tools/*.hpp
+        include/bitbishop/tools/*.hpp
     `")
     OutsideWorld("`
         Outside world

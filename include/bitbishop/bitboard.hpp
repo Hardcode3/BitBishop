@@ -55,7 +55,7 @@ class Bitboard {
   /** @brief Returns a Bitboard instance with all bits set to zero. */
   [[nodiscard]] static CX_FN Bitboard Zeros() noexcept { return Bitboard(0ULL); }
 
-  /** @brief Returns a Bitbaord instance with all bits set to one. */
+  /** @brief Returns a Bitboard instance with all bits set to one. */
   [[nodiscard]] static CX_FN Bitboard Ones() noexcept { return Bitboard(~0ULL); }
 
   /** @brief Returns the raw 64-bit value of the bitboard. */

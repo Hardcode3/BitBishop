@@ -123,6 +123,11 @@ As a rule of thumb:
 
 If a change crosses these boundaries, please explain why in the pull request.
 
+Each folder is also a namespace (`lookups/` is `bitbishop::lookups`, `movegen/` is `bitbishop::movegen`, ...;
+`interface/` is `bitbishop::uci`). New code should follow the namespace conventions described in the
+[architecture guide](./include/bitbishop/readme.md#namespaces): lowercase namespaces, no `using namespace` in
+headers, and file-private helpers in an anonymous namespace.
+
 ## Contribution Guidelines
 
 ### Keep Pull Requests Focused

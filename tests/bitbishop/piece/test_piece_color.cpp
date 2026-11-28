@@ -87,7 +87,7 @@ TEST(PieceTest, ColorFromBlackPawnsChars) {
   EXPECT_EQ(Piece::color_from_char('r'), Color::BLACK);
   EXPECT_EQ(Piece::color_from_char('q'), Color::BLACK);
 
-  // Should also work with other lowecase letters by construction
+  // Should also work with other lowercase letters by construction
   EXPECT_EQ(Piece::color_from_char('z'), Color::BLACK);
   EXPECT_EQ(Piece::color_from_char('a'), Color::BLACK);
   EXPECT_EQ(Piece::color_from_char('k'), Color::BLACK);

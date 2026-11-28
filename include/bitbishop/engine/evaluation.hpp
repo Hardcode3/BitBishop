@@ -81,7 +81,7 @@ CX_INLINE PieceSquareTable PAWN_PSQT_BLACK = flip_psqt(PAWN_PSQT_WHITE);
 /**
  * @brief Piece-Square Tables for knights.
  *
- * - Encourage knights to stay at the center, where they controll more squares
+ * - Encourage knights to stay at the center, where they control more squares
  * - Discourage strongly corners of the board
  * - Discourage borders of the board
  */

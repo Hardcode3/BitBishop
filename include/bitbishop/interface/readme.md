@@ -11,7 +11,7 @@ It is responsible for:
 - **Parsing external commands** and inputs
 - **Translating protocol concepts into engine calls**
 - **Managing search sessions**, clocks, and stop requests
-- **Emiting protocol-compliant responses**
+- **Emitting protocol-compliant responses**
 
 ## Place in the architecture
 
@@ -27,13 +27,13 @@ flowchart TD
         **Search Engine**
         Evaluation and search
         -
-        inlcude/bitbishop/engine/*.hpp
+        include/bitbishop/engine/*.hpp
     `")
     Interface("`
         **Interface**
         UCI protocol and search orchestration
         -
-        inlcude/bitbishop/interface/*.hpp
+        include/bitbishop/interface/*.hpp
     `")
 
     OutsideWorld --> Interface
@@ -43,15 +43,34 @@ flowchart TD
     Engine --> Other
 ```
 
+## Files and namespace
+
+Everything in this folder lives in the `bitbishop::uci` namespace (the folder is not named `uci` because it
+may host other front-ends one day, and `interface` cannot be a namespace name: it is a macro in some Windows
+SDK headers).
+
+| File                       | Content                                                                     |
+| -------------------------- | --------------------------------------------------------------------------- |
+| `uci_engine.hpp`           | `UciEngine` (command loop and handlers), `split()`, `find_legal_move()`     |
+| `uci_command_channel.hpp`  | `UciCommandChannel`: reader thread and queue of incoming command lines      |
+| `uci_command_registry.hpp` | `UciCommandRegistry`: command name to handler map                           |
+| `search_limits.hpp`        | `SearchLimits`: arguments of `go`/`bench` and think time budget             |
+| `search_session.hpp`       | `SearchSession`: lifecycle of the active search and of its reporter         |
+| `search_worker.hpp`        | `SearchWorker`: search thread (iterative deepening) and report queue        |
+| `search_reporter.hpp`      | `SearchReporter` interface, `UciReporter` (`bestmove`), `BenchReporter`     |
+| `time_guard.hpp`           | `TimeGuard`: timer thread raising the stop flag when the think time is over |
+
 ### Thread Lifecycle (runtime)
 
 Interface defines threading concepts in order to work with the UCI protocol.
 
-There are currently three threads:
+There are currently three long-lived threads, plus a short-lived timer:
 
 - The **main thread (control thread)**: parsing commands, polling search reports, and writing protocol output.
 - The **listener thread** (`UciCommandChannel`) reads incoming command lines from the input stream.
 - The **worker thread** (`SearchWorker`) handles best move search and currently works alone.
+- When the search has a time budget (`movetime`, `wtime`/`btime`), a **timer thread** (`TimeGuard`) sleeps until
+  the budget is spent, then sets the worker's stop flag. It is cancelled and joined when the search ends.
 
 ```mermaid
 sequenceDiagram

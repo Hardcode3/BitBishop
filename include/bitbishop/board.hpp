@@ -103,7 +103,7 @@ class Board {
    *
    * The function will move the piece of any type/color from `from` to `to`.
    * If a piece already exists on `to`, it is removed (captured).
-   * If no piece exists on `from`, sinlently returns.
+   * If no piece exists on `from`, silently returns.
    * If `from` and `to` are identical, silently returns.
    *
    * @param from Source square

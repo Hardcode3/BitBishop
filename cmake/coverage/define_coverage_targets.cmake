@@ -135,7 +135,7 @@ if (ENABLE_COVERAGE)
 
         # Internal target to merge raw coverage profiles
         # Triggers automatically the tests before running
-        # Creates the coverage directory if non-existing (indempotent)
+        # Creates the coverage directory if non-existing (idempotent)
         add_custom_target(_coverage-merge
             COMMAND ${CMAKE_COMMAND} -E make_directory "${COVERAGE_DIR}"
             COMMAND ${CMAKE_COMMAND}

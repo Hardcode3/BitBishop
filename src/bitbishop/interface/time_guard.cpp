@@ -13,7 +13,7 @@ void TimeGuard::start() {
   std::unique_lock<std::mutex> lock(m_mutex);
 
   auto stop_predicate = [this] { return m_cancelled; };
-  // NB: cv.wait_for() unlocks the mutext before going to sleep, letting cancel() use the lock.
+  // NB: cv.wait_for() unlocks the mutex before going to sleep, letting cancel() use the lock.
   const bool was_interrupted = m_cv.wait_for(lock, m_timeout, stop_predicate);
 
   if (!was_interrupted) {
