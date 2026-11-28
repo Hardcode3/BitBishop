@@ -1,7 +1,7 @@
 # TODO
 
 Improvements spotted during the November 2026 review, grouped by theme. Items are ordered by expected value
-inside each section. Nothing here is urgent for correctness: confirmed bugs were fixed during the review.
+inside each section. Nothing here is urgent for correctness.
 
 ## Search and engine strength
 
