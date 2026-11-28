@@ -86,11 +86,11 @@ CX_FN Bitboard attackers_to(Square target, Color color) {
  * @note Sliding piece attacks in this table are unblocked rays and must be
  *       masked with board occupancy when determining actual attacks.
  */
-CX_INLINE std::array<std::array<Bitboard, BOARD_SIZE>, ColorUtil::SIZE> ATTACKERS_TO = [] CX_EXEC {
-  std::array<std::array<Bitboard, BOARD_SIZE>, ColorUtil::SIZE> table{};
+CX_INLINE std::array<std::array<Bitboard, BOARD_SIZE>, COLOR_COUNT> ATTACKERS_TO = [] CX_EXEC {
+  std::array<std::array<Bitboard, BOARD_SIZE>, COLOR_COUNT> table{};
 
-  for (Color col : ColorUtil::ALL) {
-    const std::size_t coli = ColorUtil::to_index(col);
+  for (Color col : ALL_COLORS) {
+    const std::size_t coli = to_index(col);
     for (int sq = 0; sq < BOARD_SIZE; ++sq) {
       table[coli][sq] = Bitboard(attackers_to(Square(sq, std::in_place), col));
     }

@@ -2,7 +2,10 @@
 
 #include <array>
 #include <bitbishop/config.hpp>
+#include <cstddef>
+#include <cstdint>
 #include <format>
+#include <string_view>
 
 namespace bitbishop {
 
@@ -10,10 +13,13 @@ namespace bitbishop {
  * @brief Depicts possible piece colors in the chess game.
  *
  * This enumeration represents the two player colors in chess.
- * It is intentionally compact and suitable for use as an array index.
+ * It is intentionally compact and suitable for use as an array index (see to_index()).
+ *
+ * Operations on colors are free functions declared right next to the enum (opposite(), to_index()).
+ * Because they live in the same namespace as Color, argument-dependent lookup finds them from any
+ * namespace: `opposite(us)` works without qualification.
  *
  * @see std::formatter<Color> for formatting support with std::format
- * @see ColorUtil for helper utilities operating on Color values
  */
 enum class Color : std::uint8_t {
   BLACK,  ///< Black pieces / player
@@ -21,14 +27,14 @@ enum class Color : std::uint8_t {
 };
 
 /**
- * @brief Utility functions operating on the Color enum.
- *
- * This namespace groups constexpr helpers related to color manipulation,
- * such as iteration, indexing, and color inversion. Keeping these helpers
- * separate from the enum avoids polluting the global namespace while
- * preserving a clear and expressive API.
+ * @brief Number of colors.
  */
-namespace ColorUtil {
+inline CX_VALUE std::size_t COLOR_COUNT = 2;
+
+/**
+ * @brief Valid Color values, ordered by index (see to_index()).
+ */
+inline CX_VALUE std::array<Color, COLOR_COUNT> ALL_COLORS = {Color::BLACK, Color::WHITE};
 
 /**
  * @brief Converts a Color value to a zero-based array index.
@@ -48,18 +54,6 @@ namespace ColorUtil {
  * @return Color::WHITE if color is Color::BLACK, otherwise Color::BLACK
  */
 [[nodiscard]] CX_FN Color opposite(Color color) noexcept { return color == Color::WHITE ? Color::BLACK : Color::WHITE; }
-
-/**
- * @brief Valid Color values.
- */
-CX_VALUE std::array<Color, 2> ALL = {Color::BLACK, Color::WHITE};
-
-/**
- * @brief Mumber of colors.
- */
-CX_VALUE static std::size_t SIZE = 2;
-
-}  // namespace ColorUtil
 
 }  // namespace bitbishop
 
@@ -98,8 +92,8 @@ struct std::formatter<bitbishop::Color> {
    * @param ctx The format context
    * @return Iterator to the end of the formatted output
    */
-  auto static format(bitbishop::Color color, format_context& ctx) {
-    string_view name = "unknown";
+  static auto format(bitbishop::Color color, format_context& ctx) {
+    std::string_view name = "unknown";
     switch (color) {
         // clang-format off
     case bitbishop::Color::BLACK: name = "black"; break;

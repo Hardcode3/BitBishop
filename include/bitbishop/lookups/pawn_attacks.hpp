@@ -194,11 +194,11 @@ CX_INLINE std::array<Bitboard, BOARD_SIZE> BLACK_PAWN_ATTACKERS = WHITE_PAWN_ATT
  *
  * Indexed as [color][source_square].
  */
-CX_INLINE std::array<std::array<Bitboard, BOARD_SIZE>, ColorUtil::SIZE> PAWN_SINGLE_PUSH = [] CX_EXEC {
-  std::array<std::array<Bitboard, BOARD_SIZE>, ColorUtil::SIZE> table{};
+CX_INLINE std::array<std::array<Bitboard, BOARD_SIZE>, COLOR_COUNT> PAWN_SINGLE_PUSH = [] CX_EXEC {
+  std::array<std::array<Bitboard, BOARD_SIZE>, COLOR_COUNT> table{};
 
-  for (Color color : ColorUtil::ALL) {
-    const auto idx = ColorUtil::to_index(color);
+  for (Color color : ALL_COLORS) {
+    const auto idx = to_index(color);
     switch (color) {
       case Color::WHITE:
         table[idx] = WHITE_PAWN_SINGLE_PUSH;
@@ -228,11 +228,11 @@ CX_INLINE std::array<std::array<Bitboard, BOARD_SIZE>, ColorUtil::SIZE> PAWN_SIN
  *
  * Indexed as [color][source_square].
  */
-CX_INLINE std::array<std::array<Bitboard, BOARD_SIZE>, ColorUtil::SIZE> PAWN_DOUBLE_PUSH = [] CX_EXEC {
-  std::array<std::array<Bitboard, BOARD_SIZE>, ColorUtil::SIZE> table{};
+CX_INLINE std::array<std::array<Bitboard, BOARD_SIZE>, COLOR_COUNT> PAWN_DOUBLE_PUSH = [] CX_EXEC {
+  std::array<std::array<Bitboard, BOARD_SIZE>, COLOR_COUNT> table{};
 
-  for (Color color : ColorUtil::ALL) {
-    const auto idx = ColorUtil::to_index(color);
+  for (Color color : ALL_COLORS) {
+    const auto idx = to_index(color);
     switch (color) {
       case Color::WHITE:
         table[idx] = WHITE_PAWN_DOUBLE_PUSH;
@@ -261,11 +261,11 @@ CX_INLINE std::array<std::array<Bitboard, BOARD_SIZE>, ColorUtil::SIZE> PAWN_DOU
  *
  * Indexed as [color][source_square].
  */
-CX_INLINE std::array<std::array<Bitboard, BOARD_SIZE>, ColorUtil::SIZE> PAWN_ATTACKS = [] CX_EXEC {
-  std::array<std::array<Bitboard, BOARD_SIZE>, ColorUtil::SIZE> table{};
+CX_INLINE std::array<std::array<Bitboard, BOARD_SIZE>, COLOR_COUNT> PAWN_ATTACKS = [] CX_EXEC {
+  std::array<std::array<Bitboard, BOARD_SIZE>, COLOR_COUNT> table{};
 
-  for (Color color : ColorUtil::ALL) {
-    const auto idx = ColorUtil::to_index(color);
+  for (Color color : ALL_COLORS) {
+    const auto idx = to_index(color);
     switch (color) {
       case Color::WHITE:
         table[idx] = WHITE_PAWN_ATTACKS;

@@ -81,7 +81,7 @@ bool Position::is_in_check() const {
   if (!king_square.has_value()) {
     return false;
   }
-  return compute_checkers(board, *king_square, ColorUtil::opposite(us)).any();
+  return compute_checkers(board, *king_square, opposite(us)).any();
 }
 
 }  // namespace bitbishop

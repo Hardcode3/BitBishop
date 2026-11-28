@@ -58,10 +58,25 @@ TEST_F(ColorFormatterTest, FormatToOutputIterator) {
   EXPECT_EQ(result, "Color is: black");
 }
 
-TEST(ColorUtilsTest, HasCorrectNumberOfColors) {
-  const std::size_t nb_colors = ColorUtil::SIZE;
+TEST(ColorHelpersTest, HasCorrectNumberOfColors) {
+  const std::size_t nb_colors = COLOR_COUNT;
 
   EXPECT_EQ(nb_colors, 2);
+  EXPECT_EQ(ALL_COLORS.size(), COLOR_COUNT);
+}
+
+TEST(ColorHelpersTest, OppositeSwapsColors) {
+  EXPECT_EQ(opposite(Color::WHITE), Color::BLACK);
+  EXPECT_EQ(opposite(Color::BLACK), Color::WHITE);
+  VALIDATE_CX(opposite(opposite(Color::WHITE)) == Color::WHITE);
+}
+
+TEST(ColorHelpersTest, ToIndexFollowsAllColorsOrder) {
+  EXPECT_EQ(to_index(Color::BLACK), 0U);
+  EXPECT_EQ(to_index(Color::WHITE), 1U);
+  for (std::size_t i = 0; i < ALL_COLORS.size(); ++i) {
+    EXPECT_EQ(to_index(ALL_COLORS[i]), i);
+  }
 }
 
 }  // namespace bitbishop::testing

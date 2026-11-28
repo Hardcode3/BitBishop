@@ -6,7 +6,7 @@ namespace bitbishop {
 void scan_pin_ray(Square king_sq, const PinRay& ray_info, const Board& board, Color us, PinResult& result) {
   const Bitboard occupied = board.occupied();
   const Bitboard own = board.friendly(us);
-  const Color them = ColorUtil::opposite(us);
+  const Color them = opposite(us);
 
   Bitboard blockers = ray_info.ray & occupied;
   if (!blockers) {

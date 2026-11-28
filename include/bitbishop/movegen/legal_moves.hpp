@@ -31,7 +31,7 @@ inline void generate_legal_moves_with_scope(std::vector<Move>& moves, const Boar
   const bool captures_only = scope == MoveGen::Scope::CapturesOnly;
 
   Color us = board.get_state().m_is_white_turn ? Color::WHITE : Color::BLACK;
-  Color them = ColorUtil::opposite(us);
+  Color them = opposite(us);
 
   Square king_sq = board.king_square(us).value();
 

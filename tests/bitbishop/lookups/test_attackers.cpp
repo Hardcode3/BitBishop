@@ -198,8 +198,8 @@ TEST(AttackersTest, ColorIndependenceNonPawns) {
  * @brief Confirms precomputed table entries match runtime computation.
  */
 TEST(AttackersTest, AttackersToTableMatchesFunction) {
-  for (Color col : ColorUtil::ALL) {
-    const std::size_t coli = ColorUtil::to_index(col);
+  for (Color col : ALL_COLORS) {
+    const std::size_t coli = to_index(col);
     for (int sq = 0; sq < 64; ++sq) {
       Square square(sq, std::in_place);
       Bitboard expected = attackers_to(square, col);
@@ -215,7 +215,7 @@ TEST(AttackersTest, AttackersToTableMatchesFunction) {
  * @brief Confirms table lookups return correct attackers for white.
  */
 TEST(AttackersTest, AttackersToTableWhiteSpecific) {
-  const std::size_t white_idx = ColorUtil::to_index(Color::WHITE);
+  const std::size_t white_idx = to_index(Color::WHITE);
 
   const Bitboard& attackers = ATTACKERS_TO[white_idx][E4.value()];
 
@@ -237,7 +237,7 @@ TEST(AttackersTest, AttackersToTableWhiteSpecific) {
  * @brief Confirms table lookups return correct attackers for black.
  */
 TEST(AttackersTest, AttackersToTableBlackSpecific) {
-  const std::size_t black_idx = ColorUtil::to_index(Color::BLACK);
+  const std::size_t black_idx = to_index(Color::BLACK);
 
   const Bitboard& attackers = ATTACKERS_TO[black_idx][E4.value()];
 
@@ -255,8 +255,8 @@ TEST(AttackersTest, AttackersToTableBlackSpecific) {
  * @brief Confirms every square has at least some potential attackers.
  */
 TEST(AttackersTest, AllSquaresHaveAttackers) {
-  for (Color col : ColorUtil::ALL) {
-    const std::size_t coli = ColorUtil::to_index(col);
+  for (Color col : ALL_COLORS) {
+    const std::size_t coli = to_index(col);
     for (int sq = 0; sq < 64; ++sq) {
       const Bitboard& attackers = ATTACKERS_TO[coli][sq];
       EXPECT_GT(attackers.count(), 0) << "Square " << Square(sq, std::in_place).to_string()

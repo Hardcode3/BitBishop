@@ -349,7 +349,7 @@ inline void generate_en_passant(std::vector<Move>& moves, Square from, Color us,
     return;
   }
 
-  const Color them = ColorUtil::opposite(us);
+  const Color them = opposite(us);
   Square epsq = epsq_opt.value();
   auto bb = Bitboard(epsq);
   bb &= check_mask;
@@ -393,7 +393,7 @@ inline void generate_en_passant(std::vector<Move>& moves, Square from, Color us,
     return;
   }
 
-  const Color them = ColorUtil::opposite(us);
+  const Color them = opposite(us);
   Square epsq = epsq_opt.value();
   Square cap_sq = (us == Color::WHITE) ? Square(epsq.flat_index() - BOARD_WIDTH)
                                        : Square(epsq.flat_index() + BOARD_WIDTH);

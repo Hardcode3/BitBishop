@@ -31,7 +31,7 @@ namespace bitbishop {
 inline Bitboard generate_attacks(const Board& board, Color enemy) {
   Bitboard attacks = Bitboard::Zeros();
 
-  Bitboard occupied_no_king = board.occupied() ^ board.king(ColorUtil::opposite(enemy));
+  Bitboard occupied_no_king = board.occupied() ^ board.king(opposite(enemy));
 
   Bitboard king = board.king(enemy);
   if (king.any()) {
