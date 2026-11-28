@@ -401,7 +401,8 @@ TEST(CheckMaskTest, CornerKingDistantChecker) {
 TEST(CheckMaskTest, CheckerSquareAlwaysIncluded) {
   // Test with various piece types
   const std::array<Square, 4> checker_squares = {D2, F6, A1, H8};
-  const std::array<Piece::Type, 4> piece_types = {Piece::Type::KNIGHT, Piece::Type::PAWN, Piece::Type::ROOK, Piece::Type::BISHOP};
+  const std::array<Piece::Type, 4> piece_types = {Piece::Type::KNIGHT, Piece::Type::PAWN, Piece::Type::ROOK,
+                                                  Piece::Type::BISHOP};
 
   for (std::size_t i = 0; i < checker_squares.size(); ++i) {
     Board test_board = Board::Empty();

@@ -162,7 +162,8 @@ inline std::size_t count_promotions(const std::vector<Move>& moves) {
  * @param piece Piece type and color to match.
  */
 inline std::size_t count_promotions_to(const std::vector<Move>& moves, const Piece& piece) {
-  return count_if(moves, [&](const Move& move) { return move.promotion.has_value() && move.promotion.value() == piece; });
+  return count_if(moves,
+                  [&](const Move& move) { return move.promotion.has_value() && move.promotion.value() == piece; });
 }
 
 /**
