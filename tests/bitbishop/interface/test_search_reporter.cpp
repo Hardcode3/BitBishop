@@ -59,7 +59,7 @@ TEST_F(SearchReporterTest, BenchOutputsCorrectNodeAggregation) {
 TEST_F(SearchReporterTest, BenchHandlesZeroTimeGracefully) {
   const auto start_time = std::chrono::steady_clock::now();
 
-  BenchReporter reporter(out, [start_time]() { return start_time; });
+  BenchReporter reporter(out, [start_time] { return start_time; });
   reporter.on_finish(best_move, stats);
 
   const std::string result = out.str();
