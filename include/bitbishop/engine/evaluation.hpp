@@ -1,8 +1,12 @@
+#pragma once
 
+#include <array>
 #include <bitbishop/board.hpp>
 #include <bitbishop/config.hpp>
 #include <bitbishop/constants.hpp>
 #include <bitbishop/piece.hpp>
+#include <cstddef>
+#include <cstdint>
 
 namespace bitbishop::Eval {
 
