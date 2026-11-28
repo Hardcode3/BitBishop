@@ -85,9 +85,7 @@ class Board {
    */
   explicit Board(const std::string& fen);
 
-  [[nodiscard]] static Board StartingPosition() noexcept {
-    return Board(std::string(STARTING_POSITION_FEN));
-  }
+  [[nodiscard]] static Board StartingPosition() noexcept { return Board(std::string(STARTING_POSITION_FEN)); }
 
   [[nodiscard]] static Board Empty() noexcept { return Board("8/8/8/8/8/8/8/8 b - - 0 1"); }
 

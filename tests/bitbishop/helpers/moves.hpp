@@ -66,9 +66,9 @@ inline bool contains_move(const std::vector<Move>& moves, const Move& target) {
  * @return true if any move matches all specified criteria.
  */
 inline bool contains_move_with_flags(const std::vector<Move>& moves, std::optional<bool> is_capture = std::nullopt,
-                              std::optional<bool> is_castling = std::nullopt,
-                              std::optional<bool> is_en_passant = std::nullopt,
-                              std::optional<bool> has_promotion = std::nullopt) {
+                                     std::optional<bool> is_castling = std::nullopt,
+                                     std::optional<bool> is_en_passant = std::nullopt,
+                                     std::optional<bool> has_promotion = std::nullopt) {
   return std::ranges::any_of(moves, [&](const Move& move) {
     if (is_capture && move.is_capture != *is_capture) {
       return false;

@@ -88,9 +88,7 @@ class Position {
   /**
    * @brief Returns true if the current position occurred 5 or more times.
    */
-  [[nodiscard]] bool is_fivefold_repetition() const noexcept {
-    return repetition_count() >= FIVEFOLD_REPETITION_COUNT;
-  }
+  [[nodiscard]] bool is_fivefold_repetition() const noexcept { return repetition_count() >= FIVEFOLD_REPETITION_COUNT; }
 
   /**
    * @brief Tells if a position is in a check situation.

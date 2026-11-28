@@ -3,8 +3,7 @@
 
 namespace bitbishop::uci {
 
-SearchSession::SearchSession(std::ostream& out_stream)
-    : out_stream(out_stream), worker(nullptr), reporter(nullptr) {}
+SearchSession::SearchSession(std::ostream& out_stream) : out_stream(out_stream), worker(nullptr), reporter(nullptr) {}
 
 SearchSession::~SearchSession() { stop_and_join(); }
 

@@ -41,8 +41,8 @@ TEST(PawnMoveGeneratorTest, WhiteCanCaptureEnPassant) {
 
   for (const EnPassantCase& test_case : cases) {
     ASSERT_EQ(can_capture_en_passant(test_case.from, test_case.en_passant, test_case.color), test_case.expected)
-        << "from=" << test_case.from.to_string()
-        << " en_passant=" << test_case.en_passant.to_string() << " color=WHITE";
+        << "from=" << test_case.from.to_string() << " en_passant=" << test_case.en_passant.to_string()
+        << " color=WHITE";
   }
 }
 
@@ -72,8 +72,8 @@ TEST(PawnMoveGeneratorTest, BlackCanCaptureEnPassant) {
 
   for (const EnPassantCase& test_case : cases) {
     ASSERT_EQ(can_capture_en_passant(test_case.from, test_case.en_passant, test_case.color), test_case.expected)
-        << "from=" << test_case.from.to_string()
-        << " en_passant=" << test_case.en_passant.to_string() << " color=BLACK";
+        << "from=" << test_case.from.to_string() << " en_passant=" << test_case.en_passant.to_string()
+        << " color=BLACK";
   }
 }
 
@@ -115,8 +115,8 @@ TEST(PawnMoveGeneratorTest, BlackCannotCaptureEnPassant_InvalidCombinations) {
 
   for (const EnPassantCase& test_case : cases) {
     ASSERT_EQ(can_capture_en_passant(test_case.from, test_case.en_passant, test_case.color), test_case.expected)
-        << "from=" << test_case.from.to_string()
-        << " en_passant=" << test_case.en_passant.to_string() << " color=BLACK";
+        << "from=" << test_case.from.to_string() << " en_passant=" << test_case.en_passant.to_string()
+        << " color=BLACK";
   }
 }
 

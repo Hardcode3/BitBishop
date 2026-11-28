@@ -45,7 +45,7 @@ namespace bitbishop::uci {
  */
 class UciEngine {
   Board board;                          ///< Current chess board
-  moves::Position position;                    ///< Game position associated to the current chess board
+  moves::Position position;             ///< Game position associated to the current chess board
   UciCommandChannel command_channel;    ///< Command listener (input thread + queue)
   SearchSession search_session;         ///< Search lifecycle owner (worker + reporter)
   UciCommandRegistry command_registry;  ///< UCI command -> handler registry

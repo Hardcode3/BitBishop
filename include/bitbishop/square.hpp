@@ -68,7 +68,6 @@ class Square {
   }
 
  public:
-
   /**
    * @brief Construct a Square from a raw integer value (flattened index).
    * @param square_index Integer in range [0, 63].
@@ -154,17 +153,13 @@ class Square {
    * @brief Get the file index (column).
    * @return Integer 0–7, where 0 = 'a' and 7 = 'h'.
    */
-  [[nodiscard]] CX_FN int file() const noexcept {
-    return static_cast<int>(m_value) % BOARD_WIDTH;
-  }
+  [[nodiscard]] CX_FN int file() const noexcept { return static_cast<int>(m_value) % BOARD_WIDTH; }
 
   /**
    * @brief Get the rank index (row).
    * @return Integer 0–7, where 0 = '1' and 7 = '8'.
    */
-  [[nodiscard]] CX_FN int rank() const noexcept {
-    return static_cast<int>(m_value) / BOARD_WIDTH;
-  }
+  [[nodiscard]] CX_FN int rank() const noexcept { return static_cast<int>(m_value) / BOARD_WIDTH; }
 
   /**
    * @brief Tells if two squares lays on the same file.

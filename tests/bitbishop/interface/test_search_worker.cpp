@@ -23,9 +23,8 @@ TEST(SearchWorkerTest, StartPublishesFinishReportWithDepth1) {
   ASSERT_FALSE(reports.empty());
   EXPECT_EQ(reports.back().kind, uci::SearchReportKind::Finish);
   EXPECT_TRUE(reports.back().best.move.has_value());
-  EXPECT_TRUE(std::ranges::any_of(reports, [](const uci::SearchReport& report) {
-    return report.kind == uci::SearchReportKind::Iteration;
-  }));
+  EXPECT_TRUE(std::ranges::any_of(
+      reports, [](const uci::SearchReport& report) { return report.kind == uci::SearchReportKind::Iteration; }));
 }
 
 TEST(SearchWorkerTest, StartPublishesFinishReportWithInfiniteSearch) {
@@ -42,9 +41,8 @@ TEST(SearchWorkerTest, StartPublishesFinishReportWithInfiniteSearch) {
   ASSERT_FALSE(reports.empty());
   EXPECT_EQ(reports.back().kind, uci::SearchReportKind::Finish);
   EXPECT_TRUE(reports.back().best.move.has_value());
-  EXPECT_TRUE(std::ranges::any_of(reports, [](const uci::SearchReport& report) {
-    return report.kind == uci::SearchReportKind::Iteration;
-  }));
+  EXPECT_TRUE(std::ranges::any_of(
+      reports, [](const uci::SearchReport& report) { return report.kind == uci::SearchReportKind::Iteration; }));
 }
 
 TEST(SearchWorkerTest, DepthLimitIsHonoredWithATimeLimit) {
@@ -137,9 +135,8 @@ TEST(SearchWorkerTest, MovetimeStopsSearchAutomatically) {
   EXPECT_TRUE(reports.back().best.move.has_value());
   EXPECT_GE(elapsed.count(), *limits.movetime);
   EXPECT_LT(elapsed.count(), *limits.movetime * 4);  // very permissive for slow ci builds and tests
-  EXPECT_TRUE(std::ranges::any_of(reports, [](const uci::SearchReport& report) {
-    return report.kind == uci::SearchReportKind::Iteration;
-  }));
+  EXPECT_TRUE(std::ranges::any_of(
+      reports, [](const uci::SearchReport& report) { return report.kind == uci::SearchReportKind::Iteration; }));
 }
 
 }  // namespace bitbishop::testing

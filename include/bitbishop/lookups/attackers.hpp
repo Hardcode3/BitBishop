@@ -100,4 +100,4 @@ CX_INLINE std::array<std::array<Bitboard, BOARD_SIZE>, COLOR_COUNT> ATTACKERS_TO
   return table;
 }();
 
-}  // namespace bitbishop
+}  // namespace bitbishop::lookups

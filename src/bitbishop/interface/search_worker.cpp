@@ -13,8 +13,7 @@ constexpr int MAX_DEPTH = 50;  ///< Deepest iteration of an iterative deepening 
 
 }  // namespace
 
-SearchWorker::SearchWorker(Board board, SearchLimits limits)
-    : board(board), position(this->board), limits(limits) {}
+SearchWorker::SearchWorker(Board board, SearchLimits limits) : board(board), position(this->board), limits(limits) {}
 
 SearchWorker::~SearchWorker() { stop(); }
 
@@ -43,9 +42,8 @@ void SearchWorker::run() {
   }
 
   auto perform_search_at_depth = [&](int depth) {
-    const engine::BestMove result =
-        engine::negamax(position, static_cast<std::size_t>(depth), engine::ALPHA_INIT, engine::BETA_INIT, 0, stats,
-                        &stop_flag);
+    const engine::BestMove result = engine::negamax(position, static_cast<std::size_t>(depth), engine::ALPHA_INIT,
+                                                    engine::BETA_INIT, 0, stats, &stop_flag);
 
     if (!stop_flag.load()) {
       current_best_report.best = result;

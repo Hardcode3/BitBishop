@@ -80,8 +80,8 @@ void generate_pawn_en_passant(std::vector<Move>& moves, Square from, Color us, c
 
   const Color them = opposite(us);
   Square epsq = epsq_opt.value();
-  Square cap_sq = (us == Color::WHITE) ? Square(epsq.flat_index() - BOARD_WIDTH)
-                                       : Square(epsq.flat_index() + BOARD_WIDTH);
+  Square cap_sq =
+      (us == Color::WHITE) ? Square(epsq.flat_index() - BOARD_WIDTH) : Square(epsq.flat_index() + BOARD_WIDTH);
 
   Board tmp(board);
   tmp.remove_piece(cap_sq);
