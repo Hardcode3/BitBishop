@@ -1,0 +1,11 @@
+# Test-specific overrides of the root .clang-tidy configuration.
+InheritParentConfig: true
+
+Checks: >
+  -readability-magic-numbers,
+  -readability-function-cognitive-complexity
+
+# - readability-magic-numbers: expected values in assertions are literals by nature
+#   (squares, node counts, scores...), naming each of them would not make tests clearer.
+# - readability-function-cognitive-complexity: GoogleTest assertion macros expand into
+#   branches, so a plain test body exceeds the threshold.

@@ -20,6 +20,8 @@ if(CLANG_TIDY_BIN)
         "${CMAKE_SOURCE_DIR}/src/*.cpp"
         "${CMAKE_SOURCE_DIR}/include/*.hpp"
         "${CMAKE_SOURCE_DIR}/main/*.cpp"
+        "${CMAKE_SOURCE_DIR}/tests/*.cpp"
+        "${CMAKE_SOURCE_DIR}/tests/*.hpp"
     )
 
     set(CLANG_TIDY_EXTRA_ARGS
