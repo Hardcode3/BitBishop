@@ -32,13 +32,13 @@ TEST(BitboardTest, CopyConstructor) {
   Bitboard bb;
   bb.set(Square::E4);
   bb.set(Square::D4);
-  Bitboard cp(bb);
-  EXPECT_EQ(bb, cp);
-  cp.set(Square::F4);
-  EXPECT_NE(bb, cp);
+  Bitboard copy(bb);
+  EXPECT_EQ(bb, copy);
+  copy.set(Square::F4);
+  EXPECT_NE(bb, copy);
   EXPECT_TRUE(bb.test(Square::E4));
   EXPECT_FALSE(bb.test(Square::F4));
-  EXPECT_TRUE(cp.test(Square::F4));
+  EXPECT_TRUE(copy.test(Square::F4));
 }
 
 /**
@@ -47,8 +47,8 @@ TEST(BitboardTest, CopyConstructor) {
  */
 TEST(BitboardTest, CopyConstructorEmptyBitboard) {
   Bitboard bb;
-  Bitboard cp(bb);
-  EXPECT_EQ(bb, cp);
+  Bitboard copy(bb);
+  EXPECT_EQ(bb, copy);
 }
 
 /**
@@ -60,8 +60,8 @@ TEST(BitboardTest, CopyConstructorFullBitboard) {
   for (int i = 0; i < 64; ++i) {
     bb.set(static_cast<Square>(i));
   }
-  Bitboard cp(bb);
-  EXPECT_EQ(bb, cp);
+  Bitboard copy(bb);
+  EXPECT_EQ(bb, copy);
 }
 
 /**
@@ -70,9 +70,9 @@ TEST(BitboardTest, CopyConstructorFullBitboard) {
  */
 TEST(BitboardTest, CopyConstructorIsConstexpr) {
   CX_CONST Bitboard bb(0x00000000000000FFULL);
-  CX_CONST Bitboard cp(bb);
-  VALIDATE_CX(cp.value() == 0x00000000000000FFULL);
-  EXPECT_EQ(cp.value(), 0x00000000000000FFULL);
+  CX_CONST Bitboard copy(bb);
+  VALIDATE_CX(copy.value() == 0x00000000000000FFULL);
+  EXPECT_EQ(copy.value(), 0x00000000000000FFULL);
 }
 
 /**

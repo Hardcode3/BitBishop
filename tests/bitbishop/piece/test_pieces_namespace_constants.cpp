@@ -60,10 +60,10 @@ TEST(PieceTest, BlackPieceConstantsAreCorrect) {
 TEST(PieceTest, ConstantsCanBeUsedInComparisons) {
   using namespace pieces;
 
-  Piece p('P');
-  EXPECT_EQ(p, WHITE_PAWN);
-  EXPECT_NE(p, BLACK_PAWN);
-  EXPECT_NE(p, WHITE_KNIGHT);
+  Piece piece('P');
+  EXPECT_EQ(piece, WHITE_PAWN);
+  EXPECT_NE(piece, BLACK_PAWN);
+  EXPECT_NE(piece, WHITE_KNIGHT);
 }
 
 }  // namespace bitbishop::testing

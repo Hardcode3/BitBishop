@@ -10,15 +10,15 @@ namespace bitbishop::testing {
  * @brief Combines two bitboards, keeping all occupied squares.
  */
 TEST(BitboardTest, OrOperatorCombinesBitboards) {
-  Bitboard a;
-  Bitboard b;
-  a.set(Square::A1);
-  b.set(Square::H8);
+  Bitboard lhs;
+  Bitboard rhs;
+  lhs.set(Square::A1);
+  rhs.set(Square::H8);
 
-  Bitboard c = a | b;
-  EXPECT_TRUE(c.test(Square::A1));
-  EXPECT_TRUE(c.test(Square::H8));
-  EXPECT_FALSE(c.test(Square::E4));
+  Bitboard result = lhs | rhs;
+  EXPECT_TRUE(result.test(Square::A1));
+  EXPECT_TRUE(result.test(Square::H8));
+  EXPECT_FALSE(result.test(Square::E4));
 }
 
 /**
@@ -26,17 +26,17 @@ TEST(BitboardTest, OrOperatorCombinesBitboards) {
  * @brief Returns the intersection of two bitboards (only common bits set).
  */
 TEST(BitboardTest, AndOperatorFindsIntersection) {
-  Bitboard a;
-  Bitboard b;
-  a.set(Square::E2);
-  a.set(Square::E4);
-  b.set(Square::E2);
-  b.set(Square::D2);
+  Bitboard lhs;
+  Bitboard rhs;
+  lhs.set(Square::E2);
+  lhs.set(Square::E4);
+  rhs.set(Square::E2);
+  rhs.set(Square::D2);
 
-  Bitboard c = a & b;
-  EXPECT_TRUE(c.test(Square::E2));
-  EXPECT_FALSE(c.test(Square::E4));
-  EXPECT_FALSE(c.test(Square::D2));
+  Bitboard result = lhs & rhs;
+  EXPECT_TRUE(result.test(Square::E2));
+  EXPECT_FALSE(result.test(Square::E4));
+  EXPECT_FALSE(result.test(Square::D2));
 }
 
 /**
@@ -44,18 +44,18 @@ TEST(BitboardTest, AndOperatorFindsIntersection) {
  * @brief Returns the bitboard with common bits set to zero.
  */
 TEST(BitboardTest, ExlusiveOrOperatorDeletesCommonBits) {
-  Bitboard a;
-  Bitboard b;
-  a.set(Square::E2);
-  a.set(Square::E4);
-  b.set(Square::E2);
-  b.set(Square::D2);
+  Bitboard lhs;
+  Bitboard rhs;
+  lhs.set(Square::E2);
+  lhs.set(Square::E4);
+  rhs.set(Square::E2);
+  rhs.set(Square::D2);
 
-  Bitboard c = a ^ b;
+  Bitboard result = lhs ^ rhs;
 
-  EXPECT_FALSE(c.test(Square::E2));
-  EXPECT_TRUE(c.test(Square::E4));
-  EXPECT_TRUE(c.test(Square::D2));
+  EXPECT_FALSE(result.test(Square::E2));
+  EXPECT_TRUE(result.test(Square::E4));
+  EXPECT_TRUE(result.test(Square::D2));
 }
 
 /**
@@ -63,14 +63,14 @@ TEST(BitboardTest, ExlusiveOrOperatorDeletesCommonBits) {
  * @brief Ensures |= adds squares.
  */
 TEST(BitboardTest, CompoundOr) {
-  Bitboard a;
-  Bitboard b;
-  a.set(Square::A1);
-  b.set(Square::B2);
+  Bitboard lhs;
+  Bitboard rhs;
+  lhs.set(Square::A1);
+  rhs.set(Square::B2);
 
-  a |= b;
-  EXPECT_TRUE(a.test(Square::A1));
-  EXPECT_TRUE(a.test(Square::B2));
+  lhs |= rhs;
+  EXPECT_TRUE(lhs.test(Square::A1));
+  EXPECT_TRUE(lhs.test(Square::B2));
 }
 
 /**
@@ -78,15 +78,15 @@ TEST(BitboardTest, CompoundOr) {
  * @brief Ensures &= keeps only intersections.
  */
 TEST(BitboardTest, CompoundAnd) {
-  Bitboard a;
-  Bitboard b;
-  a.set(Square::A1);
-  a.set(Square::B2);
-  b.set(Square::A1);
-  a &= b;
+  Bitboard lhs;
+  Bitboard rhs;
+  lhs.set(Square::A1);
+  lhs.set(Square::B2);
+  rhs.set(Square::A1);
+  lhs &= rhs;
 
-  EXPECT_TRUE(a.test(Square::A1));
-  EXPECT_FALSE(a.test(Square::B2));
+  EXPECT_TRUE(lhs.test(Square::A1));
+  EXPECT_FALSE(lhs.test(Square::B2));
 }
 
 /**
@@ -94,16 +94,16 @@ TEST(BitboardTest, CompoundAnd) {
  * @brief Ensures ^= removes common set bits.
  */
 TEST(BitboardTest, CompoundXOr) {
-  Bitboard a;
-  a.set(Square::A1);
-  a.set(Square::B3);
+  Bitboard lhs;
+  lhs.set(Square::A1);
+  lhs.set(Square::B3);
 
-  Bitboard b;
-  b.set(Square::A1);
-  b ^= a;
+  Bitboard rhs;
+  rhs.set(Square::A1);
+  rhs ^= lhs;
 
-  EXPECT_FALSE(b.test(Square::A1));
-  EXPECT_TRUE(b.test(Square::B3));
+  EXPECT_FALSE(rhs.test(Square::A1));
+  EXPECT_TRUE(rhs.test(Square::B3));
 }
 
 /**
@@ -111,11 +111,11 @@ TEST(BitboardTest, CompoundXOr) {
  * @brief Inverts all bits: occupied squares become empty and vice versa.
  */
 TEST(BitboardTest, NotOperatorInvertsBits) {
-  Bitboard a;
-  a.set(Square::A1);
-  Bitboard b = ~a;
-  EXPECT_FALSE(b.test(Square::A1));
-  EXPECT_TRUE(b.test(Square::B1));  // square that wasn’t set
+  Bitboard lhs;
+  lhs.set(Square::A1);
+  Bitboard rhs = ~lhs;
+  EXPECT_FALSE(rhs.test(Square::A1));
+  EXPECT_TRUE(rhs.test(Square::B1));  // square that wasn’t set
 }
 
 }  // namespace bitbishop::testing

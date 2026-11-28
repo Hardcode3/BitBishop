@@ -18,10 +18,10 @@ TEST(SplitMix64Test, SameSeedProducesSameFirstValue) {
   uint64_t seed1 = INITIAL_SEED;
   uint64_t seed2 = INITIAL_SEED;
 
-  auto v1 = splitmix64(seed1);
-  auto v2 = splitmix64(seed2);
+  auto first_value = splitmix64(seed1);
+  auto second_value = splitmix64(seed2);
 
-  EXPECT_EQ(v1, v2);
+  EXPECT_EQ(first_value, second_value);
 }
 
 TEST(SplitMix64Test, SeedIsModifiedAfterCall) {
@@ -36,13 +36,13 @@ TEST(SplitMix64Test, SeedIsModifiedAfterCall) {
 TEST(SplitMix64Test, SuccessiveCallsProduceDifferentValues) {
   uint64_t seed = INITIAL_SEED;
 
-  uint64_t v1 = splitmix64(seed);
-  uint64_t v2 = splitmix64(seed);
-  uint64_t v3 = splitmix64(seed);
+  uint64_t first_value = splitmix64(seed);
+  uint64_t second_value = splitmix64(seed);
+  uint64_t third_value = splitmix64(seed);
 
-  EXPECT_NE(v1, v2);
-  EXPECT_NE(v2, v3);
-  EXPECT_NE(v1, v3);
+  EXPECT_NE(first_value, second_value);
+  EXPECT_NE(second_value, third_value);
+  EXPECT_NE(first_value, third_value);
 }
 
 TEST(SplitMix64Test, SameSeedProducesSameSequence) {

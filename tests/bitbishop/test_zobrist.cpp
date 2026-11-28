@@ -206,19 +206,19 @@ TEST(ZobristTest, ComputeHashDifferentCastlingStatesProduceDifferentHashes) {
   board1.set_piece(squares::E1, pieces::WHITE_KING);
   board2.set_piece(squares::E1, pieces::WHITE_KING);
 
-  BoardState s1 = board1.get_state();
-  BoardState s2 = board2.get_state();
+  BoardState state1 = board1.get_state();
+  BoardState state2 = board2.get_state();
 
-  s1.m_white_castle_kingside = true;
-  s2.m_white_castle_kingside = false;
+  state1.m_white_castle_kingside = true;
+  state2.m_white_castle_kingside = false;
 
-  board1.set_state(s1);
-  board2.set_state(s2);
+  board1.set_state(state1);
+  board2.set_state(state2);
 
-  Key h1 = compute_hash(board1);
-  Key h2 = compute_hash(board2);
+  Key hash1 = compute_hash(board1);
+  Key hash2 = compute_hash(board2);
 
-  EXPECT_NE(h1, h2);
+  EXPECT_NE(hash1, hash2);
 }
 
 TEST(ZobristTest, IncrementalMoveMatchesRecomputedHash) {
@@ -245,10 +245,10 @@ TEST(ZobristTest, ComputeHashDifferentPositionsDifferentHashes) {
   board1.set_piece(squares::E4, pieces::WHITE_KNIGHT);
   board2.set_piece(squares::E5, pieces::WHITE_KNIGHT);
 
-  Key h1 = compute_hash(board1);
-  Key h2 = compute_hash(board2);
+  Key hash1 = compute_hash(board1);
+  Key hash2 = compute_hash(board2);
 
-  EXPECT_NE(h1, h2);
+  EXPECT_NE(hash1, hash2);
 }
 
 TEST(ZobristTest, ComputeHashSideToMoveMatters) {

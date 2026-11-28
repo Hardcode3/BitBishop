@@ -11,9 +11,9 @@ namespace bitbishop::testing {
 TEST(PieceTest, ToCharRoundTrips) {
   const std::array<char, 12> pieces = {'P', 'N', 'B', 'R', 'Q', 'K', 'p', 'n', 'b', 'r', 'q', 'k'};
 
-  for (char c : pieces) {
-    Piece p(c);
-    EXPECT_EQ(p.to_char(), c);
+  for (char symbol : pieces) {
+    Piece piece(symbol);
+    EXPECT_EQ(piece.to_char(), symbol);
   }
 }
 

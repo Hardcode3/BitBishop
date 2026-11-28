@@ -189,8 +189,8 @@ TEST_F(UciEngineTest, PositionStartposMovesAppliesMoves) {
   input.write("position startpos moves e2e4\n");
 
   ASSERT_TRUE(wait_for([&] {
-    const Board& b = engine->get_board();
-    return b.get_piece(E4).has_value();
+    const Board& current_board = engine->get_board();
+    return current_board.get_piece(E4).has_value();
   }));
 
   const Board& board = engine->get_board();
@@ -207,8 +207,8 @@ TEST_F(UciEngineTest, PositionStartposMovesWithSpacesAppliesMoves) {
   input.write("position    startpos             moves e2e4\n");
 
   ASSERT_TRUE(wait_for([&] {
-    const Board& b = engine->get_board();
-    return b.get_piece(E4).has_value();
+    const Board& current_board = engine->get_board();
+    return current_board.get_piece(E4).has_value();
   }));
 
   const Board& board = engine->get_board();
@@ -241,8 +241,8 @@ TEST_F(UciEngineTest, PositionFenMovesAppliesMoves) {
   input.write("position fen rnqkbbnr/pppppppp/8/8/3P1Q2/8/PPP1PPPP/RN1KBBNR w - - 0 1 moves e1b4\n");
 
   ASSERT_TRUE(wait_for([&] {
-    const Board& b = engine->get_board();
-    return b.get_piece(B4).has_value();
+    const Board& current_board = engine->get_board();
+    return current_board.get_piece(B4).has_value();
   }));
 
   const Board& board = engine->get_board();
@@ -259,15 +259,15 @@ TEST_F(UciEngineTest, UciNewGameResetsBoard) {
   input.write("position startpos moves e2e4\n");
 
   ASSERT_TRUE(wait_for([&] {
-    const Board& b = engine->get_board();
-    return b.get_piece(E4).has_value();
+    const Board& current_board = engine->get_board();
+    return current_board.get_piece(E4).has_value();
   }));
 
   input.write("ucinewgame\n");
 
   ASSERT_TRUE(wait_for([&] {
-    const Board& b = engine->get_board();
-    return b.get_piece(E2).has_value();
+    const Board& current_board = engine->get_board();
+    return current_board.get_piece(E2).has_value();
   }));
 
   const Board& board = engine->get_board();
@@ -303,15 +303,15 @@ TEST_F(UciEngineTest, PositionStartposResetsBoard) {
   input.write("position fen 4k3/8/8/8/8/4P3/8/4K3 w - - 0 1 moves e3e4\n");
 
   ASSERT_TRUE(wait_for([&] {
-    const Board& b = engine->get_board();
-    return b.get_piece(E4).has_value();
+    const Board& current_board = engine->get_board();
+    return current_board.get_piece(E4).has_value();
   }));
 
   input.write("position startpos\n");
 
   ASSERT_TRUE(wait_for([&] {
-    const Board& b = engine->get_board();
-    return b.get_piece(E2).has_value();
+    const Board& current_board = engine->get_board();
+    return current_board.get_piece(E2).has_value();
   }));
 
   ASSERT_EQ(engine->get_board(), Board::StartingPosition());
@@ -321,24 +321,24 @@ TEST_F(UciEngineTest, InvalidMoveStopsFurtherProcessing) {
   input.write("position startpos moves e2e4 notamove e7e5\n");
 
   ASSERT_TRUE(wait_for([&] {
-    const Board& b = engine->get_board();
-    return b.get_piece(E4).has_value();
+    const Board& current_board = engine->get_board();
+    return current_board.get_piece(E4).has_value();
   }));
 
   const Board& board = engine->get_board();
-  auto e4 = board.get_piece(E4);
-  auto e2 = board.get_piece(E2);
-  auto e5 = board.get_piece(E5);
-  auto e7 = board.get_piece(E7);
+  auto piece_on_e4 = board.get_piece(E4);
+  auto piece_on_e2 = board.get_piece(E2);
+  auto piece_on_e5 = board.get_piece(E5);
+  auto piece_on_e7 = board.get_piece(E7);
 
-  ASSERT_TRUE(e4.has_value());
-  EXPECT_TRUE(e4->is_white());
-  EXPECT_TRUE(e4->is_pawn());
-  EXPECT_FALSE(e2.has_value());
-  EXPECT_FALSE(e5.has_value());
-  ASSERT_TRUE(e7.has_value());
-  EXPECT_TRUE(e7->is_black());
-  EXPECT_TRUE(e7->is_pawn());
+  ASSERT_TRUE(piece_on_e4.has_value());
+  EXPECT_TRUE(piece_on_e4->is_white());
+  EXPECT_TRUE(piece_on_e4->is_pawn());
+  EXPECT_FALSE(piece_on_e2.has_value());
+  EXPECT_FALSE(piece_on_e5.has_value());
+  ASSERT_TRUE(piece_on_e7.has_value());
+  EXPECT_TRUE(piece_on_e7->is_black());
+  EXPECT_TRUE(piece_on_e7->is_pawn());
 }
 
 TEST_F(UciEngineTest, IllegalMoveStopsFurtherProcessing) {

@@ -32,9 +32,9 @@ TEST(PawnMoveGeneratorTest, WhiteCanCaptureEnPassant) {
       {squares::G5, squares::H6, Color::WHITE, true}, {squares::H5, squares::G6, Color::WHITE, true},
   };
 
-  for (const EnPassantCase& c : cases) {
-    ASSERT_EQ(can_capture_en_passant(c.from, c.en_passant, c.color), c.expected)
-        << "from=" << c.from.to_string() << " en_passant=" << c.en_passant.to_string() << " color=WHITE";
+  for (const EnPassantCase& test_case : cases) {
+    ASSERT_EQ(can_capture_en_passant(test_case.from, test_case.en_passant, test_case.color), test_case.expected)
+        << "from=" << test_case.from.to_string() << " en_passant=" << test_case.en_passant.to_string() << " color=WHITE";
   }
 }
 
@@ -55,9 +55,9 @@ TEST(PawnMoveGeneratorTest, BlackCanCaptureEnPassant) {
       {squares::G4, squares::H3, Color::BLACK, true}, {squares::H4, squares::G3, Color::BLACK, true},
   };
 
-  for (const EnPassantCase& c : cases) {
-    ASSERT_EQ(can_capture_en_passant(c.from, c.en_passant, c.color), c.expected)
-        << "from=" << c.from.to_string() << " en_passant=" << c.en_passant.to_string() << " color=BLACK";
+  for (const EnPassantCase& test_case : cases) {
+    ASSERT_EQ(can_capture_en_passant(test_case.from, test_case.en_passant, test_case.color), test_case.expected)
+        << "from=" << test_case.from.to_string() << " en_passant=" << test_case.en_passant.to_string() << " color=BLACK";
   }
 }
 
@@ -97,9 +97,9 @@ TEST(PawnMoveGeneratorTest, BlackCannotCaptureEnPassant_InvalidCombinations) {
       {squares::C5, squares::B6, Color::BLACK, false},
   };
 
-  for (const EnPassantCase& c : cases) {
-    ASSERT_EQ(can_capture_en_passant(c.from, c.en_passant, c.color), c.expected)
-        << "from=" << c.from.to_string() << " en_passant=" << c.en_passant.to_string() << " color=BLACK";
+  for (const EnPassantCase& test_case : cases) {
+    ASSERT_EQ(can_capture_en_passant(test_case.from, test_case.en_passant, test_case.color), test_case.expected)
+        << "from=" << test_case.from.to_string() << " en_passant=" << test_case.en_passant.to_string() << " color=BLACK";
   }
 }
 

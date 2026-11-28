@@ -10,17 +10,17 @@ namespace bitbishop::testing {
  * @brief Confirms bitboards compare equal only when they have identical bits.
  */
 TEST(BitboardTest, EqualityOperators) {
-  Bitboard a;
-  Bitboard b;
-  a.set(Square::E2);
-  b.set(Square::E2);
+  Bitboard lhs;
+  Bitboard rhs;
+  lhs.set(Square::E2);
+  rhs.set(Square::E2);
 
-  EXPECT_TRUE(a == b);
-  EXPECT_FALSE(a != b);
+  EXPECT_TRUE(lhs == rhs);
+  EXPECT_FALSE(lhs != rhs);
 
-  b.set(Square::E4);
-  EXPECT_FALSE(a == b);
-  EXPECT_TRUE(a != b);
+  rhs.set(Square::E4);
+  EXPECT_FALSE(lhs == rhs);
+  EXPECT_TRUE(lhs != rhs);
 }
 
 }  // namespace bitbishop::testing

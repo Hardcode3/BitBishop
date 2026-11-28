@@ -22,158 +22,158 @@ TEST(PieceTest, ConstructFromTypeAndColor) {
  * @test Verifies White pawn constructed from 'P'.
  */
 TEST(PieceTest, ConstructWhitePawnFromChar) {
-  Piece p('P');
+  Piece piece('P');
 
-  EXPECT_EQ(p.type(), Piece::PAWN);
-  EXPECT_TRUE(p.is_pawn());
-  EXPECT_FALSE(p.is_slider());
-  EXPECT_TRUE(p.is_white());
-  EXPECT_FALSE(p.is_black());
-  EXPECT_EQ(p.to_char(), 'P');
+  EXPECT_EQ(piece.type(), Piece::PAWN);
+  EXPECT_TRUE(piece.is_pawn());
+  EXPECT_FALSE(piece.is_slider());
+  EXPECT_TRUE(piece.is_white());
+  EXPECT_FALSE(piece.is_black());
+  EXPECT_EQ(piece.to_char(), 'P');
 }
 
 /**
  * @test Verifies White knight constructed from 'N'.
  */
 TEST(PieceTest, ConstructWhiteKnightFromChar) {
-  Piece p('N');
+  Piece piece('N');
 
-  EXPECT_EQ(p.type(), Piece::KNIGHT);
-  EXPECT_TRUE(p.is_knight());
-  EXPECT_FALSE(p.is_slider());
-  EXPECT_TRUE(p.is_white());
-  EXPECT_EQ(p.to_char(), 'N');
+  EXPECT_EQ(piece.type(), Piece::KNIGHT);
+  EXPECT_TRUE(piece.is_knight());
+  EXPECT_FALSE(piece.is_slider());
+  EXPECT_TRUE(piece.is_white());
+  EXPECT_EQ(piece.to_char(), 'N');
 }
 
 /**
  * @test Verifies White bishop constructed from 'B'.
  */
 TEST(PieceTest, ConstructWhiteBishopFromChar) {
-  Piece p('B');
+  Piece piece('B');
 
-  EXPECT_EQ(p.type(), Piece::BISHOP);
-  EXPECT_TRUE(p.is_bishop());
-  EXPECT_TRUE(p.is_slider());
-  EXPECT_TRUE(p.is_white());
-  EXPECT_EQ(p.to_char(), 'B');
+  EXPECT_EQ(piece.type(), Piece::BISHOP);
+  EXPECT_TRUE(piece.is_bishop());
+  EXPECT_TRUE(piece.is_slider());
+  EXPECT_TRUE(piece.is_white());
+  EXPECT_EQ(piece.to_char(), 'B');
 }
 
 /**
  * @test Verifies White rook constructed from 'R'.
  */
 TEST(PieceTest, ConstructWhiteRookFromChar) {
-  Piece p('R');
+  Piece piece('R');
 
-  EXPECT_EQ(p.type(), Piece::ROOK);
-  EXPECT_TRUE(p.is_rook());
-  EXPECT_TRUE(p.is_slider());
-  EXPECT_TRUE(p.is_white());
-  EXPECT_EQ(p.to_char(), 'R');
+  EXPECT_EQ(piece.type(), Piece::ROOK);
+  EXPECT_TRUE(piece.is_rook());
+  EXPECT_TRUE(piece.is_slider());
+  EXPECT_TRUE(piece.is_white());
+  EXPECT_EQ(piece.to_char(), 'R');
 }
 
 /**
  * @test Verifies White queen constructed from 'Q'.
  */
 TEST(PieceTest, ConstructWhiteQueenFromChar) {
-  Piece p('Q');
+  Piece piece('Q');
 
-  EXPECT_EQ(p.type(), Piece::QUEEN);
-  EXPECT_TRUE(p.is_queen());
-  EXPECT_TRUE(p.is_slider());
-  EXPECT_TRUE(p.is_white());
-  EXPECT_EQ(p.to_char(), 'Q');
+  EXPECT_EQ(piece.type(), Piece::QUEEN);
+  EXPECT_TRUE(piece.is_queen());
+  EXPECT_TRUE(piece.is_slider());
+  EXPECT_TRUE(piece.is_white());
+  EXPECT_EQ(piece.to_char(), 'Q');
 }
 
 /**
  * @test Verifies White king constructed from 'K'.
  */
 TEST(PieceTest, ConstructWhiteKingFromChar) {
-  Piece p('K');
+  Piece piece('K');
 
-  EXPECT_EQ(p.type(), Piece::KING);
-  EXPECT_TRUE(p.is_king());
-  EXPECT_FALSE(p.is_slider());
-  EXPECT_TRUE(p.is_white());
-  EXPECT_EQ(p.to_char(), 'K');
+  EXPECT_EQ(piece.type(), Piece::KING);
+  EXPECT_TRUE(piece.is_king());
+  EXPECT_FALSE(piece.is_slider());
+  EXPECT_TRUE(piece.is_white());
+  EXPECT_EQ(piece.to_char(), 'K');
 }
 
 /**
  * @test Verifies Black pawn constructed from 'p'.
  */
 TEST(PieceTest, ConstructBlackPawnFromChar) {
-  Piece p('p');
+  Piece piece('p');
 
-  EXPECT_EQ(p.type(), Piece::PAWN);
-  EXPECT_TRUE(p.is_pawn());
-  EXPECT_FALSE(p.is_slider());
-  EXPECT_TRUE(p.is_black());
-  EXPECT_FALSE(p.is_white());
-  EXPECT_EQ(p.to_char(), 'p');
+  EXPECT_EQ(piece.type(), Piece::PAWN);
+  EXPECT_TRUE(piece.is_pawn());
+  EXPECT_FALSE(piece.is_slider());
+  EXPECT_TRUE(piece.is_black());
+  EXPECT_FALSE(piece.is_white());
+  EXPECT_EQ(piece.to_char(), 'p');
 }
 
 /**
  * @test Verifies Black knight constructed from 'n'.
  */
 TEST(PieceTest, ConstructBlackKnightFromChar) {
-  Piece p('n');
+  Piece piece('n');
 
-  EXPECT_EQ(p.type(), Piece::KNIGHT);
-  EXPECT_TRUE(p.is_knight());
-  EXPECT_FALSE(p.is_slider());
-  EXPECT_TRUE(p.is_black());
-  EXPECT_EQ(p.to_char(), 'n');
+  EXPECT_EQ(piece.type(), Piece::KNIGHT);
+  EXPECT_TRUE(piece.is_knight());
+  EXPECT_FALSE(piece.is_slider());
+  EXPECT_TRUE(piece.is_black());
+  EXPECT_EQ(piece.to_char(), 'n');
 }
 
 /**
  * @test Verifies Black bishop constructed from 'b'.
  */
 TEST(PieceTest, ConstructBlackBishopFromChar) {
-  Piece p('b');
+  Piece piece('b');
 
-  EXPECT_EQ(p.type(), Piece::BISHOP);
-  EXPECT_TRUE(p.is_bishop());
-  EXPECT_TRUE(p.is_slider());
-  EXPECT_TRUE(p.is_black());
-  EXPECT_EQ(p.to_char(), 'b');
+  EXPECT_EQ(piece.type(), Piece::BISHOP);
+  EXPECT_TRUE(piece.is_bishop());
+  EXPECT_TRUE(piece.is_slider());
+  EXPECT_TRUE(piece.is_black());
+  EXPECT_EQ(piece.to_char(), 'b');
 }
 
 /**
  * @test Verifies Black rook constructed from 'r'.
  */
 TEST(PieceTest, ConstructBlackRookFromChar) {
-  Piece p('r');
+  Piece piece('r');
 
-  EXPECT_EQ(p.type(), Piece::ROOK);
-  EXPECT_TRUE(p.is_rook());
-  EXPECT_TRUE(p.is_slider());
-  EXPECT_TRUE(p.is_black());
-  EXPECT_EQ(p.to_char(), 'r');
+  EXPECT_EQ(piece.type(), Piece::ROOK);
+  EXPECT_TRUE(piece.is_rook());
+  EXPECT_TRUE(piece.is_slider());
+  EXPECT_TRUE(piece.is_black());
+  EXPECT_EQ(piece.to_char(), 'r');
 }
 
 /**
  * @test Verifies Black queen constructed from 'q'.
  */
 TEST(PieceTest, ConstructBlackQueenFromChar) {
-  Piece p('q');
+  Piece piece('q');
 
-  EXPECT_EQ(p.type(), Piece::QUEEN);
-  EXPECT_TRUE(p.is_queen());
-  EXPECT_TRUE(p.is_slider());
-  EXPECT_TRUE(p.is_black());
-  EXPECT_EQ(p.to_char(), 'q');
+  EXPECT_EQ(piece.type(), Piece::QUEEN);
+  EXPECT_TRUE(piece.is_queen());
+  EXPECT_TRUE(piece.is_slider());
+  EXPECT_TRUE(piece.is_black());
+  EXPECT_EQ(piece.to_char(), 'q');
 }
 
 /**
  * @test Verifies Black king constructed from 'k'.
  */
 TEST(PieceTest, ConstructBlackKingFromChar) {
-  Piece p('k');
+  Piece piece('k');
 
-  EXPECT_EQ(p.type(), Piece::KING);
-  EXPECT_TRUE(p.is_king());
-  EXPECT_FALSE(p.is_slider());
-  EXPECT_TRUE(p.is_black());
-  EXPECT_EQ(p.to_char(), 'k');
+  EXPECT_EQ(piece.type(), Piece::KING);
+  EXPECT_TRUE(piece.is_king());
+  EXPECT_FALSE(piece.is_slider());
+  EXPECT_TRUE(piece.is_black());
+  EXPECT_EQ(piece.to_char(), 'k');
 }
 
 /**

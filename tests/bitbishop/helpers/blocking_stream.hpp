@@ -99,7 +99,7 @@ class BlockingIStream : public std::istream {
    * @brief Write data into the stream.
    * @param s Input string (typically UCI command + '\n').
    */
-  void write(const std::string& s) { buf_.push(s); }
+  void write(const std::string& input) { buf_.push(input); }
 
   /**
    * @brief Close the stream (signals EOF to readers).
