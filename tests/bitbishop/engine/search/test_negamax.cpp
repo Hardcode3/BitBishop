@@ -126,6 +126,55 @@ TEST(NegaMaxTest, KingAndBishopVsKingAndSameColorBishopIsInsufficientMaterialDra
 }
 
 /**
+ * @test Quiescence scores are relative to the side to move.
+ * @brief Black to move with an extra queen must be a positive score for the side to move.
+ */
+TEST(QuiesceTest, ScoreIsRelativeToTheSideToMove) {
+  Board black_to_move("4k3/8/8/8/3q4/8/8/4K3 b - - 0 1");
+  Position black_pos(black_to_move);
+  Board white_to_move("4k3/8/8/8/3q4/8/8/4K3 w - - 0 1");
+  Position white_pos(white_to_move);
+  SearchStats stats;
+
+  EXPECT_GT(quiesce(black_pos, ALPHA_INIT, BETA_INIT, stats), 0);
+  EXPECT_LT(quiesce(white_pos, ALPHA_INIT, BETA_INIT, stats), 0);
+}
+
+/**
+ * @test Search wins a hanging queen, whatever the side to move and the search depth parity.
+ * @brief A pawn can capture an undefended queen: it must be the best move from depth 1 to 4.
+ */
+TEST(NegaMaxTest, WhiteCapturesHangingQueenAtEveryDepth) {
+  for (std::size_t depth = 1; depth <= 4; ++depth) {
+    Board board("4k3/8/8/3q4/4P3/8/8/4K3 w - - 0 1");
+    Position pos(board);
+    SearchStats stats;
+
+    BestMove best = negamax(pos, depth, ALPHA_INIT, BETA_INIT, 0, stats);
+
+    ASSERT_TRUE(best.move.has_value()) << "depth " << depth;
+    EXPECT_EQ(best.move->from, E4) << "depth " << depth;
+    EXPECT_EQ(best.move->to, D5) << "depth " << depth;
+    EXPECT_GT(best.score, 0) << "depth " << depth;
+  }
+}
+
+TEST(NegaMaxTest, BlackCapturesHangingQueenAtEveryDepth) {
+  for (std::size_t depth = 1; depth <= 4; ++depth) {
+    Board board("4k3/8/8/4p3/3Q4/8/8/4K3 b - - 0 1");
+    Position pos(board);
+    SearchStats stats;
+
+    BestMove best = negamax(pos, depth, ALPHA_INIT, BETA_INIT, 0, stats);
+
+    ASSERT_TRUE(best.move.has_value()) << "depth " << depth;
+    EXPECT_EQ(best.move->from, E5) << "depth " << depth;
+    EXPECT_EQ(best.move->to, D4) << "depth " << depth;
+    EXPECT_GT(best.score, 0) << "depth " << depth;
+  }
+}
+
+/**
  * @test Search returns a draw score on threefold repetition.
  * @brief Validates the new repetition cut-off in `Search::negamax(Position&, ...)` and `Search::quiesce(Position&,
  * ...)`.

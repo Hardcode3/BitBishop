@@ -27,6 +27,25 @@ TEST(TestScoreEvaluation, StartingPosBlackHasZeroScore) {
   EXPECT_EQ(score, 0);
 }
 
+TEST(TestScoreEvaluation, ExtraWhiteQueenIsPositive) {
+  Board board("3qk3/8/8/8/8/8/8/2QQK3 w - - 0 1");
+
+  EXPECT_GT(evaluate(board), 0);
+}
+
+TEST(TestScoreEvaluation, ScoreForSideToMoveMatchesWhiteScoreWhenWhiteToMove) {
+  Board board("3qk3/8/8/8/8/8/8/2QQK3 w - - 0 1");
+
+  EXPECT_EQ(evaluate_for_side_to_move(board), evaluate(board));
+}
+
+TEST(TestScoreEvaluation, ScoreForSideToMoveIsNegatedWhenBlackToMove) {
+  Board board("3qk3/8/8/8/8/8/8/2QQK3 b - - 0 1");
+
+  EXPECT_EQ(evaluate_for_side_to_move(board), -evaluate(board));
+  EXPECT_LT(evaluate_for_side_to_move(board), 0);
+}
+
 TEST(TestScoreEvaluation, EmptyBoardEvaluatesToZero) {
   Board board = Board::Empty();
   board.set_side_to_move(Color::WHITE);

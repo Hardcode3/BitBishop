@@ -203,12 +203,23 @@ CX_INLINE PieceSquareTable KING_MIDGAME_PSQT_BLACK = flip_psqt(KING_MIDGAME_PSQT
 [[nodiscard]] int evaluate_psqt(const Board& board, Color side) noexcept;
 
 /**
- * @brief Provides a score for the current board state.
- * @param board Board to evaluate material on
- * @param side Color to evaluate material for
+ * @brief Provides a white-relative score for the current board state.
+ * @param board Board to evaluate
  * @return integer with negative scores being in favour of blacks, positive in favour of whites and zero being
  * neutral.
  */
 [[nodiscard]] int evaluate(const Board& board) noexcept;
+
+/**
+ * @brief Provides a score from the point of view of the side to move.
+ *
+ * Negamax (and therefore quiescence search) assumes that every score is expressed for the side to move:
+ * a positive value means "good for the player about to play". This is evaluate() for White, and its
+ * opposite for Black.
+ *
+ * @param board Board to evaluate
+ * @return Score relative to the side to move (positive is good for the side to move)
+ */
+[[nodiscard]] int evaluate_for_side_to_move(const Board& board) noexcept;
 
 }  // namespace bitbishop::Eval

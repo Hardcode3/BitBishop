@@ -28,7 +28,8 @@ int Search::quiesce(Position& position, int alpha, int beta, SearchStats& stats,
   }
 
   if (!position.is_in_check()) {
-    int stand_pat = Eval::evaluate(board);
+    // Negamax scores are relative to the side to move (Eval::evaluate() is white-relative).
+    const int stand_pat = Eval::evaluate_for_side_to_move(board);
     if (stand_pat >= beta) {
       return beta;
     }

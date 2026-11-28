@@ -50,4 +50,9 @@ int Eval::evaluate(const Board& board) noexcept {
   return white_score - black_score;
 }
 
+int Eval::evaluate_for_side_to_move(const Board& board) noexcept {
+  const int white_relative_score = evaluate(board);
+  return (board.get_side_to_move() == Color::WHITE) ? white_relative_score : -white_relative_score;
+}
+
 }  // namespace bitbishop
