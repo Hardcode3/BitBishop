@@ -3,7 +3,7 @@
 
 namespace bitbishop {
 
-MoveBuilder::MoveBuilder(const Board& board, const Move& move) : board(board), move(move) {
+MoveBuilder::MoveBuilder(const Board& board, const Move& move) : move(move), board(board) {
   moving_piece = *board.get_piece(move.from);
   opt_captured_piece = board.get_piece(move.to);
 

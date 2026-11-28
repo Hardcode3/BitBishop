@@ -98,12 +98,11 @@ TEST(MaterialEvaluationTest, NoPieceButKingAndQueen) {
 TEST(MaterialEvaluationTest, MixedMaterialCorrectlyAccumulates) {
   Board board("8/8/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
 
-  std::size_t nb_queens = 1;
-  std::size_t nb_rooks = 2;
-  std::size_t nb_bishops = 2;
-  std::size_t nb_knights = 2;
-  std::size_t nb_pawns = 8;
-  std::size_t nb_king = 1;
+  const int nb_queens = 1;
+  const int nb_rooks = 2;
+  const int nb_bishops = 2;
+  const int nb_knights = 2;
+  const int nb_pawns = 8;
 
   int score = evaluate_material(board, Color::WHITE);
 

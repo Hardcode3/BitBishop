@@ -2,6 +2,7 @@
 
 #include <bitbishop/bitboard.hpp>
 #include <bitbishop/square.hpp>
+#include <tuple>
 
 namespace bitbishop::testing {
 
@@ -41,7 +42,7 @@ TEST(BitboardTest, LsbDoesNotModifyBitboard) {
   bb.set(Square::A1);  // 0
 
   auto before = bb.count();
-  auto _ = bb.lsb();
+  std::ignore = bb.lsb();
   EXPECT_EQ(bb.count(), before);
 }
 

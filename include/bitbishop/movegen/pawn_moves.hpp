@@ -217,16 +217,18 @@ inline void generate_captures(std::vector<Move>& moves, Square from, Color us, c
  * Verifies en passant square exists, the pawn can capture, and that
  * performing the move does not leave the king in check.
  *
+ * @note Check and pin masks are deliberately not used here: en passant removes a pawn that is not on the
+ * destination square (so a check given by the double-pushed pawn is not resolved through the check mask), and
+ * it can expose the king along the rank of both pawns. The move is therefore validated by playing it on a
+ * scratch board and looking for attacks on the king.
+ *
  * @param moves Vector to append generated moves to
  * @param from Source square of the pawn
  * @param us Color of the pawn
  * @param board Current board position
  * @param king_sq Square of the king for this side
- * @param check_mask Bitboard mask to restrict moves under check
- * @param pin_mask Bitboard mask to restrict moves due to pins
  */
-inline void generate_en_passant(std::vector<Move>& moves, Square from, Color us, const Board& board, Square king_sq,
-                                const Bitboard& check_mask, const Bitboard& pin_mask) {
+inline void generate_en_passant(std::vector<Move>& moves, Square from, Color us, const Board& board, Square king_sq) {
   const std::optional<Square> epsq_opt = board.en_passant_square();
 
   if (!epsq_opt || !can_capture_en_passant(from, epsq_opt.value(), us)) {
@@ -279,7 +281,7 @@ inline void generate_pawn_legal_moves(std::vector<Move>& moves, const Board& boa
       generate_double_push(moves, from, us, occupied, check_mask, pin_mask);
     }
     generate_captures(moves, from, us, enemy, check_mask, pin_mask);
-    generate_en_passant(moves, from, us, board, king_sq, check_mask, pin_mask);
+    generate_en_passant(moves, from, us, board, king_sq);
   }
 }
 

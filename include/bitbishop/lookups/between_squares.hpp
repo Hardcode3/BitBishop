@@ -79,8 +79,8 @@ CX_FN Bitboard ray_between(Square from, Square to) {
   }
 
   Bitboard ray = Bitboard::Zeros();
-  for (std::uint8_t square = from.value() + step; square != to.value(); square += step) {
-    ray.set(square);
+  for (int square = from.value() + step; square != to.value(); square += step) {
+    ray.set(Square(square, std::in_place));
   }
 
   return ray;

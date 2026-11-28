@@ -3,6 +3,8 @@
 #include <bitbishop/color.hpp>
 #include <bitbishop/config.hpp>
 #include <bitbishop/constants.hpp>
+#include <cctype>
+#include <cstdint>
 #include <format>
 #include <stdexcept>
 #include <string>
@@ -117,7 +119,8 @@ class Square {
       throw std::invalid_argument(msg);
     }
 
-    const char file = std::tolower(str.at(0));
+    // std::tolower() expects a value representable as unsigned char (negative chars are undefined behaviour)
+    const char file = static_cast<char>(std::tolower(static_cast<unsigned char>(str.at(0))));
     const char rank = str.at(1);
     if (file < 'a' || file > 'h' || rank < '1' || rank > '8') {
       const std::string msg = std::format(

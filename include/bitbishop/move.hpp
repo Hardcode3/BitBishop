@@ -22,12 +22,12 @@ namespace bitbishop {
  * - Flags indicating special move types (capture, en passant, castling).
  */
 struct Move {
-  Square from;                     ///< The starting square of the move.
-  Square to;                       ///< The target square of the move.
-  std::optional<Piece> promotion;  ///< The piece to promote to (if applicable, e.g., for pawns).
-  bool is_capture;                 ///< True if the move captures an opponent's piece.
-  bool is_en_passant;              ///< True if the move is an en passant capture.
-  bool is_castling;                ///< True if the move is a castling move (kingside or queenside)
+  Square from;                                    ///< The starting square of the move.
+  Square to;                                      ///< The target square of the move.
+  std::optional<Piece> promotion = std::nullopt;  ///< The piece to promote to (if applicable, e.g., for pawns).
+  bool is_capture = false;                        ///< True if the move captures an opponent's piece.
+  bool is_en_passant = false;                     ///< True if the move is an en passant capture.
+  bool is_castling = false;                       ///< True if the move is a castling move (kingside or queenside)
 
   static CX_INLINE std::size_t UCI_MOVE_CHAR_REPR_SIZE = 4;
   static CX_INLINE std::size_t UCI_MOVE_PROMOTION_CHAR_REPR_SIZE = 5;

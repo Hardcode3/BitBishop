@@ -24,7 +24,7 @@ struct SearchReporter {
    * @param depth Depth reached in the current iteration.
    * @param stats Accumulated search statistics.
    */
-  virtual void on_iteration(const Search::BestMove& best, int depth, const Search::SearchStats& stats) {}
+  virtual void on_iteration(const Search::BestMove& /*best*/, int /*depth*/, const Search::SearchStats& /*stats*/) {}
 
   /**
    * @brief Called once when the search finishes.

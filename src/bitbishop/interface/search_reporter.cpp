@@ -5,7 +5,7 @@ namespace bitbishop {
 
 UciReporter::UciReporter(std::ostream& out) : out_stream(out) {}
 
-void UciReporter::on_finish(const Search::BestMove& best, const Search::SearchStats& stats) {
+void UciReporter::on_finish(const Search::BestMove& best, const Search::SearchStats& /*stats*/) {
   const std::string best_move_str = best.move ? (*best.move).to_uci() : "0000";
   out_stream << "bestmove " << best_move_str << "\n";
   out_stream << std::flush;
@@ -14,9 +14,9 @@ void UciReporter::on_finish(const Search::BestMove& best, const Search::SearchSt
 BenchReporter::BenchReporter(std::ostream& out) : BenchReporter(out, Clock::now) {}
 
 BenchReporter::BenchReporter(std::ostream& out, std::function<Clock::time_point()> now_fn)
-    : out_stream(out), now(std::move(now_fn)), start(now()) {}
+    : now(std::move(now_fn)), out_stream(out), start(now()) {}
 
-void BenchReporter::on_finish(const Search::BestMove& best, const Search::SearchStats& stats) {
+void BenchReporter::on_finish(const Search::BestMove& /*best*/, const Search::SearchStats& stats) {
   using Duration = std::chrono::duration<double>;
 
   auto end = now();
