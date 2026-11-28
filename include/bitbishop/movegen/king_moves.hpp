@@ -7,9 +7,9 @@
 #include <utility>
 #include <vector>
 
-namespace bitbishop {
+namespace bitbishop::movegen {
 
-inline void generate_legal_king_moves(std::vector<Move>& moves, const Board& board, Color us, Square king_sq,
+inline void generate_king_legal_moves(std::vector<Move>& moves, const Board& board, Color us, Square king_sq,
                                       const Bitboard& enemy_attacks,
                                       const Bitboard& allowed_targets = Bitboard::Ones()) {
   const Bitboard own = board.friendly(us);
@@ -27,4 +27,4 @@ inline void generate_legal_king_moves(std::vector<Move>& moves, const Board& boa
   }
 }
 
-}  // namespace bitbishop
+}  // namespace bitbishop::movegen

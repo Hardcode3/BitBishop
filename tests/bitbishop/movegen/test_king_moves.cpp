@@ -9,12 +9,13 @@
 
 namespace bitbishop::testing {
 
+using namespace movegen;
 using namespace squares;
 using namespace pieces;
 
 /**
  * @test King on empty board generates all moves.
- * @brief Confirms generate_legal_king_moves() produces 8 moves when king
+ * @brief Confirms generate_king_legal_moves() produces 8 moves when king
  *        is in center with no restrictions.
  */
 TEST(GenerateLegalKingMovesTest, CenterKingEmptyBoard) {
@@ -24,7 +25,7 @@ TEST(GenerateLegalKingMovesTest, CenterKingEmptyBoard) {
   std::vector<Move> moves;
   Bitboard enemy_attacks = Bitboard::Zeros();
 
-  generate_legal_king_moves(moves, board, Color::WHITE, E4, enemy_attacks);
+  generate_king_legal_moves(moves, board, Color::WHITE, E4, enemy_attacks);
 
   EXPECT_EQ(moves.size(), 8);
 
@@ -41,7 +42,7 @@ TEST(GenerateLegalKingMovesTest, CenterKingEmptyBoard) {
 
 /**
  * @test King on corner generates limited moves.
- * @brief Confirms generate_legal_king_moves() produces only 3 moves when
+ * @brief Confirms generate_king_legal_moves() produces only 3 moves when
  *        king is on corner square.
  */
 TEST(GenerateLegalKingMovesTest, CornerKingLimitedMoves) {
@@ -51,7 +52,7 @@ TEST(GenerateLegalKingMovesTest, CornerKingLimitedMoves) {
   std::vector<Move> moves;
   Bitboard enemy_attacks = Bitboard::Zeros();
 
-  generate_legal_king_moves(moves, board, Color::WHITE, A1, enemy_attacks);
+  generate_king_legal_moves(moves, board, Color::WHITE, A1, enemy_attacks);
 
   EXPECT_EQ(moves.size(), 3);
 
@@ -63,7 +64,7 @@ TEST(GenerateLegalKingMovesTest, CornerKingLimitedMoves) {
 
 /**
  * @test King on edge generates limited moves.
- * @brief Confirms generate_legal_king_moves() produces only 5 moves when
+ * @brief Confirms generate_king_legal_moves() produces only 5 moves when
  *        king is on edge square.
  */
 TEST(GenerateLegalKingMovesTest, EdgeKingLimitedMoves) {
@@ -73,7 +74,7 @@ TEST(GenerateLegalKingMovesTest, EdgeKingLimitedMoves) {
   std::vector<Move> moves;
   Bitboard enemy_attacks = Bitboard::Zeros();
 
-  generate_legal_king_moves(moves, board, Color::WHITE, E1, enemy_attacks);
+  generate_king_legal_moves(moves, board, Color::WHITE, E1, enemy_attacks);
 
   EXPECT_EQ(moves.size(), 5);
 
@@ -87,7 +88,7 @@ TEST(GenerateLegalKingMovesTest, EdgeKingLimitedMoves) {
 
 /**
  * @test Friendly pieces block king moves.
- * @brief Confirms generate_legal_king_moves() excludes squares occupied
+ * @brief Confirms generate_king_legal_moves() excludes squares occupied
  *        by friendly pieces.
  */
 TEST(GenerateLegalKingMovesTest, FriendlyPiecesBlocked) {
@@ -100,7 +101,7 @@ TEST(GenerateLegalKingMovesTest, FriendlyPiecesBlocked) {
   std::vector<Move> moves;
   Bitboard enemy_attacks = Bitboard::Zeros();
 
-  generate_legal_king_moves(moves, board, Color::WHITE, E4, enemy_attacks);
+  generate_king_legal_moves(moves, board, Color::WHITE, E4, enemy_attacks);
 
   EXPECT_EQ(moves.size(), 5);
 
@@ -119,7 +120,7 @@ TEST(GenerateLegalKingMovesTest, FriendlyPiecesBlocked) {
 
 /**
  * @test Enemy attacks prevent king moves.
- * @brief Confirms generate_legal_king_moves() excludes squares under
+ * @brief Confirms generate_king_legal_moves() excludes squares under
  *        enemy attack.
  */
 TEST(GenerateLegalKingMovesTest, EnemyAttacksBlocked) {
@@ -133,7 +134,7 @@ TEST(GenerateLegalKingMovesTest, EnemyAttacksBlocked) {
 
   std::vector<Move> moves;
 
-  generate_legal_king_moves(moves, board, Color::WHITE, E4, enemy_attacks);
+  generate_king_legal_moves(moves, board, Color::WHITE, E4, enemy_attacks);
 
   EXPECT_EQ(moves.size(), 5);
 
@@ -152,7 +153,7 @@ TEST(GenerateLegalKingMovesTest, EnemyAttacksBlocked) {
 
 /**
  * @test King captures enemy pieces.
- * @brief Confirms generate_legal_king_moves() generates capture moves
+ * @brief Confirms generate_king_legal_moves() generates capture moves
  *        and marks them correctly.
  */
 TEST(GenerateLegalKingMovesTest, KingCapturesEnemyPieces) {
@@ -164,7 +165,7 @@ TEST(GenerateLegalKingMovesTest, KingCapturesEnemyPieces) {
   std::vector<Move> moves;
   Bitboard enemy_attacks = Bitboard::Zeros();
 
-  generate_legal_king_moves(moves, board, Color::WHITE, E4, enemy_attacks);
+  generate_king_legal_moves(moves, board, Color::WHITE, E4, enemy_attacks);
 
   // Should generate 8 moves (6 empty + 2 captures)
   EXPECT_EQ(moves.size(), 8);
@@ -184,7 +185,7 @@ TEST(GenerateLegalKingMovesTest, KingCapturesEnemyPieces) {
 
 /**
  * @test King cannot capture on attacked squares.
- * @brief Confirms generate_legal_king_moves() excludes enemy pieces
+ * @brief Confirms generate_king_legal_moves() excludes enemy pieces
  *        if their square is under attack.
  */
 TEST(GenerateLegalKingMovesTest, CannotCaptureOnAttackedSquare) {
@@ -197,7 +198,7 @@ TEST(GenerateLegalKingMovesTest, CannotCaptureOnAttackedSquare) {
 
   std::vector<Move> moves;
 
-  generate_legal_king_moves(moves, board, Color::WHITE, E4, enemy_attacks);
+  generate_king_legal_moves(moves, board, Color::WHITE, E4, enemy_attacks);
 
   // Should generate 7 moves (D3 is excluded)
   EXPECT_EQ(moves.size(), 7);
@@ -207,7 +208,7 @@ TEST(GenerateLegalKingMovesTest, CannotCaptureOnAttackedSquare) {
 
 /**
  * @test All restrictions combined.
- * @brief Confirms generate_legal_king_moves() correctly applies friendly
+ * @brief Confirms generate_king_legal_moves() correctly applies friendly
  *        pieces and enemy attacks simultaneously.
  */
 TEST(GenerateLegalKingMovesTest, AllRestrictionsCombined) {
@@ -224,7 +225,7 @@ TEST(GenerateLegalKingMovesTest, AllRestrictionsCombined) {
 
   std::vector<Move> moves;
 
-  generate_legal_king_moves(moves, board, Color::WHITE, E4, enemy_attacks);
+  generate_king_legal_moves(moves, board, Color::WHITE, E4, enemy_attacks);
 
   // Available: D5, E3, F4, F5 (4 moves)
   EXPECT_EQ(moves.size(), 4);
@@ -237,7 +238,7 @@ TEST(GenerateLegalKingMovesTest, AllRestrictionsCombined) {
 
 /**
  * @test Move properties are correct.
- * @brief Confirms generate_legal_king_moves() sets all move properties
+ * @brief Confirms generate_king_legal_moves() sets all move properties
  *        correctly (no promotion, en passant, or castling).
  */
 TEST(GenerateLegalKingMovesTest, MovePropertiesCorrect) {
@@ -248,7 +249,7 @@ TEST(GenerateLegalKingMovesTest, MovePropertiesCorrect) {
   std::vector<Move> moves;
   Bitboard enemy_attacks = Bitboard::Zeros();
 
-  generate_legal_king_moves(moves, board, Color::WHITE, E4, enemy_attacks);
+  generate_king_legal_moves(moves, board, Color::WHITE, E4, enemy_attacks);
 
   for (const Move& move : moves) {
     EXPECT_EQ(move.from, E4);
@@ -263,7 +264,7 @@ TEST(GenerateLegalKingMovesTest, MovePropertiesCorrect) {
 
 /**
  * @test Black king generates moves correctly.
- * @brief Confirms generate_legal_king_moves() works correctly for
+ * @brief Confirms generate_king_legal_moves() works correctly for
  *        black king.
  */
 TEST(GenerateLegalKingMovesTest, BlackKingMoves) {
@@ -275,7 +276,7 @@ TEST(GenerateLegalKingMovesTest, BlackKingMoves) {
   std::vector<Move> moves;
   Bitboard enemy_attacks = Bitboard::Zeros();
 
-  generate_legal_king_moves(moves, board, Color::BLACK, E8, enemy_attacks);
+  generate_king_legal_moves(moves, board, Color::BLACK, E8, enemy_attacks);
 
   // Should generate 4 moves (D7 blocked, E7 capturable), D8, F8 and F7 free
   EXPECT_EQ(moves.size(), 4);
@@ -294,7 +295,7 @@ TEST(GenerateLegalKingMovesTest, BlackKingMoves) {
 
 /**
  * @test King completely surrounded by friendly pieces.
- * @brief Confirms generate_legal_king_moves() generates no moves when
+ * @brief Confirms generate_king_legal_moves() generates no moves when
  *        all adjacent squares have friendly pieces.
  */
 TEST(GenerateLegalKingMovesTest, KingSurroundedNoMoves) {
@@ -312,14 +313,14 @@ TEST(GenerateLegalKingMovesTest, KingSurroundedNoMoves) {
   std::vector<Move> moves;
   Bitboard enemy_attacks = Bitboard::Zeros();
 
-  generate_legal_king_moves(moves, board, Color::WHITE, E4, enemy_attacks);
+  generate_king_legal_moves(moves, board, Color::WHITE, E4, enemy_attacks);
 
   EXPECT_EQ(moves.size(), 0);
 }
 
 /**
  * @test King completely surrounded by enemy attacks.
- * @brief Confirms generate_legal_king_moves() generates no moves when
+ * @brief Confirms generate_king_legal_moves() generates no moves when
  *        all adjacent squares are under attack.
  */
 TEST(GenerateLegalKingMovesTest, AllSquaresAttackedNoMoves) {
@@ -338,14 +339,14 @@ TEST(GenerateLegalKingMovesTest, AllSquaresAttackedNoMoves) {
 
   std::vector<Move> moves;
 
-  generate_legal_king_moves(moves, board, Color::WHITE, E4, enemy_attacks);
+  generate_king_legal_moves(moves, board, Color::WHITE, E4, enemy_attacks);
 
   EXPECT_EQ(moves.size(), 0);
 }
 
 /**
  * @test Moves vector accumulates correctly.
- * @brief Confirms generate_legal_king_moves() appends to existing moves
+ * @brief Confirms generate_king_legal_moves() appends to existing moves
  *        vector without clearing it.
  */
 TEST(GenerateLegalKingMovesTest, MovesVectorAccumulates) {
@@ -358,7 +359,7 @@ TEST(GenerateLegalKingMovesTest, MovesVectorAccumulates) {
 
   Bitboard enemy_attacks = Bitboard::Zeros();
 
-  generate_legal_king_moves(moves, board, Color::WHITE, E4, enemy_attacks);
+  generate_king_legal_moves(moves, board, Color::WHITE, E4, enemy_attacks);
 
   // Should have 1 dummy + 8 king moves = 9 total
   EXPECT_EQ(moves.size(), 9);
@@ -367,7 +368,7 @@ TEST(GenerateLegalKingMovesTest, MovesVectorAccumulates) {
 
 /**
  * @test King captures undefended enemy pieces only.
- * @brief Confirms generate_legal_king_moves() allows captures of
+ * @brief Confirms generate_king_legal_moves() allows captures of
  *        undefended enemy pieces but not defended ones.
  */
 TEST(GenerateLegalKingMovesTest, CaptureUndefendedOnly) {
@@ -381,7 +382,7 @@ TEST(GenerateLegalKingMovesTest, CaptureUndefendedOnly) {
 
   std::vector<Move> moves;
 
-  generate_legal_king_moves(moves, board, Color::WHITE, E4, enemy_attacks);
+  generate_king_legal_moves(moves, board, Color::WHITE, E4, enemy_attacks);
 
   // Verify D3 capture is allowed
   EXPECT_TRUE(contains_move(moves, {E4, D3, std::nullopt, true, false, false}));

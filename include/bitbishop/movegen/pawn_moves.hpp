@@ -10,7 +10,7 @@
 #include <utility>
 #include <vector>
 
-namespace bitbishop {
+namespace bitbishop::movegen {
 
 CX_INLINE std::array<Piece, 4> WHITE_PROMOTIONS = {
     pieces::WHITE_QUEEN,
@@ -35,7 +35,7 @@ CX_INLINE std::array<Piece, 4> BLACK_PROMOTIONS = {
  * @param color Color of the pawn
  * @return true if the square is on the starting rank for the given color, false otherwise
  */
-CX_FN bool is_starting_rank(Square square, Color color) {
+CX_FN bool is_pawn_starting_rank(Square square, Color color) {
   return color == Color::WHITE ? (square.rank() == RANK_2_IND) : (square.rank() == RANK_7_IND);
 }
 
@@ -122,7 +122,7 @@ inline void add_pawn_promotions(std::vector<Move>& moves, Square from, Square to
  * @param check_mask Bitboard mask to restrict moves under check
  * @param pin_mask Bitboard mask to restrict moves due to pins
  */
-inline void generate_single_push(std::vector<Move>& moves, Square from, Color us, const Bitboard& occupied,
+inline void generate_pawn_single_push(std::vector<Move>& moves, Square from, Color us, const Bitboard& occupied,
                                  const Bitboard& check_mask, const Bitboard& pin_mask) {
   const auto& single_push = lookups::PAWN_SINGLE_PUSH[to_index(us)];
 
@@ -154,12 +154,12 @@ inline void generate_single_push(std::vector<Move>& moves, Square from, Color us
  * @param check_mask Bitboard mask to restrict moves under check
  * @param pin_mask Bitboard mask to restrict moves due to pins
  */
-inline void generate_double_push(std::vector<Move>& moves, Square from, Color us, const Bitboard& occupied,
+inline void generate_pawn_double_push(std::vector<Move>& moves, Square from, Color us, const Bitboard& occupied,
                                  const Bitboard& check_mask, const Bitboard& pin_mask) {
   const auto& single_push = lookups::PAWN_SINGLE_PUSH[to_index(us)];
   const auto& double_push = lookups::PAWN_DOUBLE_PUSH[to_index(us)];
 
-  if (!is_starting_rank(from, us)) {
+  if (!is_pawn_starting_rank(from, us)) {
     return;
   }
 
@@ -188,7 +188,7 @@ inline void generate_double_push(std::vector<Move>& moves, Square from, Color us
  * @param check_mask Bitboard mask to restrict moves under check
  * @param pin_mask Bitboard mask to restrict moves due to pins
  */
-inline void generate_captures(std::vector<Move>& moves, Square from, Color us, const Bitboard& enemy,
+inline void generate_pawn_captures(std::vector<Move>& moves, Square from, Color us, const Bitboard& enemy,
                               const Bitboard& check_mask, const Bitboard& pin_mask) {
   const auto& captures = lookups::PAWN_ATTACKS[to_index(us)];
 
@@ -224,7 +224,7 @@ inline void generate_captures(std::vector<Move>& moves, Square from, Color us, c
  * @param board Current board position
  * @param king_sq Square of the king for this side
  */
-inline void generate_en_passant(std::vector<Move>& moves, Square from, Color us, const Board& board, Square king_sq) {
+inline void generate_pawn_en_passant(std::vector<Move>& moves, Square from, Color us, const Board& board, Square king_sq) {
   const std::optional<Square> epsq_opt = board.en_passant_square();
 
   if (!epsq_opt || !can_capture_en_passant(from, epsq_opt.value(), us)) {
@@ -273,12 +273,12 @@ inline void generate_pawn_legal_moves(std::vector<Move>& moves, const Board& boa
     const Bitboard pin_mask = is_pinned ? pins.pin_ray[from.flat_index()] : Bitboard::Ones();
 
     if (!captures_only) {
-      generate_single_push(moves, from, us, occupied, check_mask, pin_mask);
-      generate_double_push(moves, from, us, occupied, check_mask, pin_mask);
+      generate_pawn_single_push(moves, from, us, occupied, check_mask, pin_mask);
+      generate_pawn_double_push(moves, from, us, occupied, check_mask, pin_mask);
     }
-    generate_captures(moves, from, us, enemy, check_mask, pin_mask);
-    generate_en_passant(moves, from, us, board, king_sq);
+    generate_pawn_captures(moves, from, us, enemy, check_mask, pin_mask);
+    generate_pawn_en_passant(moves, from, us, board, king_sq);
   }
 }
 
-}  // namespace bitbishop
+}  // namespace bitbishop::movegen

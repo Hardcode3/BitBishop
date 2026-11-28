@@ -17,17 +17,18 @@
 #include <bitbishop/movegen/rook_moves.hpp>
 #include <vector>
 
-namespace bitbishop {
+namespace bitbishop::movegen {
 
-namespace MoveGen {
+/**
+ * @brief Which legal moves generate_legal_moves_with_scope() produces.
+ */
 enum class Scope : std::uint8_t {
-  AllMoves,
-  CapturesOnly,
+  AllMoves,      ///< Every legal move
+  CapturesOnly,  ///< Only legal captures (including en passant), as needed by quiescence search
 };
-}  // namespace MoveGen
 
-inline void generate_legal_moves_with_scope(std::vector<Move>& moves, const Board& board, MoveGen::Scope scope) {
-  const bool captures_only = scope == MoveGen::Scope::CapturesOnly;
+inline void generate_legal_moves_with_scope(std::vector<Move>& moves, const Board& board, Scope scope) {
+  const bool captures_only = scope == Scope::CapturesOnly;
 
   Color us = board.get_state().m_is_white_turn ? Color::WHITE : Color::BLACK;
   Color them = opposite(us);
@@ -41,7 +42,7 @@ inline void generate_legal_moves_with_scope(std::vector<Move>& moves, const Boar
   Bitboard enemy = board.enemy(us);
   Bitboard allowed_targets = captures_only ? enemy : Bitboard::Ones();
 
-  generate_legal_king_moves(moves, board, us, king_sq, enemy_attacks, allowed_targets);
+  generate_king_legal_moves(moves, board, us, king_sq, enemy_attacks, allowed_targets);
 
   if (!captures_only) {
     generate_castling_moves(moves, board, us, checkers, enemy_attacks);
@@ -62,7 +63,7 @@ inline void generate_legal_moves_with_scope(std::vector<Move>& moves, const Boar
  * @brief Generates all legal moves for the side to move.
  */
 inline void generate_legal_moves(std::vector<Move>& moves, const Board& board) {
-  generate_legal_moves_with_scope(moves, board, MoveGen::Scope::AllMoves);
+  generate_legal_moves_with_scope(moves, board, Scope::AllMoves);
 }
 
 /**
@@ -72,7 +73,7 @@ inline void generate_legal_moves(std::vector<Move>& moves, const Board& board) {
  * Excludes non-capture moves (quiet king moves, pawn pushes, castling, ...).
  */
 inline void generate_legal_capture_moves(std::vector<Move>& moves, const Board& board) {
-  generate_legal_moves_with_scope(moves, board, MoveGen::Scope::CapturesOnly);
+  generate_legal_moves_with_scope(moves, board, Scope::CapturesOnly);
 }
 
-}  // namespace bitbishop
+}  // namespace bitbishop::movegen

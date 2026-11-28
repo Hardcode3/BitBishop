@@ -8,7 +8,7 @@
 #include <utility>
 #include <vector>
 
-namespace bitbishop {
+namespace bitbishop::movegen {
 
 /**
  * @brief Generate all legal rook moves for the side to move.
@@ -74,4 +74,4 @@ inline void generate_rook_legal_moves(std::vector<Move>& moves, const Board& boa
   }
 }
 
-}  // namespace bitbishop
+}  // namespace bitbishop::movegen

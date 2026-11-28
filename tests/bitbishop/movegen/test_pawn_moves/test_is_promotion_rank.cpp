@@ -4,6 +4,7 @@
 
 namespace bitbishop::testing {
 
+using namespace movegen;
 /**
  * @test Verifies is_promotion_rank returns true for White pawns on rank 8 (A8-H8).
  */

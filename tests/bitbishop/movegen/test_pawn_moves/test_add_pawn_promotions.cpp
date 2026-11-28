@@ -5,6 +5,7 @@
 
 namespace bitbishop::testing {
 
+using namespace movegen;
 /**
  * @brief Test fixture for pawn promotion move generation.
  *

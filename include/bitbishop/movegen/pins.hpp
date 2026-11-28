@@ -7,7 +7,7 @@
 #include <bitbishop/lookups/rook_rays.hpp>
 #include <bitbishop/square.hpp>
 
-namespace bitbishop {
+namespace bitbishop::movegen {
 
 /**
  * @brief Enumeration of sliding ray types used for pin detection.
@@ -134,4 +134,4 @@ void scan_pin_ray(Square king_sq, const PinRay& ray_info, const Board& board, Co
  */
 PinResult compute_pins(Square king_sq, const Board& board, Color us);
 
-}  // namespace bitbishop
+}  // namespace bitbishop::movegen

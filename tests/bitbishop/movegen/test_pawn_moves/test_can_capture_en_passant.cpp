@@ -4,6 +4,7 @@
 
 namespace bitbishop::testing {
 
+using namespace movegen;
 /**
  * @brief Test case structure for en passant validation.
  */

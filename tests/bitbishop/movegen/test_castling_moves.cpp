@@ -9,6 +9,7 @@
 
 namespace bitbishop::testing {
 
+using namespace movegen;
 using namespace squares;
 using namespace pieces;
 

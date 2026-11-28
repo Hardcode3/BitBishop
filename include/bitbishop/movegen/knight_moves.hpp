@@ -8,7 +8,7 @@
 #include <utility>
 #include <vector>
 
-namespace bitbishop {
+namespace bitbishop::movegen {
 
 // pinned knights cannot move at all due to knight's l-shaped move geometry
 inline void generate_knight_legal_moves(std::vector<Move>& moves, const Board& board, Color us,
@@ -35,4 +35,4 @@ inline void generate_knight_legal_moves(std::vector<Move>& moves, const Board& b
   }
 }
 
-}  // namespace bitbishop
+}  // namespace bitbishop::movegen

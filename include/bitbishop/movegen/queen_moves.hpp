@@ -8,7 +8,7 @@
 #include <bitbishop/movegen/pins.hpp>
 #include <vector>
 
-namespace bitbishop {
+namespace bitbishop::movegen {
 
 /**
  * @brief Generate all legal queen moves for the side to move.
@@ -74,4 +74,4 @@ inline void generate_queen_legal_moves(std::vector<Move>& moves, const Board& bo
   }
 }
 
-}  // namespace bitbishop
+}  // namespace bitbishop::movegen
