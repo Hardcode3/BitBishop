@@ -6,8 +6,8 @@
 
 namespace bitbishop::testing {
 
-using namespace Squares;
-using namespace Pieces;
+using namespace squares;
+using namespace pieces;
 
 /**
  * @test Place effect factory creates correct effect.

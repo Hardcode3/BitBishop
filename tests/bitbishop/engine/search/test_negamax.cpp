@@ -9,8 +9,8 @@
 namespace bitbishop::testing {
 
 using namespace Search;
-using namespace Pieces;
-using namespace Squares;
+using namespace pieces;
+using namespace squares;
 
 TEST(NegaMaxTest, EmptyBoardThrows) {
   Board board = Board::Empty();

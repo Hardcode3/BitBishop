@@ -7,8 +7,8 @@
 
 namespace bitbishop::testing {
 
-using namespace Squares;
-using namespace Pieces;
+using namespace squares;
+using namespace pieces;
 
 /**
  * @test matches_slider accepts enemy rook on rook ray.

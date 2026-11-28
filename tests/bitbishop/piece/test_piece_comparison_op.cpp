@@ -8,25 +8,25 @@ namespace bitbishop::testing {
  * @test Verifies equality operator for same pieces.
  */
 TEST(PieceTest, EqualityOperatorForSamePieces) {
-  EXPECT_EQ(Pieces::WHITE_PAWN, Pieces::WHITE_PAWN);
-  EXPECT_EQ(Pieces::BLACK_KNIGHT, Pieces::BLACK_KNIGHT);
+  EXPECT_EQ(pieces::WHITE_PAWN, pieces::WHITE_PAWN);
+  EXPECT_EQ(pieces::BLACK_KNIGHT, pieces::BLACK_KNIGHT);
 }
 
 /**
  * @test Verifies equality operator for different pieces.
  */
 TEST(PieceTest, EqualityOperatorForDifferentPieces) {
-  EXPECT_NE(Pieces::WHITE_PAWN, Pieces::WHITE_KNIGHT);
-  EXPECT_NE(Pieces::WHITE_PAWN, Pieces::BLACK_PAWN);
+  EXPECT_NE(pieces::WHITE_PAWN, pieces::WHITE_KNIGHT);
+  EXPECT_NE(pieces::WHITE_PAWN, pieces::BLACK_PAWN);
 }
 
 /**
  * @test Verifies inequality operator.
  */
 TEST(PieceTest, InequalityOperator) {
-  EXPECT_TRUE(Pieces::WHITE_PAWN != Pieces::WHITE_KNIGHT);
-  EXPECT_TRUE(Pieces::WHITE_PAWN != Pieces::BLACK_PAWN);
-  EXPECT_FALSE(Pieces::WHITE_PAWN != Pieces::WHITE_PAWN);
+  EXPECT_TRUE(pieces::WHITE_PAWN != pieces::WHITE_KNIGHT);
+  EXPECT_TRUE(pieces::WHITE_PAWN != pieces::BLACK_PAWN);
+  EXPECT_FALSE(pieces::WHITE_PAWN != pieces::WHITE_PAWN);
 }
 
 /**

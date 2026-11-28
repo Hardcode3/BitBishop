@@ -8,8 +8,8 @@
 
 namespace bitbishop::testing {
 
-using namespace Squares;
-using namespace Pieces;
+using namespace squares;
+using namespace pieces;
 
 TEST(PositionTest, ApplyMoveUpdatesBoard) {
   Board board = Board::Empty();

@@ -229,7 +229,7 @@ class Piece {
   [[nodiscard]] CX_FN bool operator!=(const Piece& other) const noexcept { return !(*this == other); }
 };
 
-namespace Pieces {
+namespace pieces {
 #define DEFINE_PIECE(name, ch)                             \
   /** @brief Predefined piece constant for convenience. */ \
   CX_INLINE Piece name { ch }
@@ -251,6 +251,6 @@ DEFINE_PIECE(BLACK_QUEEN, 'q');
 DEFINE_PIECE(BLACK_KING, 'k');
 
 #undef DEFINE_PIECE
-}  // namespace Pieces
+}  // namespace pieces
 
 }  // namespace bitbishop

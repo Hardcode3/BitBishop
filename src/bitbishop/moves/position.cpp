@@ -38,7 +38,7 @@ void Position::reset() {
 int Position::repetition_count() const noexcept {
   assert(!zobrist_hashes_history.empty());
 
-  const Zobrist::Key key = zobrist_hashes_history.back();
+  const zobrist::Key key = zobrist_hashes_history.back();
 
   int count = 1;
 

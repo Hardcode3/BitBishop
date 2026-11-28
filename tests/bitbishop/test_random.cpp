@@ -17,8 +17,8 @@ TEST(SplitMix64Test, SameSeedProducesSameFirstValue) {
   uint64_t seed1 = INITIAL_SEED;
   uint64_t seed2 = INITIAL_SEED;
 
-  auto v1 = Random::splitmix64(seed1);
-  auto v2 = Random::splitmix64(seed2);
+  auto v1 = splitmix64(seed1);
+  auto v2 = splitmix64(seed2);
 
   EXPECT_EQ(v1, v2);
 }
@@ -27,7 +27,7 @@ TEST(SplitMix64Test, SeedIsModifiedAfterCall) {
   uint64_t seed = INITIAL_SEED;
   uint64_t original = seed;
 
-  std::ignore = Random::splitmix64(seed);
+  std::ignore = splitmix64(seed);
 
   EXPECT_NE(seed, original);
 }
@@ -35,9 +35,9 @@ TEST(SplitMix64Test, SeedIsModifiedAfterCall) {
 TEST(SplitMix64Test, SuccessiveCallsProduceDifferentValues) {
   uint64_t seed = INITIAL_SEED;
 
-  uint64_t v1 = Random::splitmix64(seed);
-  uint64_t v2 = Random::splitmix64(seed);
-  uint64_t v3 = Random::splitmix64(seed);
+  uint64_t v1 = splitmix64(seed);
+  uint64_t v2 = splitmix64(seed);
+  uint64_t v3 = splitmix64(seed);
 
   EXPECT_NE(v1, v2);
   EXPECT_NE(v2, v3);
@@ -49,7 +49,7 @@ TEST(SplitMix64Test, SameSeedProducesSameSequence) {
   uint64_t seed2 = INITIAL_SEED;
 
   for (int i = 0; i < 10; ++i) {
-    EXPECT_EQ(Random::splitmix64(seed1), Random::splitmix64(seed2));
+    EXPECT_EQ(splitmix64(seed1), splitmix64(seed2));
   }
 }
 
@@ -59,7 +59,7 @@ TEST(SplitMix64Test, MatchesReferenceSequence) {
   uint64_t seed = INITIAL_SEED;
 
   for (uint64_t expected : KNOWN_SEED_SEQUENCE) {
-    EXPECT_EQ(Random::splitmix64(seed), expected);
+    EXPECT_EQ(splitmix64(seed), expected);
   }
 }
 

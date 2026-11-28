@@ -9,8 +9,8 @@
 
 namespace bitbishop::testing {
 
-using namespace Squares;
-using namespace Pieces;
+using namespace squares;
+using namespace pieces;
 
 /**
  * @test White kingside castling available.

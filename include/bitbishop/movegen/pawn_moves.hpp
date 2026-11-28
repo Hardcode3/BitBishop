@@ -13,16 +13,16 @@
 namespace bitbishop {
 
 CX_INLINE std::array<Piece, 4> WHITE_PROMOTIONS = {
-    Pieces::WHITE_QUEEN,
-    Pieces::WHITE_ROOK,
-    Pieces::WHITE_BISHOP,
-    Pieces::WHITE_KNIGHT,
+    pieces::WHITE_QUEEN,
+    pieces::WHITE_ROOK,
+    pieces::WHITE_BISHOP,
+    pieces::WHITE_KNIGHT,
 };
 CX_INLINE std::array<Piece, 4> BLACK_PROMOTIONS = {
-    Pieces::BLACK_QUEEN,
-    Pieces::BLACK_ROOK,
-    Pieces::BLACK_BISHOP,
-    Pieces::BLACK_KNIGHT,
+    pieces::BLACK_QUEEN,
+    pieces::BLACK_ROOK,
+    pieces::BLACK_BISHOP,
+    pieces::BLACK_KNIGHT,
 };
 
 /**

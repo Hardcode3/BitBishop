@@ -4,7 +4,7 @@
 
 namespace bitbishop::testing {
 
-using namespace Squares;
+using namespace squares;
 
 // --- Construction Tests ---
 

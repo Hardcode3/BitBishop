@@ -180,8 +180,8 @@ inline std::size_t count_quiet_moves(const std::vector<Move>& moves) {
  * @brief Counts kingside castling moves for the king for the given side.
  */
 inline std::size_t count_king_kingside_castling(const std::vector<Move>& moves, Color side) {
-  Square from = (side == Color::WHITE) ? Squares::E1 : Squares::E8;
-  Square target = (side == Color::WHITE) ? Squares::G1 : Squares::G8;
+  Square from = (side == Color::WHITE) ? squares::E1 : squares::E8;
+  Square target = (side == Color::WHITE) ? squares::G1 : squares::G8;
   return count_if(moves, [&](const Move& m) { return m.is_castling && m.to == target && m.from == from; });
 }
 
@@ -189,8 +189,8 @@ inline std::size_t count_king_kingside_castling(const std::vector<Move>& moves, 
  * @brief Counts queenside castling moves for the king for the given side.
  */
 inline std::size_t count_king_queenside_castling(const std::vector<Move>& moves, Color side) {
-  Square from = (side == Color::WHITE) ? Squares::E1 : Squares::E8;
-  Square target = (side == Color::WHITE) ? Squares::C1 : Squares::C8;
+  Square from = (side == Color::WHITE) ? squares::E1 : squares::E8;
+  Square target = (side == Color::WHITE) ? squares::C1 : squares::C8;
   return count_if(moves, [&](const Move& m) { return m.is_castling && m.to == target && m.from == from; });
 }
 
@@ -198,8 +198,8 @@ inline std::size_t count_king_queenside_castling(const std::vector<Move>& moves,
  * @brief Counts kingside castling moves for the rook for the given side.
  */
 inline std::size_t count_rook_kingside_castling(const std::vector<Move>& moves, Color side) {
-  Square from = (side == Color::WHITE) ? Squares::H1 : Squares::H8;
-  Square target = (side == Color::WHITE) ? Squares::F1 : Squares::F8;
+  Square from = (side == Color::WHITE) ? squares::H1 : squares::H8;
+  Square target = (side == Color::WHITE) ? squares::F1 : squares::F8;
   return count_if(moves, [&](const Move& m) { return m.is_castling && m.to == target && m.from == from; });
 }
 
@@ -207,8 +207,8 @@ inline std::size_t count_rook_kingside_castling(const std::vector<Move>& moves, 
  * @brief Counts queenside castling moves for the rook for the given side.
  */
 inline std::size_t count_rook_queenside_castling(const std::vector<Move>& moves, Color side) {
-  Square from = (side == Color::WHITE) ? Squares::A1 : Squares::A8;
-  Square target = (side == Color::WHITE) ? Squares::D1 : Squares::D8;
+  Square from = (side == Color::WHITE) ? squares::A1 : squares::A8;
+  Square target = (side == Color::WHITE) ? squares::D1 : squares::D8;
   return count_if(moves, [&](const Move& m) { return m.is_castling && m.to == target && m.from == from; });
 }
 

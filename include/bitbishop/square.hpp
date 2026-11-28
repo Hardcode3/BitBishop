@@ -262,7 +262,7 @@ class Square {
   [[nodiscard]] CX_FN bool operator!=(const Square& other) const noexcept { return m_value != other.m_value; }
 };
 
-namespace Squares {
+namespace squares {
 #define DEFINE_SQUARE(name) CX_INLINE Square name(Square::name)
 
 // clang-format off
@@ -300,6 +300,6 @@ DEFINE_SQUARE(E8); DEFINE_SQUARE(F8); DEFINE_SQUARE(G8); DEFINE_SQUARE(H8);
 // clang-format on
 
 #undef DEFINE_SQUARE
-}  // namespace Squares
+}  // namespace squares
 
 }  // namespace bitbishop

@@ -74,7 +74,7 @@ class Board {
 
   // Game state
   BoardState m_state;
-  Zobrist::Key m_zobrist_hash = Zobrist::NULL_HASH;
+  zobrist::Key m_zobrist_hash = zobrist::NULL_HASH;
 
  public:
   /**
@@ -266,7 +266,7 @@ class Board {
 
   [[nodiscard]] BoardState get_state() const noexcept { return m_state; }
   void set_state(BoardState state) noexcept {
-    Zobrist::mutate_board_state_diff(m_state, state, m_zobrist_hash);
+    zobrist::mutate_board_state_diff(m_state, state, m_zobrist_hash);
     m_state = state;
   }
 
@@ -279,7 +279,7 @@ class Board {
       return;
     }
     m_state.m_is_white_turn = next_is_white_turn;
-    Zobrist::mutate_side_to_move(m_zobrist_hash);
+    zobrist::mutate_side_to_move(m_zobrist_hash);
   }
 
   /**
@@ -345,7 +345,7 @@ class Board {
 
   [[nodiscard]] bool has_insufficient_material() const noexcept;
 
-  [[nodiscard]] Zobrist::Key get_zobrist_hash() const noexcept { return m_zobrist_hash; }
+  [[nodiscard]] zobrist::Key get_zobrist_hash() const noexcept { return m_zobrist_hash; }
 
   /**
    * @brief Retrieves Board's FEN.

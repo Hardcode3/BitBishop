@@ -16,7 +16,7 @@ TEST(BoardTest, EnPassantSquareIsAvailable) {
 
   auto sq = board.en_passant_square();
   ASSERT_TRUE(sq.has_value());
-  EXPECT_EQ(*sq, Squares::D3);
+  EXPECT_EQ(*sq, squares::D3);
 }
 
 /**

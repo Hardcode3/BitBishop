@@ -10,8 +10,8 @@
 
 namespace bitbishop::testing {
 
-using namespace Squares;
-using namespace Pieces;
+using namespace squares;
+using namespace pieces;
 
 /**
  * @test Single queen on empty board generates all moves.

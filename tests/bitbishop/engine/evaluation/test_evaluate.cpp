@@ -6,8 +6,8 @@
 namespace bitbishop::testing {
 
 using namespace Eval;
-using namespace Squares;
-using namespace Pieces;
+using namespace squares;
+using namespace pieces;
 
 TEST(TestScoreEvaluation, StartingPosWhiteHasZeroScore) {
   Board board = Board::StartingPosition();

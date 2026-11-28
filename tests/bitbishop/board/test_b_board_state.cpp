@@ -5,7 +5,7 @@
 
 namespace bitbishop::testing {
 
-using namespace Squares;
+using namespace squares;
 
 /**
  * @test Identical board states are equal.

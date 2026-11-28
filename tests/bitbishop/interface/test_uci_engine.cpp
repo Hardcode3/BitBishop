@@ -7,7 +7,7 @@
 
 namespace bitbishop::testing {
 
-using namespace Squares;
+using namespace squares;
 using namespace std::chrono;
 
 /**

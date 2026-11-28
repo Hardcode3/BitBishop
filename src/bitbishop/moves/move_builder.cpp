@@ -94,7 +94,7 @@ void MoveBuilder::handle_rook_castling() {
 }
 
 void MoveBuilder::revoke_castling_if_rook_at(Square sq) {
-  using namespace Squares;
+  using namespace squares;
 
   if (sq == A1) {
     next_state.m_white_castle_queenside = false;
@@ -111,7 +111,7 @@ void MoveBuilder::revoke_castling_if_rook_at(Square sq) {
 }
 
 void MoveBuilder::revoke_castling_if_king_at(Square sq) {
-  using namespace Squares;
+  using namespace squares;
 
   if (sq == E1) {
     next_state.m_white_castle_queenside = false;

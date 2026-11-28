@@ -8,7 +8,7 @@ namespace bitbishop::testing {
  * @test Verifies White piece constants are correctly defined.
  */
 TEST(PieceTest, WhitePieceConstantsAreCorrect) {
-  using namespace Pieces;
+  using namespace pieces;
 
   EXPECT_EQ(WHITE_PAWN.type(), Piece::PAWN);
   EXPECT_TRUE(WHITE_PAWN.is_white());
@@ -33,7 +33,7 @@ TEST(PieceTest, WhitePieceConstantsAreCorrect) {
  * @test Verifies Black piece constants are correctly defined.
  */
 TEST(PieceTest, BlackPieceConstantsAreCorrect) {
-  using namespace Pieces;
+  using namespace pieces;
 
   EXPECT_EQ(BLACK_PAWN.type(), Piece::PAWN);
   EXPECT_TRUE(BLACK_PAWN.is_black());
@@ -58,7 +58,7 @@ TEST(PieceTest, BlackPieceConstantsAreCorrect) {
  * @test Verifies constants can be used in comparisons.
  */
 TEST(PieceTest, ConstantsCanBeUsedInComparisons) {
-  using namespace Pieces;
+  using namespace pieces;
 
   Piece p('P');
   EXPECT_EQ(p, WHITE_PAWN);

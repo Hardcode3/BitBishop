@@ -5,8 +5,8 @@
 
 namespace bitbishop::testing {
 
-using namespace Squares;
-using namespace Pieces;
+using namespace squares;
+using namespace pieces;
 
 namespace {
 static const std::regex uci_move_regex("^[a-z1-8]{4,5}$");

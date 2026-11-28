@@ -7,13 +7,13 @@
 
 namespace bitbishop::testing {
 
-using namespace Zobrist;
+using namespace zobrist;
 
 TEST(ZobristTest, MutatePieceIsReversible) {
   Key key = NULL_HASH;
 
-  Square sq = Squares::E4;
-  Piece piece = Pieces::WHITE_KNIGHT;
+  Square sq = squares::E4;
+  Piece piece = pieces::WHITE_KNIGHT;
 
   Key original = key;
 
@@ -36,7 +36,7 @@ TEST(ZobristTest, MutateSideToMoveIsReversible) {
 TEST(ZobristTest, MutateEnPassantIsReversible) {
   Key key = NULL_HASH;
 
-  Square sq = Squares::E6;
+  Square sq = squares::E6;
 
   Key original = key;
 
@@ -102,8 +102,8 @@ TEST(ZobristTest, BoardStateDiffEnPassant) {
   BoardState prev{};
   BoardState next{};
 
-  prev.m_en_passant_sq = Squares::E6;
-  next.m_en_passant_sq = Squares::D6;
+  prev.m_en_passant_sq = squares::E6;
+  next.m_en_passant_sq = squares::D6;
 
   Key key = NULL_HASH;
 
@@ -119,14 +119,14 @@ TEST(ZobristTest, BoardStateDiffEnPassant) {
 TEST(ZobristTest, ComputeHashMatchesIncrementalPlacement) {
   Board board = Board::Empty();
 
-  board.set_piece(Squares::E2, Pieces::WHITE_PAWN);
-  board.set_piece(Squares::E7, Pieces::BLACK_PAWN);
+  board.set_piece(squares::E2, pieces::WHITE_PAWN);
+  board.set_piece(squares::E7, pieces::BLACK_PAWN);
   board.set_side_to_move(Color::WHITE);
 
   Key incremental = 0;
 
-  mutate_piece(Squares::E2, Pieces::WHITE_PAWN, incremental);
-  mutate_piece(Squares::E7, Pieces::BLACK_PAWN, incremental);
+  mutate_piece(squares::E2, pieces::WHITE_PAWN, incremental);
+  mutate_piece(squares::E7, pieces::BLACK_PAWN, incremental);
   mutate_castling_rights(board.get_state(), incremental);
 
   Key full = compute_hash(board);
@@ -137,12 +137,12 @@ TEST(ZobristTest, ComputeHashMatchesIncrementalPlacement) {
 TEST(ZobristTest, ComputeHashIncludesSideToMove) {
   Board board = Board::Empty();
 
-  board.set_piece(Squares::E4, Pieces::WHITE_KNIGHT);
+  board.set_piece(squares::E4, pieces::WHITE_KNIGHT);
   board.set_side_to_move(Color::BLACK);
 
   Key incremental = 0;
 
-  mutate_piece(Squares::E4, Pieces::WHITE_KNIGHT, incremental);
+  mutate_piece(squares::E4, pieces::WHITE_KNIGHT, incremental);
   mutate_side_to_move(incremental);
   mutate_castling_rights(board.get_state(), incremental);
 
@@ -154,8 +154,8 @@ TEST(ZobristTest, ComputeHashIncludesSideToMove) {
 TEST(ZobristTest, ComputeHashIncludesCastlingRights) {
   Board board = Board::Empty();
 
-  board.set_piece(Squares::E1, Pieces::WHITE_KING);
-  board.set_piece(Squares::H1, Pieces::WHITE_ROOK);
+  board.set_piece(squares::E1, pieces::WHITE_KING);
+  board.set_piece(squares::H1, pieces::WHITE_ROOK);
   board.set_side_to_move(Color::WHITE);
 
   BoardState state = board.get_state();
@@ -167,8 +167,8 @@ TEST(ZobristTest, ComputeHashIncludesCastlingRights) {
 
   Key incremental = 0;
 
-  mutate_piece(Squares::E1, Pieces::WHITE_KING, incremental);
-  mutate_piece(Squares::H1, Pieces::WHITE_ROOK, incremental);
+  mutate_piece(squares::E1, pieces::WHITE_KING, incremental);
+  mutate_piece(squares::H1, pieces::WHITE_ROOK, incremental);
   mutate_castling_rights(board.get_state(), incremental);
 
   Key full = compute_hash(board);
@@ -179,18 +179,18 @@ TEST(ZobristTest, ComputeHashIncludesCastlingRights) {
 TEST(ZobristTest, ComputeHashIncludesEnPassant) {
   Board board = Board::Empty();
 
-  board.set_piece(Squares::E5, Pieces::WHITE_PAWN);
-  board.set_piece(Squares::D5, Pieces::BLACK_PAWN);
+  board.set_piece(squares::E5, pieces::WHITE_PAWN);
+  board.set_piece(squares::D5, pieces::BLACK_PAWN);
   board.set_side_to_move(Color::WHITE);
 
   BoardState state = board.get_state();
-  state.m_en_passant_sq = Squares::E6;
+  state.m_en_passant_sq = squares::E6;
   board.set_state(state);
 
   Key incremental = 0;
 
-  mutate_piece(Squares::E5, Pieces::WHITE_PAWN, incremental);
-  mutate_piece(Squares::D5, Pieces::BLACK_PAWN, incremental);
+  mutate_piece(squares::E5, pieces::WHITE_PAWN, incremental);
+  mutate_piece(squares::D5, pieces::BLACK_PAWN, incremental);
   mutate_castling_rights(board.get_state(), incremental);
   mutate_en_passant_square(*board.en_passant_square(), incremental);
 
@@ -203,8 +203,8 @@ TEST(ZobristTest, ComputeHashDifferentCastlingStatesProduceDifferentHashes) {
   Board board1 = Board::Empty();
   Board board2 = Board::Empty();
 
-  board1.set_piece(Squares::E1, Pieces::WHITE_KING);
-  board2.set_piece(Squares::E1, Pieces::WHITE_KING);
+  board1.set_piece(squares::E1, pieces::WHITE_KING);
+  board2.set_piece(squares::E1, pieces::WHITE_KING);
 
   BoardState s1 = board1.get_state();
   BoardState s2 = board2.get_state();
@@ -224,14 +224,14 @@ TEST(ZobristTest, ComputeHashDifferentCastlingStatesProduceDifferentHashes) {
 TEST(ZobristTest, IncrementalMoveMatchesRecomputedHash) {
   Board board = Board::Empty();
 
-  board.set_piece(Squares::E2, Pieces::WHITE_PAWN);
+  board.set_piece(squares::E2, pieces::WHITE_PAWN);
 
   Key incremental = compute_hash(board);
 
-  mutate_piece(Squares::E2, Pieces::WHITE_PAWN, incremental);
-  mutate_piece(Squares::E4, Pieces::WHITE_PAWN, incremental);
+  mutate_piece(squares::E2, pieces::WHITE_PAWN, incremental);
+  mutate_piece(squares::E4, pieces::WHITE_PAWN, incremental);
 
-  board.move_piece(Squares::E2, Squares::E4);
+  board.move_piece(squares::E2, squares::E4);
 
   Key recomputed = compute_hash(board);
 
@@ -242,8 +242,8 @@ TEST(ZobristTest, ComputeHashDifferentPositionsDifferentHashes) {
   Board board1 = Board::Empty();
   Board board2 = Board::Empty();
 
-  board1.set_piece(Squares::E4, Pieces::WHITE_KNIGHT);
-  board2.set_piece(Squares::E5, Pieces::WHITE_KNIGHT);
+  board1.set_piece(squares::E4, pieces::WHITE_KNIGHT);
+  board2.set_piece(squares::E5, pieces::WHITE_KNIGHT);
 
   Key h1 = compute_hash(board1);
   Key h2 = compute_hash(board2);
@@ -269,10 +269,10 @@ TEST(ZobristTest, IncrementalHashMatchesFullRecompute) {
   Key full = compute_hash(board);
   Key incremental = full;
 
-  Square from = Squares::E2;
-  Square to = Squares::E4;
+  Square from = squares::E2;
+  Square to = squares::E4;
 
-  Piece pawn = Pieces::WHITE_PAWN;
+  Piece pawn = pieces::WHITE_PAWN;
 
   mutate_piece(from, pawn, incremental);
   mutate_piece(to, pawn, incremental);

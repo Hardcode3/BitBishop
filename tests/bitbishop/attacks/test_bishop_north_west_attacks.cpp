@@ -12,7 +12,7 @@ namespace bitbishop::testing {
  */
 TEST(BishopMoveGeneratorTest, NorthWestRayNoBlockers) {
   Bitboard occupied;
-  Square from = Squares::H1;  // Bottom-right corner
+  Square from = squares::H1;  // Bottom-right corner
 
   Bitboard result = bishop_north_west_attacks(from, occupied);
 
@@ -34,7 +34,7 @@ TEST(BishopMoveGeneratorTest, NorthWestRayNoBlockers) {
 TEST(BishopMoveGeneratorTest, NorthWestRayWithBlocker) {
   Bitboard occupied;
   occupied.set(Square::E4);  // Blocker at E4
-  Square from = Squares::H1;
+  Square from = squares::H1;
 
   Bitboard result = bishop_north_west_attacks(from, occupied);
 
@@ -56,7 +56,7 @@ TEST(BishopMoveGeneratorTest, NorthWestRayWithBlocker) {
 TEST(BishopMoveGeneratorTest, NorthWestRayWithImmediateBlocker) {
   Bitboard occupied;
   occupied.set(Square::G2);  // Immediate blocker
-  Square from = Squares::H1;
+  Square from = squares::H1;
 
   Bitboard result = bishop_north_west_attacks(from, occupied);
 
@@ -74,7 +74,7 @@ TEST(BishopMoveGeneratorTest, NorthWestRayStopAtFirstBlockerOnly) {
   Bitboard occupied;
   occupied.set(Square::F3);  // First blocker
   occupied.set(Square::D5);  // Second blocker (should be ignored)
-  Square from = Squares::H1;
+  Square from = squares::H1;
 
   Bitboard result = bishop_north_west_attacks(from, occupied);
 
@@ -95,7 +95,7 @@ TEST(BishopMoveGeneratorTest, NorthWestRayFromEdgeSquares) {
   Bitboard occupied;
 
   // NW from A8 (top-left corner) - no squares available
-  Bitboard nw_result = bishop_north_west_attacks(Squares::A8, occupied);
+  Bitboard nw_result = bishop_north_west_attacks(squares::A8, occupied);
   EXPECT_EQ(nw_result.count(), 0);
 }
 

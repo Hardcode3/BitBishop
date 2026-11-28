@@ -21,7 +21,7 @@ CX_FN uint64_t king_attacks_for_square(int square) {
   const uint64_t bitboard = 1ULL << square;
   uint64_t attacks = 0ULL;
 
-  using namespace Bitmasks;
+  using namespace bitmasks;
 
   // Cardinal directions
   // No wrap around for N/S moves because the number falls off 64-bit integer

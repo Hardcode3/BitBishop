@@ -70,7 +70,7 @@ Board::Board(const std::string& fen) {
   // Sixth token: Fullmove number
   iss >> m_state.m_fullmove_number;
 
-  m_zobrist_hash = Zobrist::compute_hash(*this);
+  m_zobrist_hash = zobrist::compute_hash(*this);
 }
 
 std::ostream& operator<<(std::ostream& out, const Board& board) noexcept {
@@ -137,19 +137,19 @@ Bitboard Board::occupied() const noexcept {
 
 std::optional<Piece> Board::get_piece(Square square) const noexcept {
   // clang-format off
-  if (m_w_pawns.test(square))   { return Pieces::WHITE_PAWN;    }
-  if (m_w_knights.test(square)) { return Pieces::WHITE_KNIGHT;  }
-  if (m_w_bishops.test(square)) { return Pieces::WHITE_BISHOP;  }
-  if (m_w_rooks.test(square))   { return Pieces::WHITE_ROOK;    }
-  if (m_w_queens.test(square))   { return Pieces::WHITE_QUEEN;   }
-  if (m_w_king.test(square))    { return Pieces::WHITE_KING;    }
+  if (m_w_pawns.test(square))   { return pieces::WHITE_PAWN;    }
+  if (m_w_knights.test(square)) { return pieces::WHITE_KNIGHT;  }
+  if (m_w_bishops.test(square)) { return pieces::WHITE_BISHOP;  }
+  if (m_w_rooks.test(square))   { return pieces::WHITE_ROOK;    }
+  if (m_w_queens.test(square))   { return pieces::WHITE_QUEEN;   }
+  if (m_w_king.test(square))    { return pieces::WHITE_KING;    }
 
-  if (m_b_pawns.test(square))   { return Pieces::BLACK_PAWN;    }
-  if (m_b_knights.test(square)) { return Pieces::BLACK_KNIGHT;  }
-  if (m_b_bishops.test(square)) { return Pieces::BLACK_BISHOP;  }
-  if (m_b_rooks.test(square))   { return Pieces::BLACK_ROOK;    }
-  if (m_b_queens.test(square))   { return Pieces::BLACK_QUEEN;   }
-  if (m_b_king.test(square))    { return Pieces::BLACK_KING;    }
+  if (m_b_pawns.test(square))   { return pieces::BLACK_PAWN;    }
+  if (m_b_knights.test(square)) { return pieces::BLACK_KNIGHT;  }
+  if (m_b_bishops.test(square)) { return pieces::BLACK_BISHOP;  }
+  if (m_b_rooks.test(square))   { return pieces::BLACK_ROOK;    }
+  if (m_b_queens.test(square))   { return pieces::BLACK_QUEEN;   }
+  if (m_b_king.test(square))    { return pieces::BLACK_KING;    }
   // clang-format on
 
   return std::nullopt;  // NO_PIECE
@@ -201,12 +201,12 @@ void Board::set_piece(Square square, Piece piece) noexcept {
     }
   }
 
-  Zobrist::mutate_piece(square, piece, m_zobrist_hash);
+  zobrist::mutate_piece(square, piece, m_zobrist_hash);
 }
 
 void Board::remove_piece(Square square) noexcept {
   if (const std::optional<Piece> existing_piece = get_piece(square)) {
-    Zobrist::mutate_piece(square, *existing_piece, m_zobrist_hash);
+    zobrist::mutate_piece(square, *existing_piece, m_zobrist_hash);
   }
 
   // clear the square from ALL bitboards (only one will match)
@@ -232,10 +232,10 @@ bool Board::can_castle_kingside(Color side) const noexcept {
     return false;
   }
 
-  Square king_sq = (side == Color::WHITE) ? Squares::E1 : Squares::E8;
-  Square rook_sq = (side == Color::WHITE) ? Squares::H1 : Squares::H8;
-  Square f_sq = (side == Color::WHITE) ? Squares::F1 : Squares::F8;
-  Square g_sq = (side == Color::WHITE) ? Squares::G1 : Squares::G8;
+  Square king_sq = (side == Color::WHITE) ? squares::E1 : squares::E8;
+  Square rook_sq = (side == Color::WHITE) ? squares::H1 : squares::H8;
+  Square f_sq = (side == Color::WHITE) ? squares::F1 : squares::F8;
+  Square g_sq = (side == Color::WHITE) ? squares::G1 : squares::G8;
 
   // Check if king is on the starting square
   if (!this->king(side).test(king_sq)) {
@@ -257,11 +257,11 @@ bool Board::can_castle_queenside(Color side) const noexcept {
     return false;
   }
 
-  Square king_sq = (side == Color::WHITE) ? Squares::E1 : Squares::E8;
-  Square rook_sq = (side == Color::WHITE) ? Squares::A1 : Squares::A8;
-  Square b_sq = (side == Color::WHITE) ? Squares::B1 : Squares::B8;
-  Square c_sq = (side == Color::WHITE) ? Squares::C1 : Squares::C8;
-  Square d_sq = (side == Color::WHITE) ? Squares::D1 : Squares::D8;
+  Square king_sq = (side == Color::WHITE) ? squares::E1 : squares::E8;
+  Square rook_sq = (side == Color::WHITE) ? squares::A1 : squares::A8;
+  Square b_sq = (side == Color::WHITE) ? squares::B1 : squares::B8;
+  Square c_sq = (side == Color::WHITE) ? squares::C1 : squares::C8;
+  Square d_sq = (side == Color::WHITE) ? squares::D1 : squares::D8;
 
   // Check that the king is on the starting square
   if (!this->king(side).test(king_sq)) {

@@ -22,7 +22,7 @@ class Position {
   std::vector<MoveExecution> move_execution_history;
 
   /** History of Zobrist hashes for threefold and fivefold repetition rules. */
-  std::vector<Zobrist::Key> zobrist_hashes_history;
+  std::vector<zobrist::Key> zobrist_hashes_history;
 
  public:
   Position() = delete;  ///< Default construction not allowed

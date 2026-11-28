@@ -2,7 +2,6 @@
 
 #include <array>
 #include <bitbishop/bitboard.hpp>
-#include <bitbishop/bitmasks.hpp>
 #include <bitbishop/color.hpp>
 #include <bitbishop/config.hpp>
 #include <bitbishop/constants.hpp>
@@ -85,8 +84,6 @@ CX_INLINE std::array<Bitboard, BOARD_SIZE> BLACK_PAWN_DOUBLE_PUSH = [] CX_EXEC {
  * Only valid for squares on ranks 1 to 7 (0-based), as pawns on rank 8 cannot attack forward.
  */
 CX_INLINE std::array<Bitboard, BOARD_SIZE> WHITE_PAWN_ATTACKS = [] CX_EXEC {
-  using namespace Bitmasks;
-
   std::array<Bitboard, BOARD_SIZE> table{};
 
   for (int sq = 0; sq < BOARD_SIZE; ++sq) {

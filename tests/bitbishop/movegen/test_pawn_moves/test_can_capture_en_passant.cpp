@@ -22,13 +22,13 @@ struct EnPassantCase {
  */
 TEST(PawnMoveGeneratorTest, WhiteCanCaptureEnPassant) {
   std::vector<EnPassantCase> cases{
-      {Squares::A5, Squares::B6, Color::WHITE, true}, {Squares::B5, Squares::A6, Color::WHITE, true},
-      {Squares::B5, Squares::C6, Color::WHITE, true}, {Squares::C5, Squares::B6, Color::WHITE, true},
-      {Squares::C5, Squares::D6, Color::WHITE, true}, {Squares::D5, Squares::C6, Color::WHITE, true},
-      {Squares::D5, Squares::E6, Color::WHITE, true}, {Squares::E5, Squares::D6, Color::WHITE, true},
-      {Squares::E5, Squares::F6, Color::WHITE, true}, {Squares::F5, Squares::E6, Color::WHITE, true},
-      {Squares::F5, Squares::G6, Color::WHITE, true}, {Squares::G5, Squares::F6, Color::WHITE, true},
-      {Squares::G5, Squares::H6, Color::WHITE, true}, {Squares::H5, Squares::G6, Color::WHITE, true},
+      {squares::A5, squares::B6, Color::WHITE, true}, {squares::B5, squares::A6, Color::WHITE, true},
+      {squares::B5, squares::C6, Color::WHITE, true}, {squares::C5, squares::B6, Color::WHITE, true},
+      {squares::C5, squares::D6, Color::WHITE, true}, {squares::D5, squares::C6, Color::WHITE, true},
+      {squares::D5, squares::E6, Color::WHITE, true}, {squares::E5, squares::D6, Color::WHITE, true},
+      {squares::E5, squares::F6, Color::WHITE, true}, {squares::F5, squares::E6, Color::WHITE, true},
+      {squares::F5, squares::G6, Color::WHITE, true}, {squares::G5, squares::F6, Color::WHITE, true},
+      {squares::G5, squares::H6, Color::WHITE, true}, {squares::H5, squares::G6, Color::WHITE, true},
   };
 
   for (const EnPassantCase& c : cases) {
@@ -45,13 +45,13 @@ TEST(PawnMoveGeneratorTest, WhiteCanCaptureEnPassant) {
  */
 TEST(PawnMoveGeneratorTest, BlackCanCaptureEnPassant) {
   std::vector<EnPassantCase> cases{
-      {Squares::A4, Squares::B3, Color::BLACK, true}, {Squares::B4, Squares::A3, Color::BLACK, true},
-      {Squares::B4, Squares::C3, Color::BLACK, true}, {Squares::C4, Squares::B3, Color::BLACK, true},
-      {Squares::C4, Squares::D3, Color::BLACK, true}, {Squares::D4, Squares::C3, Color::BLACK, true},
-      {Squares::D4, Squares::E3, Color::BLACK, true}, {Squares::E4, Squares::D3, Color::BLACK, true},
-      {Squares::E4, Squares::F3, Color::BLACK, true}, {Squares::F4, Squares::E3, Color::BLACK, true},
-      {Squares::F4, Squares::G3, Color::BLACK, true}, {Squares::G4, Squares::F3, Color::BLACK, true},
-      {Squares::G4, Squares::H3, Color::BLACK, true}, {Squares::H4, Squares::G3, Color::BLACK, true},
+      {squares::A4, squares::B3, Color::BLACK, true}, {squares::B4, squares::A3, Color::BLACK, true},
+      {squares::B4, squares::C3, Color::BLACK, true}, {squares::C4, squares::B3, Color::BLACK, true},
+      {squares::C4, squares::D3, Color::BLACK, true}, {squares::D4, squares::C3, Color::BLACK, true},
+      {squares::D4, squares::E3, Color::BLACK, true}, {squares::E4, squares::D3, Color::BLACK, true},
+      {squares::E4, squares::F3, Color::BLACK, true}, {squares::F4, squares::E3, Color::BLACK, true},
+      {squares::F4, squares::G3, Color::BLACK, true}, {squares::G4, squares::F3, Color::BLACK, true},
+      {squares::G4, squares::H3, Color::BLACK, true}, {squares::H4, squares::G3, Color::BLACK, true},
   };
 
   for (const EnPassantCase& c : cases) {
@@ -69,31 +69,31 @@ TEST(PawnMoveGeneratorTest, BlackCanCaptureEnPassant) {
 TEST(PawnMoveGeneratorTest, BlackCannotCaptureEnPassant_InvalidCombinations) {
   std::vector<EnPassantCase> cases{
       // Wrong rank (must be rank 4 for Black)
-      {Squares::E5, Squares::D4, Color::BLACK, false},
-      {Squares::E3, Squares::D2, Color::BLACK, false},
-      {Squares::E2, Squares::F1, Color::BLACK, false},
-      {Squares::D6, Squares::C5, Color::BLACK, false},
+      {squares::E5, squares::D4, Color::BLACK, false},
+      {squares::E3, squares::D2, Color::BLACK, false},
+      {squares::E2, squares::F1, Color::BLACK, false},
+      {squares::D6, squares::C5, Color::BLACK, false},
 
       // Same file (not diagonal)
-      {Squares::E4, Squares::E3, Color::BLACK, false},
-      {Squares::C4, Squares::C3, Color::BLACK, false},
+      {squares::E4, squares::E3, Color::BLACK, false},
+      {squares::C4, squares::C3, Color::BLACK, false},
 
       // Too far away (more than one file)
-      {Squares::E4, Squares::C3, Color::BLACK, false},
-      {Squares::E4, Squares::G3, Color::BLACK, false},
+      {squares::E4, squares::C3, Color::BLACK, false},
+      {squares::E4, squares::G3, Color::BLACK, false},
 
       // Board edges (no adjacent file)
-      {Squares::A4, Squares::A3, Color::BLACK, false},
-      {Squares::H4, Squares::H3, Color::BLACK, false},
-      {Squares::A4, Squares::H3, Color::BLACK, false},
+      {squares::A4, squares::A3, Color::BLACK, false},
+      {squares::H4, squares::H3, Color::BLACK, false},
+      {squares::A4, squares::H3, Color::BLACK, false},
 
       // Wrong direction (backward move)
-      {Squares::E4, Squares::D5, Color::BLACK, false},
-      {Squares::E4, Squares::F5, Color::BLACK, false},
+      {squares::E4, squares::D5, Color::BLACK, false},
+      {squares::E4, squares::F5, Color::BLACK, false},
 
       // Wrong color's rank (White positions)
-      {Squares::E5, Squares::F6, Color::BLACK, false},
-      {Squares::C5, Squares::B6, Color::BLACK, false},
+      {squares::E5, squares::F6, Color::BLACK, false},
+      {squares::C5, squares::B6, Color::BLACK, false},
   };
 
   for (const EnPassantCase& c : cases) {

@@ -29,7 +29,7 @@ Move Move::from_uci(const std::string& str) {
 
   Move move = Move::make(from, to);
 
-  using namespace Squares;
+  using namespace squares;
   if ((from == E1 && (to == G1 || to == C1)) || (from == E8 && (to == G8 || to == C8))) {
     move.is_castling = true;
   }

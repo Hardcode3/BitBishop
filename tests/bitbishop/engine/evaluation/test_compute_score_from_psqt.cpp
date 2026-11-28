@@ -5,8 +5,8 @@
 namespace bitbishop::testing {
 
 using namespace Eval;
-using namespace Squares;
-using namespace Pieces;
+using namespace squares;
+using namespace pieces;
 
 class TestComputeScoreFromPSqT : public ::testing::Test {
  protected:

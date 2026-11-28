@@ -102,10 +102,10 @@ TEST(BitboardTest, OnesStaticConstructor) {
  * @brief Verifies that the constructor can be evaluated at compile time.
  */
 TEST(BitboardConstructorsTest, SquareConstructorIsConstexpr) {
-  CX_CONST Bitboard bb = Bitboard(Squares::A4);
+  CX_CONST Bitboard bb = Bitboard(squares::A4);
 
-  VALIDATE_CX(bb.test(Squares::A4) == true);
-  EXPECT_TRUE(bb.test(Squares::A4));
+  VALIDATE_CX(bb.test(squares::A4) == true);
+  EXPECT_TRUE(bb.test(squares::A4));
   EXPECT_EQ(bb.count(), 1);
 }
 

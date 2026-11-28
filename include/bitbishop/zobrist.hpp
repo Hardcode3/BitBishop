@@ -15,14 +15,17 @@ namespace bitbishop {
 struct BoardState;
 class Board;
 
-namespace Zobrist {
+/**
+ * @brief Zobrist hashing: 64-bit keys identifying positions (repetition detection, position identity).
+ */
+namespace zobrist {
 
 using Key = uint64_t;
 
 /**
  * Neutral hash value to start a fresh Zobrist hash.
  */
-CX_INLINE Zobrist::Key NULL_HASH = 0ULL;
+CX_INLINE Key NULL_HASH = 0ULL;
 
 /**
  * Fixed seed to compute Zobrist hash tables consistently across different systems.
@@ -74,9 +77,8 @@ struct Tables {
  * @return Fully initialized Zobrist key tables.
  */
 CX_FN Tables generate() noexcept {
-  using namespace Random;
   Tables zobrist_tbl{};
-  uint64_t seed = Zobrist::SEED;
+  uint64_t seed = SEED;
 
   for (std::size_t p_ind = 0; p_ind < Piece::DISTINCT_PIECES_COUNT; ++p_ind) {
     for (std::size_t sq = 0; sq < BOARD_SIZE; ++sq) {
@@ -161,7 +163,7 @@ CX_INLINE Tables tables = generate();
  * @param piece Piece whose contribution should be toggled.
  * @param key Zobrist hash key to mutate.
  */
-void mutate_piece(Square square, Piece piece, Zobrist::Key& key) noexcept;
+void mutate_piece(Square square, Piece piece, Key& key) noexcept;
 
 /**
  * @brief Toggles the Zobrist key representing the side to move.
@@ -174,7 +176,7 @@ void mutate_piece(Square square, Piece piece, Zobrist::Key& key) noexcept;
  *
  * @param key Zobrist hash key to mutate.
  */
-void mutate_side_to_move(Zobrist::Key& key) noexcept;
+void mutate_side_to_move(Key& key) noexcept;
 
 /**
  * @brief Applies the Zobrist hash delta between two board states.
@@ -195,7 +197,7 @@ void mutate_side_to_move(Zobrist::Key& key) noexcept;
  * @param next Next board state.
  * @param key Zobrist hash key to mutate.
  */
-void mutate_board_state_diff(const BoardState& prev, const BoardState& next, Zobrist::Key& key) noexcept;
+void mutate_board_state_diff(const BoardState& prev, const BoardState& next, Key& key) noexcept;
 
 /**
  * @brief XORs the Zobrist key encoding the board's castling rights.
@@ -221,7 +223,7 @@ void mutate_board_state_diff(const BoardState& prev, const BoardState& next, Zob
  * @param state Board state containing castling rights.
  * @param key Zobrist hash key to mutate.
  */
-void mutate_castling_rights(const BoardState& state, Zobrist::Key& key) noexcept;
+void mutate_castling_rights(const BoardState& state, Key& key) noexcept;
 
 /**
  * @brief XORs the Zobrist key representing the en-passant file.
@@ -238,7 +240,7 @@ void mutate_castling_rights(const BoardState& state, Zobrist::Key& key) noexcept
  * @param epsq En-passant square.
  * @param key Zobrist hash key to mutate.
  */
-void mutate_en_passant_square(Square epsq, Zobrist::Key& key) noexcept;
+void mutate_en_passant_square(Square epsq, Key& key) noexcept;
 
 /**
  * @brief Computes the Zobrist hash of an entire board position.
@@ -272,8 +274,8 @@ void mutate_en_passant_square(Square epsq, Zobrist::Key& key) noexcept;
  * @param board Board position to hash.
  * @return Zobrist hash key representing the position.
  */
-[[nodiscard]] Zobrist::Key compute_hash(const Board& board) noexcept;
+[[nodiscard]] Key compute_hash(const Board& board) noexcept;
 
-}  // namespace Zobrist
+}  // namespace zobrist
 
 }  // namespace bitbishop
