@@ -85,7 +85,7 @@ std::optional<int> Uci::SearchLimits::think_time_ms(Color side_to_move) const {
 }
 
 Uci::SearchWorker::SearchWorker(Board board, SearchLimits limits)
-    : board(board), position(Position(this->board)), limits(limits) {}
+    : board(board), position(this->board), limits(limits) {}
 
 Uci::SearchWorker::~SearchWorker() { stop(); }
 

@@ -18,7 +18,7 @@ namespace bitbishop::testing {
  *   1. Ng1-f3  ... Ng8-f6
  *   2. Nf3-g1  ... Nf6-g8
  */
-inline void apply_knight_repetition_cycle(Position& pos) {
+inline void apply_knight_repetition_cycle(moves::Position& pos) {
   pos.apply_move(Move::make(squares::G1, squares::F3));
   pos.apply_move(Move::make(squares::G8, squares::F6));
   pos.apply_move(Move::make(squares::F3, squares::G1));

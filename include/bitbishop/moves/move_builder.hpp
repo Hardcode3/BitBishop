@@ -2,7 +2,7 @@
 
 #include <bitbishop/moves/move_execution.hpp>
 
-namespace bitbishop {
+namespace bitbishop::moves {
 
 /**
  * @brief Constructs a sequence of low-level effects for a move.
@@ -68,4 +68,4 @@ class MoveBuilder {
   void reset_en_passant_square();    ///< Clears en passant square if move doesn't set one
 };
 
-}  // namespace bitbishop
+}  // namespace bitbishop::moves

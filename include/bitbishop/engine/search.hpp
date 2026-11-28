@@ -7,7 +7,9 @@
 
 namespace bitbishop {
 
+namespace moves {
 class Position;
+}  // namespace moves
 
 namespace Search {
 
@@ -71,7 +73,7 @@ struct BestMove {
  * positions.
  * """
  */
-[[nodiscard]] int quiesce(Position& position, int alpha, int beta, SearchStats& stats,
+[[nodiscard]] int quiesce(moves::Position& position, int alpha, int beta, SearchStats& stats,
                           std::atomic<bool>* stop_flag = nullptr);
 
 /**
@@ -94,7 +96,7 @@ struct BestMove {
  * @see https://www.chessprogramming.org/Alpha-Beta
  * @see https://www.dogeystamp.com/chess2/
  */
-[[nodiscard]] BestMove negamax(Position& position, std::size_t depth, int alpha, int beta, int ply, SearchStats& stats,
+[[nodiscard]] BestMove negamax(moves::Position& position, std::size_t depth, int alpha, int beta, int ply, SearchStats& stats,
                                std::atomic<bool>* stop_flag = nullptr);
 
 }  // namespace Search

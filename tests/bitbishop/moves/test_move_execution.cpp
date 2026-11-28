@@ -7,6 +7,8 @@
 #include <bitbishop/square.hpp>
 
 namespace bitbishop::testing {
+
+using namespace moves;
 using namespace squares;
 using namespace pieces;
 

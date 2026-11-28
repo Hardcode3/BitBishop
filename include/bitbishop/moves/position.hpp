@@ -4,7 +4,7 @@
 #include <bitbishop/moves/move_execution.hpp>
 #include <vector>
 
-namespace bitbishop {
+namespace bitbishop::moves {
 
 /**
  * @brief Represents a chess position and move history.
@@ -100,4 +100,4 @@ class Position {
   [[nodiscard]] bool is_in_check() const;
 };
 
-}  // namespace bitbishop
+}  // namespace bitbishop::moves

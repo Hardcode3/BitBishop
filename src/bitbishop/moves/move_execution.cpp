@@ -1,6 +1,6 @@
 #include <bitbishop/moves/move_execution.hpp>
 
-namespace bitbishop {
+namespace bitbishop::moves {
 
 void MoveExecution::add(const MoveEffect& effect) { effects[count++] = effect; }
 
@@ -16,4 +16,4 @@ void MoveExecution::revert(Board& board) const {
   }
 }
 
-}  // namespace bitbishop
+}  // namespace bitbishop::moves

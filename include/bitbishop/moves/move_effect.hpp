@@ -5,7 +5,7 @@
 #include <bitbishop/square.hpp>
 #include <bitbishop/zobrist.hpp>
 
-namespace bitbishop {
+namespace bitbishop::moves {
 
 /**
  * @brief Represents a single low-level board modification.
@@ -63,4 +63,4 @@ struct MoveEffect {
   void revert(Board& board) const;
 };
 
-}  // namespace bitbishop
+}  // namespace bitbishop::moves

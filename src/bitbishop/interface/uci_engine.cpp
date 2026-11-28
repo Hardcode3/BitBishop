@@ -41,7 +41,7 @@ std::optional<Move> Uci::find_legal_move(const Board& board, const std::string& 
 
 Uci::UciEngine::UciEngine(std::istream& input, std::ostream& output)
     : board(Board::StartingPosition()),
-      position(Position(this->board)),
+      position(this->board),
       command_channel(input),
       search_session(output),
       command_registry(),

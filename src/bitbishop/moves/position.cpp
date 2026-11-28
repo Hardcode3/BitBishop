@@ -4,7 +4,7 @@
 #include <bitbishop/moves/position.hpp>
 #include <cassert>
 
-namespace bitbishop {
+namespace bitbishop::moves {
 
 void Position::apply_move(const Move& move) {
   MoveBuilder builder(board, move);
@@ -84,4 +84,4 @@ bool Position::is_in_check() const {
   return attacks::compute_checkers(board, *king_square, opposite(us)).any();
 }
 
-}  // namespace bitbishop
+}  // namespace bitbishop::moves

@@ -8,6 +8,7 @@
 
 namespace bitbishop::testing {
 
+using namespace moves;
 using namespace Search;
 using namespace pieces;
 using namespace squares;

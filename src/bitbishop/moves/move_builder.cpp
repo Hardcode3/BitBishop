@@ -1,7 +1,7 @@
 #include <bitbishop/constants.hpp>
 #include <bitbishop/moves/move_builder.hpp>
 
-namespace bitbishop {
+namespace bitbishop::moves {
 
 MoveBuilder::MoveBuilder(const Board& board, const Move& move) : move(move), board(board) {
   moving_piece = *board.get_piece(move.from);
@@ -172,4 +172,4 @@ void MoveBuilder::flip_side_to_move() { next_state.m_is_white_turn = !prev_state
 
 void MoveBuilder::reset_en_passant_square() { next_state.m_en_passant_sq = std::nullopt; }
 
-}  // namespace bitbishop
+}  // namespace bitbishop::moves

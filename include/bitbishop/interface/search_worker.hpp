@@ -79,7 +79,7 @@ class SearchWorker {
   std::atomic<bool> stop_flag{false};  ///< Flag used to forward the stop order to the worker(s)
   std::atomic<bool> finished{true};    ///< Indicates whether worker thread has completed
   Board board;                         ///< Current chess board
-  Position position;                   ///< Game position associated to the current chess board
+  moves::Position position;                   ///< Game position associated to the current chess board
   SearchLimits limits;                 ///< Current search parameters
   std::mutex reports_mutex;            ///< Synchronizes report queue access
   std::vector<SearchReport> reports;   ///< FIFO queue of generated search reports
