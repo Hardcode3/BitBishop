@@ -2,8 +2,9 @@
 # LLVM version used by the project.
 #
 # clang-tidy reports different diagnostics, and clang-format formats differently, from one LLVM major
-# version to the next. Every environment (developers and CI) therefore uses the same major version,
-# read from cmake/llvm_major_version.txt. See docs/dev_environment.md.
+# version to the next. The Linux CI, which runs the LLVM tools (clang-tidy, coverage...), installs the
+# major version of cmake/llvm_major_version.txt; developers use the same one to get the same results.
+# See docs/dev_environment.md.
 #
 # This file provides:
 # - BITBISHOP_LLVM_MAJOR: the expected LLVM major version;
@@ -35,10 +36,13 @@ function(bitbishop_find_llvm_tool VAR TOOL_NAME)
     string(JOIN "" _extra_note ${ARGN})
     find_program(${VAR}
         NAMES "${TOOL_NAME}-${BITBISHOP_LLVM_MAJOR}" "${TOOL_NAME}"
-        # Homebrew's versioned LLVM formulas are keg-only: they are not in the PATH
+        # Homebrew's LLVM formulas are keg-only, so they are not in the PATH: llvm@<major> for older versions,
+        # llvm for the latest one (checked by the version test below)
         HINTS
             "/opt/homebrew/opt/llvm@${BITBISHOP_LLVM_MAJOR}/bin"
             "/usr/local/opt/llvm@${BITBISHOP_LLVM_MAJOR}/bin"
+            "/opt/homebrew/opt/llvm/bin"
+            "/usr/local/opt/llvm/bin"
         # Default location of the official Windows installer, when it is not in the PATH
         PATHS
             "$ENV{ProgramFiles}/LLVM/bin"
