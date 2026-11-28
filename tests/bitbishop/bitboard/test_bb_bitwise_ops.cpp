@@ -10,7 +10,8 @@ namespace bitbishop::testing {
  * @brief Combines two bitboards, keeping all occupied squares.
  */
 TEST(BitboardTest, OrOperatorCombinesBitboards) {
-  Bitboard a, b;
+  Bitboard a;
+  Bitboard b;
   a.set(Square::A1);
   b.set(Square::H8);
 
@@ -25,7 +26,8 @@ TEST(BitboardTest, OrOperatorCombinesBitboards) {
  * @brief Returns the intersection of two bitboards (only common bits set).
  */
 TEST(BitboardTest, AndOperatorFindsIntersection) {
-  Bitboard a, b;
+  Bitboard a;
+  Bitboard b;
   a.set(Square::E2);
   a.set(Square::E4);
   b.set(Square::E2);
@@ -42,7 +44,8 @@ TEST(BitboardTest, AndOperatorFindsIntersection) {
  * @brief Returns the bitboard with common bits set to zero.
  */
 TEST(BitboardTest, ExlusiveOrOperatorDeletesCommonBits) {
-  Bitboard a, b;
+  Bitboard a;
+  Bitboard b;
   a.set(Square::E2);
   a.set(Square::E4);
   b.set(Square::E2);
@@ -60,7 +63,8 @@ TEST(BitboardTest, ExlusiveOrOperatorDeletesCommonBits) {
  * @brief Ensures |= adds squares.
  */
 TEST(BitboardTest, CompoundOr) {
-  Bitboard a, b;
+  Bitboard a;
+  Bitboard b;
   a.set(Square::A1);
   b.set(Square::B2);
 
@@ -74,7 +78,8 @@ TEST(BitboardTest, CompoundOr) {
  * @brief Ensures &= keeps only intersections.
  */
 TEST(BitboardTest, CompoundAnd) {
-  Bitboard a, b;
+  Bitboard a;
+  Bitboard b;
   a.set(Square::A1);
   a.set(Square::B2);
   b.set(Square::A1);

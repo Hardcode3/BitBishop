@@ -56,7 +56,8 @@ TEST_F(TestComputeScoreFromPSqT, MultipleSquaresAccumulate) {
 }
 
 TEST_F(TestComputeScoreFromPSqT, OrderIndependence) {
-  Bitboard bb1, bb2;
+  Bitboard bb1;
+  Bitboard bb2;
 
   bb1.set(A1);
   bb1.set(D4);

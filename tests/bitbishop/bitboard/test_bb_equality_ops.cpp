@@ -10,7 +10,8 @@ namespace bitbishop::testing {
  * @brief Confirms bitboards compare equal only when they have identical bits.
  */
 TEST(BitboardTest, EqualityOperators) {
-  Bitboard a, b;
+  Bitboard a;
+  Bitboard b;
   a.set(Square::E2);
   b.set(Square::E2);
 
