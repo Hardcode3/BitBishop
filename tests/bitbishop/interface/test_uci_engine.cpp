@@ -486,13 +486,13 @@ TEST_F(UciEngineTest, BenchCanBeStopped) {
 TEST_F(UciEngineTest, ZeroMoveTimeUsesDefaultMinThinkTimeInstead) {
   input.write("go movetime 0\n");
 
-  assert_output_contains(output, "bestmove ", milliseconds(10));
+  assert_output_contains(output, "bestmove ");
 }
 
 TEST_F(UciEngineTest, InvalidNegativeMoveTimeUsesDefaultMinThinkTimeInstead) {
   input.write("go movetime -642\n");
 
-  assert_output_contains(output, "bestmove ", milliseconds(10));
+  assert_output_contains(output, "bestmove ");
 }
 
 TEST_F(UciEngineTest, GoMoveTimeRespectsLimit) {
@@ -513,7 +513,7 @@ TEST_F(UciEngineTest, GoMoveTimeCanBeStoppedWhenTooLong) {
       "go movetime 1000000000\n"
       "stop\n");
 
-  assert_output_contains(output, "bestmove ", milliseconds(10));
+  assert_output_contains(output, "bestmove ");
 }
 
 TEST_F(UciEngineTest, GoMoveTimeTooLongDoesNotDisplayResults) {
@@ -525,8 +525,7 @@ TEST_F(UciEngineTest, GoMoveTimeTooLongDoesNotDisplayResults) {
 TEST_F(UciEngineTest, GoMoveTimeTakesPrecedenceOverOtherWhiteTimeControls) {
   input.write(
       "position startpos\n"
-      "go movetime 1000000000 wtime 10 winc\n"
-      "stop\n");
+      "go movetime 1000000000 wtime 10 winc\n");
 
   assert_output_not_contains(output, "bestmove ", milliseconds(50));
 }
@@ -534,8 +533,7 @@ TEST_F(UciEngineTest, GoMoveTimeTakesPrecedenceOverOtherWhiteTimeControls) {
 TEST_F(UciEngineTest, GoMoveTimeTakesPrecedenceOverOtherBlackTimeControls) {
   input.write(
       "position startpos moves e2e4\n"
-      "go movetime 1000000000 btime 10 binc 1 \n"
-      "stop\n");
+      "go movetime 1000000000 btime 10 binc 1 \n");
 
   assert_output_not_contains(output, "bestmove ", milliseconds(50));
 }

@@ -1,5 +1,7 @@
+#pragma once
+
 /**
- * @file move_test_helpers.hpp
+ * @file moves.hpp
  * @brief Utility functions for inspecting and validating generated move lists in tests.
  *
  * These helpers simplify writing GoogleTest assertions for move generation
@@ -46,7 +48,7 @@ std::vector<Move> filter_moves(const std::vector<Move>& moves, Pred pred) {
  * @param target Move to search for.
  * @return true if an exact match is found, false otherwise.
  */
-bool contains_move(const std::vector<Move>& moves, const Move& target) {
+inline bool contains_move(const std::vector<Move>& moves, const Move& target) {
   return std::any_of(moves.begin(), moves.end(), [&](const Move& m) {
     return m.from == target.from && m.to == target.to && m.promotion == target.promotion &&
            m.is_capture == target.is_capture && m.is_en_passant == target.is_en_passant &&
@@ -63,7 +65,7 @@ bool contains_move(const std::vector<Move>& moves, const Move& target) {
  * @param has_promotion Expected promotion presence (ignored if nullopt).
  * @return true if any move matches all specified criteria.
  */
-bool contains_move_with_flags(const std::vector<Move>& moves, std::optional<bool> is_capture = std::nullopt,
+inline bool contains_move_with_flags(const std::vector<Move>& moves, std::optional<bool> is_capture = std::nullopt,
                               std::optional<bool> is_castling = std::nullopt,
                               std::optional<bool> is_en_passant = std::nullopt,
                               std::optional<bool> has_promotion = std::nullopt) {
@@ -86,7 +88,7 @@ bool contains_move_with_flags(const std::vector<Move>& moves, std::optional<bool
  * @param moves Vector of moves to validate.
  * @return true if all moves have valid flag combinations.
  */
-bool has_valid_move_flags(const std::vector<Move>& moves) {
+inline bool has_valid_move_flags(const std::vector<Move>& moves) {
   return std::all_of(moves.begin(), moves.end(), [](const Move& m) {
     if (m.is_castling) return !m.is_capture && !m.is_en_passant && !m.promotion.has_value();
     if (m.is_en_passant) return m.is_capture && !m.is_castling;
@@ -97,49 +99,49 @@ bool has_valid_move_flags(const std::vector<Move>& moves) {
 /**
  * @brief Counts moves originating from a given square.
  */
-std::size_t count_moves_from(const std::vector<Move>& moves, Square from) {
+inline std::size_t count_moves_from(const std::vector<Move>& moves, Square from) {
   return count_if(moves, [&](const Move& m) { return m.from == from; });
 }
 
 /**
  * @brief Counts moves targeting a given square.
  */
-std::size_t count_moves_to(const std::vector<Move>& moves, Square to) {
+inline std::size_t count_moves_to(const std::vector<Move>& moves, Square to) {
   return count_if(moves, [&](const Move& m) { return m.to == to; });
 }
 
 /**
  * @brief Counts all capture moves (including en passant).
  */
-std::size_t count_captures(const std::vector<Move>& moves) {
+inline std::size_t count_captures(const std::vector<Move>& moves) {
   return count_if(moves, [](const Move& m) { return m.is_capture; });
 }
 
 /**
  * @brief Counts normal captures (excluding en passant).
  */
-std::size_t count_regular_captures(const std::vector<Move>& moves) {
+inline std::size_t count_regular_captures(const std::vector<Move>& moves) {
   return count_if(moves, [](const Move& m) { return m.is_capture && !m.is_en_passant; });
 }
 
 /**
  * @brief Counts en passant captures.
  */
-std::size_t count_en_passant(const std::vector<Move>& moves) {
+inline std::size_t count_en_passant(const std::vector<Move>& moves) {
   return count_if(moves, [](const Move& m) { return m.is_en_passant; });
 }
 
 /**
  * @brief Counts all castling moves.
  */
-std::size_t count_castling(const std::vector<Move>& moves) {
+inline std::size_t count_castling(const std::vector<Move>& moves) {
   return count_if(moves, [](const Move& m) { return m.is_castling; });
 }
 
 /**
  * @brief Counts promotions of any type.
  */
-std::size_t count_promotions(const std::vector<Move>& moves) {
+inline std::size_t count_promotions(const std::vector<Move>& moves) {
   return count_if(moves, [](const Move& m) { return m.promotion.has_value(); });
 }
 
@@ -147,28 +149,28 @@ std::size_t count_promotions(const std::vector<Move>& moves) {
  * @brief Counts promotions to a specific piece type.
  * @param piece Piece type and color to match.
  */
-std::size_t count_promotions_to(const std::vector<Move>& moves, const Piece& piece) {
+inline std::size_t count_promotions_to(const std::vector<Move>& moves, const Piece& piece) {
   return count_if(moves, [&](const Move& m) { return m.promotion.has_value() && m.promotion.value() == piece; });
 }
 
 /**
  * @brief Counts promotions that also capture.
  */
-std::size_t count_promotion_captures(const std::vector<Move>& moves) {
+inline std::size_t count_promotion_captures(const std::vector<Move>& moves) {
   return count_if(moves, [](const Move& m) { return m.promotion.has_value() && m.is_capture; });
 }
 
 /**
  * @brief Counts promotions that are not captures.
  */
-std::size_t count_quiet_promotions(const std::vector<Move>& moves) {
+inline std::size_t count_quiet_promotions(const std::vector<Move>& moves) {
   return count_if(moves, [](const Move& m) { return m.promotion.has_value() && !m.is_capture; });
 }
 
 /**
  * @brief Counts quiet moves (non-capture, non-promotion, non-castling).
  */
-std::size_t count_quiet_moves(const std::vector<Move>& moves) {
+inline std::size_t count_quiet_moves(const std::vector<Move>& moves) {
   return count_if(moves, [](const Move& m) {
     return !m.is_capture && !m.is_castling && !m.is_en_passant && !m.promotion.has_value();
   });
@@ -177,7 +179,7 @@ std::size_t count_quiet_moves(const std::vector<Move>& moves) {
 /**
  * @brief Counts kingside castling moves for the king for the given side.
  */
-std::size_t count_king_kingside_castling(const std::vector<Move>& moves, Color side) {
+inline std::size_t count_king_kingside_castling(const std::vector<Move>& moves, Color side) {
   Square from = (side == Color::WHITE) ? Squares::E1 : Squares::E8;
   Square target = (side == Color::WHITE) ? Squares::G1 : Squares::G8;
   return count_if(moves, [&](const Move& m) { return m.is_castling && m.to == target && m.from == from; });
@@ -186,7 +188,7 @@ std::size_t count_king_kingside_castling(const std::vector<Move>& moves, Color s
 /**
  * @brief Counts queenside castling moves for the king for the given side.
  */
-std::size_t count_king_queenside_castling(const std::vector<Move>& moves, Color side) {
+inline std::size_t count_king_queenside_castling(const std::vector<Move>& moves, Color side) {
   Square from = (side == Color::WHITE) ? Squares::E1 : Squares::E8;
   Square target = (side == Color::WHITE) ? Squares::C1 : Squares::C8;
   return count_if(moves, [&](const Move& m) { return m.is_castling && m.to == target && m.from == from; });
@@ -195,7 +197,7 @@ std::size_t count_king_queenside_castling(const std::vector<Move>& moves, Color 
 /**
  * @brief Counts kingside castling moves for the rook for the given side.
  */
-std::size_t count_rook_kingside_castling(const std::vector<Move>& moves, Color side) {
+inline std::size_t count_rook_kingside_castling(const std::vector<Move>& moves, Color side) {
   Square from = (side == Color::WHITE) ? Squares::H1 : Squares::H8;
   Square target = (side == Color::WHITE) ? Squares::F1 : Squares::F8;
   return count_if(moves, [&](const Move& m) { return m.is_castling && m.to == target && m.from == from; });
@@ -204,7 +206,7 @@ std::size_t count_rook_kingside_castling(const std::vector<Move>& moves, Color s
 /**
  * @brief Counts queenside castling moves for the rook for the given side.
  */
-std::size_t count_rook_queenside_castling(const std::vector<Move>& moves, Color side) {
+inline std::size_t count_rook_queenside_castling(const std::vector<Move>& moves, Color side) {
   Square from = (side == Color::WHITE) ? Squares::A1 : Squares::A8;
   Square target = (side == Color::WHITE) ? Squares::D1 : Squares::D8;
   return count_if(moves, [&](const Move& m) { return m.is_castling && m.to == target && m.from == from; });
@@ -216,7 +218,7 @@ std::size_t count_rook_queenside_castling(const std::vector<Move>& moves, Color 
  * @param to Destination square.
  * @return Vector of moves matching the from-to combination.
  */
-std::vector<Move> find_moves_between(const std::vector<Move>& moves, Square from, Square to) {
+inline std::vector<Move> find_moves_between(const std::vector<Move>& moves, Square from, Square to) {
   return filter_moves(moves, [&](const Move& m) { return m.from == from && m.to == to; });
 }
 

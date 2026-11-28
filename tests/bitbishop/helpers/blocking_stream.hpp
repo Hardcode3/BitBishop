@@ -1,6 +1,12 @@
+#pragma once
+
 #include <condition_variable>
+#include <cstddef>
+#include <istream>
 #include <mutex>
 #include <sstream>
+#include <streambuf>
+#include <string>
 
 namespace bitbishop::testing {
 
@@ -66,8 +72,8 @@ class BlockingStreamBuf : public std::streambuf {
   }
 
  private:
-  std::string buffer_;  ///< Internal storage
-  size_t pos_ = 0;      ///< Current read position
+  std::string buffer_;   ///< Internal storage
+  std::size_t pos_ = 0;  ///< Current read position
 
   std::mutex m_;                ///< Synchronization mutex
   std::condition_variable cv_;  ///< Notification mechanism
