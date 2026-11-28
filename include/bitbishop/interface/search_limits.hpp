@@ -13,11 +13,13 @@ namespace bitbishop::uci {
  * This struct holds the parameters of a "go" (or "bench") command that control the search depth and timing.
  */
 struct SearchLimits {
-  std::optional<int> depth;         ///< Search depth limit (in ply)
-  std::optional<int> movetime;      ///< Move time limit (in milliseconds)
-  std::optional<int> wtime, btime;  ///< White/black time limits (in milliseconds)
-  std::optional<int> winc, binc;    ///< White/black increment limits (in milliseconds)
-  bool infinite = false;            ///< Flag for infinite search mode
+  std::optional<int> depth = std::nullopt;     ///< Search depth limit (in ply)
+  std::optional<int> movetime = std::nullopt;  ///< Move time limit (in milliseconds)
+  std::optional<int> wtime = std::nullopt;     ///< White time limit (in milliseconds)
+  std::optional<int> btime = std::nullopt;     ///< Black time limit (in milliseconds)
+  std::optional<int> winc = std::nullopt;      ///< White increment (in milliseconds)
+  std::optional<int> binc = std::nullopt;      ///< Black increment (in milliseconds)
+  bool infinite = false;                       ///< Flag for infinite search mode
 
   /**
    * @brief Parses arguments from a search uci command into a SearchLimits object.
