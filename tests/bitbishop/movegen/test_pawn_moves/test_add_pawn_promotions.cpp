@@ -301,7 +301,7 @@ TEST_F(PawnPromotionTest, PromotionWithDifferentSquareCombinations) {
       {squares::A7, squares::A8},
       {squares::B7, squares::B8},
       {squares::H7, squares::H8},
-      {squares::D7, squares::E8}  // capture
+      {squares::D7, squares::E8},  // capture
   };
 
   for (const auto& [from, to] : white_test_cases) {
@@ -314,7 +314,7 @@ TEST_F(PawnPromotionTest, PromotionWithDifferentSquareCombinations) {
       {squares::A2, squares::A1},
       {squares::E2, squares::E1},
       {squares::H2, squares::H1},
-      {squares::F2, squares::E1}  // capture
+      {squares::F2, squares::E1},  // capture
   };
 
   for (const auto& [from, to] : black_test_cases) {

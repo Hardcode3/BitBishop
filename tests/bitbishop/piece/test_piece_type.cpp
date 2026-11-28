@@ -35,8 +35,9 @@ TEST(PieceTest, AllPieceTypesAreDistinct) {
 TEST(PieceTest, GetAllPieceTypes) {
   std::array<Piece::Type, Piece::TYPE_COUNT> types = Piece::ALL_TYPES;
 
-  std::array<Piece::Type, Piece::TYPE_COUNT> expected = {Piece::PAWN, Piece::KNIGHT, Piece::BISHOP,
-                                                         Piece::ROOK, Piece::QUEEN,  Piece::KING};
+  std::array<Piece::Type, Piece::TYPE_COUNT> expected = {
+      Piece::PAWN, Piece::KNIGHT, Piece::BISHOP, Piece::ROOK, Piece::QUEEN, Piece::KING,
+  };
 
   EXPECT_EQ(types, expected);
 }

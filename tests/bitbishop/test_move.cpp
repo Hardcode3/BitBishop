@@ -165,8 +165,12 @@ TEST(MoveTest, FromUciRegularMove) {
 }
 
 TEST(MoveTest, FromUciWhiteKingsideCastlingMove) {
-  std::array<Move, 4> castling_moves = {Move::from_uci("e1g1"), Move::from_uci("e1c1"), Move::from_uci("e8g8"),
-                                        Move::from_uci("e8c8")};
+  std::array<Move, 4> castling_moves = {
+      Move::from_uci("e1g1"),
+      Move::from_uci("e1c1"),
+      Move::from_uci("e8g8"),
+      Move::from_uci("e8c8"),
+  };
 
   for (const Move& move : castling_moves) {
     EXPECT_EQ(move.from.file(), FILE_E_IND);
