@@ -1,11 +1,10 @@
 #pragma once
 
-#include <bitbishop/attacks/rook_attacks.hpp>
+#include <bitbishop/bitboard.hpp>
 #include <bitbishop/board.hpp>
 #include <bitbishop/color.hpp>
 #include <bitbishop/move.hpp>
 #include <bitbishop/movegen/pins.hpp>
-#include <utility>
 #include <vector>
 
 namespace bitbishop::movegen {
@@ -42,36 +41,15 @@ namespace bitbishop::movegen {
  *   Precomputed pin information. If a rook is absolutely pinned, its legal
  *   moves are restricted to the corresponding pin ray.
  *
+ * @param[in] allowed_targets
+ *   Destination filter (e.g. enemy pieces only for captures-only generation).
+ *
  * @note
  * - This function assumes that @p check_mask and @p pins have already been
  *   computed for the current position.
  * - Promotions, en passant, and castling are not applicable to rook moves.
  */
-inline void generate_rook_legal_moves(std::vector<Move>& moves, const Board& board, Color us,
-                                      const Bitboard& check_mask, const PinResult& pins,
-                                      const Bitboard& allowed_targets = Bitboard::Ones()) {
-  const Bitboard own = board.friendly(us);
-  const Bitboard enemy = board.enemy(us);
-  const Bitboard occupied = board.occupied();
-  Bitboard rooks = board.rooks(us);
-
-  // warning: this loop is destructive on Bitboard rooks
-  while (auto from_opt = rooks.pop_lsb()) {
-    Square from = from_opt.value();
-
-    Bitboard candidates = attacks::rook_attacks(from, occupied);
-    candidates &= ~own;
-    candidates &= check_mask;
-    candidates &= allowed_targets;
-    if (pins.pinned.test(from)) {
-      candidates &= pins.pin_ray[from.value()];
-    }
-
-    for (Square to : candidates) {
-      const bool is_capture = enemy.test(to);
-      moves.emplace_back(Move::make(from, to, is_capture));
-    }
-  }
-}
+void generate_rook_legal_moves(std::vector<Move>& moves, const Board& board, Color us, const Bitboard& check_mask,
+                               const PinResult& pins, const Bitboard& allowed_targets = Bitboard::Ones());
 
 }  // namespace bitbishop::movegen
