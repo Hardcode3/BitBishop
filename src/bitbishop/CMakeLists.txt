@@ -1,8 +1,5 @@
 message(STATUS "> Found src/bitbishop directory")
 
-# Option to build shared libraries, default is OFF for static libraries
-option(BUILD_SHARED_LIBS "Build using shared libraries" OFF)
-
 # Define the library target name and source folder
 set(target_name Bitbishop)
 set(target_folder_name bitbishop)
@@ -17,21 +14,13 @@ source_group(TREE "${PROJECT_SOURCE_DIR}/src/${target_folder_name}" PREFIX "Sour
 # Organize header files in the IDE's file tree
 source_group(TREE "${PROJECT_SOURCE_DIR}/include/${target_folder_name}" PREFIX "Header Files" FILES ${ROOT_HEADERS})
 
-# Create a static library target (or shared if BUILD_SHARED_LIBS is ON)
+# Create a static library target
+# (version macros such as BITBISHOP_VERSION come from the generated BitBishop.h header)
 add_library(${target_name} STATIC "")
 # Set version and major version for the target
 set_target_properties(${target_name} PROPERTIES
     VERSION ${PROJECT_VERSION}
     SOVERSION ${PROJECT_VERSION_MAJOR}
-)
-
-# Define version and source root macros for use in the library code
-target_compile_definitions(${target_name} PRIVATE
-    BITBISHOP_VERSION="${CMAKE_PROJECT_VERSION}"
-    BITBISHOP_VERSION_MAJOR=${CMAKE_PROJECT_VERSION_MAJOR}
-    BITBISHOP_VERSION_MINOR=${CMAKE_PROJECT_VERSION_MINOR}
-    BITBISHOP_VERSION_PATCH=${CMAKE_PROJECT_VERSION_PATCH}
-    BITBISHOP_ROOT_DIR="${PROJECT_SOURCE_DIR}"
 )
 
 # Add sources and headers to the target
@@ -50,7 +39,7 @@ target_link_libraries(${target_name} PRIVATE spdlog::spdlog)
 target_include_directories(${target_name}
     PUBLIC
         $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>
-        $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/build>
+        $<BUILD_INTERFACE:${BITBISHOP_GENERATED_INCLUDE_DIR}>
         $<INSTALL_INTERFACE:include>
 )
 

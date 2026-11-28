@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.10)
+cmake_minimum_required(VERSION 3.27)
 
 project(
     BitBishop
@@ -7,7 +7,11 @@ project(
     DESCRIPTION "BitBishop is a modern chess engine written in C++23, built as a personal learning project around bitboards, move generation, search, and engine architecture."
     HOMEPAGE_URL "https://github.com/Hardcode3/BitBishop"
 )
-configure_file(${PROJECT_SOURCE_DIR}/cmake/BitBishop.h.in ${PROJECT_SOURCE_DIR}/build/BitBishop.h)
+
+# Generated headers live in the binary directory so that each build preset owns its copy
+# and the source tree is never written to during configuration.
+set(BITBISHOP_GENERATED_INCLUDE_DIR "${PROJECT_BINARY_DIR}/generated")
+configure_file(${PROJECT_SOURCE_DIR}/cmake/BitBishop.h.in ${BITBISHOP_GENERATED_INCLUDE_DIR}/BitBishop.h)
 
 # Set C++ standard
 set(CMAKE_CXX_STANDARD 23)
@@ -17,20 +21,19 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 
 # Optionally compile the main executable program
-set(COMPILE_EXEC "Compile executable targets or discard them" ON)
+option(COMPILE_EXEC "Compile executable targets or discard them" ON)
 
 # Optionally compile the test suite using GTest
-set(COMPILE_TESTS "Compile tests or discard them" ON)
+option(COMPILE_TESTS "Compile tests or discard them" ON)
 
 # Optionally enable packaging and install/export configuration
-set(COMPILE_PACKAGE "Packages and exports library and binaries" ON)
+option(COMPILE_PACKAGE "Packages and exports library and binaries" ON)
 
 include(cmake/clang_format.cmake)
 include(cmake/clang_tidy.cmake)
 include(cmake/compile_options.cmake)
 include(cmake/coverage/define_coverage_targets.cmake)
 
-find_package(fmt CONFIG REQUIRED)
 find_package(spdlog CONFIG REQUIRED)
 
 add_subdirectory(src)

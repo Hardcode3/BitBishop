@@ -72,10 +72,10 @@ protocol coverage and search strength are not yet "finished engine" level.
 
 ### Prerequisites
 
-- CMake 3.10 or newer
+- CMake 3.27 or newer (on Windows, a CMake that knows the `Visual Studio 18 2026` generator, such as the one shipped with Visual Studio 2026)
 - Clang on Unix-like systems, or MSVC on Windows
 - vcpkg with `VCPKG_ROOT` configured
-- Ninja on Unix-like systems, or Visual Studio 17/18 on Windows
+- Ninja on Unix-like systems, or Visual Studio 2026 on Windows
 
 Optional developer tools:
 

@@ -22,7 +22,7 @@ function(register_ctest_entries TEST_NAME)
         if(ENTRY_LEN LESS 3)
             message(FATAL_ERROR
                 "Invalid CTEST_ENTRIES entry: '${ENTRY}' "
-                "(expected: test|filter|labels with comma-seprated labels)"
+                "(expected: test|filter|labels with comma-separated labels)"
             )
         endif()
 
@@ -57,8 +57,8 @@ function(register_ctest_entries TEST_NAME)
     endif()
 endfunction()
 
-file(GLOB_RECURSE TESTS_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/bitbishop/test_*.cpp")
-file(GLOB_RECURSE TESTS_HEADERS "${CMAKE_CURRENT_SOURCE_DIR}/bitbishop/*.hpp")
+file(GLOB_RECURSE TESTS_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/bitbishop/test_*.cpp")
+file(GLOB_RECURSE TESTS_HEADERS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/bitbishop/*.hpp")
 
 foreach(TEST_FILE ${TESTS_SOURCES})
     # Get file name (Without Extension)

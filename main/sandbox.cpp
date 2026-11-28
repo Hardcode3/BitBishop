@@ -1,6 +1,13 @@
-#include <fmt/core.h>
+#include <bitbishop/board.hpp>
+#include <iostream>
 
+/**
+ * @brief Developer playground linked against the BitBishop library.
+ *
+ * Replace the body of main() with whatever needs to be tried out quickly.
+ */
 int main() {
-  fmt::print("Hello, vcpkg with fmt!\n");
+  const bitbishop::Board board = bitbishop::Board::StartingPosition();
+  std::cout << board << "FEN: " << board.get_fen() << "\n";
   return 0;
 }

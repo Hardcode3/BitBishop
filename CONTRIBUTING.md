@@ -25,9 +25,9 @@ aligned before implementation. This is especially helpful for:
 
 ### Prerequisites
 
-- CMake 3.27 or newer
+- CMake 3.27 or newer (on Windows, a CMake that knows the `Visual Studio 18 2026` generator, such as the one shipped with Visual Studio 2026)
 - vcpkg with `VCPKG_ROOT` configured
-- Clang plus Ninja on Unix-like systems, or Visual Studio 2022 on Windows
+- Clang plus Ninja on Unix-like systems, or Visual Studio 2026 on Windows
 
 Optional tools:
 
