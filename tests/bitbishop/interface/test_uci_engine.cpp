@@ -238,7 +238,7 @@ TEST_F(UciEngineTest, CommandWithoutNewlineDoesNotApply) {
 }
 
 TEST_F(UciEngineTest, PositionFenMovesAppliesMoves) {
-  input.write("position fen rnqkbbnr/pppppppp/8/8/3P1Q2/8/PPP1PPPP/RN1KBBNR b - - 0 1 moves e1b4\n");
+  input.write("position fen rnqkbbnr/pppppppp/8/8/3P1Q2/8/PPP1PPPP/RN1KBBNR w - - 0 1 moves e1b4\n");
 
   ASSERT_TRUE(wait_for([&] {
     const Board& b = engine->get_board();
@@ -300,7 +300,7 @@ TEST_F(UciEngineTest, UnknownCommandProducesNoOutput) {
 }
 
 TEST_F(UciEngineTest, PositionStartposResetsBoard) {
-  input.write("position fen 8/8/8/8/8/4P3/8/4K3 b - - 0 1 moves e3e4\n");
+  input.write("position fen 4k3/8/8/8/8/4P3/8/4K3 w - - 0 1 moves e3e4\n");
 
   ASSERT_TRUE(wait_for([&] {
     const Board& b = engine->get_board();
@@ -339,6 +339,23 @@ TEST_F(UciEngineTest, InvalidMoveStopsFurtherProcessing) {
   ASSERT_TRUE(e7.has_value());
   EXPECT_TRUE(e7->is_black());
   EXPECT_TRUE(e7->is_pawn());
+}
+
+TEST_F(UciEngineTest, IllegalMoveStopsFurtherProcessing) {
+  // The second "e2e4" is well-formed but illegal (it is black's turn and e2 is empty).
+  input.write("position startpos moves e2e4 e2e4 e7e5\n");
+
+  const std::string expected_fen = "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1";
+  EXPECT_TRUE(wait_for([&] { return engine->get_board().get_fen() == expected_fen; }))
+      << "Actual FEN: " << engine->get_board().get_fen();
+}
+
+TEST_F(UciEngineTest, PositionMovesPlaysEnPassantCaptures) {
+  input.write("position startpos moves e2e4 a7a6 e4e5 d7d5 e5d6\n");
+
+  const std::string expected_fen = "rnbqkbnr/1pp1pppp/p2P4/8/8/8/PPPP1PPP/RNBQKBNR b KQkq - 0 3";
+  EXPECT_TRUE(wait_for([&] { return engine->get_board().get_fen() == expected_fen; }))
+      << "Actual FEN: " << engine->get_board().get_fen();
 }
 
 TEST_F(UciEngineTest, GoInfiniteThenStopProducesBestmove) {

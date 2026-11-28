@@ -1,10 +1,13 @@
 #include <BitBishop.h>
 
+#include <algorithm>
 #include <bitbishop/interface/uci_engine.hpp>
+#include <bitbishop/movegen/legal_moves.hpp>
+#include <cctype>
 
 namespace bitbishop {
 
-[[nodiscard]] std::vector<std::string> Uci::split(const std::string& str) {
+std::vector<std::string> Uci::split(const std::string& str) {
   std::vector<std::string> tokens;
   std::istringstream token_stream{str};
   std::string token;
@@ -12,6 +15,26 @@ namespace bitbishop {
     tokens.push_back(token);
   }
   return tokens;
+}
+
+std::optional<Move> Uci::find_legal_move(const Board& board, const std::string& uci_move) {
+  // Legal move generation is only defined when the side to move has a king.
+  if (!board.king_square(board.get_side_to_move()).has_value()) {
+    return std::nullopt;
+  }
+
+  std::string normalized = uci_move;
+  std::ranges::transform(normalized, normalized.begin(),
+                         [](unsigned char character) { return static_cast<char>(std::tolower(character)); });
+
+  std::vector<Move> legal_moves;
+  generate_legal_moves(legal_moves, board);
+
+  const auto match = std::ranges::find_if(legal_moves, [&](const Move& move) { return move.to_uci() == normalized; });
+  if (match == legal_moves.end()) {
+    return std::nullopt;
+  }
+  return *match;
 }
 
 Uci::UciEngine::UciEngine(std::istream& input, std::ostream& output)
@@ -138,15 +161,15 @@ void Uci::UciEngine::handle_position(const std::vector<std::string>& line) {
   position.reset();
 
   // "position ... moves e2e4 f2f4"
+  // Moves are resolved against the legal moves of the current position (see find_legal_move()), so that
+  // captures, en passant and castling get their flags. Processing stops at the first illegal move.
   if (offset < line.size() && line[offset] == "moves") {
-    ++offset;
-    while (offset < line.size()) {
-      try {
-        position.apply_move(Move::from_uci(line[offset]));
-      } catch (const std::exception&) {
+    for (++offset; offset < line.size(); ++offset) {
+      const std::optional<Move> move = find_legal_move(board, line[offset]);
+      if (!move.has_value()) {
         break;
       }
-      ++offset;
+      position.apply_move(*move);
     }
   }
 }

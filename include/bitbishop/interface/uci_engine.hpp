@@ -6,6 +6,7 @@
 #include <bitbishop/moves/position.hpp>
 #include <exception>
 #include <iostream>
+#include <optional>
 #include <sstream>
 #include <string>
 #include <string_view>
@@ -22,6 +23,20 @@ namespace bitbishop::Uci {
  * @note Discards all kinds of whitespaces (tabs, return, multi-spaces) from a string.
  */
 [[nodiscard]] std::vector<std::string> split(const std::string &str);
+
+/**
+ * @brief Finds the legal move described by a UCI move string in the given position.
+ *
+ * A UCI move only carries squares and an optional promotion piece (e.g. "e2e4", "e7e8q"). Whether it is a
+ * capture, an en passant capture or a castling move depends on the position, so the string is matched
+ * against the legal moves of @p board, which carry the right flags.
+ *
+ * @param board Position in which the move is played
+ * @param uci_move Move in UCI notation (the promotion letter is case-insensitive)
+ * @return The matching legal move, or std::nullopt if the string is malformed or describes an illegal move
+ *         (including positions where the side to move has no king).
+ */
+[[nodiscard]] std::optional<Move> find_legal_move(const Board &board, const std::string &uci_move);
 
 /**
  * @brief Implements the UCI protocol interface for a chess engine.
