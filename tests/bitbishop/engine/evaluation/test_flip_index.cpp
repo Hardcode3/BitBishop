@@ -16,7 +16,7 @@ TEST(FlipIndex, IsInvolution) {
 TEST(FlipIndex, PreservesFileAndFlipsRank) {
   for (std::size_t rank = 0; rank < BOARD_WIDTH; ++rank) {
     for (std::size_t file = 0; file < BOARD_WIDTH; ++file) {
-      std::size_t index = rank * BOARD_WIDTH + file;
+      std::size_t index = (rank * BOARD_WIDTH) + file;
       std::size_t flipped = flip_index_vertically(index);
 
       EXPECT_EQ(flipped % BOARD_WIDTH, file);                    // same file

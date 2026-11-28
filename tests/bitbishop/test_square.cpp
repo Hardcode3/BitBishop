@@ -116,7 +116,7 @@ TEST(SquareTest, FileAndRankCoverage) {
   for (int i = 0; i < 64; ++i) {
     Square sq(i);
     EXPECT_EQ(sq.value(), static_cast<Square::Value>(i));
-    EXPECT_EQ(sq.file() + 8 * sq.rank(), i);
+    EXPECT_EQ(sq.file() + (8 * sq.rank()), i);
   }
 }
 

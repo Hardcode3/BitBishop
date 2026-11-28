@@ -106,9 +106,9 @@ TEST(MaterialEvaluationTest, MixedMaterialCorrectlyAccumulates) {
 
   int score = evaluate_material(board, Color::WHITE);
 
-  int expected_score = nb_queens * MaterialValue::QUEEN + nb_rooks * MaterialValue::ROOK +
-                       nb_bishops * MaterialValue::BISHOP + nb_knights * MaterialValue::KNIGHT +
-                       nb_pawns * MaterialValue::PAWN;
+  int expected_score = (nb_queens * MaterialValue::QUEEN) + (nb_rooks * MaterialValue::ROOK) +
+                       (nb_bishops * MaterialValue::BISHOP) + (nb_knights * MaterialValue::KNIGHT) +
+                       (nb_pawns * MaterialValue::PAWN);
 
   EXPECT_EQ(score, expected_score);
 }
