@@ -33,6 +33,20 @@ TEST(BoardTest, DefaultStartingPosDefaultConstructor) {
 }
 
 /**
+ * @test BoardTest.FENWithoutClocksUsesDefaultCounters
+ * @brief A FEN without halfmove clock and fullmove number (EPD style) gets the default counters.
+ */
+TEST(BoardTest, FENWithoutClocksUsesDefaultCounters) {
+  Board board("4k3/8/8/8/8/8/8/4K3 b - -");
+
+  const BoardState state = board.get_state();
+  EXPECT_FALSE(state.m_is_white_turn);
+  EXPECT_FALSE(state.m_en_passant_sq.has_value());
+  EXPECT_EQ(state.m_halfmove_clock, 0);
+  EXPECT_EQ(state.m_fullmove_number, 1);
+}
+
+/**
  * @test BoardTest.FENConstructor
  * @brief Verifies constructing a board from FEN string.
  *

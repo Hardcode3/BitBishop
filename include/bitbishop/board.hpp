@@ -11,21 +11,27 @@
 
 namespace bitbishop {
 
+/**
+ * @brief Game state that is not encoded by piece placement (FEN fields 2 to 6).
+ *
+ * Every field has a default value so that a state is always fully initialized, even when it is built from
+ * a partial FEN (e.g. an EPD-like FEN without the two clocks).
+ */
 struct BoardState {
-  bool m_is_white_turn;                   ///< True if it is White's turn
-  std::optional<Square> m_en_passant_sq;  ///< En passant target square, or nullopt if none
+  bool m_is_white_turn = true;                           ///< True if it is White's turn
+  std::optional<Square> m_en_passant_sq = std::nullopt;  ///< En passant target square, or nullopt if none
 
   // Castling abilities
   // TODO: Use a 4-bits mask instead: same meaning but there is no conversion from booleans
   // to int to compute Zobrist hash.
-  bool m_white_castle_kingside;   ///< White may castle kingside
-  bool m_white_castle_queenside;  ///< White may castle queenside
-  bool m_black_castle_kingside;   ///< Black may castle kingside
-  bool m_black_castle_queenside;  ///< Black may castle queenside
+  bool m_white_castle_kingside = false;   ///< White may castle kingside
+  bool m_white_castle_queenside = false;  ///< White may castle queenside
+  bool m_black_castle_kingside = false;   ///< Black may castle kingside
+  bool m_black_castle_queenside = false;  ///< Black may castle queenside
 
   // 50-move rule state
-  int m_halfmove_clock;   ///< Counts halfmoves since last pawn move or capture
-  int m_fullmove_number;  ///< Move number (starts at 1, incremented after Black’s move)
+  int m_halfmove_clock = 0;   ///< Counts halfmoves since last pawn move or capture
+  int m_fullmove_number = 1;  ///< Move number (starts at 1, incremented after Black’s move)
 
   [[nodiscard]] bool operator==(const BoardState& other) const noexcept {
     if (this == &other) {
