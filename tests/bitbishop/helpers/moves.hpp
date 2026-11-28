@@ -49,7 +49,7 @@ std::vector<Move> filter_moves(const std::vector<Move>& moves, Pred pred) {
  * @return true if an exact match is found, false otherwise.
  */
 inline bool contains_move(const std::vector<Move>& moves, const Move& target) {
-  return std::any_of(moves.begin(), moves.end(), [&](const Move& move) {
+  return std::ranges::any_of(moves, [&](const Move& move) {
     return move.from == target.from && move.to == target.to && move.promotion == target.promotion &&
            move.is_capture == target.is_capture && move.is_en_passant == target.is_en_passant &&
            move.is_castling == target.is_castling;
@@ -69,7 +69,7 @@ inline bool contains_move_with_flags(const std::vector<Move>& moves, std::option
                               std::optional<bool> is_castling = std::nullopt,
                               std::optional<bool> is_en_passant = std::nullopt,
                               std::optional<bool> has_promotion = std::nullopt) {
-  return std::any_of(moves.begin(), moves.end(), [&](const Move& move) {
+  return std::ranges::any_of(moves, [&](const Move& move) {
     if (is_capture && move.is_capture != *is_capture) {
       return false;
     }
@@ -97,7 +97,7 @@ inline bool contains_move_with_flags(const std::vector<Move>& moves, std::option
  * @return true if all moves have valid flag combinations.
  */
 inline bool has_valid_move_flags(const std::vector<Move>& moves) {
-  return std::all_of(moves.begin(), moves.end(), [](const Move& move) {
+  return std::ranges::all_of(moves, [](const Move& move) {
     if (move.is_castling) {
       return !move.is_capture && !move.is_en_passant && !move.promotion.has_value();
     }
