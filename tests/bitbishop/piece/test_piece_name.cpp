@@ -11,12 +11,12 @@ TEST(PieceTest, NameFromTypeHasCorrectName) {
     const char* expected;
   };
   const std::array<TestCase, 6> cases = {{
-      {Piece::PAWN, "pawn"},
-      {Piece::KNIGHT, "knight"},
-      {Piece::BISHOP, "bishop"},
-      {Piece::ROOK, "rook"},
-      {Piece::QUEEN, "queen"},
-      {Piece::KING, "king"},
+      {.type = Piece::PAWN, .expected = "pawn"},
+      {.type = Piece::KNIGHT, .expected = "knight"},
+      {.type = Piece::BISHOP, .expected = "bishop"},
+      {.type = Piece::ROOK, .expected = "rook"},
+      {.type = Piece::QUEEN, .expected = "queen"},
+      {.type = Piece::KING, .expected = "king"},
   }};
 
   for (const auto& [type, expected] : cases) {

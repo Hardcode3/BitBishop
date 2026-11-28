@@ -17,7 +17,7 @@ using namespace pieces;
  *        for north-facing rays.
  */
 TEST(PinRayTest, FirstBlockerNorthDirection) {
-  PinRay ray{lookups::ROOK_NORTH_RAYS[E1.value()], RayType::ROOK, RayDir::N};
+  PinRay ray{.ray = lookups::ROOK_NORTH_RAYS[E1.value()], .type = RayType::ROOK, .dir = RayDir::N};
 
   Bitboard blockers = Bitboard::Zeros();
   blockers.set(E3);
@@ -35,7 +35,7 @@ TEST(PinRayTest, FirstBlockerNorthDirection) {
  *        for south-facing rays.
  */
 TEST(PinRayTest, FirstBlockerSouthDirection) {
-  PinRay ray{lookups::ROOK_SOUTH_RAYS[E8.value()], RayType::ROOK, RayDir::S};
+  PinRay ray{.ray = lookups::ROOK_SOUTH_RAYS[E8.value()], .type = RayType::ROOK, .dir = RayDir::S};
 
   Bitboard blockers = Bitboard::Zeros();
   blockers.set(E6);
@@ -53,7 +53,7 @@ TEST(PinRayTest, FirstBlockerSouthDirection) {
  *        for east-facing rays.
  */
 TEST(PinRayTest, FirstBlockerEastDirection) {
-  PinRay ray{lookups::ROOK_EAST_RAYS[A4.value()], RayType::ROOK, RayDir::E};
+  PinRay ray{.ray = lookups::ROOK_EAST_RAYS[A4.value()], .type = RayType::ROOK, .dir = RayDir::E};
 
   Bitboard blockers = Bitboard::Zeros();
   blockers.set(C4);
@@ -71,7 +71,7 @@ TEST(PinRayTest, FirstBlockerEastDirection) {
  *        for west-facing rays.
  */
 TEST(PinRayTest, FirstBlockerWestDirection) {
-  PinRay ray{lookups::ROOK_WEST_RAYS[H4.value()], RayType::ROOK, RayDir::W};
+  PinRay ray{.ray = lookups::ROOK_WEST_RAYS[H4.value()], .type = RayType::ROOK, .dir = RayDir::W};
 
   Bitboard blockers = Bitboard::Zeros();
   blockers.set(F4);
@@ -89,7 +89,7 @@ TEST(PinRayTest, FirstBlockerWestDirection) {
  *        for northeast-facing rays.
  */
 TEST(PinRayTest, FirstBlockerNortheastDirection) {
-  PinRay ray{lookups::BISHOP_NORTHEAST_RAYS[A1.value()], RayType::BISHOP, RayDir::NE};
+  PinRay ray{.ray = lookups::BISHOP_NORTHEAST_RAYS[A1.value()], .type = RayType::BISHOP, .dir = RayDir::NE};
 
   Bitboard blockers = Bitboard::Zeros();
   blockers.set(C3);
@@ -107,7 +107,7 @@ TEST(PinRayTest, FirstBlockerNortheastDirection) {
  *        for northwest-facing rays.
  */
 TEST(PinRayTest, FirstBlockerNorthwestDirection) {
-  PinRay ray{lookups::BISHOP_NORTHWEST_RAYS[H1.value()], RayType::BISHOP, RayDir::NW};
+  PinRay ray{.ray = lookups::BISHOP_NORTHWEST_RAYS[H1.value()], .type = RayType::BISHOP, .dir = RayDir::NW};
 
   Bitboard blockers = Bitboard::Zeros();
   blockers.set(F3);
@@ -125,7 +125,7 @@ TEST(PinRayTest, FirstBlockerNorthwestDirection) {
  *        for southeast-facing rays.
  */
 TEST(PinRayTest, FirstBlockerSoutheastDirection) {
-  PinRay ray{lookups::BISHOP_SOUTHEAST_RAYS[A8.value()], RayType::BISHOP, RayDir::SE};
+  PinRay ray{.ray = lookups::BISHOP_SOUTHEAST_RAYS[A8.value()], .type = RayType::BISHOP, .dir = RayDir::SE};
 
   Bitboard blockers = Bitboard::Zeros();
   blockers.set(C6);
@@ -143,7 +143,7 @@ TEST(PinRayTest, FirstBlockerSoutheastDirection) {
  *        for southwest-facing rays.
  */
 TEST(PinRayTest, FirstBlockerSouthwestDirection) {
-  PinRay ray{lookups::BISHOP_SOUTHWEST_RAYS[H8.value()], RayType::BISHOP, RayDir::SW};
+  PinRay ray{.ray = lookups::BISHOP_SOUTHWEST_RAYS[H8.value()], .type = RayType::BISHOP, .dir = RayDir::SW};
 
   Bitboard blockers = Bitboard::Zeros();
   blockers.set(F6);
