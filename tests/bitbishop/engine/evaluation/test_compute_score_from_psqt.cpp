@@ -49,7 +49,8 @@ TEST_F(TestComputeScoreFromPSqT, MultipleSquaresAccumulate) {
   bb.set(H1);
   bb.set(D4);
 
-  int expected = static_cast<int>(A1.flat_index() + H1.flat_index() + D4.flat_index());
+  // The uint8_t indices are promoted to int by the addition
+  int expected = A1.flat_index() + H1.flat_index() + D4.flat_index();
   int score = compute_score_from_psqt(psqt, bb);
 
   EXPECT_EQ(score, expected);
