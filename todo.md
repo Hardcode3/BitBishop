@@ -1,0 +1,114 @@
+# TODO
+
+Improvements spotted during the November 2026 review, grouped by theme. Items are ordered by expected value
+inside each section. Nothing here is urgent for correctness: confirmed bugs were fixed during the review.
+
+## Search and engine strength
+
+- [ ] **Order moves before searching them.** Captures are searched in generation order, so alpha-beta and
+  the quiescence search cut very little: Kiwipete at depth 1 still visits about 5.4 million quiescence nodes
+  (2.7 s in Release). Most Valuable Victim / Least Valuable Attacker ordering for captures is the first step,
+  then killer moves and a history heuristic for quiet moves (`src/bitbishop/engine/search.cpp`).
+- [ ] **Pass the game history to the search.** `SearchSession::start_go()` copies the board into a new
+  `SearchWorker`, whose `moves::Position` starts with an empty history: repetitions with positions played
+  before `go` are invisible to `Position::is_threefold_repetition()`, so the engine can walk into (or fail to
+  claim) a threefold repetition. Pass the Zobrist history (or the whole `Position`) to the worker.
+- [ ] **Search check evasions in quiescence.** When the side to move is in check, `quiesce()` skips the
+  stand-pat but only searches captures: if the only evasions are quiet moves, the node returns `alpha` as if
+  it were lost or meaningless. Generate all legal moves (evasions) when in check.
+- [ ] **Add a transposition table** (Zobrist keys are already maintained incrementally).
+- [ ] **Prune the quiescence search**: static exchange evaluation (skip losing captures) and delta pruning.
+- [ ] **Report search progress**: `UciReporter` ignores `on_iteration()`. GUIs expect
+  `info depth ... score cp ... nodes ... nps ... pv ...` lines, and `score mate N` for mate scores.
+- [ ] **Tapered evaluation**: only a middlegame king table exists; interpolate middlegame/endgame tables with a
+  game phase.
+- [ ] **Richer UCI support**: `setoption` (hash size...), `go movestogo/nodes/mate/searchmoves/ponder`, and
+  `position fen` with a 4-field (EPD style) FEN, which `UciEngine::handle_position()` currently ignores.
+- [ ] **Bench suite**: `bench` searches the current position only. A fixed list of positions and depth would
+  give a stable "nodes / nps" signature to compare versions (as the perft suite does for move generation).
+- [ ] **Interrupted bench reports 0 nodes**: the final report only carries the statistics of the last
+  *completed* iteration (`SearchWorker::run()`); report the nodes actually searched.
+
+## Rules and robustness
+
+- [ ] **Validate FEN strings.** `Board(const std::string&)` trusts its input: a malformed FEN either throws from
+  deep inside (`Square`, `Piece` constructors) or silently builds an inconsistent board (for instance more than
+  8 ranks or 8 files). A validator could check ranks/files, kings, side to move, castling letters and the en
+  passant square, and report a clear message.
+- [ ] **Insufficient material policy.** `Board::has_insufficient_material()` treats K+N vs K+N as a draw, which
+  FIDE rules do not (mate is possible), and does not cover K+B+B (same colour) vs K. Decide on a policy
+  ("dead position" vs "cannot win" heuristic) and document it.
+- [ ] **Thread safety of `UciEngine::get_board()`**: UCI tests read the board from the test thread while the
+  engine thread writes it (a data race, even if harmless in practice). Expose a synchronized snapshot or assert
+  on the `d` command output instead.
+
+## Performance
+
+- [ ] **Board storage**: 12 named bitboards selected through ternaries means `get_piece()` tests 12 bitboards,
+  `set_piece()`/`remove_piece()` use switches, and `occupied()`/`friendly()`/`enemy()` recompute 6 to 12 ORs
+  on every call. An array indexed by `[color][piece type]`, cached occupancies, and possibly a 64-square
+  mailbox for `get_piece()` would be both simpler and faster.
+- [ ] **No allocation per node**: search and perft allocate a `std::vector<Move>` per node, and `perft()` builds
+  a new `moves::Position` (with its vectors) at every node. A fixed-capacity move list (e.g. 256 moves) and a
+  single `Position` passed down the recursion would remove these allocations.
+- [ ] **Lighter move undo**: every `MoveEffect` stores two full `BoardState`s even for piece placements, and
+  `Position::revert_move()` copies the whole `MoveExecution` instead of reading it by reference.
+- [ ] **En passant legality** copies the whole `Board` and recomputes every enemy attack for each candidate
+  pawn (`generate_pawn_en_passant()`); only the rank of the two pawns (and the check situation) matters.
+- [ ] **Sliding attacks**: the ray-table approach loops over directions; magic bitboards (or PEXT) would be
+  faster once move ordering is in place.
+- [ ] **Castling rights as a 4-bit mask** in `BoardState` (already a TODO in `board.hpp`): one Zobrist lookup,
+  no bool-to-index conversion.
+
+## Code structure and readability
+
+- [ ] **Consistent parameter order** in move generation helpers: `compute_checkers(board, king_sq, attacker)`,
+  `compute_check_mask(king_sq, checkers, board)` and `compute_pins(king_sq, board, us)` disagree. Putting the
+  board first everywhere would read better.
+- [ ] **One way to restrict generation to captures**: piece generators take an `allowed_targets` bitboard,
+  but `generate_pawn_legal_moves()` takes a `bool captures_only`.
+- [ ] **Factor the slider move generators**: `generate_bishop/rook/queen_legal_moves()` only differ by the
+  attack function they call.
+- [ ] **Factor the lookup table builders**: lookups/ repeats the same `std::array<Bitboard, 64>` lambda for
+  every table; a `make_square_table(fn)` helper would shrink it. `*_ATTACKER_RAYS = *_RAYS` also copy whole
+  tables where an alias would do.
+- [ ] **Naming consistency**: static factories are PascalCase (`Bitboard::Zeros()`, `Board::StartingPosition()`)
+  while the rest of the API is snake_case; some `Board` accessors have a `get_` prefix (`get_piece`,
+  `get_state`, `get_fen`) and others do not (`pawns`, `king_square`, `en_passant_square`).
+- [ ] **Break the board/zobrist include cycle**: `zobrist.hpp` forward-declares `Board` because
+  `compute_hash(const Board&)` needs it while `Board` stores a Zobrist key. Computing the full hash in
+  `board.cpp` (or making it a `Board` member) would remove the cycle.
+- [ ] **`VALIDATE_CX` belongs to tests**: `config.hpp` (a library header) expands it to gtest's `EXPECT_TRUE` in
+  coverage builds. Moving it to a test helper header would keep gtest out of the library headers.
+- [ ] **`Bitboard::Iterator` traits**: add `value_type`, `difference_type` and `iterator_concept` so that bitboards
+  work with `std::ranges` algorithms.
+- [ ] **Remove unneeded includes**: the review only added missing standard includes. Running
+  include-what-you-use on Linux would safely remove the transitive ones (e.g. `<iostream>` in `bitboard.hpp`).
+
+## Tests
+
+- [ ] **Property-style tests**: FEN round trip (`Board(fen).get_fen() == fen`) on every perft position, incremental
+  Zobrist key equal to `zobrist::compute_hash()` after random legal move sequences, and alpha-beta returning the
+  same score as a plain minimax on small positions.
+- [ ] **Timing-based tests** (`GoMoveTimeRespectsLimit`, clock budget tests...) could become flaky on loaded CI
+  machines; an injectable clock (as `BenchReporter` already does) would make them deterministic.
+- [ ] **Fewer test executables**: every `test_*.cpp` becomes its own executable (110 today), which slows linking
+  and forces file name prefixes (`test_b_*`, `test_bb_*`) to avoid target name collisions. One executable per
+  module with `gtest_discover_tests()` would keep per-test CTest entries and labels.
+- [ ] **Run clang-tidy on tests too** (the `clang-tidy` target only covers `src/`, `include/` and `main/`).
+
+## Build and CI
+
+- [ ] **clang-tidy and compiler warnings**: `-Wall -Wextra -Wpedantic` are now enabled, and `.clang-tidy` turns
+  every diagnostic (including `clang-diagnostic-*`) into an error. The code is warning-free with Clang 17 and
+  MSVC; a newer Clang in CI could report new warnings. Either keep the code warning-free on the CI compiler or
+  exclude `clang-diagnostic-*` from `WarningsAsErrors`.
+- [ ] **Pin the clang-format version**: `.clang-format` uses options from clang-format 18+ (clang-format 17 refuses
+  the file). Document the required version, add a format check in CI, and consider
+  `DerivePointerAlignment: false` (a few files use `T &x` instead of `T& x`).
+- [ ] **Sanitizer presets**: AddressSanitizer/UndefinedBehaviorSanitizer for the core, ThreadSanitizer for the UCI
+  threads.
+- [ ] **Reproducible dependencies**: add a vcpkg `builtin-baseline` to `vcpkg.json`.
+- [ ] **Packaging**: `install()` rules run even when `COMPILE_PACKAGE` is OFF (the option only controls CPack).
+  If logging is added back (spdlog was removed as unused), remember the matching `find_dependency()` in
+  `cmake/BitBishopConfig.cmake.in`.
