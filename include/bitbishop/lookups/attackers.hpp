@@ -1,7 +1,6 @@
 #pragma once
 
 #include <bitbishop/bitboard.hpp>
-#include <bitbishop/board.hpp>
 #include <bitbishop/color.hpp>
 #include <bitbishop/config.hpp>
 #include <bitbishop/lookups/bishop_rays.hpp>
@@ -12,7 +11,7 @@
 #include <bitbishop/lookups/rook_rays.hpp>
 #include <bitbishop/square.hpp>
 
-namespace bitbishop {
+namespace bitbishop::lookups {
 
 /**
  * @brief Computes the geometric attackers to a target square for a given color.
@@ -43,7 +42,6 @@ namespace bitbishop {
  *       current position.
  */
 CX_FN Bitboard attackers_to(Square target, Color color) {
-  using namespace Lookups;
   const int square_index = target.value();
 
   Bitboard attackers;

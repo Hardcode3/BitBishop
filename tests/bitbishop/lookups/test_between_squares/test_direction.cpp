@@ -7,7 +7,7 @@
 namespace bitbishop::testing {
 
 using namespace squares;
-using namespace Lookups;
+using namespace lookups;
 
 /**
  * @test Seeking for the direction using identical source and destination squares should return .

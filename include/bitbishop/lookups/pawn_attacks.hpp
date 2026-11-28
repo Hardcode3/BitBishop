@@ -7,7 +7,7 @@
 #include <bitbishop/constants.hpp>
 #include <cstdint>
 
-namespace bitbishop::Lookups {
+namespace bitbishop::lookups {
 
 /**
  * @brief Precomputed bitboards for white pawn single pushes (1 square forward).
@@ -276,4 +276,4 @@ CX_INLINE std::array<std::array<Bitboard, BOARD_SIZE>, COLOR_COUNT> PAWN_ATTACKS
   return table;
 }();
 
-}  // namespace bitbishop::Lookups
+}  // namespace bitbishop::lookups

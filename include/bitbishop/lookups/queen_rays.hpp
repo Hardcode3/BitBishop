@@ -9,7 +9,7 @@
 #include <bitbishop/lookups/rook_rays.hpp>
 #include <cstdint>
 
-namespace bitbishop::Lookups {
+namespace bitbishop::lookups {
 
 /**
  * @brief Generates all queen rays from a given square, independent of board occupancy.
@@ -58,4 +58,4 @@ CX_INLINE std::array<Bitboard, BOARD_SIZE> QUEEN_RAYS = [] CX_EXEC {
  */
 CX_INLINE std::array<Bitboard, BOARD_SIZE> QUEEN_ATTACKER_RAYS = QUEEN_RAYS;
 
-}  // namespace bitbishop::Lookups
+}  // namespace bitbishop::lookups

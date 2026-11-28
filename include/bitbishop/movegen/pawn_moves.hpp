@@ -124,7 +124,7 @@ inline void add_pawn_promotions(std::vector<Move>& moves, Square from, Square to
  */
 inline void generate_single_push(std::vector<Move>& moves, Square from, Color us, const Bitboard& occupied,
                                  const Bitboard& check_mask, const Bitboard& pin_mask) {
-  const auto& single_push = Lookups::PAWN_SINGLE_PUSH[to_index(us)];
+  const auto& single_push = lookups::PAWN_SINGLE_PUSH[to_index(us)];
 
   Bitboard bb = single_push[from.flat_index()];
   bb &= ~occupied;
@@ -156,8 +156,8 @@ inline void generate_single_push(std::vector<Move>& moves, Square from, Color us
  */
 inline void generate_double_push(std::vector<Move>& moves, Square from, Color us, const Bitboard& occupied,
                                  const Bitboard& check_mask, const Bitboard& pin_mask) {
-  const auto& single_push = Lookups::PAWN_SINGLE_PUSH[to_index(us)];
-  const auto& double_push = Lookups::PAWN_DOUBLE_PUSH[to_index(us)];
+  const auto& single_push = lookups::PAWN_SINGLE_PUSH[to_index(us)];
+  const auto& double_push = lookups::PAWN_DOUBLE_PUSH[to_index(us)];
 
   if (!is_starting_rank(from, us)) {
     return;
@@ -190,7 +190,7 @@ inline void generate_double_push(std::vector<Move>& moves, Square from, Color us
  */
 inline void generate_captures(std::vector<Move>& moves, Square from, Color us, const Bitboard& enemy,
                               const Bitboard& check_mask, const Bitboard& pin_mask) {
-  const auto& captures = Lookups::PAWN_ATTACKS[to_index(us)];
+  const auto& captures = lookups::PAWN_ATTACKS[to_index(us)];
 
   Bitboard bb = captures[from.flat_index()];
   bb &= enemy;

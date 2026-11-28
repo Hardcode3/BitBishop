@@ -15,7 +15,7 @@ inline void generate_legal_king_moves(std::vector<Move>& moves, const Board& boa
   const Bitboard own = board.friendly(us);
   const Bitboard enemy = board.enemy(us);
 
-  Bitboard candidates = Lookups::KING_ATTACKS[king_sq.value()];
+  Bitboard candidates = lookups::KING_ATTACKS[king_sq.value()];
 
   candidates &= ~own;
   candidates &= ~enemy_attacks;

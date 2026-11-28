@@ -7,7 +7,7 @@
 #include <bitbishop/constants.hpp>
 #include <cstdint>
 
-namespace bitbishop::Lookups {
+namespace bitbishop::lookups {
 
 /**
  * @brief Returns the full northeast diagonal ray from a square.
@@ -204,4 +204,4 @@ CX_INLINE std::array<Bitboard, BOARD_SIZE> BISHOP_SOUTHWEST_RAYS = [] CX_EXEC {
  */
 CX_INLINE std::array<Bitboard, BOARD_SIZE> BISHOP_ATTACKER_RAYS = BISHOP_RAYS;
 
-}  // namespace bitbishop::Lookups
+}  // namespace bitbishop::lookups

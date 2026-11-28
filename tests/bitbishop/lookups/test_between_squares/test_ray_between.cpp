@@ -7,7 +7,7 @@
 namespace bitbishop::testing {
 
 using namespace squares;
-using namespace Lookups;
+using namespace lookups;
 
 /**
  * @test Empty ray for identical squares.

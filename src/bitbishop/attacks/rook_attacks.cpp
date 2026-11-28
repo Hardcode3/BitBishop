@@ -4,7 +4,7 @@
 namespace bitbishop {
 
 Bitboard rook_north_attacks(Square from, const Bitboard& occupied) {
-  Bitboard n_ray = Lookups::ROOK_NORTH_RAYS[from.value()];
+  Bitboard n_ray = lookups::ROOK_NORTH_RAYS[from.value()];
   Bitboard blockers = n_ray & occupied;
 
   // Closest blocker (N goes up towards msb, so use lsb)
@@ -12,7 +12,7 @@ Bitboard rook_north_attacks(Square from, const Bitboard& occupied) {
 
   if (first_blocker.has_value()) {
     Square blocker_square = first_blocker.value();
-    const Bitboard& beyond_blocker = Lookups::ROOK_NORTH_RAYS[blocker_square.value()];
+    const Bitboard& beyond_blocker = lookups::ROOK_NORTH_RAYS[blocker_square.value()];
     n_ray &= ~beyond_blocker;
   }
 
@@ -20,7 +20,7 @@ Bitboard rook_north_attacks(Square from, const Bitboard& occupied) {
 }
 
 Bitboard rook_south_attacks(Square from, const Bitboard& occupied) {
-  Bitboard s_ray = Lookups::ROOK_SOUTH_RAYS[from.value()];
+  Bitboard s_ray = lookups::ROOK_SOUTH_RAYS[from.value()];
   Bitboard blockers = s_ray & occupied;
 
   // Closest blocker (S goes down towards lsb, so use msb)
@@ -28,7 +28,7 @@ Bitboard rook_south_attacks(Square from, const Bitboard& occupied) {
 
   if (first_blocker.has_value()) {
     Square blocker_square = first_blocker.value();
-    const Bitboard& beyond_blocker = Lookups::ROOK_SOUTH_RAYS[blocker_square.value()];
+    const Bitboard& beyond_blocker = lookups::ROOK_SOUTH_RAYS[blocker_square.value()];
     s_ray &= ~beyond_blocker;
   }
 
@@ -36,7 +36,7 @@ Bitboard rook_south_attacks(Square from, const Bitboard& occupied) {
 }
 
 Bitboard rook_east_attacks(Square from, const Bitboard& occupied) {
-  Bitboard e_ray = Lookups::ROOK_EAST_RAYS[from.value()];
+  Bitboard e_ray = lookups::ROOK_EAST_RAYS[from.value()];
   Bitboard blockers = e_ray & occupied;
 
   // Closest blocker (E goes twoards msb, so use lsb)
@@ -44,7 +44,7 @@ Bitboard rook_east_attacks(Square from, const Bitboard& occupied) {
 
   if (first_blocker.has_value()) {
     Square blocker_square = first_blocker.value();
-    const Bitboard& beyond_blocker = Lookups::ROOK_EAST_RAYS[blocker_square.value()];
+    const Bitboard& beyond_blocker = lookups::ROOK_EAST_RAYS[blocker_square.value()];
     e_ray &= ~beyond_blocker;
   }
 
@@ -52,7 +52,7 @@ Bitboard rook_east_attacks(Square from, const Bitboard& occupied) {
 }
 
 Bitboard rook_west_attacks(Square from, const Bitboard& occupied) {
-  Bitboard w_ray = Lookups::ROOK_WEST_RAYS[from.value()];
+  Bitboard w_ray = lookups::ROOK_WEST_RAYS[from.value()];
   Bitboard blockers = w_ray & occupied;
 
   // Closest blocker (W goes towards lsb, so use msb)
@@ -60,7 +60,7 @@ Bitboard rook_west_attacks(Square from, const Bitboard& occupied) {
 
   if (first_blocker.has_value()) {
     Square blocker_square = first_blocker.value();
-    const Bitboard& beyond_blocker = Lookups::ROOK_WEST_RAYS[blocker_square.value()];
+    const Bitboard& beyond_blocker = lookups::ROOK_WEST_RAYS[blocker_square.value()];
     w_ray &= ~beyond_blocker;
   }
 

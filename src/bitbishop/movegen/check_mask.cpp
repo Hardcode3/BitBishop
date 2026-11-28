@@ -21,7 +21,7 @@ Bitboard compute_check_mask(Square king_sq, const Bitboard& checkers, const Boar
     return checkers;
   }
 
-  return Lookups::ray_between(checker_sq, king_sq) | checkers;
+  return lookups::ray_between(checker_sq, king_sq) | checkers;
 }
 
 }  // namespace bitbishop

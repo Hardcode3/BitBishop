@@ -23,7 +23,7 @@ inline void generate_knight_legal_moves(std::vector<Move>& moves, const Board& b
   while (auto from_opt = knights.pop_lsb()) {
     Square from = from_opt.value();
 
-    Bitboard candidates = Lookups::KNIGHT_ATTACKS[from.value()];
+    Bitboard candidates = lookups::KNIGHT_ATTACKS[from.value()];
     candidates &= ~own;
     candidates &= check_mask;
     candidates &= allowed_targets;

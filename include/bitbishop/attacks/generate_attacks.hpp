@@ -36,25 +36,25 @@ inline Bitboard generate_attacks(const Board& board, Color enemy) {
   Bitboard king = board.king(enemy);
   if (king.any()) {
     Square sq = king.pop_lsb().value();
-    attacks |= Lookups::KING_ATTACKS[sq.value()];
+    attacks |= lookups::KING_ATTACKS[sq.value()];
   }
 
   Bitboard knights = board.knights(enemy);
   while (knights) {
     Square sq = knights.pop_lsb().value();
-    attacks |= Lookups::KNIGHT_ATTACKS[sq.value()];
+    attacks |= lookups::KNIGHT_ATTACKS[sq.value()];
   }
 
   Bitboard pawns = board.pawns(enemy);
   if (enemy == Color::WHITE) {
     while (pawns) {
       Square sq = pawns.pop_lsb().value();
-      attacks |= Lookups::WHITE_PAWN_ATTACKS[sq.value()];
+      attacks |= lookups::WHITE_PAWN_ATTACKS[sq.value()];
     }
   } else {
     while (pawns) {
       Square sq = pawns.pop_lsb().value();
-      attacks |= Lookups::BLACK_PAWN_ATTACKS[sq.value()];
+      attacks |= lookups::BLACK_PAWN_ATTACKS[sq.value()];
     }
   }
 

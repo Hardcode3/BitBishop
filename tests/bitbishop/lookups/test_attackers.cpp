@@ -7,6 +7,7 @@
 
 namespace bitbishop::testing {
 
+using namespace lookups;
 using namespace squares;
 
 /**

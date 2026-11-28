@@ -6,7 +6,7 @@
 #include <bitbishop/config.hpp>
 #include <cstdint>
 
-namespace bitbishop::Lookups {
+namespace bitbishop::lookups {
 
 /**
  * @brief Computes the attack bitboard for a king on a given square.
@@ -74,4 +74,4 @@ CX_INLINE std::array<Bitboard, BOARD_SIZE> KING_ATTACKS = [] CX_EXEC {
  */
 CX_INLINE std::array<Bitboard, BOARD_SIZE> KING_ATTACKERS = KING_ATTACKS;
 
-}  // namespace bitbishop::Lookups
+}  // namespace bitbishop::lookups

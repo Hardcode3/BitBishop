@@ -7,7 +7,7 @@
 #include <bitbishop/constants.hpp>
 #include <cstdint>
 
-namespace bitbishop::Lookups {
+namespace bitbishop::lookups {
 
 /**
  * @brief Generates the northward rook ray from a given square, independent of board occupancy.
@@ -191,4 +191,4 @@ CX_INLINE std::array<Bitboard, BOARD_SIZE> ROOK_WEST_RAYS = [] CX_EXEC {
  */
 CX_INLINE std::array<Bitboard, BOARD_SIZE> ROOK_ATTACKER_RAYS = ROOK_RAYS;
 
-}  // namespace bitbishop::Lookups
+}  // namespace bitbishop::lookups

@@ -5,7 +5,7 @@
 #include <bitbishop/config.hpp>
 #include <bitbishop/constants.hpp>
 
-namespace bitbishop::Lookups {
+namespace bitbishop::lookups {
 
 /**
  * @brief Computes the directional step between two aligned squares.
@@ -114,4 +114,4 @@ CX_INLINE std::array<std::array<Bitboard, BOARD_SIZE>, BOARD_SIZE> BETWEEN = [] 
   return table;
 }();
 
-}  // namespace bitbishop::Lookups
+}  // namespace bitbishop::lookups
