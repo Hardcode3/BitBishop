@@ -371,6 +371,17 @@ TEST_F(UciEngineTest, MalformedGoCommandKeepsEngineAlive) {
   assert_output_contains(output, "readyok");
 }
 
+TEST_F(UciEngineTest, GoWithoutBothKingsAnswersNullMoveAndKeepsEngineAlive) {
+  // Searching this position used to throw from the search thread and terminate the engine
+  input.write(
+      "position fen 4k3/8/8/8/8/8/8/8 w - - 0 1\n"
+      "go depth 1\n");
+  assert_output_contains(output, "bestmove 0000");
+
+  input.write("isready\n");
+  assert_output_contains(output, "readyok");
+}
+
 TEST_F(UciEngineTest, InvalidFenKeepsEngineAliveAndBoardUnchanged) {
   // 'X' is not a piece
   input.write(

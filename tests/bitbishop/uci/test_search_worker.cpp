@@ -132,6 +132,25 @@ TEST(SearchWorkerTest, InterruptedFirstIterationKeepsTheBestRootMoveSearched) {
   EXPECT_EQ(finish.best.score, engine::MATE_SCORE - 1);
 }
 
+TEST(SearchWorkerTest, PositionWithoutOneKingPerSideIsNotSearched) {
+  // No white king, no black king, two white kings
+  for (const char* fen :
+       {"4k3/8/8/8/8/8/8/8 w - - 0 1", "8/8/8/8/8/8/8/4K3 w - - 0 1", "4k3/8/8/8/8/8/8/3KK3 w - - 0 1"}) {
+    Board board(fen);
+    uci::SearchLimits limits;
+    limits.depth = 3;
+
+    uci::SearchWorker worker(board, limits);
+    worker.start();
+    worker.wait();
+
+    const auto reports = worker.drain_reports();
+    ASSERT_EQ(reports.size(), 1U) << fen;
+    EXPECT_EQ(reports.back().kind, uci::SearchReportKind::Finish) << fen;
+    EXPECT_FALSE(reports.back().best.move.has_value()) << fen;
+  }
+}
+
 TEST(SearchWorkerTest, CheckmatedSideReportsNoMove) {
   // Black king h8 is mated by the queen on g7, protected by the king on f7.
   Board board("7k/5KQ1/8/8/8/8/8/8 b - - 0 1");
