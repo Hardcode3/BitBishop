@@ -1,0 +1,33 @@
+name: Install LLVM on Linux
+description: Installs the LLVM version of cmake/llvm_major_version.txt from apt.llvm.org and puts it first in the PATH
+
+runs:
+  using: composite
+  steps:
+    - name: Install LLVM
+      shell: bash
+      run: |
+        set -euo pipefail
+
+        # The runner images only ship older LLVM versions (16 to 18 on Ubuntu 24.04): install the
+        # version used by the project from apt.llvm.org, the official LLVM packages.
+        LLVM_MAJOR=$(grep -E '^[0-9]+' cmake/llvm_major_version.txt | tr -d '\r')
+        source /etc/os-release
+
+        wget -qO- https://apt.llvm.org/llvm-snapshot.gpg.key | sudo tee /etc/apt/trusted.gpg.d/apt.llvm.org.asc > /dev/null
+        echo "deb http://apt.llvm.org/${VERSION_CODENAME}/ llvm-toolchain-${VERSION_CODENAME}-${LLVM_MAJOR} main" \
+          | sudo tee /etc/apt/sources.list.d/llvm.list > /dev/null
+        sudo apt-get update -q
+        sudo apt-get install -y -q --no-install-recommends \
+          "clang-${LLVM_MAJOR}" "libclang-rt-${LLVM_MAJOR}-dev" "llvm-${LLVM_MAJOR}" \
+          "clang-tidy-${LLVM_MAJOR}" "clang-format-${LLVM_MAJOR}"
+
+        # The unversioned names (clang++, clang-tidy, llvm-cov...) used by the presets and the CMake
+        # lookups must resolve to this version rather than to the runner's default LLVM.
+        LLVM_BIN_DIR="/usr/lib/llvm-${LLVM_MAJOR}/bin"
+        echo "$LLVM_BIN_DIR" >> "$GITHUB_PATH"
+
+        for tool in clang++ clang-tidy clang-format llvm-cov llvm-profdata; do
+          version_output=$("$LLVM_BIN_DIR/$tool" --version)
+          echo "$tool: $(grep -i -m 1 'version' <<< "$version_output")"
+        done
