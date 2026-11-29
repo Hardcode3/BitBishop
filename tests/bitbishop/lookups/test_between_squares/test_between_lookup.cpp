@@ -6,8 +6,8 @@
 
 namespace bitbishop::testing {
 
-using namespace Squares;
-using namespace Lookups;
+using namespace squares;
+using namespace lookups;
 
 /**
  * @test BETWEEN table for same rank lookups.

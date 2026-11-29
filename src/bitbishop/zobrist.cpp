@@ -1,50 +1,53 @@
 #include <bitbishop/board.hpp>
 #include <bitbishop/zobrist.hpp>
 
-namespace bitbishop {
+namespace bitbishop::zobrist {
 
-void Zobrist::mutate_piece(Square square, Piece piece, Zobrist::Key& key) noexcept {
+namespace {
+
+/**
+ * @brief Encodes the castling rights of a state as a 4-bit index into Tables::castling.
+ *
+ *   [ bq | bk | wq | wk ]
+ *      3    2    1    0
+ */
+[[nodiscard]] std::size_t castling_rights_index(const BoardState& state) noexcept {
+  std::size_t index = 0;
+  if (state.m_white_castle_kingside) {
+    index |= 1U;
+  }
+  if (state.m_white_castle_queenside) {
+    index |= 2U;
+  }
+  if (state.m_black_castle_kingside) {
+    index |= 4U;
+  }
+  if (state.m_black_castle_queenside) {
+    index |= 8U;  // NOLINT(readability-magic-numbers)
+  }
+  return index;
+}
+
+}  // namespace
+
+void mutate_piece(Square square, Piece piece, Key& key) noexcept {
   const int sq_ind = square.flat_index();
   const int p_ind = piece_index(piece);
   key ^= tables.pieces[p_ind][sq_ind];
 }
 
-void Zobrist::mutate_side_to_move(Zobrist::Key& key) noexcept { key ^= tables.side; }
+void mutate_side_to_move(Key& key) noexcept { key ^= tables.side; }
 
-void Zobrist::mutate_castling_rights(const BoardState& state, Zobrist::Key& key) noexcept {
-  int castling = 0;
-  if (state.m_white_castle_kingside) {
-    castling |= 1;
-  }
-  if (state.m_white_castle_queenside) {
-    castling |= 2;
-  }
-  if (state.m_black_castle_kingside) {
-    castling |= 4;
-  }
-  if (state.m_black_castle_queenside) {
-    castling |= 8;  // NOLINT(readability-magic-numbers)
-  }
-  key ^= tables.castling[castling];
+void mutate_castling_rights(const BoardState& state, Key& key) noexcept {
+  key ^= tables.castling[castling_rights_index(state)];
 }
 
-void Zobrist::mutate_board_state_diff(const BoardState& prev, const BoardState& next, Zobrist::Key& key) noexcept {
+void mutate_board_state_diff(const BoardState& prev, const BoardState& next, Key& key) noexcept {
   if (prev.m_is_white_turn != next.m_is_white_turn) {
     mutate_side_to_move(key);
   }
 
-  // 4-bits castling rights, currently not implemented like this in BoardState (booleans for the moment: TODO)
-  // [ bq | bk | wq | wk ]
-  //    3    2    1    0
-  int prev_castle =
-      (static_cast<int>(prev.m_white_castle_kingside) << 0) | (static_cast<int>(prev.m_white_castle_queenside) << 1) |
-      (static_cast<int>(prev.m_black_castle_kingside) << 2) | (static_cast<int>(prev.m_black_castle_queenside) << 3);
-
-  int next_castle =
-      (static_cast<int>(next.m_white_castle_kingside) << 0) | (static_cast<int>(next.m_white_castle_queenside) << 1) |
-      (static_cast<int>(next.m_black_castle_kingside) << 2) | (static_cast<int>(next.m_black_castle_queenside) << 3);
-
-  if (prev_castle != next_castle) {
+  if (castling_rights_index(prev) != castling_rights_index(next)) {
     mutate_castling_rights(prev, key);
     mutate_castling_rights(next, key);
   }
@@ -59,19 +62,14 @@ void Zobrist::mutate_board_state_diff(const BoardState& prev, const BoardState& 
   }
 }
 
-void Zobrist::mutate_en_passant_square(Square epsq, Zobrist::Key& key) noexcept {
-  key ^= tables.en_passant[epsq.file()];
-}
+void mutate_en_passant_square(Square epsq, Key& key) noexcept { key ^= tables.en_passant[epsq.file()]; }
 
-Zobrist::Key Zobrist::compute_hash(const Board& board) noexcept {
-  using namespace Zobrist;
-
+Key compute_hash(const Board& board) noexcept {
   Key key = NULL_HASH;
 
-  for (int sq = 0; sq < Const::BOARD_SIZE; ++sq) {
-    Square square(sq);
-    std::optional<Piece> piece = board.get_piece(square);
-    if (piece) {
+  for (int sq = 0; sq < BOARD_SIZE; ++sq) {
+    const Square square(sq, std::in_place);
+    if (const std::optional<Piece> piece = board.get_piece(square)) {
       mutate_piece(square, *piece, key);
     }
   }
@@ -82,12 +80,11 @@ Zobrist::Key Zobrist::compute_hash(const Board& board) noexcept {
 
   mutate_castling_rights(board.get_state(), key);
 
-  auto epsq = board.en_passant_square();
-  if (epsq) {
+  if (const std::optional<Square> epsq = board.en_passant_square()) {
     mutate_en_passant_square(*epsq, key);
   }
 
   return key;
 }
 
-}  // namespace bitbishop
+}  // namespace bitbishop::zobrist

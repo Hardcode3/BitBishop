@@ -7,8 +7,9 @@
 
 namespace bitbishop::testing {
 
-using namespace Squares;
-using namespace Pieces;
+using namespace attacks;
+using namespace squares;
+using namespace pieces;
 
 /**
  * @test No checkers on empty board.

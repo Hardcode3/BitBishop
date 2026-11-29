@@ -3,10 +3,10 @@
 #include <bitbishop/movegen/legal_moves.hpp>
 #include <bitbishop/moves/position.hpp>
 
-namespace bitbishop {
+namespace bitbishop::engine {
 
 // https://www.chessprogramming.org/Quiescence_Search
-int Search::quiesce(Position& position, int alpha, int beta, SearchStats& stats, std::atomic<bool>* stop_flag) {
+int quiesce(moves::Position& position, int alpha, int beta, SearchStats& stats, std::atomic<bool>* stop_flag) {
   stats.quiescence_nodes++;
 
   if (stop_flag != nullptr && stop_flag->load()) {
@@ -19,7 +19,7 @@ int Search::quiesce(Position& position, int alpha, int beta, SearchStats& stats,
 
   const Board& board = position.get_board();
 
-  if (board.get_state().m_halfmove_clock >= Const::MAX_HALF_MOVES_BEFORE_DRAW) {
+  if (board.get_state().m_halfmove_clock >= MAX_HALF_MOVES_BEFORE_DRAW) {
     return 0;
   }
 
@@ -28,17 +28,18 @@ int Search::quiesce(Position& position, int alpha, int beta, SearchStats& stats,
   }
 
   if (!position.is_in_check()) {
-    int stand_pat = Eval::evaluate(board);
+    // Negamax scores are relative to the side to move (evaluate() is white-relative).
+    const int stand_pat = evaluate_for_side_to_move(board);
     if (stand_pat >= beta) {
       return beta;
     }
     alpha = std::max(alpha, stand_pat);
   }
 
-  std::vector<Move> moves;
-  generate_legal_capture_moves(moves, board);
+  std::vector<Move> legal_moves;
+  movegen::generate_legal_capture_moves(legal_moves, board);
 
-  for (const Move& move : moves) {
+  for (const Move& move : legal_moves) {
     if (stop_flag != nullptr && stop_flag->load()) {
       return alpha;
     }
@@ -62,14 +63,14 @@ int Search::quiesce(Position& position, int alpha, int beta, SearchStats& stats,
   return alpha;
 }
 
-Search::BestMove Search::negamax(Position& position, std::size_t depth, int alpha, int beta, int ply,
-                                 SearchStats& stats, std::atomic<bool>* stop_flag) {
+BestMove negamax(moves::Position& position, std::size_t depth, int alpha, int beta, int ply, SearchStats& stats,
+                 std::atomic<bool>* stop_flag) {
   stats.negamax_nodes++;
 
   const Board& board = position.get_board();
 
   BestMove best;
-  std::vector<Move> moves;
+  std::vector<Move> legal_moves;
 
   if (stop_flag != nullptr && stop_flag->load()) {
     best.score = 0;
@@ -86,29 +87,29 @@ Search::BestMove Search::negamax(Position& position, std::size_t depth, int alph
     return best;
   }
 
-  generate_legal_moves(moves, board);
+  movegen::generate_legal_moves(legal_moves, board);
 
   if (board.has_insufficient_material()) {
     best.score = 0;
     return best;
   }
 
-  if (moves.empty()) {
+  if (legal_moves.empty()) {
     if (position.is_in_check()) {
-      best.score = -Eval::MATE_SCORE + ply;
+      best.score = -MATE_SCORE + ply;
     } else {  // stalemate
       best.score = 0;
     }
     return best;
   }
 
-  if (board.get_state().m_halfmove_clock >= Const::MAX_HALF_MOVES_BEFORE_DRAW) {
+  if (board.get_state().m_halfmove_clock >= MAX_HALF_MOVES_BEFORE_DRAW) {
     best.score = 0;
     return best;
   }
 
   int bestScore = ALPHA_INIT;
-  for (const Move& move : moves) {
+  for (const Move& move : legal_moves) {
     if (stop_flag != nullptr && stop_flag->load()) {
       best.score = bestScore;
       return best;
@@ -141,4 +142,4 @@ Search::BestMove Search::negamax(Position& position, std::size_t depth, int alph
   return best;
 }
 
-}  // namespace bitbishop
+}  // namespace bitbishop::engine

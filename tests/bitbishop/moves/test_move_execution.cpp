@@ -7,8 +7,10 @@
 #include <bitbishop/square.hpp>
 
 namespace bitbishop::testing {
-using namespace Squares;
-using namespace Pieces;
+
+using namespace moves;
+using namespace squares;
+using namespace pieces;
 
 TEST(MoveExecutionTest, ApplyPlaceEffect) {
   Board board;

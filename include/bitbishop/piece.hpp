@@ -1,8 +1,11 @@
 #pragma once
 
+#include <array>
 #include <bitbishop/color.hpp>
 #include <bitbishop/config.hpp>
 #include <cctype>
+#include <cstddef>
+#include <cstdint>
 #include <format>
 #include <stdexcept>
 
@@ -217,19 +220,10 @@ class Piece {
    * @param other Piece to compare against
    * @return true if both type and color match
    */
-  [[nodiscard]] CX_FN bool operator==(const Piece& other) const noexcept {
-    return m_type == other.m_type && m_color == other.m_color;
-  }
-
-  /**
-   * @brief Inequality operator.
-   * @param other Piece to compare against
-   * @return true if type or color differ
-   */
-  [[nodiscard]] CX_FN bool operator!=(const Piece& other) const noexcept { return !(*this == other); }
+  [[nodiscard]] CX_FN bool operator==(const Piece& other) const noexcept = default;
 };
 
-namespace Pieces {
+namespace pieces {
 #define DEFINE_PIECE(name, ch)                             \
   /** @brief Predefined piece constant for convenience. */ \
   CX_INLINE Piece name { ch }
@@ -251,6 +245,6 @@ DEFINE_PIECE(BLACK_QUEEN, 'q');
 DEFINE_PIECE(BLACK_KING, 'k');
 
 #undef DEFINE_PIECE
-}  // namespace Pieces
+}  // namespace pieces
 
 }  // namespace bitbishop

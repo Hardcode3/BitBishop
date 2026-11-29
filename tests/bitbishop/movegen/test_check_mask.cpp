@@ -1,14 +1,17 @@
 #include <gtest/gtest.h>
 
+#include <array>
 #include <bitbishop/bitboard.hpp>
 #include <bitbishop/board.hpp>
 #include <bitbishop/movegen/check_mask.hpp>
 #include <bitbishop/square.hpp>
+#include <cstddef>
 
 namespace bitbishop::testing {
 
-using namespace Squares;
-using namespace Pieces;
+using namespace movegen;
+using namespace squares;
+using namespace pieces;
 
 /**
  * @test No checkers returns full board mask.
@@ -396,14 +399,17 @@ TEST(CheckMaskTest, CornerKingDistantChecker) {
  * @brief Confirms checker square is always part of the mask for single checks.
  */
 TEST(CheckMaskTest, CheckerSquareAlwaysIncluded) {
-  Board board = Board::Empty();
-
   // Test with various piece types
-  const Square checker_squares[] = {D2, F6, A1, H8};
-  const Piece::Type piece_types[] = {Piece::Type::KNIGHT, Piece::Type::PAWN, Piece::Type::ROOK, Piece::Type::BISHOP};
+  const std::array<Square, 4> checker_squares = {D2, F6, A1, H8};
+  const std::array<Piece::Type, 4> piece_types = {
+      Piece::Type::KNIGHT,
+      Piece::Type::PAWN,
+      Piece::Type::ROOK,
+      Piece::Type::BISHOP,
+  };
 
-  for (int i = 0; i < 4; ++i) {
-    Board test_board;
+  for (std::size_t i = 0; i < checker_squares.size(); ++i) {
+    Board test_board = Board::Empty();
     test_board.set_piece(checker_squares[i], Piece(piece_types[i], Color::BLACK));
 
     Bitboard checkers = Bitboard::Zeros();

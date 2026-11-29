@@ -6,7 +6,7 @@
 
 namespace bitbishop::testing {
 
-using namespace Lookups;
+using namespace lookups;
 
 /**
  * @test White pawn single push from A2

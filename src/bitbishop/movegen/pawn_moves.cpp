@@ -1,0 +1,115 @@
+#include <bitbishop/attacks/generate_attacks.hpp>
+#include <bitbishop/lookups/pawn_attacks.hpp>
+#include <bitbishop/movegen/pawn_moves.hpp>
+
+namespace bitbishop::movegen {
+
+void add_pawn_promotions(std::vector<Move>& moves, Square from, Square to, Color side, bool is_capture) {
+  const auto& promotion_pieces = (side == Color::WHITE) ? WHITE_PROMOTIONS : BLACK_PROMOTIONS;
+
+  for (const Piece piece : promotion_pieces) {
+    moves.emplace_back(Move::make_promotion(from, to, piece, is_capture));
+  }
+}
+
+void generate_pawn_single_push(std::vector<Move>& moves, Square from, Color us, const Bitboard& occupied,
+                               const Bitboard& check_mask, const Bitboard& pin_mask) {
+  const auto& single_push = lookups::PAWN_SINGLE_PUSH[to_index(us)];
+
+  Bitboard bb = single_push[from.flat_index()];
+  bb &= ~occupied;
+  bb &= check_mask;
+  bb &= pin_mask;
+
+  if (bb) {
+    Square to = bb.pop_lsb().value();
+    if (is_promotion_rank(to, us)) {
+      add_pawn_promotions(moves, from, to, us, false);
+    } else {
+      moves.emplace_back(Move::make(from, to));
+    }
+  }
+}
+
+void generate_pawn_double_push(std::vector<Move>& moves, Square from, Color us, const Bitboard& occupied,
+                               const Bitboard& check_mask, const Bitboard& pin_mask) {
+  const auto& single_push = lookups::PAWN_SINGLE_PUSH[to_index(us)];
+  const auto& double_push = lookups::PAWN_DOUBLE_PUSH[to_index(us)];
+
+  if (!is_pawn_starting_rank(from, us)) {
+    return;
+  }
+
+  Bitboard bb = double_push[from.flat_index()];
+  bb &= ~occupied;
+  bb &= check_mask;
+  bb &= pin_mask;
+
+  Bitboard single_bb = single_push[from.flat_index()] & occupied;
+  if (single_bb.empty() && bb) {
+    Square to = bb.pop_lsb().value();
+    moves.emplace_back(Move::make(from, to));
+  }
+}
+
+void generate_pawn_captures(std::vector<Move>& moves, Square from, Color us, const Bitboard& enemy,
+                            const Bitboard& check_mask, const Bitboard& pin_mask) {
+  const auto& captures = lookups::PAWN_ATTACKS[to_index(us)];
+
+  Bitboard bb = captures[from.flat_index()];
+  bb &= enemy;
+  bb &= check_mask;
+  bb &= pin_mask;
+
+  bool is_capture = true;
+  for (Square to : bb) {
+    if (is_promotion_rank(to, us)) {
+      add_pawn_promotions(moves, from, to, us, is_capture);
+    } else {
+      moves.emplace_back(Move::make(from, to, is_capture));
+    }
+  }
+}
+
+void generate_pawn_en_passant(std::vector<Move>& moves, Square from, Color us, const Board& board, Square king_sq) {
+  const std::optional<Square> epsq_opt = board.en_passant_square();
+
+  if (!epsq_opt || !can_capture_en_passant(from, epsq_opt.value(), us)) {
+    return;
+  }
+
+  const Color them = opposite(us);
+  Square epsq = epsq_opt.value();
+  Square cap_sq =
+      (us == Color::WHITE) ? Square(epsq.flat_index() - BOARD_WIDTH) : Square(epsq.flat_index() + BOARD_WIDTH);
+
+  Board tmp(board);
+  tmp.remove_piece(cap_sq);
+  tmp.move_piece(from, epsq);
+
+  Bitboard attackers = attacks::generate_attacks(tmp, them);
+
+  if (!attackers.test(king_sq)) {
+    moves.emplace_back(Move::make_en_passant(from, epsq));
+  }
+}
+
+void generate_pawn_legal_moves(std::vector<Move>& moves, const Board& board, Color us, Square king_sq,
+                               const Bitboard& check_mask, const PinResult& pins, bool captures_only) {
+  const Bitboard enemy = board.enemy(us);
+  const Bitboard occupied = board.occupied();
+
+  for (Square from : board.pawns(us)) {
+    const bool is_pinned = pins.pinned.test(from);
+    const Bitboard pin_mask = is_pinned ? pins.pin_ray[from.flat_index()] : Bitboard::Ones();
+
+    if (!captures_only) {
+      generate_pawn_single_push(moves, from, us, occupied, check_mask, pin_mask);
+      generate_pawn_double_push(moves, from, us, occupied, check_mask, pin_mask);
+    }
+    generate_pawn_captures(moves, from, us, enemy, check_mask, pin_mask);
+    generate_pawn_en_passant(moves, from, us, board, king_sq);
+  }
+}
+
+}  // namespace bitbishop::movegen

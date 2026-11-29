@@ -4,7 +4,7 @@
 
 namespace bitbishop::testing {
 
-using namespace Eval;
+using namespace engine;
 
 class TestFlipPSqT : public ::testing::Test {
  protected:
@@ -17,7 +17,7 @@ class TestFlipPSqT : public ::testing::Test {
       32, 33, 34, 35, 36, 37, 38, 39, // 4
       40, 41, 42, 43, 44, 45, 46, 47, // 3
       48, 49, 50, 51, 52, 53, 54, 55, // 2
-      56, 57, 58, 59, 60, 61, 62, 63  // 1
+      56, 57, 58, 59, 60, 61, 62, 63, // 1
    // A , B , C , D , E , F , G , H <- File
       // clang-format on
   };
@@ -27,7 +27,7 @@ class TestFlipPSqT : public ::testing::Test {
 TEST_F(TestFlipPSqT, FlipIsInvolution) { EXPECT_EQ(psqt, flip_psqt(psqt_flipped)); }
 
 TEST_F(TestFlipPSqT, UsesFlipIndexMapping) {
-  for (std::size_t i = 0; i < Const::BOARD_SIZE; ++i) {
+  for (std::size_t i = 0; i < BOARD_SIZE; ++i) {
     EXPECT_EQ(psqt[i], psqt_flipped[flip_index_vertically(i)]) << "at index " << i;
   }
 }

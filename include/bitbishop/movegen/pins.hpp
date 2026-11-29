@@ -1,13 +1,15 @@
 #pragma once
 
+#include <array>
 #include <bitbishop/bitboard.hpp>
 #include <bitbishop/board.hpp>
 #include <bitbishop/lookups/between_squares.hpp>
 #include <bitbishop/lookups/bishop_rays.hpp>
 #include <bitbishop/lookups/rook_rays.hpp>
 #include <bitbishop/square.hpp>
+#include <cstdint>
 
-namespace bitbishop {
+namespace bitbishop::movegen {
 
 /**
  * @brief Enumeration of sliding ray types used for pin detection.
@@ -83,8 +85,9 @@ struct PinRay {
    * @return true if the piece can create a pin along this ray
    */
   [[nodiscard]] bool matches_slider(const Bitboard& piece, const Board& board, Color them) const {
-    return (type == RayType::BISHOP) ? (piece & (board.bishops(them) | board.queens(them)))
-                                     : (piece & (board.rooks(them) | board.queens(them)));
+    const Bitboard sliders = (type == RayType::BISHOP) ? (board.bishops(them) | board.queens(them))
+                                                       : (board.rooks(them) | board.queens(them));
+    return (piece & sliders).any();
   }
 };
 
@@ -97,7 +100,7 @@ struct PinRay {
  */
 struct PinResult {
   Bitboard pinned = Bitboard::Zeros();
-  std::array<Bitboard, Const::BOARD_SIZE> pin_ray{};
+  std::array<Bitboard, BOARD_SIZE> pin_ray{};
 };
 
 /**
@@ -134,4 +137,4 @@ void scan_pin_ray(Square king_sq, const PinRay& ray_info, const Board& board, Co
  */
 PinResult compute_pins(Square king_sq, const Board& board, Color us);
 
-}  // namespace bitbishop
+}  // namespace bitbishop::movegen

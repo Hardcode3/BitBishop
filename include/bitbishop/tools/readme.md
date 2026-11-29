@@ -18,19 +18,19 @@ flowchart TD
         **Move Generation**
         Legal move generation and king safety
         -
-        inlcude/bitbishop/movegen/*.hpp
+        include/bitbishop/movegen/*.hpp
     `")
     Moves("`
         **Move Execution**
         Reversible move execution and move history
         -
-        inlcude/bitbishop/moves/*.hpp
+        include/bitbishop/moves/*.hpp
     `")
     Tools("`
         **Dev tools**
         Perft and other developer tools
         -
-        inlcude/bitbishop/tools/*.hpp
+        include/bitbishop/tools/*.hpp
     `")
 
     MoveGen --> Other1

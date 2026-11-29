@@ -4,16 +4,17 @@
 #include <bitbishop/bitboard.hpp>
 #include <bitbishop/board.hpp>
 #include <bitbishop/color.hpp>
-#include <bitbishop/lookups/attackers.hpp>
+#include <bitbishop/lookups/bishop_rays.hpp>
 #include <bitbishop/lookups/king_attacks.hpp>
 #include <bitbishop/lookups/knight_attacks.hpp>
 #include <bitbishop/lookups/pawn_attacks.hpp>
+#include <bitbishop/lookups/rook_rays.hpp>
 #include <bitbishop/square.hpp>
 
-namespace bitbishop {
+namespace bitbishop::attacks {
 
 Bitboard compute_checkers(const Board& board, Square king_sq, Color attacker) {
-  using namespace Lookups;
+  using namespace lookups;
 
   Bitboard checkers;
   Bitboard occupied = board.occupied();
@@ -47,4 +48,4 @@ Bitboard compute_checkers(const Board& board, Square king_sq, Color attacker) {
   return checkers;
 }
 
-}  // namespace bitbishop
+}  // namespace bitbishop::attacks

@@ -4,8 +4,10 @@
 #include <bitbishop/config.hpp>
 #include <bitbishop/constants.hpp>
 #include <bitbishop/square.hpp>
+#include <cstdint>
 #include <iostream>
 #include <optional>
+#include <utility>
 
 namespace bitbishop {
 
@@ -53,7 +55,7 @@ class Bitboard {
   /** @brief Returns a Bitboard instance with all bits set to zero. */
   [[nodiscard]] static CX_FN Bitboard Zeros() noexcept { return Bitboard(0ULL); }
 
-  /** @brief Returns a Bitbaord instance with all bits set to one. */
+  /** @brief Returns a Bitboard instance with all bits set to one. */
   [[nodiscard]] static CX_FN Bitboard Ones() noexcept { return Bitboard(~0ULL); }
 
   /** @brief Returns the raw 64-bit value of the bitboard. */
@@ -197,12 +199,11 @@ class Bitboard {
    *       Use `lsb()` if you want to inspect the least significant bit *without* modification.
    */
   [[nodiscard]] CX_FN std::optional<Square> pop_lsb() noexcept {
-    if (!*this) {
+    if (empty()) {
       return std::nullopt;
     }
-    int index = std::countr_zero(m_bb);
+    const Square square(std::countr_zero(m_bb), std::in_place);  // index is in [0, 63]
     m_bb &= (m_bb - 1);
-    const Square square(index);
     return square;
   }
 
@@ -226,13 +227,14 @@ class Bitboard {
    *
    * - `std::countl_zero(m_bb)` efficiently counts the number of leading zero bits.
    * - The MSB index is calculated as `63 - std::countl_zero(m_bb)`.
-   * - The expression `m_bb ^= (1ULL << index)` uses XOR to toggle (clear) the MSB.
+   * - `std::bit_floor(m_bb)` is the MSB itself (the largest power of two not greater than m_bb), and
+   *   `m_bb ^= std::bit_floor(m_bb)` uses XOR to toggle (clear) it.
    *
    * The XOR operation works because XORing a bit with 1 flips it:
    *
-   * m_bb        = 0b10110000
-   * 1ULL << 7   = 0b10000000
-   * m_bb ^= ... = 0b00110000  // MSB cleared
+   * m_bb           = 0b10110000
+   * bit_floor(m_bb) = 0b10000000
+   * m_bb ^= ...    = 0b00110000  // MSB cleared
    *
    * ### Return Value
    *
@@ -243,14 +245,11 @@ class Bitboard {
    *       Use `msb()` if you want to inspect the most significant bit *without* modification.
    */
   [[nodiscard]] CX_FN std::optional<Square> pop_msb() noexcept {
-    using namespace Const;
-
-    if (!*this) {
+    if (empty()) {
       return std::nullopt;
     }
-    int index = BOARD_SIZE - 1 - std::countl_zero(m_bb);
-    m_bb ^= (1ULL << index);
-    const Square square(index);
+    const Square square(BOARD_SIZE - 1 - std::countl_zero(m_bb), std::in_place);  // index is in [0, 63]
+    m_bb ^= std::bit_floor(m_bb);
     return square;
   }
 
@@ -287,12 +286,10 @@ class Bitboard {
    * @note This method is const and does not modify the underlying bitboard.
    */
   [[nodiscard]] CX_FN std::optional<Square> lsb() const noexcept {
-    if (!*this) {
+    if (empty()) {
       return std::nullopt;
     }
-    int index = std::countr_zero(m_bb);
-    const Square square(index);
-    return square;
+    return Square(std::countr_zero(m_bb), std::in_place);
   }
 
   /**
@@ -328,18 +325,13 @@ class Bitboard {
    * @note This method is const and does not modify the underlying bitboard.
    */
   [[nodiscard]] CX_FN std::optional<Square> msb() const noexcept {
-    using namespace Const;
-
-    if (!*this) {
+    if (empty()) {
       return std::nullopt;
     }
-    int index = BOARD_SIZE - 1 - std::countl_zero(m_bb);
-    const Square square(index);
-    return square;
+    return Square(BOARD_SIZE - 1 - std::countl_zero(m_bb), std::in_place);
   }
 
-  [[nodiscard]] CX_FN bool operator==(const Bitboard& other) const noexcept { return m_bb == other.m_bb; }
-  [[nodiscard]] CX_FN bool operator!=(const Bitboard& other) const noexcept { return m_bb != other.m_bb; }
+  [[nodiscard]] CX_FN bool operator==(const Bitboard& other) const noexcept = default;
   [[nodiscard]] CX_FN Bitboard operator^(const Bitboard& other) const noexcept { return Bitboard(m_bb ^ other.m_bb); }
   [[nodiscard]] CX_FN Bitboard operator|(const Bitboard& other) const noexcept { return Bitboard(m_bb | other.m_bb); }
   [[nodiscard]] CX_FN Bitboard operator&(const Bitboard& other) const noexcept { return Bitboard(m_bb & other.m_bb); }
@@ -358,7 +350,13 @@ class Bitboard {
     m_bb ^= other.m_bb;
     return *this;
   }
-  [[nodiscard]] CX_FN operator bool() const noexcept { return m_bb != 0ULL; }
+  /**
+   * @brief Tells if any bit is set, e.g. `if (attacks) { ... }`.
+   *
+   * The conversion is explicit so that a Bitboard never silently turns into a bool (or an int) in arithmetic,
+   * comparisons or function arguments: use any() or empty() when a named query reads better.
+   */
+  [[nodiscard]] CX_FN explicit operator bool() const noexcept { return m_bb != 0ULL; }
 
   /**
    * @brief Iterator for traversing all set bits (squares) in a Bitboard.
@@ -393,13 +391,6 @@ class Bitboard {
      * @param bitboard The 64-bit bitboard value to iterate over.
      */
     explicit CX_FN Iterator(uint64_t bitboard) noexcept : bits(bitboard) {}
-
-    /**
-     * @brief Inequality comparison for iterators.
-     * @param other Another iterator to compare to.
-     * @return true if this iterator does not equal `other`.
-     */
-    [[nodiscard]] CX_FN bool operator!=(const Iterator& other) const noexcept { return bits != other.bits; }
 
     /**
      * @brief Equality comparison for iterators.

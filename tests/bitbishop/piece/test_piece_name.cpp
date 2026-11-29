@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include <array>
 #include <bitbishop/piece.hpp>
 
 namespace bitbishop::testing {
@@ -9,8 +10,11 @@ TEST(PieceTest, NameFromTypeHasCorrectName) {
     Piece::Type type;
     const char* expected;
   };
-  TestCase cases[] = {{Piece::PAWN, "pawn"}, {Piece::KNIGHT, "knight"}, {Piece::BISHOP, "bishop"},
-                      {Piece::ROOK, "rook"}, {Piece::QUEEN, "queen"},   {Piece::KING, "king"}};
+  const std::array<TestCase, 6> cases = {
+      TestCase{.type = Piece::PAWN, .expected = "pawn"},     TestCase{.type = Piece::KNIGHT, .expected = "knight"},
+      TestCase{.type = Piece::BISHOP, .expected = "bishop"}, TestCase{.type = Piece::ROOK, .expected = "rook"},
+      TestCase{.type = Piece::QUEEN, .expected = "queen"},   TestCase{.type = Piece::KING, .expected = "king"},
+  };
 
   for (const auto& [type, expected] : cases) {
     EXPECT_STREQ(Piece::name(type), expected);
@@ -18,7 +22,8 @@ TEST(PieceTest, NameFromTypeHasCorrectName) {
 }
 
 TEST(PieceTest, NameFromTypeHasUnknownType) {
-  Piece::Type invalid_type = static_cast<Piece::Type>(155);
+  // The out-of-range value is the point of this test
+  auto invalid_type = static_cast<Piece::Type>(155);  // NOLINT(clang-analyzer-optin.core.EnumCastOutOfRange)
   EXPECT_STREQ(Piece::name(invalid_type), "unknown");
 }
 

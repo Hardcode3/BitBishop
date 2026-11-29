@@ -7,7 +7,7 @@
 #include <bitbishop/constants.hpp>
 #include <cstdint>
 
-namespace bitbishop::Lookups {
+namespace bitbishop::lookups {
 
 /**
  * @brief Returns the full northeast diagonal ray from a square.
@@ -22,8 +22,6 @@ namespace bitbishop::Lookups {
  * @return Bitboard of all squares on the northeast diagonal from the square
  */
 CX_FN uint64_t bishop_northeast_ray(int square) {
-  using namespace Const;
-
   uint64_t ray = 0ULL;
   int rank = square / BOARD_WIDTH;
   int file = square % BOARD_WIDTH;
@@ -47,8 +45,6 @@ CX_FN uint64_t bishop_northeast_ray(int square) {
  * @return Bitboard of all squares on the northwest diagonal from the square
  */
 CX_FN uint64_t bishop_northwest_ray(int square) {
-  using namespace Const;
-
   uint64_t ray = 0ULL;
   int rank = square / BOARD_WIDTH;
   int file = square % BOARD_WIDTH;
@@ -72,8 +68,6 @@ CX_FN uint64_t bishop_northwest_ray(int square) {
  * @return Bitboard of all squares on the southeast diagonal from the square
  */
 CX_FN uint64_t bishop_southeast_ray(int square) {
-  using namespace Const;
-
   uint64_t ray = 0ULL;
   int rank = square / BOARD_WIDTH;
   int file = square % BOARD_WIDTH;
@@ -97,8 +91,6 @@ CX_FN uint64_t bishop_southeast_ray(int square) {
  * @return Bitboard of all squares on the southwest diagonal from the square
  */
 CX_FN uint64_t bishop_southwest_ray(int square) {
-  using namespace Const;
-
   uint64_t ray = 0ULL;
   int rank = square / BOARD_WIDTH;
   int file = square % BOARD_WIDTH;
@@ -134,9 +126,7 @@ CX_FN uint64_t bishop_rays_for_square(int square) {
  *
  * Indexed by square (0–63).
  */
-CX_INLINE std::array<Bitboard, Const::BOARD_SIZE> BISHOP_RAYS = [] CX_EXEC {
-  using namespace Const;
-
+CX_INLINE std::array<Bitboard, BOARD_SIZE> BISHOP_RAYS = [] CX_EXEC {
   std::array<Bitboard, BOARD_SIZE> table{};
   for (int sq = 0; sq < BOARD_SIZE; ++sq) {
     table[sq] = Bitboard(bishop_rays_for_square(sq));
@@ -149,9 +139,7 @@ CX_INLINE std::array<Bitboard, Const::BOARD_SIZE> BISHOP_RAYS = [] CX_EXEC {
  *
  * Indexed by square (0–63). Board occupancy is ignored.
  */
-CX_INLINE std::array<Bitboard, Const::BOARD_SIZE> BISHOP_NORTHEAST_RAYS = [] CX_EXEC {
-  using namespace Const;
-
+CX_INLINE std::array<Bitboard, BOARD_SIZE> BISHOP_NORTHEAST_RAYS = [] CX_EXEC {
   std::array<Bitboard, BOARD_SIZE> table{};
   for (int sq = 0; sq < BOARD_SIZE; ++sq) {
     table[sq] = Bitboard(bishop_northeast_ray(sq));
@@ -164,9 +152,7 @@ CX_INLINE std::array<Bitboard, Const::BOARD_SIZE> BISHOP_NORTHEAST_RAYS = [] CX_
  *
  * Indexed by square (0–63). Board occupancy is ignored.
  */
-CX_INLINE std::array<Bitboard, Const::BOARD_SIZE> BISHOP_NORTHWEST_RAYS = [] CX_EXEC {
-  using namespace Const;
-
+CX_INLINE std::array<Bitboard, BOARD_SIZE> BISHOP_NORTHWEST_RAYS = [] CX_EXEC {
   std::array<Bitboard, BOARD_SIZE> table{};
   for (int sq = 0; sq < BOARD_SIZE; ++sq) {
     table[sq] = Bitboard(bishop_northwest_ray(sq));
@@ -179,9 +165,7 @@ CX_INLINE std::array<Bitboard, Const::BOARD_SIZE> BISHOP_NORTHWEST_RAYS = [] CX_
  *
  * Indexed by square (0–63). Board occupancy is ignored.
  */
-CX_INLINE std::array<Bitboard, Const::BOARD_SIZE> BISHOP_SOUTHEAST_RAYS = [] CX_EXEC {
-  using namespace Const;
-
+CX_INLINE std::array<Bitboard, BOARD_SIZE> BISHOP_SOUTHEAST_RAYS = [] CX_EXEC {
   std::array<Bitboard, BOARD_SIZE> table{};
   for (int sq = 0; sq < BOARD_SIZE; ++sq) {
     table[sq] = Bitboard(bishop_southeast_ray(sq));
@@ -194,9 +178,7 @@ CX_INLINE std::array<Bitboard, Const::BOARD_SIZE> BISHOP_SOUTHEAST_RAYS = [] CX_
  *
  * Indexed by square (0–63). Board occupancy is ignored.
  */
-CX_INLINE std::array<Bitboard, Const::BOARD_SIZE> BISHOP_SOUTHWEST_RAYS = [] CX_EXEC {
-  using namespace Const;
-
+CX_INLINE std::array<Bitboard, BOARD_SIZE> BISHOP_SOUTHWEST_RAYS = [] CX_EXEC {
   std::array<Bitboard, BOARD_SIZE> table{};
   for (int sq = 0; sq < BOARD_SIZE; ++sq) {
     table[sq] = Bitboard(bishop_southwest_ray(sq));
@@ -220,6 +202,6 @@ CX_INLINE std::array<Bitboard, Const::BOARD_SIZE> BISHOP_SOUTHWEST_RAYS = [] CX_
  *
  * Indexed by target square (0–63).
  */
-CX_INLINE std::array<Bitboard, Const::BOARD_SIZE> BISHOP_ATTACKER_RAYS = BISHOP_RAYS;
+CX_INLINE std::array<Bitboard, BOARD_SIZE> BISHOP_ATTACKER_RAYS = BISHOP_RAYS;
 
-}  // namespace bitbishop::Lookups
+}  // namespace bitbishop::lookups

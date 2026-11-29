@@ -1,6 +1,5 @@
 #pragma once
 
-#include <bitbishop/attacks/queen_attacks.hpp>
 #include <bitbishop/bitboard.hpp>
 #include <bitbishop/board.hpp>
 #include <bitbishop/color.hpp>
@@ -8,7 +7,7 @@
 #include <bitbishop/movegen/pins.hpp>
 #include <vector>
 
-namespace bitbishop {
+namespace bitbishop::movegen {
 
 /**
  * @brief Generate all legal queen moves for the side to move.
@@ -42,36 +41,15 @@ namespace bitbishop {
  *   Precomputed pin information. If a queen is absolutely pinned, its legal
  *   moves are restricted to the corresponding pin ray.
  *
+ * @param[in] allowed_targets
+ *   Destination filter (e.g. enemy pieces only for captures-only generation).
+ *
  * @note
  * - This function assumes that @p check_mask and @p pins have already been
  *   computed for the current position.
  * - Promotions, en passant, and castling are not applicable to queen moves.
  */
-inline void generate_queen_legal_moves(std::vector<Move>& moves, const Board& board, Color us,
-                                       const Bitboard& check_mask, const PinResult& pins,
-                                       const Bitboard& allowed_targets = Bitboard::Ones()) {
-  const Bitboard own = board.friendly(us);
-  const Bitboard enemy = board.enemy(us);
-  const Bitboard occupied = board.occupied();
-  Bitboard queens = board.queens(us);
+void generate_queen_legal_moves(std::vector<Move>& moves, const Board& board, Color us, const Bitboard& check_mask,
+                                const PinResult& pins, const Bitboard& allowed_targets = Bitboard::Ones());
 
-  // warning: this loop is destructive on bitboard queens
-  while (auto from_opt = queens.pop_lsb()) {
-    Square from = from_opt.value();
-
-    Bitboard candidates = queen_attacks(from, occupied);
-    candidates &= ~own;
-    candidates &= check_mask;
-    candidates &= allowed_targets;
-    if (pins.pinned.test(from)) {
-      candidates &= pins.pin_ray[from.value()];
-    }
-
-    for (Square to : candidates) {
-      const bool is_capture = enemy.test(to);
-      moves.emplace_back(Move::make(from, to, is_capture));
-    }
-  }
-}
-
-}  // namespace bitbishop
+}  // namespace bitbishop::movegen

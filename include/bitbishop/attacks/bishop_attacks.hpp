@@ -3,7 +3,7 @@
 #include <bitbishop/bitboard.hpp>
 #include <bitbishop/square.hpp>
 
-namespace bitbishop {
+namespace bitbishop::attacks {
 
 /**
  * @brief Computes bishop attacks along the northeast diagonal.
@@ -70,4 +70,4 @@ Bitboard bishop_south_west_attacks(Square from, const Bitboard& occupied);
  */
 Bitboard bishop_attacks(Square from, const Bitboard& occupied);
 
-}  // namespace bitbishop
+}  // namespace bitbishop::attacks

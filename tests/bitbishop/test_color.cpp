@@ -15,8 +15,8 @@ class ColorFormatterTest : public ::testing::Test {};
  * @brief Tests that Color::BLACK formats to "black".
  */
 TEST_F(ColorFormatterTest, FormatBlackColor) {
-  Color c = Color::BLACK;
-  const std::string msg = std::format("{}", c);
+  Color color = Color::BLACK;
+  const std::string msg = std::format("{}", color);
   EXPECT_EQ(msg, "black");
 }
 
@@ -24,8 +24,8 @@ TEST_F(ColorFormatterTest, FormatBlackColor) {
  * @brief Tests that Color::WHITE formats to "white".
  */
 TEST_F(ColorFormatterTest, FormatWhiteColor) {
-  Color c = Color::WHITE;
-  const std::string msg = std::format("{}", c);
+  Color color = Color::WHITE;
+  const std::string msg = std::format("{}", color);
   EXPECT_EQ(msg, "white");
 }
 
@@ -42,9 +42,9 @@ TEST_F(ColorFormatterTest, FormatInSentence) {
  * @brief Tests Color formatting with multiple placeholders.
  */
 TEST_F(ColorFormatterTest, FormatMultipleColors) {
-  Color c1 = Color::BLACK;
-  Color c2 = Color::WHITE;
-  const std::string msg = std::format("{} vs {}", c1, c2);
+  Color black = Color::BLACK;
+  Color white = Color::WHITE;
+  const std::string msg = std::format("{} vs {}", black, white);
   EXPECT_EQ(msg, "black vs white");
 }
 
@@ -52,16 +52,31 @@ TEST_F(ColorFormatterTest, FormatMultipleColors) {
  * @brief Tests Color formatting with std::format_to.
  */
 TEST_F(ColorFormatterTest, FormatToOutputIterator) {
-  Color c = Color::BLACK;
+  Color color = Color::BLACK;
   std::string result;
-  std::format_to(std::back_inserter(result), "Color is: {}", c);
+  std::format_to(std::back_inserter(result), "Color is: {}", color);
   EXPECT_EQ(result, "Color is: black");
 }
 
-TEST(ColorUtilsTest, HasCorrectNumberOfColors) {
-  const std::size_t nb_colors = ColorUtil::SIZE;
+TEST(ColorHelpersTest, HasCorrectNumberOfColors) {
+  const std::size_t nb_colors = COLOR_COUNT;
 
   EXPECT_EQ(nb_colors, 2);
+  EXPECT_EQ(ALL_COLORS.size(), COLOR_COUNT);
+}
+
+TEST(ColorHelpersTest, OppositeSwapsColors) {
+  EXPECT_EQ(opposite(Color::WHITE), Color::BLACK);
+  EXPECT_EQ(opposite(Color::BLACK), Color::WHITE);
+  VALIDATE_CX(opposite(opposite(Color::WHITE)) == Color::WHITE);
+}
+
+TEST(ColorHelpersTest, ToIndexFollowsAllColorsOrder) {
+  EXPECT_EQ(to_index(Color::BLACK), 0U);
+  EXPECT_EQ(to_index(Color::WHITE), 1U);
+  for (std::size_t i = 0; i < ALL_COLORS.size(); ++i) {
+    EXPECT_EQ(to_index(ALL_COLORS[i]), i);
+  }
 }
 
 }  // namespace bitbishop::testing

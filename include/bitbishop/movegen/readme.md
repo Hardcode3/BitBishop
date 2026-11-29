@@ -16,31 +16,31 @@ flowchart TD
         **Lookup Tables**
         Compile-time geometry and precomputed tables
         -
-        inlcude/bitbishop/lookups/*.hpp
+        include/bitbishop/lookups/*.hpp
     `")
     Attacks("`
         **Attacks**
         Occupancy-aware attack queries
         -
-        inlcude/bitbishop/attacks/*.hpp
+        include/bitbishop/attacks/*.hpp
     `")
     MoveGen("`
         **Move Generation**
         Legal move generation and king safety
         -
-        inlcude/bitbishop/movegen/*.hpp
+        include/bitbishop/movegen/*.hpp
     `")
     Moves("`
         **Move Execution**
         Reversible move execution and move history
         -
-        inlcude/bitbishop/moves/*.hpp
+        include/bitbishop/moves/*.hpp
     `")
     Engine("`
         **Search Engine**
         Evaluation and search
         -
-        inlcude/bitbishop/engine/*.hpp
+        include/bitbishop/engine/*.hpp
     `")
     LookupTables --> Other1
     Attacks --> LookupTables

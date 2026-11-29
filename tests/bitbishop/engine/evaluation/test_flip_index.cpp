@@ -4,25 +4,23 @@
 
 namespace bitbishop::testing {
 
-using namespace Eval;
+using namespace engine;
 
 TEST(FlipIndex, IsInvolution) {
-  for (std::size_t i = 0; i < Const::BOARD_SIZE; ++i) {
-    const std::size_t flipped_index = flip_index_vertically(i);
-    EXPECT_EQ(i, flip_index_vertically(flipped_index)) << "at index " << i;
+  for (std::size_t index = 0; index < BOARD_SIZE; ++index) {
+    const std::size_t flipped_index = flip_index_vertically(index);
+    EXPECT_EQ(index, flip_index_vertically(flipped_index)) << "at index " << index;
   }
 }
 
 TEST(FlipIndex, PreservesFileAndFlipsRank) {
-  using namespace Const;
-
   for (std::size_t rank = 0; rank < BOARD_WIDTH; ++rank) {
     for (std::size_t file = 0; file < BOARD_WIDTH; ++file) {
-      std::size_t i = rank * BOARD_WIDTH + file;
-      std::size_t j = flip_index_vertically(i);
+      std::size_t index = (rank * BOARD_WIDTH) + file;
+      std::size_t flipped = flip_index_vertically(index);
 
-      EXPECT_EQ(j % BOARD_WIDTH, file);                    // same file
-      EXPECT_EQ(j / BOARD_WIDTH, BOARD_WIDTH - 1 - rank);  // flipped rank
+      EXPECT_EQ(flipped % BOARD_WIDTH, file);                    // same file
+      EXPECT_EQ(flipped / BOARD_WIDTH, BOARD_WIDTH - 1 - rank);  // flipped rank
     }
   }
 }

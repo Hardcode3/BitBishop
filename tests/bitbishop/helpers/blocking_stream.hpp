@@ -1,6 +1,12 @@
+#pragma once
+
 #include <condition_variable>
+#include <cstddef>
+#include <istream>
 #include <mutex>
 #include <sstream>
+#include <streambuf>
+#include <string>
 
 namespace bitbishop::testing {
 
@@ -18,7 +24,7 @@ class BlockingStreamBuf : public std::streambuf {
    * @param data Input data to append.
    */
   void push(const std::string& data) {
-    std::lock_guard<std::mutex> lock(m_);
+    std::scoped_lock lock(m_);
     buffer_ += data;
     cv_.notify_one();
   }
@@ -27,7 +33,7 @@ class BlockingStreamBuf : public std::streambuf {
    * @brief Mark the buffer as closed and wake all waiting readers.
    */
   void close() {
-    std::lock_guard<std::mutex> lock(m_);
+    std::scoped_lock lock(m_);
     closed_ = true;
     cv_.notify_all();
   }
@@ -66,8 +72,8 @@ class BlockingStreamBuf : public std::streambuf {
   }
 
  private:
-  std::string buffer_;  ///< Internal storage
-  size_t pos_ = 0;      ///< Current read position
+  std::string buffer_;   ///< Internal storage
+  std::size_t pos_ = 0;  ///< Current read position
 
   std::mutex m_;                ///< Synchronization mutex
   std::condition_variable cv_;  ///< Notification mechanism
@@ -93,7 +99,7 @@ class BlockingIStream : public std::istream {
    * @brief Write data into the stream.
    * @param s Input string (typically UCI command + '\n').
    */
-  void write(const std::string& s) { buf_.push(s); }
+  void write(const std::string& input) { buf_.push(input); }
 
   /**
    * @brief Close the stream (signals EOF to readers).

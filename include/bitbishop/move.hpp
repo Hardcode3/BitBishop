@@ -22,12 +22,12 @@ namespace bitbishop {
  * - Flags indicating special move types (capture, en passant, castling).
  */
 struct Move {
-  Square from;                     ///< The starting square of the move.
-  Square to;                       ///< The target square of the move.
-  std::optional<Piece> promotion;  ///< The piece to promote to (if applicable, e.g., for pawns).
-  bool is_capture;                 ///< True if the move captures an opponent's piece.
-  bool is_en_passant;              ///< True if the move is an en passant capture.
-  bool is_castling;                ///< True if the move is a castling move (kingside or queenside)
+  Square from;                                    ///< The starting square of the move.
+  Square to;                                      ///< The target square of the move.
+  std::optional<Piece> promotion = std::nullopt;  ///< The piece to promote to (if applicable, e.g., for pawns).
+  bool is_capture = false;                        ///< True if the move captures an opponent's piece.
+  bool is_en_passant = false;                     ///< True if the move is an en passant capture.
+  bool is_castling = false;                       ///< True if the move is a castling move (kingside or queenside)
 
   static CX_INLINE std::size_t UCI_MOVE_CHAR_REPR_SIZE = 4;
   static CX_INLINE std::size_t UCI_MOVE_PROMOTION_CHAR_REPR_SIZE = 5;
@@ -48,8 +48,12 @@ struct Move {
    *
    * @return Move A new Move object initialized with the provided UCI string.
    *
-   * Note that promotion piece is always lowercase because it's color is implicitely described by the destination
+   * Note that promotion piece is always lowercase because its color is implicitly described by the destination
    * square.
+   *
+   * @warning The move is built without a position: is_capture and is_en_passant are never set, and is_castling
+   * is guessed from the squares only (e1g1, e1c1, e8g8, e8c8), whatever piece moves. To play a move received
+   * from a GUI, use uci::find_legal_move(), which returns the legal move of the position with every flag set.
    *
    * @see https://www.chessprogramming.org/Algebraic_Chess_Notation
    */

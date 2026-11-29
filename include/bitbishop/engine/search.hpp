@@ -1,15 +1,19 @@
 #pragma once
 
+#include <atomic>
 #include <bitbishop/board.hpp>
+#include <bitbishop/config.hpp>
+#include <bitbishop/move.hpp>
+#include <cstddef>
+#include <cstdint>
 #include <limits>
 #include <optional>
-#include <stop_token>
 
-namespace bitbishop {
-
+namespace bitbishop::moves {
 class Position;
+}  // namespace bitbishop::moves
 
-namespace Search {
+namespace bitbishop::engine {
 
 /**
  * @brief Contains statistics about a best move search.
@@ -34,7 +38,7 @@ CX_INLINE int BETA_INIT = std::numeric_limits<int>::max();
 
 struct BestMove {
   /**
-   * @brief Best move to play, only meaningfful at root
+   * @brief Best move to play, only meaningful at root
    */
   std::optional<Move> move;
 
@@ -45,7 +49,7 @@ struct BestMove {
 };
 
 /**
- * @brief Finds the score using only quiet moves.
+ * @brief Searches captures only until the position is quiet, then scores it.
  *
  * @param position Current position (board + history)
  * @param alpha Best score the current side can guarantee
@@ -54,12 +58,12 @@ struct BestMove {
  *
  * @return Score from the perspective of the side to move
  *
- * @note megamax depends on quiescence search
+ * @note negamax depends on quiescence search
  *
  * What quiescence search is doing:
  * - Used in negamax when recursion depth has been reached
  * - Instead of evaluating directly at this depth, we enter a quiescence search
- * - It seaches quiet (non-capture) moves
+ * - It searches capture moves only, until the position is quiet
  * - Avoids horizon effect
  *
  * @see https://www.chessprogramming.org/Quiescence_Search:
@@ -71,7 +75,7 @@ struct BestMove {
  * positions.
  * """
  */
-[[nodiscard]] int quiesce(Position& position, int alpha, int beta, SearchStats& stats,
+[[nodiscard]] int quiesce(moves::Position& position, int alpha, int beta, SearchStats& stats,
                           std::atomic<bool>* stop_flag = nullptr);
 
 /**
@@ -94,9 +98,7 @@ struct BestMove {
  * @see https://www.chessprogramming.org/Alpha-Beta
  * @see https://www.dogeystamp.com/chess2/
  */
-[[nodiscard]] BestMove negamax(Position& position, std::size_t depth, int alpha, int beta, int ply, SearchStats& stats,
-                               std::atomic<bool>* stop_flag = nullptr);
+[[nodiscard]] BestMove negamax(moves::Position& position, std::size_t depth, int alpha, int beta, int ply,
+                               SearchStats& stats, std::atomic<bool>* stop_flag = nullptr);
 
-}  // namespace Search
-
-}  // namespace bitbishop
+}  // namespace bitbishop::engine

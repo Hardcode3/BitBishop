@@ -341,15 +341,15 @@ Enter the FEN used at depth 1 into a fen viewer and you'll be able to analyze wh
 Original en passant generation code:
 
 ```cpp
-inline void generate_en_passant(std::vector<Move>& moves, Square from, Color us, const Board& board, Square king_sq,
-                                const Bitboard& check_mask, const Bitboard& pin_mask) {
+inline void generate_pawn_en_passant(std::vector<Move>& moves, Square from, Color us, const Board& board,
+                                     Square king_sq, const Bitboard& check_mask, const Bitboard& pin_mask) {
   const std::optional<Square> epsq_opt = board.en_passant_square();
 
   if (!epsq_opt || !can_capture_en_passant(from, epsq_opt.value(), us)) {
     return;
   }
 
-  const Color them = ColorUtil::opposite(us);
+  const Color them = opposite(us);
   Square epsq = epsq_opt.value();
   auto bb = Bitboard(epsq);
   bb &= check_mask;
@@ -359,14 +359,14 @@ inline void generate_en_passant(std::vector<Move>& moves, Square from, Color us,
     return;
   }
 
-  Square cap_sq = (us == Color::WHITE) ? Square(epsq.flat_index() - Const::BOARD_WIDTH)
-                                       : Square(epsq.flat_index() + Const::BOARD_WIDTH);
+  Square cap_sq = (us == Color::WHITE) ? Square(epsq.flat_index() - BOARD_WIDTH)
+                                       : Square(epsq.flat_index() + BOARD_WIDTH);
 
   Board tmp(board);
   tmp.remove_piece(cap_sq);
   tmp.move_piece(from, epsq);
 
-  Bitboard attackers = generate_attacks(tmp, them);
+  Bitboard attackers = attacks::generate_attacks(tmp, them);
 
   if (!attackers.test(king_sq)) {
     moves.emplace_back(Move::make_en_passant(from, epsq));
@@ -385,24 +385,24 @@ By **removing the early king-safety check**, we ensure that only truly illegal m
 ### Fix the code
 
 ```cpp
-inline void generate_en_passant(std::vector<Move>& moves, Square from, Color us, const Board& board, Square king_sq,
-                                const Bitboard& check_mask, const Bitboard& pin_mask) {
+inline void generate_pawn_en_passant(std::vector<Move>& moves, Square from, Color us, const Board& board,
+                                     Square king_sq) {
   const std::optional<Square> epsq_opt = board.en_passant_square();
 
   if (!epsq_opt || !can_capture_en_passant(from, epsq_opt.value(), us)) {
     return;
   }
 
-  const Color them = ColorUtil::opposite(us);
+  const Color them = opposite(us);
   Square epsq = epsq_opt.value();
-  Square cap_sq = (us == Color::WHITE) ? Square(epsq.flat_index() - Const::BOARD_WIDTH)
-                                       : Square(epsq.flat_index() + Const::BOARD_WIDTH);
+  Square cap_sq = (us == Color::WHITE) ? Square(epsq.flat_index() - BOARD_WIDTH)
+                                       : Square(epsq.flat_index() + BOARD_WIDTH);
 
   Board tmp(board);
   tmp.remove_piece(cap_sq);
   tmp.move_piece(from, epsq);
 
-  Bitboard attackers = generate_attacks(tmp, them);
+  Bitboard attackers = attacks::generate_attacks(tmp, them);
 
   if (!attackers.test(king_sq)) {
     moves.emplace_back(Move::make_en_passant(from, epsq));
@@ -411,6 +411,9 @@ inline void generate_en_passant(std::vector<Move>& moves, Square from, Color us,
 ```
 
 ➡️ The **unnecessary early filtering is removed**, allowing all legal en passant moves to be generated.
+
+> [!NOTE]
+> The check and pin masks were left as unused parameters after this fix. They have since been removed, and the function was renamed from `generate_en_passant` to `generate_pawn_en_passant` (namespace `bitbishop::movegen`), which is what the snippets above show.
 
 ## **Conclusion**
 

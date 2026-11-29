@@ -4,7 +4,7 @@
 #include <iomanip>
 #include <iostream>
 
-namespace bitbishop::Tools {
+namespace bitbishop::tools {
 
 uint64_t perft(Board& board, std::size_t depth) {
   uint64_t nodes = 0;
@@ -13,11 +13,11 @@ uint64_t perft(Board& board, std::size_t depth) {
     return 1;
   }
 
-  std::vector<Move> moves;
-  generate_legal_moves(moves, board);
+  std::vector<Move> legal_moves;
+  movegen::generate_legal_moves(legal_moves, board);
 
-  Position position(board);
-  for (const Move& move : moves) {
+  moves::Position position(board);
+  for (const Move& move : legal_moves) {
     position.apply_move(move);
     nodes += perft(board, depth - 1);
     position.revert_move();
@@ -28,11 +28,11 @@ uint64_t perft(Board& board, std::size_t depth) {
 void perft_divide(Board& board, std::size_t depth) {
   uint64_t total_nodes = 0;
 
-  std::vector<Move> moves;
-  generate_legal_moves(moves, board);
+  std::vector<Move> legal_moves;
+  movegen::generate_legal_moves(legal_moves, board);
 
-  Position position(board);
-  for (const Move& move : moves) {
+  moves::Position position(board);
+  for (const Move& move : legal_moves) {
     position.apply_move(move);
     uint64_t nodes = (depth == 1) ? 1 : perft(board, depth - 1);
     position.revert_move();
@@ -44,4 +44,4 @@ void perft_divide(Board& board, std::size_t depth) {
   std::cout << "\nNodes searched: " << total_nodes << "\n";
 }
 
-}  // namespace bitbishop::Tools
+}  // namespace bitbishop::tools

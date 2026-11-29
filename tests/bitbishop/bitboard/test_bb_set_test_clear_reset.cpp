@@ -23,12 +23,12 @@ TEST(BitboardTest, SetAndTestSquareFromSquareValue) {
 TEST(BitboardTest, SetAndTestSquareFromSquare) {
   Bitboard bb;
 
-  Square e2(Square::E2);
-  Square e4(Square::E4);
+  Square square_e2(Square::E2);
+  Square square_e4(Square::E4);
 
-  bb.set(e2);
-  EXPECT_TRUE(bb.test(e2));
-  EXPECT_FALSE(bb.test(e4));
+  bb.set(square_e2);
+  EXPECT_TRUE(bb.test(square_e2));
+  EXPECT_FALSE(bb.test(square_e4));
 }
 
 /**
@@ -50,19 +50,19 @@ TEST(BitboardTest, ClearSquareFromSquareValue) {
 TEST(BitboardTest, ClearSquareFromSquare) {
   Bitboard bb;
 
-  Square e2(Square::E2);
+  Square square_e2(Square::E2);
 
-  bb.set(e2);
-  EXPECT_TRUE(bb.test(e2));
-  bb.clear(e2);
-  EXPECT_FALSE(bb.test(e2));
+  bb.set(square_e2);
+  EXPECT_TRUE(bb.test(square_e2));
+  bb.clear(square_e2);
+  EXPECT_FALSE(bb.test(square_e2));
 }
 
 TEST(BitboardTest, ClearSquareFromSquareUint8t) {
   Bitboard bb;
 
-  Square e2(Square::E2);
-  const std::uint8_t e2_uint8_t = static_cast<std::uint8_t>(e2.value());
+  Square square_e2(Square::E2);
+  const auto e2_uint8_t = static_cast<std::uint8_t>(square_e2.value());
 
   bb.set(e2_uint8_t);
   EXPECT_TRUE(bb.test(e2_uint8_t));

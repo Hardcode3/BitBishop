@@ -1,28 +1,30 @@
 #pragma once
 
-#include <bitbishop/attacks/generate_attacks.hpp>
+#include <array>
+#include <bitbishop/bitboard.hpp>
 #include <bitbishop/board.hpp>
 #include <bitbishop/color.hpp>
 #include <bitbishop/config.hpp>
-#include <bitbishop/lookups/pawn_attacks.hpp>
+#include <bitbishop/constants.hpp>
 #include <bitbishop/move.hpp>
 #include <bitbishop/movegen/pins.hpp>
-#include <utility>
+#include <bitbishop/piece.hpp>
+#include <bitbishop/square.hpp>
 #include <vector>
 
-namespace bitbishop {
+namespace bitbishop::movegen {
 
 CX_INLINE std::array<Piece, 4> WHITE_PROMOTIONS = {
-    Pieces::WHITE_QUEEN,
-    Pieces::WHITE_ROOK,
-    Pieces::WHITE_BISHOP,
-    Pieces::WHITE_KNIGHT,
+    pieces::WHITE_QUEEN,
+    pieces::WHITE_ROOK,
+    pieces::WHITE_BISHOP,
+    pieces::WHITE_KNIGHT,
 };
 CX_INLINE std::array<Piece, 4> BLACK_PROMOTIONS = {
-    Pieces::BLACK_QUEEN,
-    Pieces::BLACK_ROOK,
-    Pieces::BLACK_BISHOP,
-    Pieces::BLACK_KNIGHT,
+    pieces::BLACK_QUEEN,
+    pieces::BLACK_ROOK,
+    pieces::BLACK_BISHOP,
+    pieces::BLACK_KNIGHT,
 };
 
 /**
@@ -35,8 +37,7 @@ CX_INLINE std::array<Piece, 4> BLACK_PROMOTIONS = {
  * @param color Color of the pawn
  * @return true if the square is on the starting rank for the given color, false otherwise
  */
-CX_FN bool is_starting_rank(Square square, Color color) {
-  using namespace Const;
+CX_FN bool is_pawn_starting_rank(Square square, Color color) {
   return color == Color::WHITE ? (square.rank() == RANK_2_IND) : (square.rank() == RANK_7_IND);
 }
 
@@ -50,7 +51,6 @@ CX_FN bool is_starting_rank(Square square, Color color) {
  * @return true if the square is on the promotion rank for the given color, false otherwise
  */
 CX_FN bool is_promotion_rank(Square square, Color color) {
-  using namespace Const;
   return color == Color::WHITE ? (square.rank() == RANK_8_IND) : (square.rank() == RANK_1_IND);
 }
 
@@ -72,8 +72,6 @@ CX_FN bool is_promotion_rank(Square square, Color color) {
  * @return true if the capture geometry is valid for en passant, false otherwise
  */
 CX_FN bool can_capture_en_passant(Square from, Square epsq, Color side) noexcept {
-  using namespace Const;
-
   // MSVC have not yet made std::abs() constexpr for C++ 23, forcing us to define a generic constexpr one...
   // For this, lets apply the abs() function manually. This is sad, but you know, MSVC...
   // The code should not adapt to the compiler for the same language, the compiler should...
@@ -105,13 +103,7 @@ CX_FN bool can_capture_en_passant(Square from, Square epsq, Color side) noexcept
  * @param side Color of the promoting pawn
  * @param is_capture Whether the promotion involves capturing an enemy piece
  */
-inline void add_pawn_promotions(std::vector<Move>& moves, Square from, Square to, Color side, bool capture) {
-  const auto& promotion_pieces = (side == Color::WHITE) ? WHITE_PROMOTIONS : BLACK_PROMOTIONS;
-
-  for (auto piece : promotion_pieces) {
-    moves.emplace_back(Move::make_promotion(from, to, piece, capture));
-  }
-}
+void add_pawn_promotions(std::vector<Move>& moves, Square from, Square to, Color side, bool is_capture);
 
 /**
  * @brief Generates all single-square pawn pushes from the given square.
@@ -126,24 +118,8 @@ inline void add_pawn_promotions(std::vector<Move>& moves, Square from, Square to
  * @param check_mask Bitboard mask to restrict moves under check
  * @param pin_mask Bitboard mask to restrict moves due to pins
  */
-inline void generate_single_push(std::vector<Move>& moves, Square from, Color us, const Bitboard& occupied,
-                                 const Bitboard& check_mask, const Bitboard& pin_mask) {
-  const auto& single_push = Lookups::PAWN_SINGLE_PUSH[ColorUtil::to_index(us)];
-
-  Bitboard bb = single_push[from.flat_index()];
-  bb &= ~occupied;
-  bb &= check_mask;
-  bb &= pin_mask;
-
-  if (bb) {
-    Square to = bb.pop_lsb().value();
-    if (is_promotion_rank(to, us)) {
-      add_pawn_promotions(moves, from, to, us, false);
-    } else {
-      moves.emplace_back(Move::make(from, to));
-    }
-  }
-}
+void generate_pawn_single_push(std::vector<Move>& moves, Square from, Color us, const Bitboard& occupied,
+                               const Bitboard& check_mask, const Bitboard& pin_mask);
 
 /**
  * @brief Generates all double-square pawn pushes from the given square.
@@ -158,26 +134,8 @@ inline void generate_single_push(std::vector<Move>& moves, Square from, Color us
  * @param check_mask Bitboard mask to restrict moves under check
  * @param pin_mask Bitboard mask to restrict moves due to pins
  */
-inline void generate_double_push(std::vector<Move>& moves, Square from, Color us, const Bitboard& occupied,
-                                 const Bitboard& check_mask, const Bitboard& pin_mask) {
-  const auto& single_push = Lookups::PAWN_SINGLE_PUSH[ColorUtil::to_index(us)];
-  const auto& double_push = Lookups::PAWN_DOUBLE_PUSH[ColorUtil::to_index(us)];
-
-  if (!is_starting_rank(from, us)) {
-    return;
-  }
-
-  Bitboard bb = double_push[from.flat_index()];
-  bb &= ~occupied;
-  bb &= check_mask;
-  bb &= pin_mask;
-
-  Bitboard single_bb = single_push[from.flat_index()] & occupied;
-  if (single_bb.empty() && bb) {
-    Square to = bb.pop_lsb().value();
-    moves.emplace_back(Move::make(from, to));
-  }
-}
+void generate_pawn_double_push(std::vector<Move>& moves, Square from, Color us, const Bitboard& occupied,
+                               const Bitboard& check_mask, const Bitboard& pin_mask);
 
 /**
  * @brief Generates all pawn capture moves from the given square.
@@ -192,24 +150,8 @@ inline void generate_double_push(std::vector<Move>& moves, Square from, Color us
  * @param check_mask Bitboard mask to restrict moves under check
  * @param pin_mask Bitboard mask to restrict moves due to pins
  */
-inline void generate_captures(std::vector<Move>& moves, Square from, Color us, const Bitboard& enemy,
-                              const Bitboard& check_mask, const Bitboard& pin_mask) {
-  const auto& captures = Lookups::PAWN_ATTACKS[ColorUtil::to_index(us)];
-
-  Bitboard bb = captures[from.flat_index()];
-  bb &= enemy;
-  bb &= check_mask;
-  bb &= pin_mask;
-
-  bool is_capture = true;
-  for (Square to : bb) {
-    if (is_promotion_rank(to, us)) {
-      add_pawn_promotions(moves, from, to, us, is_capture);
-    } else {
-      moves.emplace_back(Move::make(from, to, is_capture));
-    }
-  }
-}
+void generate_pawn_captures(std::vector<Move>& moves, Square from, Color us, const Bitboard& enemy,
+                            const Bitboard& check_mask, const Bitboard& pin_mask);
 
 /**
  * @brief Generates a pawn en passant move from the given square, if legal.
@@ -217,37 +159,18 @@ inline void generate_captures(std::vector<Move>& moves, Square from, Color us, c
  * Verifies en passant square exists, the pawn can capture, and that
  * performing the move does not leave the king in check.
  *
+ * @note Check and pin masks are deliberately not used here: en passant removes a pawn that is not on the
+ * destination square (so a check given by the double-pushed pawn is not resolved through the check mask), and
+ * it can expose the king along the rank of both pawns. The move is therefore validated by playing it on a
+ * scratch board and looking for attacks on the king.
+ *
  * @param moves Vector to append generated moves to
  * @param from Source square of the pawn
  * @param us Color of the pawn
  * @param board Current board position
  * @param king_sq Square of the king for this side
- * @param check_mask Bitboard mask to restrict moves under check
- * @param pin_mask Bitboard mask to restrict moves due to pins
  */
-inline void generate_en_passant(std::vector<Move>& moves, Square from, Color us, const Board& board, Square king_sq,
-                                const Bitboard& check_mask, const Bitboard& pin_mask) {
-  const std::optional<Square> epsq_opt = board.en_passant_square();
-
-  if (!epsq_opt || !can_capture_en_passant(from, epsq_opt.value(), us)) {
-    return;
-  }
-
-  const Color them = ColorUtil::opposite(us);
-  Square epsq = epsq_opt.value();
-  Square cap_sq = (us == Color::WHITE) ? Square(epsq.flat_index() - Const::BOARD_WIDTH)
-                                       : Square(epsq.flat_index() + Const::BOARD_WIDTH);
-
-  Board tmp(board);
-  tmp.remove_piece(cap_sq);
-  tmp.move_piece(from, epsq);
-
-  Bitboard attackers = generate_attacks(tmp, them);
-
-  if (!attackers.test(king_sq)) {
-    moves.emplace_back(Move::make_en_passant(from, epsq));
-  }
-}
+void generate_pawn_en_passant(std::vector<Move>& moves, Square from, Color us, const Board& board, Square king_sq);
 
 /**
  * @brief Generates all legal pawn moves for the given side.
@@ -263,24 +186,7 @@ inline void generate_en_passant(std::vector<Move>& moves, Square from, Color us,
  * @param check_mask Bitboard mask to restrict moves under check
  * @param pins Pin result structure indicating which pieces are pinned
  */
-inline void generate_pawn_legal_moves(std::vector<Move>& moves, const Board& board, Color us, Square king_sq,
-                                      const Bitboard& check_mask, const PinResult& pins, bool captures_only = false) {
-  const Bitboard enemy = board.enemy(us);
-  const Bitboard occupied = board.occupied();
-  Bitboard pawns = board.pawns(us);
+void generate_pawn_legal_moves(std::vector<Move>& moves, const Board& board, Color us, Square king_sq,
+                               const Bitboard& check_mask, const PinResult& pins, bool captures_only = false);
 
-  while (auto from_sq = pawns.pop_lsb()) {
-    Square from = from_sq.value();
-    const bool is_pinned = pins.pinned.test(from);
-    const Bitboard pin_mask = is_pinned ? pins.pin_ray[from.flat_index()] : Bitboard::Ones();
-
-    if (!captures_only) {
-      generate_single_push(moves, from, us, occupied, check_mask, pin_mask);
-      generate_double_push(moves, from, us, occupied, check_mask, pin_mask);
-    }
-    generate_captures(moves, from, us, enemy, check_mask, pin_mask);
-    generate_en_passant(moves, from, us, board, king_sq, check_mask, pin_mask);
-  }
-}
-
-}  // namespace bitbishop
+}  // namespace bitbishop::movegen

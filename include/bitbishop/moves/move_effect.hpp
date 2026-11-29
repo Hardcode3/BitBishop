@@ -3,9 +3,9 @@
 #include <bitbishop/board.hpp>
 #include <bitbishop/piece.hpp>
 #include <bitbishop/square.hpp>
-#include <bitbishop/zobrist.hpp>
+#include <cstdint>
 
-namespace bitbishop {
+namespace bitbishop::moves {
 
 /**
  * @brief Represents a single low-level board modification.
@@ -24,8 +24,8 @@ struct MoveEffect {
   enum class Type : uint8_t { Place, Remove, BoardState };
 
   Type type;                         ///< Effect category
-  Square square = Squares::A1;       ///< Target square (for Place/Remove)
-  Piece piece = Pieces::WHITE_KING;  ///< Piece involved (for Place/Remove)
+  Square square = squares::A1;       ///< Target square (for Place/Remove)
+  Piece piece = pieces::WHITE_KING;  ///< Piece involved (for Place/Remove)
   BoardState prev_state;             ///< State before change (for BoardState effect)
   BoardState next_state;             ///< State after change (for BoardState effect)
 
@@ -63,4 +63,4 @@ struct MoveEffect {
   void revert(Board& board) const;
 };
 
-}  // namespace bitbishop
+}  // namespace bitbishop::moves

@@ -3,6 +3,8 @@
 #include <bitbishop/color.hpp>
 #include <bitbishop/config.hpp>
 #include <bitbishop/constants.hpp>
+#include <cctype>
+#include <cstdint>
 #include <format>
 #include <stdexcept>
 #include <string>
@@ -50,15 +52,22 @@ class Square {
    * @param square_index Integer in range [0, 63].
    * @throw std::invalid_argument if square_index is out of range.
    */
-  explicit Square(int square_index) : m_value(static_cast<Value>(square_index)) {
-    using namespace Const;
+  explicit Square(int square_index) : m_value(validated_value(square_index)) {}
 
+ private:
+  /**
+   * @brief Checks a flattened square index before converting it to a Value.
+   * @throw std::invalid_argument if square_index is out of range.
+   */
+  static Value validated_value(int square_index) {
     if (square_index < 0 || square_index >= BOARD_SIZE) {
       const std::string msg = std::format("Invalid flattened square index {}, must stay in range [0,63]", square_index);
       throw std::invalid_argument(msg);
     }
+    return static_cast<Value>(square_index);
   }
 
+ public:
   /**
    * @brief Construct a Square from a raw integer value (flattened index).
    * @param square_index Integer in range [0, 63].
@@ -93,12 +102,10 @@ class Square {
    * @throw std::invalid_argument if file or rank are out of range.
    */
   explicit Square(int file, int rank) {
-    using namespace Const;
-
     // Rank refers to the eight horizontal rows on the board, labelled 1 to 8.
     // File refers to the eight vertical columns on the board, labelled a to h.
     if (file < FILE_A_IND || file > FILE_H_IND || rank < RANK_1_IND || rank > RANK_8_IND) {
-      const std::string msg = std::format("Invalid file ({}) or rank({}), must stay within ranke [0,7].", file, rank);
+      const std::string msg = std::format("Invalid file ({}) or rank({}), must stay within range [0,7].", file, rank);
       throw std::invalid_argument(msg);
     }
     m_value = static_cast<Value>((rank * BOARD_WIDTH) + file);
@@ -110,14 +117,13 @@ class Square {
    * @throw std::invalid_argument if the string is malformed or out of range.
    */
   explicit Square(const std::string& str) {
-    using namespace Const;
-
     if (str.size() != 2) {
       const std::string msg = std::format("Invalid Square string '{}', must be built out of two characters", str);
       throw std::invalid_argument(msg);
     }
 
-    const char file = std::tolower(str.at(0));
+    // std::tolower() expects a value representable as unsigned char (negative chars are undefined behaviour)
+    const char file = static_cast<char>(std::tolower(static_cast<unsigned char>(str.at(0))));
     const char rank = str.at(1);
     if (file < 'a' || file > 'h' || rank < '1' || rank > '8') {
       const std::string msg = std::format(
@@ -138,7 +144,7 @@ class Square {
   [[nodiscard]] CX_FN Value value() const noexcept { return m_value; }
 
   /**
-   * @brief Get the underlying flqttened square index.
+   * @brief Get the underlying flattened square index.
    * @return std::uint8_t Flattened index corresponding to this square.
    */
   [[nodiscard]] CX_FN std::uint8_t flat_index() const noexcept { return static_cast<std::uint8_t>(m_value); }
@@ -147,19 +153,13 @@ class Square {
    * @brief Get the file index (column).
    * @return Integer 0–7, where 0 = 'a' and 7 = 'h'.
    */
-  [[nodiscard]] CX_FN int file() const noexcept {
-    using namespace Const;
-    return static_cast<int>(m_value) % BOARD_WIDTH;
-  }
+  [[nodiscard]] CX_FN int file() const noexcept { return static_cast<int>(m_value) % BOARD_WIDTH; }
 
   /**
    * @brief Get the rank index (row).
    * @return Integer 0–7, where 0 = '1' and 7 = '8'.
    */
-  [[nodiscard]] CX_FN int rank() const noexcept {
-    using namespace Const;
-    return static_cast<int>(m_value) / BOARD_WIDTH;
-  }
+  [[nodiscard]] CX_FN int rank() const noexcept { return static_cast<int>(m_value) / BOARD_WIDTH; }
 
   /**
    * @brief Tells if two squares lays on the same file.
@@ -257,17 +257,10 @@ class Square {
    * @param other Another Square.
    * @return true if both refer to the same square.
    */
-  [[nodiscard]] CX_FN bool operator==(const Square& other) const noexcept { return m_value == other.m_value; }
-
-  /**
-   * @brief Inequality operator.
-   * @param other Another Square.
-   * @return true if the squares differ.
-   */
-  [[nodiscard]] CX_FN bool operator!=(const Square& other) const noexcept { return m_value != other.m_value; }
+  [[nodiscard]] CX_FN bool operator==(const Square& other) const noexcept = default;
 };
 
-namespace Squares {
+namespace squares {
 #define DEFINE_SQUARE(name) CX_INLINE Square name(Square::name)
 
 // clang-format off
@@ -305,6 +298,6 @@ DEFINE_SQUARE(E8); DEFINE_SQUARE(F8); DEFINE_SQUARE(G8); DEFINE_SQUARE(H8);
 // clang-format on
 
 #undef DEFINE_SQUARE
-}  // namespace Squares
+}  // namespace squares
 
 }  // namespace bitbishop

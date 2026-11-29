@@ -70,8 +70,8 @@ TEST(BoardTest, KnightsBitboard) {
 
   EXPECT_EQ(white_knights.count(), 2);
   EXPECT_EQ(black_knights.count(), 2);
-  EXPECT_TRUE(white_knights.test(Squares::B1));
-  EXPECT_TRUE(white_knights.test(Squares::G1));
+  EXPECT_TRUE(white_knights.test(squares::B1));
+  EXPECT_TRUE(white_knights.test(squares::G1));
   EXPECT_TRUE(black_knights.test(Square::B8));
   EXPECT_TRUE(black_knights.test(Square::G8));
 }
@@ -88,8 +88,8 @@ TEST(BoardTest, BishopsBitboard) {
 
   EXPECT_EQ(white_bishops.count(), 2);
   EXPECT_EQ(black_bishops.count(), 2);
-  EXPECT_TRUE(white_bishops.test(Squares::C1));
-  EXPECT_TRUE(white_bishops.test(Squares::F1));
+  EXPECT_TRUE(white_bishops.test(squares::C1));
+  EXPECT_TRUE(white_bishops.test(squares::F1));
   EXPECT_TRUE(black_bishops.test(Square::C8));
   EXPECT_TRUE(black_bishops.test(Square::F8));
 }
@@ -106,7 +106,7 @@ TEST(BoardTest, QueensBitboard) {
 
   EXPECT_EQ(white_queens.count(), 1);
   EXPECT_EQ(black_queens.count(), 1);
-  EXPECT_TRUE(white_queens.test(Squares::D1));
+  EXPECT_TRUE(white_queens.test(squares::D1));
   EXPECT_TRUE(black_queens.test(Square::D8));
 }
 

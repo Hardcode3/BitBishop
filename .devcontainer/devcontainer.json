@@ -1,0 +1,75 @@
+// Dev container with the toolchain of the Linux CI: see Dockerfile and docs/dev_environment.md
+{
+  "name": "BitBishop",
+  "build": {
+    "dockerfile": "Dockerfile",
+    // The repository root: the image installs LLVM with the script and the version file of the CI
+    "context": ".."
+  },
+  "features": {
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  "remoteUser": "vscode",
+
+  // build/ is a volume: builds are faster than on a bind mount on macOS and Windows, and the container does not
+  // see the build directories of the host, configured for another system. The volume is created owned by root.
+  "mounts": [
+    {
+      "source": "bitbishop-build-${devcontainerId}",
+      "target": "${containerWorkspaceFolder}/build",
+      "type": "volume"
+    }
+  ],
+  "postCreateCommand": "sudo chown vscode:vscode \"${containerWorkspaceFolder}/build\"",
+
+  // Lets LLDB start and attach to processes
+  "capAdd": ["SYS_PTRACE"],
+  "securityOpt": ["seccomp=unconfined"],
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "llvm-vs-code-extensions.vscode-clangd",
+        "ms-vscode.cmake-tools",
+        // Only for the Debug button of CMake Tools, which needs the C/C++ extension to show up
+        "ms-vscode.cpptools",
+        "vadimcn.vscode-lldb",
+        "github.vscode-github-actions",
+        "bierner.markdown-mermaid"
+      ],
+      "settings": {
+        // C++: clangd (LLVM version of the CI) provides IntelliSense, clang-tidy diagnostics and clang-format
+        // formatting, with the compile commands of the clang_debug preset
+        "clangd.arguments": ["--compile-commands-dir=${workspaceFolder}/build/clang_debug"],
+        "C_Cpp.intelliSenseEngine": "disabled",
+        "[cpp]": {
+          "editor.defaultFormatter": "llvm-vs-code-extensions.vscode-clangd",
+          "editor.formatOnSave": true,
+          // Column limit of .clang-format
+          "editor.rulers": [120]
+        },
+
+        // CMake Tools: the Debug actions (status bar, CMake panel, tests) start CodeLLDB. Their default
+        // configuration (cppdbg) would need gdb, or an lldb-mi that LLVM no longer ships.
+        "cmake.debugConfig": {
+          "type": "lldb"
+        },
+        // Compact status bar: short preset and target names, icon-only actions, and no items for what the project
+        // does not use (kits and variants, replaced by presets, packaging, workflows)
+        "cmake.options.statusBarVisibility": "compact",
+        "cmake.options.advanced": {
+          "build": { "statusBarVisibility": "icon" },
+          "launch": { "statusBarVisibility": "icon" },
+          "debug": { "statusBarVisibility": "icon" },
+          "kit": { "statusBarVisibility": "hidden" },
+          "variant": { "statusBarVisibility": "hidden" },
+          "folder": { "statusBarVisibility": "hidden" },
+          "packagePreset": { "statusBarVisibility": "hidden" },
+          "workflowPreset": { "statusBarVisibility": "hidden" },
+          "cpack": { "statusBarVisibility": "hidden" },
+          "workflow": { "statusBarVisibility": "hidden" }
+        }
+      }
+    }
+  }
+}

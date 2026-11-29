@@ -113,9 +113,9 @@ These presets handle compiler selection, generator choice and toolchain injectio
 | ------------------- | -------- | --------- | ------------------------------------------------------------------ |
 | **`clang_debug`**   | Unix     | Ninja     | **Dev Mode** - Disables all compiler optimizations for easy debug. |
 | **`clang_release`** | Unix     | Ninja     | **Production** Optimized build.                                    |
-| **`msvc_debug`**    | Windows  | VS 2022   | **Dev Mode** Uses `x64-windows` triplet.                           |
-| **`msvc_release`**  | Windows  | VS 2022   | **Production** Uses `x64-windows` triplet.                         |
-| **`msvc_release_arm64`** | Windows | VS 2022 | **Production** Uses `arm64-windows` triplet.                      |
+| **`msvc_debug`**    | Windows  | VS 2026   | **Dev Mode** Uses `x64-windows` triplet.                           |
+| **`msvc_release`**  | Windows  | VS 2026   | **Production** Uses `x64-windows` triplet.                         |
+| **`msvc_release_arm64`** | Windows | VS 2026 | **Production** Uses `arm64-windows` triplet.                      |
 
 ### 👷 Build Presets
 
@@ -123,9 +123,9 @@ These presets handle compiler selection, generator choice and toolchain injectio
 | ------------------- | -------- | --------- | -------------- |
 | **`clang_debug`**   | Unix     | Ninja     | **Dev Mode**   |
 | **`clang_release`** | Unix     | Ninja     | **Production** |
-| **`msvc_debug`**    | Windows  | VS 2022   | **Dev Mode**   |
-| **`msvc_release`**  | Windows  | VS 2022   | **Production** |
-| **`msvc_release_arm64`** | Windows | VS 2022 | **Production** |
+| **`msvc_debug`**    | Windows  | VS 2026   | **Dev Mode**   |
+| **`msvc_release`**  | Windows  | VS 2026   | **Production** |
+| **`msvc_release_arm64`** | Windows | VS 2026 | **Production** |
 
 ### 🧪 Test Presets Reference
 

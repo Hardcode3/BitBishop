@@ -4,7 +4,7 @@
 #include <bitbishop/moves/move_execution.hpp>
 #include <vector>
 
-namespace bitbishop {
+namespace bitbishop::moves {
 
 /**
  * @brief Represents a chess position and move history.
@@ -22,11 +22,11 @@ class Position {
   std::vector<MoveExecution> move_execution_history;
 
   /** History of Zobrist hashes for threefold and fivefold repetition rules. */
-  std::vector<Zobrist::Key> zobrist_hashes_history;
+  std::vector<zobrist::Key> zobrist_hashes_history;
 
  public:
   Position() = delete;  ///< Default construction not allowed
-  Position(Board& board) : board(board) { zobrist_hashes_history.push_back(board.get_zobrist_hash()); }
+  explicit Position(Board& board) : board(board) { zobrist_hashes_history.push_back(board.get_zobrist_hash()); }
 
   /**
    * @brief Applies a move to the board and records it for undo.
@@ -82,15 +82,13 @@ class Position {
    * @brief Returns true if the current position occurred 3 or more times.
    */
   [[nodiscard]] bool is_threefold_repetition() const noexcept {
-    return repetition_count() >= Const::THREEFOLD_REPETITION_COUNT;
+    return repetition_count() >= THREEFOLD_REPETITION_COUNT;
   }
 
   /**
    * @brief Returns true if the current position occurred 5 or more times.
    */
-  [[nodiscard]] bool is_fivefold_repetition() const noexcept {
-    return repetition_count() >= Const::FIVEFOLD_REPETITION_COUNT;
-  }
+  [[nodiscard]] bool is_fivefold_repetition() const noexcept { return repetition_count() >= FIVEFOLD_REPETITION_COUNT; }
 
   /**
    * @brief Tells if a position is in a check situation.
@@ -100,4 +98,4 @@ class Position {
   [[nodiscard]] bool is_in_check() const;
 };
 
-}  // namespace bitbishop
+}  // namespace bitbishop::moves

@@ -1,8 +1,10 @@
 #pragma once
 
 #include <bitbishop/board.hpp>
+#include <cstddef>
+#include <cstdint>
 
-namespace bitbishop::Tools {
+namespace bitbishop::tools {
 
 /**
  * @brief Perft (Performance Test) debug function to walk through the move generation tree
@@ -26,4 +28,4 @@ uint64_t perft(Board& board, std::size_t depth);
  */
 void perft_divide(Board& board, std::size_t depth);
 
-}  // namespace bitbishop::Tools
+}  // namespace bitbishop::tools

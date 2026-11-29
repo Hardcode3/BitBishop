@@ -18,25 +18,25 @@ flowchart TD
         **Move Generation**
         Legal move generation and king safety
         -
-        inlcude/bitbishop/movegen/*.hpp
+        include/bitbishop/movegen/*.hpp
     `")
     Moves("`
         **Move Execution**
         Reversible move execution and move history
         -
-        inlcude/bitbishop/moves/*.hpp
+        include/bitbishop/moves/*.hpp
     `")
     Engine("`
         **Search Engine**
         Evaluation and search
         -
-        inlcude/bitbishop/engine/*.hpp
+        include/bitbishop/engine/*.hpp
     `")
-    Interface("`
-        **Interface**
+    Uci("`
+        **UCI**
         UCI protocol and search orchestration
         -
-        inlcude/bitbishop/interface/*.hpp
+        include/bitbishop/uci/*.hpp
     `")
 
     MoveGen --> Other1
@@ -46,9 +46,9 @@ flowchart TD
     Engine --> Moves
     Engine --> MoveGen
 
-    Interface --> Engine
+    Uci --> Engine
 
-    Other2 --> Interface
+    Other2 --> Uci
 ```
 
 ## Responsibilities

@@ -9,8 +9,9 @@
 
 namespace bitbishop::testing {
 
-using namespace Squares;
-using namespace Pieces;
+using namespace movegen;
+using namespace squares;
+using namespace pieces;
 
 /**
  * @test Starting position white moves.
@@ -200,12 +201,24 @@ TEST(GenerateLegalMovesTest, AllPieceTypesGenerate) {
   bool has_queen_move = false;
 
   for (const Move& move : moves) {
-    if (move.from == E1) has_king_move = true;
-    if (move.from == E2) has_pawn_move = true;
-    if (move.from == D1) has_knight_move = true;
-    if (move.from == C1) has_bishop_move = true;
-    if (move.from == A1) has_rook_move = true;
-    if (move.from == B1) has_queen_move = true;
+    if (move.from == E1) {
+      has_king_move = true;
+    }
+    if (move.from == E2) {
+      has_pawn_move = true;
+    }
+    if (move.from == D1) {
+      has_knight_move = true;
+    }
+    if (move.from == C1) {
+      has_bishop_move = true;
+    }
+    if (move.from == A1) {
+      has_rook_move = true;
+    }
+    if (move.from == B1) {
+      has_queen_move = true;
+    }
   }
 
   EXPECT_TRUE(has_king_move);
@@ -515,10 +528,11 @@ TEST(GenerateLegalMovesTest, NoDuplicateMoves) {
 
   // Check for duplicates
   for (size_t i = 0; i < moves.size(); i++) {
-    for (size_t j = i + 1; j < moves.size(); j++) {
-      bool same = (moves[i].from == moves[j].from && moves[i].to == moves[j].to &&
-                   moves[i].promotion == moves[j].promotion && moves[i].is_capture == moves[j].is_capture &&
-                   moves[i].is_en_passant == moves[j].is_en_passant && moves[i].is_castling == moves[j].is_castling);
+    for (size_t other = i + 1; other < moves.size(); other++) {
+      bool same =
+          (moves[i].from == moves[other].from && moves[i].to == moves[other].to &&
+           moves[i].promotion == moves[other].promotion && moves[i].is_capture == moves[other].is_capture &&
+           moves[i].is_en_passant == moves[other].is_en_passant && moves[i].is_castling == moves[other].is_castling);
       EXPECT_FALSE(same) << "Duplicate move found";
     }
   }

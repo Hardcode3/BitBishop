@@ -4,6 +4,7 @@
 
 namespace bitbishop::testing {
 
+using namespace movegen;
 /**
  * @brief Test case structure for en passant validation.
  */
@@ -22,18 +23,26 @@ struct EnPassantCase {
  */
 TEST(PawnMoveGeneratorTest, WhiteCanCaptureEnPassant) {
   std::vector<EnPassantCase> cases{
-      {Squares::A5, Squares::B6, Color::WHITE, true}, {Squares::B5, Squares::A6, Color::WHITE, true},
-      {Squares::B5, Squares::C6, Color::WHITE, true}, {Squares::C5, Squares::B6, Color::WHITE, true},
-      {Squares::C5, Squares::D6, Color::WHITE, true}, {Squares::D5, Squares::C6, Color::WHITE, true},
-      {Squares::D5, Squares::E6, Color::WHITE, true}, {Squares::E5, Squares::D6, Color::WHITE, true},
-      {Squares::E5, Squares::F6, Color::WHITE, true}, {Squares::F5, Squares::E6, Color::WHITE, true},
-      {Squares::F5, Squares::G6, Color::WHITE, true}, {Squares::G5, Squares::F6, Color::WHITE, true},
-      {Squares::G5, Squares::H6, Color::WHITE, true}, {Squares::H5, Squares::G6, Color::WHITE, true},
+      {.from = squares::A5, .en_passant = squares::B6, .color = Color::WHITE, .expected = true},
+      {.from = squares::B5, .en_passant = squares::A6, .color = Color::WHITE, .expected = true},
+      {.from = squares::B5, .en_passant = squares::C6, .color = Color::WHITE, .expected = true},
+      {.from = squares::C5, .en_passant = squares::B6, .color = Color::WHITE, .expected = true},
+      {.from = squares::C5, .en_passant = squares::D6, .color = Color::WHITE, .expected = true},
+      {.from = squares::D5, .en_passant = squares::C6, .color = Color::WHITE, .expected = true},
+      {.from = squares::D5, .en_passant = squares::E6, .color = Color::WHITE, .expected = true},
+      {.from = squares::E5, .en_passant = squares::D6, .color = Color::WHITE, .expected = true},
+      {.from = squares::E5, .en_passant = squares::F6, .color = Color::WHITE, .expected = true},
+      {.from = squares::F5, .en_passant = squares::E6, .color = Color::WHITE, .expected = true},
+      {.from = squares::F5, .en_passant = squares::G6, .color = Color::WHITE, .expected = true},
+      {.from = squares::G5, .en_passant = squares::F6, .color = Color::WHITE, .expected = true},
+      {.from = squares::G5, .en_passant = squares::H6, .color = Color::WHITE, .expected = true},
+      {.from = squares::H5, .en_passant = squares::G6, .color = Color::WHITE, .expected = true},
   };
 
-  for (const EnPassantCase& c : cases) {
-    ASSERT_EQ(can_capture_en_passant(c.from, c.en_passant, c.color), c.expected)
-        << "from=" << c.from.to_string() << " en_passant=" << c.en_passant.to_string() << " color=WHITE";
+  for (const EnPassantCase& test_case : cases) {
+    ASSERT_EQ(can_capture_en_passant(test_case.from, test_case.en_passant, test_case.color), test_case.expected)
+        << "from=" << test_case.from.to_string() << " en_passant=" << test_case.en_passant.to_string()
+        << " color=WHITE";
   }
 }
 
@@ -45,18 +54,26 @@ TEST(PawnMoveGeneratorTest, WhiteCanCaptureEnPassant) {
  */
 TEST(PawnMoveGeneratorTest, BlackCanCaptureEnPassant) {
   std::vector<EnPassantCase> cases{
-      {Squares::A4, Squares::B3, Color::BLACK, true}, {Squares::B4, Squares::A3, Color::BLACK, true},
-      {Squares::B4, Squares::C3, Color::BLACK, true}, {Squares::C4, Squares::B3, Color::BLACK, true},
-      {Squares::C4, Squares::D3, Color::BLACK, true}, {Squares::D4, Squares::C3, Color::BLACK, true},
-      {Squares::D4, Squares::E3, Color::BLACK, true}, {Squares::E4, Squares::D3, Color::BLACK, true},
-      {Squares::E4, Squares::F3, Color::BLACK, true}, {Squares::F4, Squares::E3, Color::BLACK, true},
-      {Squares::F4, Squares::G3, Color::BLACK, true}, {Squares::G4, Squares::F3, Color::BLACK, true},
-      {Squares::G4, Squares::H3, Color::BLACK, true}, {Squares::H4, Squares::G3, Color::BLACK, true},
+      {.from = squares::A4, .en_passant = squares::B3, .color = Color::BLACK, .expected = true},
+      {.from = squares::B4, .en_passant = squares::A3, .color = Color::BLACK, .expected = true},
+      {.from = squares::B4, .en_passant = squares::C3, .color = Color::BLACK, .expected = true},
+      {.from = squares::C4, .en_passant = squares::B3, .color = Color::BLACK, .expected = true},
+      {.from = squares::C4, .en_passant = squares::D3, .color = Color::BLACK, .expected = true},
+      {.from = squares::D4, .en_passant = squares::C3, .color = Color::BLACK, .expected = true},
+      {.from = squares::D4, .en_passant = squares::E3, .color = Color::BLACK, .expected = true},
+      {.from = squares::E4, .en_passant = squares::D3, .color = Color::BLACK, .expected = true},
+      {.from = squares::E4, .en_passant = squares::F3, .color = Color::BLACK, .expected = true},
+      {.from = squares::F4, .en_passant = squares::E3, .color = Color::BLACK, .expected = true},
+      {.from = squares::F4, .en_passant = squares::G3, .color = Color::BLACK, .expected = true},
+      {.from = squares::G4, .en_passant = squares::F3, .color = Color::BLACK, .expected = true},
+      {.from = squares::G4, .en_passant = squares::H3, .color = Color::BLACK, .expected = true},
+      {.from = squares::H4, .en_passant = squares::G3, .color = Color::BLACK, .expected = true},
   };
 
-  for (const EnPassantCase& c : cases) {
-    ASSERT_EQ(can_capture_en_passant(c.from, c.en_passant, c.color), c.expected)
-        << "from=" << c.from.to_string() << " en_passant=" << c.en_passant.to_string() << " color=BLACK";
+  for (const EnPassantCase& test_case : cases) {
+    ASSERT_EQ(can_capture_en_passant(test_case.from, test_case.en_passant, test_case.color), test_case.expected)
+        << "from=" << test_case.from.to_string() << " en_passant=" << test_case.en_passant.to_string()
+        << " color=BLACK";
   }
 }
 
@@ -69,36 +86,37 @@ TEST(PawnMoveGeneratorTest, BlackCanCaptureEnPassant) {
 TEST(PawnMoveGeneratorTest, BlackCannotCaptureEnPassant_InvalidCombinations) {
   std::vector<EnPassantCase> cases{
       // Wrong rank (must be rank 4 for Black)
-      {Squares::E5, Squares::D4, Color::BLACK, false},
-      {Squares::E3, Squares::D2, Color::BLACK, false},
-      {Squares::E2, Squares::F1, Color::BLACK, false},
-      {Squares::D6, Squares::C5, Color::BLACK, false},
+      {.from = squares::E5, .en_passant = squares::D4, .color = Color::BLACK, .expected = false},
+      {.from = squares::E3, .en_passant = squares::D2, .color = Color::BLACK, .expected = false},
+      {.from = squares::E2, .en_passant = squares::F1, .color = Color::BLACK, .expected = false},
+      {.from = squares::D6, .en_passant = squares::C5, .color = Color::BLACK, .expected = false},
 
       // Same file (not diagonal)
-      {Squares::E4, Squares::E3, Color::BLACK, false},
-      {Squares::C4, Squares::C3, Color::BLACK, false},
+      {.from = squares::E4, .en_passant = squares::E3, .color = Color::BLACK, .expected = false},
+      {.from = squares::C4, .en_passant = squares::C3, .color = Color::BLACK, .expected = false},
 
       // Too far away (more than one file)
-      {Squares::E4, Squares::C3, Color::BLACK, false},
-      {Squares::E4, Squares::G3, Color::BLACK, false},
+      {.from = squares::E4, .en_passant = squares::C3, .color = Color::BLACK, .expected = false},
+      {.from = squares::E4, .en_passant = squares::G3, .color = Color::BLACK, .expected = false},
 
       // Board edges (no adjacent file)
-      {Squares::A4, Squares::A3, Color::BLACK, false},
-      {Squares::H4, Squares::H3, Color::BLACK, false},
-      {Squares::A4, Squares::H3, Color::BLACK, false},
+      {.from = squares::A4, .en_passant = squares::A3, .color = Color::BLACK, .expected = false},
+      {.from = squares::H4, .en_passant = squares::H3, .color = Color::BLACK, .expected = false},
+      {.from = squares::A4, .en_passant = squares::H3, .color = Color::BLACK, .expected = false},
 
       // Wrong direction (backward move)
-      {Squares::E4, Squares::D5, Color::BLACK, false},
-      {Squares::E4, Squares::F5, Color::BLACK, false},
+      {.from = squares::E4, .en_passant = squares::D5, .color = Color::BLACK, .expected = false},
+      {.from = squares::E4, .en_passant = squares::F5, .color = Color::BLACK, .expected = false},
 
       // Wrong color's rank (White positions)
-      {Squares::E5, Squares::F6, Color::BLACK, false},
-      {Squares::C5, Squares::B6, Color::BLACK, false},
+      {.from = squares::E5, .en_passant = squares::F6, .color = Color::BLACK, .expected = false},
+      {.from = squares::C5, .en_passant = squares::B6, .color = Color::BLACK, .expected = false},
   };
 
-  for (const EnPassantCase& c : cases) {
-    ASSERT_EQ(can_capture_en_passant(c.from, c.en_passant, c.color), c.expected)
-        << "from=" << c.from.to_string() << " en_passant=" << c.en_passant.to_string() << " color=BLACK";
+  for (const EnPassantCase& test_case : cases) {
+    ASSERT_EQ(can_capture_en_passant(test_case.from, test_case.en_passant, test_case.color), test_case.expected)
+        << "from=" << test_case.from.to_string() << " en_passant=" << test_case.en_passant.to_string()
+        << " color=BLACK";
   }
 }
 

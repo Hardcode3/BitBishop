@@ -6,7 +6,7 @@
 #include <bitbishop/config.hpp>
 #include <cstdint>
 
-namespace bitbishop::Lookups {
+namespace bitbishop::lookups {
 
 /**
  * @brief Computes the attack bitboard for a king on a given square.
@@ -21,8 +21,7 @@ CX_FN uint64_t king_attacks_for_square(int square) {
   const uint64_t bitboard = 1ULL << square;
   uint64_t attacks = 0ULL;
 
-  using namespace Bitmasks;
-  using namespace Const;
+  using namespace bitmasks;
 
   // Cardinal directions
   // No wrap around for N/S moves because the number falls off 64-bit integer
@@ -50,9 +49,7 @@ CX_FN uint64_t king_attacks_for_square(int square) {
  * For each square, contains a bitboard with all destination squares a king can attack from that square.
  * Uses king_attacks_for_square() to fill the table at compile time.
  */
-CX_INLINE std::array<Bitboard, Const::BOARD_SIZE> KING_ATTACKS = [] CX_EXEC {
-  using namespace Const;
-
+CX_INLINE std::array<Bitboard, BOARD_SIZE> KING_ATTACKS = [] CX_EXEC {
   std::array<Bitboard, BOARD_SIZE> table{};
   for (int sq = 0; sq < BOARD_SIZE; ++sq) {
     table[sq] = Bitboard(king_attacks_for_square(sq));
@@ -75,6 +72,6 @@ CX_INLINE std::array<Bitboard, Const::BOARD_SIZE> KING_ATTACKS = [] CX_EXEC {
  *
  * Indexed by target square (0–63).
  */
-CX_INLINE std::array<Bitboard, Const::BOARD_SIZE> KING_ATTACKERS = KING_ATTACKS;
+CX_INLINE std::array<Bitboard, BOARD_SIZE> KING_ATTACKERS = KING_ATTACKS;
 
-}  // namespace bitbishop::Lookups
+}  // namespace bitbishop::lookups

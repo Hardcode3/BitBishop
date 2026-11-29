@@ -8,12 +8,12 @@ namespace bitbishop::testing {
  * @test Verifies same piece type for both colors.
  */
 TEST(PieceTest, SameTypeForBothColors) {
-  EXPECT_EQ(Pieces::WHITE_PAWN.type(), Pieces::BLACK_PAWN.type());
-  EXPECT_EQ(Pieces::WHITE_KNIGHT.type(), Pieces::BLACK_KNIGHT.type());
-  EXPECT_EQ(Pieces::WHITE_BISHOP.type(), Pieces::BLACK_BISHOP.type());
-  EXPECT_EQ(Pieces::WHITE_ROOK.type(), Pieces::BLACK_ROOK.type());
-  EXPECT_EQ(Pieces::WHITE_QUEEN.type(), Pieces::BLACK_QUEEN.type());
-  EXPECT_EQ(Pieces::WHITE_KING.type(), Pieces::BLACK_KING.type());
+  EXPECT_EQ(pieces::WHITE_PAWN.type(), pieces::BLACK_PAWN.type());
+  EXPECT_EQ(pieces::WHITE_KNIGHT.type(), pieces::BLACK_KNIGHT.type());
+  EXPECT_EQ(pieces::WHITE_BISHOP.type(), pieces::BLACK_BISHOP.type());
+  EXPECT_EQ(pieces::WHITE_ROOK.type(), pieces::BLACK_ROOK.type());
+  EXPECT_EQ(pieces::WHITE_QUEEN.type(), pieces::BLACK_QUEEN.type());
+  EXPECT_EQ(pieces::WHITE_KING.type(), pieces::BLACK_KING.type());
 }
 
 /**
@@ -35,8 +35,9 @@ TEST(PieceTest, AllPieceTypesAreDistinct) {
 TEST(PieceTest, GetAllPieceTypes) {
   std::array<Piece::Type, Piece::TYPE_COUNT> types = Piece::ALL_TYPES;
 
-  std::array<Piece::Type, Piece::TYPE_COUNT> expected = {Piece::PAWN, Piece::KNIGHT, Piece::BISHOP,
-                                                         Piece::ROOK, Piece::QUEEN,  Piece::KING};
+  std::array<Piece::Type, Piece::TYPE_COUNT> expected = {
+      Piece::PAWN, Piece::KNIGHT, Piece::BISHOP, Piece::ROOK, Piece::QUEEN, Piece::KING,
+  };
 
   EXPECT_EQ(types, expected);
 }

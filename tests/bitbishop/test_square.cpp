@@ -4,7 +4,7 @@
 
 namespace bitbishop::testing {
 
-using namespace Squares;
+using namespace squares;
 
 // --- Construction Tests ---
 
@@ -13,11 +13,11 @@ using namespace Squares;
  * @brief Verifies correct mapping to "a1" and "h8".
  */
 TEST(SquareTest, ConstructFromIntValid) {
-  Square s1(0);
-  Square s2(63);
+  Square square1(0);
+  Square square2(63);
 
-  EXPECT_EQ(s1.to_string(), "a1");
-  EXPECT_EQ(s2.to_string(), "h8");
+  EXPECT_EQ(square1.to_string(), "a1");
+  EXPECT_EQ(square2.to_string(), "h8");
 }
 
 /**
@@ -78,9 +78,9 @@ TEST(SquareTest, RoundtripConsistency) {
   for (int f = 0; f < 8; ++f) {
     for (int r = 0; r < 8; ++r) {
       Square sq(f, r);
-      std::string s = sq.to_string();
-      Square sq2(s);
-      EXPECT_EQ(sq, sq2) << "Mismatch at " << s;
+      std::string text = sq.to_string();
+      Square sq2(text);
+      EXPECT_EQ(sq, sq2) << "Mismatch at " << text;
     }
   }
 }
@@ -90,9 +90,9 @@ TEST(SquareTest, RoundtripConsistency) {
  * @brief Ensures "E4" and "e4" produce the same Square.
  */
 TEST(SquareTest, ConstructFromStringCaseInsensitive) {
-  Square s1("E4");
-  Square s2("e4");
-  EXPECT_EQ(s1, s2);
+  Square square1("E4");
+  Square square2("e4");
+  EXPECT_EQ(square1, square2);
 }
 
 /**
@@ -100,12 +100,12 @@ TEST(SquareTest, ConstructFromStringCaseInsensitive) {
  * @brief Confirms "a1" → (0,0) and "h8" → (7,7).
  */
 TEST(SquareTest, ConstructFromStringBounds) {
-  Square s1("a1");
-  Square s2("h8");
-  EXPECT_EQ(s1.file(), 0);
-  EXPECT_EQ(s1.rank(), 0);
-  EXPECT_EQ(s2.file(), 7);
-  EXPECT_EQ(s2.rank(), 7);
+  Square square1("a1");
+  Square square2("h8");
+  EXPECT_EQ(square1.file(), 0);
+  EXPECT_EQ(square1.rank(), 0);
+  EXPECT_EQ(square2.file(), 7);
+  EXPECT_EQ(square2.rank(), 7);
 }
 
 /**
@@ -116,7 +116,7 @@ TEST(SquareTest, FileAndRankCoverage) {
   for (int i = 0; i < 64; ++i) {
     Square sq(i);
     EXPECT_EQ(sq.value(), static_cast<Square::Value>(i));
-    EXPECT_EQ(sq.file() + 8 * sq.rank(), i);
+    EXPECT_EQ(sq.file() + (8 * sq.rank()), i);
   }
 }
 
@@ -127,13 +127,13 @@ TEST(SquareTest, FileAndRankCoverage) {
  * @brief Confirms correct comparison behavior for Squares.
  */
 TEST(SquareTest, EqualityOperators) {
-  Square s1("e4");
-  Square s2(4, 3);
-  Square s3("d5");
+  Square square1("e4");
+  Square square2(4, 3);
+  Square square3("d5");
 
-  EXPECT_TRUE(s1 == s2);
-  EXPECT_FALSE(s1 == s3);
-  EXPECT_TRUE(s1 != s3);
+  EXPECT_TRUE(square1 == square2);
+  EXPECT_FALSE(square1 == square3);
+  EXPECT_TRUE(square1 != square3);
 }
 
 /**
@@ -153,15 +153,15 @@ TEST(SquareTest, EqualitySelf) {
  * @brief Confirms Square::A1 → "a1" and Square::H8 → "h8".
  */
 TEST(SquareTest, EnumValueMapping) {
-  Square s1(Square::A1);
-  Square s2(Square::H8);
+  Square square1(Square::A1);
+  Square square2(Square::H8);
 
-  EXPECT_EQ(s1.to_string(), "a1");
-  EXPECT_EQ(s2.to_string(), "h8");
-  EXPECT_EQ(s1.file(), 0);
-  EXPECT_EQ(s1.rank(), 0);
-  EXPECT_EQ(s2.file(), 7);
-  EXPECT_EQ(s2.rank(), 7);
+  EXPECT_EQ(square1.to_string(), "a1");
+  EXPECT_EQ(square2.to_string(), "h8");
+  EXPECT_EQ(square1.file(), 0);
+  EXPECT_EQ(square1.rank(), 0);
+  EXPECT_EQ(square2.file(), 7);
+  EXPECT_EQ(square2.rank(), 7);
 }
 
 /**
@@ -301,7 +301,7 @@ TEST(SquareTest, SameFileRankEdgeCases) {
 }
 
 TEST(SquareTest, SquareColorMatchesBoardLogic) {
-  for (int i = 0; i < Const::BOARD_SIZE; ++i) {
+  for (int i = 0; i < BOARD_SIZE; ++i) {
     Square sq(i);
     Color expected = ((sq.file() + sq.rank()) % 2 == 0) ? Color::WHITE : Color::BLACK;
 
@@ -310,7 +310,7 @@ TEST(SquareTest, SquareColorMatchesBoardLogic) {
 }
 
 TEST(SquareTest, VerticalSquaresHaveDifferentColors) {
-  for (int i = 0; i < Const::BOARD_SIZE - 8; ++i) {
+  for (int i = 0; i < BOARD_SIZE - 8; ++i) {
     Square bottom(i);
     Square top(i + 8);
 
@@ -319,15 +319,15 @@ TEST(SquareTest, VerticalSquaresHaveDifferentColors) {
 }
 
 TEST(SquareTest, DiagonalSquaresHaveSameColors) {
-  for (int i = 0; i < Const::BOARD_SIZE - 9; ++i) {
+  for (int i = 0; i < BOARD_SIZE - 9; ++i) {
     if ((i + 1) % 8 == 0) {
       continue;
     }
 
-    Square a(i);
-    Square b(i + 9);
+    Square square(i);
+    Square diagonal_neighbour(i + 9);
 
-    EXPECT_TRUE(a.same_color(b));
+    EXPECT_TRUE(square.same_color(diagonal_neighbour));
   }
 }
 

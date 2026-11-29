@@ -6,13 +6,14 @@
 
 namespace bitbishop::testing {
 
+using namespace attacks;
 /**
  * @test rook_south_attacks() with no blockers
  * @brief Verifies that rook_south_attacks returns all squares to the south when unobstructed.
  */
 TEST(RookMoveGeneratorTest, SouthRayNoBlockers) {
   Bitboard occupied;
-  Square from = Squares::D8;  // Top of board, file D
+  Square from = squares::D8;  // Top of board, file D
   Bitboard result = rook_south_attacks(from, occupied);
 
   // Should include: D7, D6, D5, D4, D3, D2, D1
@@ -33,7 +34,7 @@ TEST(RookMoveGeneratorTest, SouthRayNoBlockers) {
 TEST(RookMoveGeneratorTest, SouthRayWithBlocker) {
   Bitboard occupied;
   occupied.set(Square::D4);  // Blocker at D4
-  Square from = Squares::D8;
+  Square from = squares::D8;
   Bitboard result = rook_south_attacks(from, occupied);
 
   // Should include: D7, D6, D5, D4 (blocker), but not D3, D2, D1
@@ -54,7 +55,7 @@ TEST(RookMoveGeneratorTest, SouthRayWithBlocker) {
 TEST(RookMoveGeneratorTest, SouthRayWithImmediateBlocker) {
   Bitboard occupied;
   occupied.set(Square::D7);  // Immediate blocker
-  Square from = Squares::D8;
+  Square from = squares::D8;
   Bitboard result = rook_south_attacks(from, occupied);
 
   // Should only include D7
@@ -71,7 +72,7 @@ TEST(RookMoveGeneratorTest, SouthRayStopAtFirstBlockerOnly) {
   Bitboard occupied;
   occupied.set(Square::D5);  // First blocker
   occupied.set(Square::D2);  // Second blocker (should be ignored)
-  Square from = Squares::D8;
+  Square from = squares::D8;
   Bitboard result = rook_south_attacks(from, occupied);
 
   // Should include: D7, D6, D5 (first blocker), but not D4, D3, D2, D1
@@ -93,11 +94,11 @@ TEST(RookMoveGeneratorTest, SouthRayFromRank1EdgeSquares) {
   Bitboard occupied;
 
   // South from A1 (bottom rank, file A) - no squares available
-  Bitboard south_result = rook_south_attacks(Squares::A1, occupied);
+  Bitboard south_result = rook_south_attacks(squares::A1, occupied);
   EXPECT_EQ(south_result.count(), 0);
 
   // South from H1 (bottom rank, file H) - no squares available
-  south_result = rook_south_attacks(Squares::H1, occupied);
+  south_result = rook_south_attacks(squares::H1, occupied);
   EXPECT_EQ(south_result.count(), 0);
 }
 
@@ -109,11 +110,11 @@ TEST(RookMoveGeneratorTest, SouthRayFromRank1DifferentFiles) {
   Bitboard occupied;
 
   // South from D1 (bottom rank, file D) - no squares available
-  Bitboard south_result = rook_south_attacks(Squares::D1, occupied);
+  Bitboard south_result = rook_south_attacks(squares::D1, occupied);
   EXPECT_EQ(south_result.count(), 0);
 
   // South from E1 (bottom rank, file E) - no squares available
-  south_result = rook_south_attacks(Squares::E1, occupied);
+  south_result = rook_south_attacks(squares::E1, occupied);
   EXPECT_EQ(south_result.count(), 0);
 }
 
@@ -125,7 +126,7 @@ TEST(RookMoveGeneratorTest, SouthRayFromCenterPositions) {
   Bitboard occupied;
 
   // From D5 (middle of board)
-  Bitboard result = rook_south_attacks(Squares::D5, occupied);
+  Bitboard result = rook_south_attacks(squares::D5, occupied);
   EXPECT_TRUE(result.test(Square::D4));
   EXPECT_TRUE(result.test(Square::D3));
   EXPECT_TRUE(result.test(Square::D2));
@@ -133,7 +134,7 @@ TEST(RookMoveGeneratorTest, SouthRayFromCenterPositions) {
   EXPECT_EQ(result.count(), 4);
 
   // From E6 (also middle of board)
-  result = rook_south_attacks(Squares::E6, occupied);
+  result = rook_south_attacks(squares::E6, occupied);
   EXPECT_TRUE(result.test(Square::E5));
   EXPECT_TRUE(result.test(Square::E4));
   EXPECT_TRUE(result.test(Square::E3));
@@ -150,12 +151,12 @@ TEST(RookMoveGeneratorTest, SouthRayFromNearEdgePositions) {
   Bitboard occupied;
 
   // From D2 (one square from edge)
-  Bitboard result = rook_south_attacks(Squares::D2, occupied);
+  Bitboard result = rook_south_attacks(squares::D2, occupied);
   EXPECT_TRUE(result.test(Square::D1));
   EXPECT_EQ(result.count(), 1);
 
   // From C3 (two squares from edge)
-  result = rook_south_attacks(Squares::C3, occupied);
+  result = rook_south_attacks(squares::C3, occupied);
   EXPECT_TRUE(result.test(Square::C2));
   EXPECT_TRUE(result.test(Square::C1));
   EXPECT_EQ(result.count(), 2);

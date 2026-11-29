@@ -51,10 +51,10 @@ TEST(BitboardIteratorTest, SingleBitIteration) {
   bb.set(Square::D4);
 
   auto it = bb.begin();
-  auto end = bb.end();
+  auto end = bitbishop::Bitboard::end();
 
   ASSERT_NE(it, end);
-  EXPECT_EQ(*it, Squares::D4);
+  EXPECT_EQ(*it, squares::D4);
 
   ++it;
   EXPECT_EQ(it, end);  // should be at the end after one increment

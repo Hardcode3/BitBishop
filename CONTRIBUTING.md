@@ -25,16 +25,23 @@ aligned before implementation. This is especially helpful for:
 
 ### Prerequisites
 
-- CMake 3.27 or newer
+- CMake 3.27 or newer (4.2 or newer on Windows)
 - vcpkg with `VCPKG_ROOT` configured
-- Clang plus Ninja on Unix-like systems, or Visual Studio 2022 on Windows
+- Clang from LLVM 23 plus Ninja on Linux and macOS, or Visual Studio 2026 on Windows
 
-Optional tools:
+Optional tools, all from LLVM 23 (on Windows too):
 
 - `clang-format`
 - `clang-tidy`
 - `llvm-cov`
 - `llvm-profdata`
+
+The Linux CI runs clang-tidy and the coverage with LLVM 23. clang-tidy and clang-format give different
+results from one LLVM version to the next, so install the same version to get the same results as the CI.
+See [Development environment and tool versions](./docs/dev_environment.md) for the versions and how to
+install them. CMake warns when it finds another version. The
+[dev container](./docs/dev_environment.md#dev-container) provides the toolchain of the Linux CI, with nothing
+to install but Docker.
 
 ### Configure and Build
 
@@ -118,10 +125,15 @@ As a rule of thumb:
 - `movegen/` is for legal move generation
 - `moves/` is for applying and reverting chosen moves
 - `engine/` is for evaluation and search
-- `interface/` is for UCI and external control
+- `uci/` is for UCI and external control
 - `tools/` is for developer-facing validation helpers
 
 If a change crosses these boundaries, please explain why in the pull request.
+
+Each folder is also a namespace (`lookups/` is `bitbishop::lookups`, `movegen/` is `bitbishop::movegen`, ...).
+New code should follow the namespace conventions described in the
+[architecture guide](./include/bitbishop/readme.md#namespaces): lowercase namespaces, no `using namespace` in
+headers, and file-private helpers in an anonymous namespace.
 
 ## Contribution Guidelines
 

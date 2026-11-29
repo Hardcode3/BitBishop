@@ -4,7 +4,7 @@
 #include <bitbishop/moves/position.hpp>
 #include <cassert>
 
-namespace bitbishop {
+namespace bitbishop::moves {
 
 void Position::apply_move(const Move& move) {
   MoveBuilder builder(board, move);
@@ -35,10 +35,10 @@ void Position::reset() {
   zobrist_hashes_history.push_back(board.get_zobrist_hash());
 }
 
-[[nodiscard]] int Position::repetition_count() const noexcept {
+int Position::repetition_count() const noexcept {
   assert(!zobrist_hashes_history.empty());
 
-  const Zobrist::Key key = zobrist_hashes_history.back();
+  const zobrist::Key key = zobrist_hashes_history.back();
 
   int count = 1;
 
@@ -66,7 +66,7 @@ void Position::reset() {
   for (int i = static_cast<int>(zobrist_hashes_history.size()) - 3; i >= stop_index; i -= 2) {
     if (zobrist_hashes_history[static_cast<std::size_t>(i)] == key) {
       ++count;
-      if (count >= Const::FIVEFOLD_REPETITION_COUNT) {
+      if (count >= FIVEFOLD_REPETITION_COUNT) {
         break;
       }
     }
@@ -75,12 +75,13 @@ void Position::reset() {
   return count;
 }
 
-[[nodiscard]] bool Position::is_in_check() const {
-  Color us = board.get_side_to_move();
-  Color them = ColorUtil::opposite(us);
-  Square king_square = board.king_square(us).value();
-  const Bitboard checkers = compute_checkers(board, king_square, them);
-  return checkers.any();
+bool Position::is_in_check() const {
+  const Color us = board.get_side_to_move();
+  const std::optional<Square> king_square = board.king_square(us);
+  if (!king_square.has_value()) {
+    return false;
+  }
+  return attacks::compute_checkers(board, *king_square, opposite(us)).any();
 }
 
-}  // namespace bitbishop
+}  // namespace bitbishop::moves

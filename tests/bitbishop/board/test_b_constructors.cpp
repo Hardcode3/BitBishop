@@ -6,8 +6,8 @@
 
 namespace bitbishop::testing {
 
-using namespace Squares;
-using namespace Pieces;
+using namespace squares;
+using namespace pieces;
 
 /**
  * @test BoardTest.DefaultStartingPosDefaultConstructor
@@ -30,6 +30,20 @@ TEST(BoardTest, DefaultStartingPosDefaultConstructor) {
 
   EXPECT_EQ(board.white_pieces().value() & board.black_pieces().value(), 0ULL);  // no overlap
   EXPECT_EQ(board.occupied().value(), board.white_pieces().value() | board.black_pieces().value());
+}
+
+/**
+ * @test BoardTest.FENWithoutClocksUsesDefaultCounters
+ * @brief A FEN without halfmove clock and fullmove number (EPD style) gets the default counters.
+ */
+TEST(BoardTest, FENWithoutClocksUsesDefaultCounters) {
+  Board board("4k3/8/8/8/8/8/8/4K3 b - -");
+
+  const BoardState state = board.get_state();
+  EXPECT_FALSE(state.m_is_white_turn);
+  EXPECT_FALSE(state.m_en_passant_sq.has_value());
+  EXPECT_EQ(state.m_halfmove_clock, 0);
+  EXPECT_EQ(state.m_fullmove_number, 1);
 }
 
 /**

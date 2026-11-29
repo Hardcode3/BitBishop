@@ -7,7 +7,7 @@
 
 namespace bitbishop::testing {
 
-using namespace Lookups;
+using namespace lookups;
 
 TEST(KnightAttackTest, CornerA1) {
   Bitboard expected;

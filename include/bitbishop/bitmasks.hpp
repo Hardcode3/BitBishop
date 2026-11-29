@@ -4,7 +4,7 @@
 #include <cstdint>
 
 /**
- * @namespace Bitmasks
+ * @namespace bitmasks
  * @brief Defines precomputed bitmasks that can be applied during move generation.
  *
  * @example How are these file bitmasks defined?
@@ -35,7 +35,7 @@
  *
  * Hence: 0000 0000 0000 0000 ... 0000 0000 1111 1111 = 0x00000000000000FF
  */
-namespace bitbishop::Bitmasks {
+namespace bitbishop::bitmasks {
 
 /**
  * uint64_t mask with ones on file A.
@@ -117,4 +117,4 @@ CX_INLINE uint64_t RANK_7 = 0x00FF000000000000ULL;
  */
 CX_INLINE uint64_t RANK_8 = 0xFF00000000000000ULL;
 
-}  // namespace bitbishop::Bitmasks
+}  // namespace bitbishop::bitmasks

@@ -1,7 +1,7 @@
 #include <bitbishop/moves/move_effect.hpp>
 #include <utility>
 
-namespace bitbishop {
+namespace bitbishop::moves {
 
 MoveEffect MoveEffect::place(Square sq, Piece piece) {
   MoveEffect effect{.type = Type::Place, .square = sq, .piece = piece, .prev_state = {}, .next_state = {}};
@@ -46,4 +46,4 @@ void MoveEffect::revert(Board& board) const {
   }
 }
 
-}  // namespace bitbishop
+}  // namespace bitbishop::moves

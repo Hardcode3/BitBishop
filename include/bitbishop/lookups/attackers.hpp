@@ -1,7 +1,7 @@
 #pragma once
 
+#include <array>
 #include <bitbishop/bitboard.hpp>
-#include <bitbishop/board.hpp>
 #include <bitbishop/color.hpp>
 #include <bitbishop/config.hpp>
 #include <bitbishop/lookups/bishop_rays.hpp>
@@ -11,8 +11,10 @@
 #include <bitbishop/lookups/queen_rays.hpp>
 #include <bitbishop/lookups/rook_rays.hpp>
 #include <bitbishop/square.hpp>
+#include <cstddef>
+#include <utility>
 
-namespace bitbishop {
+namespace bitbishop::lookups {
 
 /**
  * @brief Computes the geometric attackers to a target square for a given color.
@@ -43,7 +45,6 @@ namespace bitbishop {
  *       current position.
  */
 CX_FN Bitboard attackers_to(Square target, Color color) {
-  using namespace Lookups;
   const int square_index = target.value();
 
   Bitboard attackers;
@@ -86,13 +87,11 @@ CX_FN Bitboard attackers_to(Square target, Color color) {
  * @note Sliding piece attacks in this table are unblocked rays and must be
  *       masked with board occupancy when determining actual attacks.
  */
-CX_INLINE std::array<std::array<Bitboard, Const::BOARD_SIZE>, ColorUtil::SIZE> ATTACKERS_TO = [] CX_EXEC {
-  using namespace Const;
+CX_INLINE std::array<std::array<Bitboard, BOARD_SIZE>, COLOR_COUNT> ATTACKERS_TO = [] CX_EXEC {
+  std::array<std::array<Bitboard, BOARD_SIZE>, COLOR_COUNT> table{};
 
-  std::array<std::array<Bitboard, BOARD_SIZE>, ColorUtil::SIZE> table{};
-
-  for (Color col : ColorUtil::ALL) {
-    const std::size_t coli = ColorUtil::to_index(col);
+  for (Color col : ALL_COLORS) {
+    const std::size_t coli = to_index(col);
     for (int sq = 0; sq < BOARD_SIZE; ++sq) {
       table[coli][sq] = Bitboard(attackers_to(Square(sq, std::in_place), col));
     }
@@ -101,4 +100,4 @@ CX_INLINE std::array<std::array<Bitboard, Const::BOARD_SIZE>, ColorUtil::SIZE> A
   return table;
 }();
 
-}  // namespace bitbishop
+}  // namespace bitbishop::lookups

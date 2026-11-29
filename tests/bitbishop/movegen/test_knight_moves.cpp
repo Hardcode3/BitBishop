@@ -10,8 +10,9 @@
 
 namespace bitbishop::testing {
 
-using namespace Squares;
-using namespace Pieces;
+using namespace movegen;
+using namespace squares;
+using namespace pieces;
 
 /**
  * @test Single knight on empty board generates all moves.

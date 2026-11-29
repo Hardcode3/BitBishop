@@ -3,7 +3,7 @@
 #include <bitbishop/bitboard.hpp>
 #include <bitbishop/square.hpp>
 
-namespace bitbishop {
+namespace bitbishop::attacks {
 
 /**
  * @brief Computes rook attacks along the north direction.
@@ -76,4 +76,4 @@ Bitboard rook_west_attacks(Square from, const Bitboard& occupied);
  */
 Bitboard rook_attacks(Square from, const Bitboard& occupied);
 
-}  // namespace bitbishop
+}  // namespace bitbishop::attacks

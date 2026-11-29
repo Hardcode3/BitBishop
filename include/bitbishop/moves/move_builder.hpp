@@ -1,8 +1,9 @@
 #pragma once
 
 #include <bitbishop/moves/move_execution.hpp>
+#include <optional>
 
-namespace bitbishop {
+namespace bitbishop::moves {
 
 /**
  * @brief Constructs a sequence of low-level effects for a move.
@@ -22,8 +23,8 @@ class MoveBuilder {
   const Move& move;    ///< Reference to the move being built
   const Board& board;  ///< Reference to the board on which the move occurs
 
-  Piece final_piece = Pieces::WHITE_KING;   ///< Piece to place at destination
-  Piece moving_piece = Pieces::WHITE_KING;  ///< Piece moving from origin
+  Piece final_piece = pieces::WHITE_KING;   ///< Piece to place at destination
+  Piece moving_piece = pieces::WHITE_KING;  ///< Piece moving from origin
   std::optional<Piece> opt_captured_piece;  ///< Optional captured piece
   BoardState prev_state, next_state;        ///< Board states before and after the move
 
@@ -68,4 +69,4 @@ class MoveBuilder {
   void reset_en_passant_square();    ///< Clears en passant square if move doesn't set one
 };
 
-}  // namespace bitbishop
+}  // namespace bitbishop::moves

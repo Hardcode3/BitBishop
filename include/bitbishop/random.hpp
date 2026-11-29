@@ -3,7 +3,8 @@
 #include <bitbishop/config.hpp>
 #include <cstdint>
 
-namespace bitbishop::Random {
+namespace bitbishop {
+
 /**
  * @brief Generates a pseudo-random 64-bit integer using the SplitMix64 algorithm.
  *
@@ -21,8 +22,8 @@ namespace bitbishop::Random {
  * @par Example
  * @code
  *   uint64_t seed = 0xdd40af6e35fd248ULL;
- *   uint64_t k1 = Random::splitmix64(seed);
- *   uint64_t k2 = Random::splitmix64(seed); // next value in sequence
+ *   uint64_t k1 = splitmix64(seed);
+ *   uint64_t k2 = splitmix64(seed); // next value in sequence
  * @endcode
  */
 [[nodiscard]] CX_FN uint64_t splitmix64(uint64_t& seed) noexcept {
@@ -34,4 +35,4 @@ namespace bitbishop::Random {
   // NOLINTEND(readability-magic-numbers)
 }
 
-}  // namespace bitbishop::Random
+}  // namespace bitbishop

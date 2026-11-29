@@ -1,10 +1,11 @@
 #pragma once
+
+#include <bitbishop/bitboard.hpp>
 #include <bitbishop/board.hpp>
 #include <bitbishop/color.hpp>
-#include <bitbishop/config.hpp>
 #include <bitbishop/square.hpp>
 
-namespace bitbishop {
+namespace bitbishop::attacks {
 
 /**
  * @brief Computes the set of enemy pieces currently giving check to a king.
@@ -24,4 +25,4 @@ namespace bitbishop {
  */
 Bitboard compute_checkers(const Board& board, Square king_sq, Color attacker);
 
-}  // namespace bitbishop
+}  // namespace bitbishop::attacks

@@ -1,12 +1,16 @@
+#pragma once
 
+#include <array>
 #include <bitbishop/board.hpp>
 #include <bitbishop/config.hpp>
 #include <bitbishop/constants.hpp>
 #include <bitbishop/piece.hpp>
+#include <cstddef>
+#include <cstdint>
 
-namespace bitbishop::Eval {
+namespace bitbishop::engine {
 
-using PieceSquareTable = std::array<int, Const::BOARD_SIZE>;
+using PieceSquareTable = std::array<int, BOARD_SIZE>;
 
 /**
  * @brief Flips a chess board index with respect to the ranks.
@@ -15,8 +19,8 @@ using PieceSquareTable = std::array<int, Const::BOARD_SIZE>;
  * @return Horizontally symmetric index.
  */
 CX_FN std::size_t flip_index_vertically(std::size_t index) {
-  constexpr std::size_t WIDTH = Const::BOARD_WIDTH;
-  constexpr std::size_t SIZE = Const::BOARD_SIZE;
+  constexpr std::size_t WIDTH = BOARD_WIDTH;
+  constexpr std::size_t SIZE = BOARD_SIZE;
   return (SIZE - 1) - (index / WIDTH * WIDTH) - ((SIZE - 1 - index) % WIDTH);
 }
 
@@ -26,7 +30,6 @@ CX_FN std::size_t flip_index_vertically(std::size_t index) {
  * @return Horizontally symmetric piece square table.
  */
 CX_FN PieceSquareTable flip_psqt(const PieceSquareTable& psqt) {
-  using namespace Const;
   PieceSquareTable result;
   for (std::size_t i = 0; i < BOARD_SIZE; ++i) {
     result[flip_index_vertically(i)] = psqt[i];
@@ -36,8 +39,18 @@ CX_FN PieceSquareTable flip_psqt(const PieceSquareTable& psqt) {
 
 /**
  * @brief Material values in centipawns.
+ *
+ * Grouped in a struct rather than an unscoped enum: the values do not leak into the engine namespace as
+ * engine::PAWN, engine::KNIGHT..., while still being plain integers usable in arithmetic.
  */
-enum MaterialValue : std::uint16_t { PAWN = 100, KNIGHT = 320, BISHOP = 330, ROOK = 500, QUEEN = 900, KING = 20'000 };
+struct MaterialValue {
+  static CX_VALUE int PAWN = 100;
+  static CX_VALUE int KNIGHT = 320;
+  static CX_VALUE int BISHOP = 330;
+  static CX_VALUE int ROOK = 500;
+  static CX_VALUE int QUEEN = 900;
+  static CX_VALUE int KING = 20'000;
+};
 
 CX_INLINE int MATE_SCORE = 1'000'000;
 CX_INLINE int MATE_THRESHOLD = 999'000;
@@ -68,7 +81,7 @@ CX_INLINE PieceSquareTable PAWN_PSQT_BLACK = flip_psqt(PAWN_PSQT_WHITE);
 /**
  * @brief Piece-Square Tables for knights.
  *
- * - Encourage knights to stay at the center, where they controll more squares
+ * - Encourage knights to stay at the center, where they control more squares
  * - Discourage strongly corners of the board
  * - Discourage borders of the board
  */
@@ -199,12 +212,23 @@ CX_INLINE PieceSquareTable KING_MIDGAME_PSQT_BLACK = flip_psqt(KING_MIDGAME_PSQT
 [[nodiscard]] int evaluate_psqt(const Board& board, Color side) noexcept;
 
 /**
- * @brief Provides a score for the current board state.
- * @param board Board to evaluate material on
- * @param side Color to evaluate material for
+ * @brief Provides a white-relative score for the current board state.
+ * @param board Board to evaluate
  * @return integer with negative scores being in favour of blacks, positive in favour of whites and zero being
  * neutral.
  */
 [[nodiscard]] int evaluate(const Board& board) noexcept;
 
-}  // namespace bitbishop::Eval
+/**
+ * @brief Provides a score from the point of view of the side to move.
+ *
+ * Negamax (and therefore quiescence search) assumes that every score is expressed for the side to move:
+ * a positive value means "good for the player about to play". This is evaluate() for White, and its
+ * opposite for Black.
+ *
+ * @param board Board to evaluate
+ * @return Score relative to the side to move (positive is good for the side to move)
+ */
+[[nodiscard]] int evaluate_for_side_to_move(const Board& board) noexcept;
+
+}  // namespace bitbishop::engine

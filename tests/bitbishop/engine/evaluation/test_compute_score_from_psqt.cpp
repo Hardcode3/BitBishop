@@ -4,9 +4,9 @@
 
 namespace bitbishop::testing {
 
-using namespace Eval;
-using namespace Squares;
-using namespace Pieces;
+using namespace engine;
+using namespace squares;
+using namespace pieces;
 
 class TestComputeScoreFromPSqT : public ::testing::Test {
  protected:
@@ -20,7 +20,7 @@ class TestComputeScoreFromPSqT : public ::testing::Test {
       24, 25, 26, 27, 28, 29, 30, 31, // 5
       16, 17, 18, 19, 20, 21, 22, 23, // 6
       8 ,  9, 10, 11, 12, 13, 14, 15, // 7
-      0 ,  1,  2,  3,  4,  5,  6,  7 // 8
+      0 ,  1,  2,  3,  4,  5,  6,  7, // 8
    // A , B , C , D , E , F , G , H <- File
       // clang-format on
   };
@@ -49,14 +49,16 @@ TEST_F(TestComputeScoreFromPSqT, MultipleSquaresAccumulate) {
   bb.set(H1);
   bb.set(D4);
 
-  int expected = static_cast<int>(A1.flat_index() + H1.flat_index() + D4.flat_index());
+  // The uint8_t indices are promoted to int by the addition
+  int expected = A1.flat_index() + H1.flat_index() + D4.flat_index();
   int score = compute_score_from_psqt(psqt, bb);
 
   EXPECT_EQ(score, expected);
 }
 
 TEST_F(TestComputeScoreFromPSqT, OrderIndependence) {
-  Bitboard bb1, bb2;
+  Bitboard bb1;
+  Bitboard bb2;
 
   bb1.set(A1);
   bb1.set(D4);

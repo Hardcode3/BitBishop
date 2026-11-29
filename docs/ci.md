@@ -7,6 +7,14 @@ Default runner images are used for CI (most of the softwares needed for configur
 already installed).
 See the [official GitHub runner images](https://github.com/actions/runner-images) for more information.
 
+The exception is LLVM: the Ubuntu images only provide LLVM 16 to 18, so the Linux jobs install the version
+from `cmake/llvm_major_version.txt` (LLVM 23) from [apt.llvm.org](https://apt.llvm.org) and put it first in
+the `PATH`, with the [`_install_llvm_linux`](../.github/actions/_install_llvm_linux/action.yaml) action (its
+script also sets up the [dev container](./dev_environment.md#dev-container)). The Linux runners are the only ones that run the LLVM tools (clang-tidy, coverage), so they are
+the reference: developers install the same version to get the same results, see
+[Development environment and tool versions](./dev_environment.md). The macOS and Windows jobs only
+configure, build and test, with the compilers of their images.
+
 ## Quick PR Checks (default)
 
 When a pull request targets `main`, the baseline checks run automatically.

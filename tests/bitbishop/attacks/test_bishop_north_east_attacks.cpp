@@ -6,13 +6,14 @@
 
 namespace bitbishop::testing {
 
+using namespace attacks;
 /**
  * @test bishop_north_east_attacks() with no blockers
  * @brief Verifies that bishop_north_east_attacks returns all squares in the NE diagonal when unobstructed.
  */
 TEST(BishopMoveGeneratorTest, NorthEastRayNoBlockers) {
   Bitboard occupied;
-  Square from = Squares::A1;  // Bottom-left corner
+  Square from = squares::A1;  // Bottom-left corner
 
   Bitboard result = bishop_north_east_attacks(from, occupied);
 
@@ -34,7 +35,7 @@ TEST(BishopMoveGeneratorTest, NorthEastRayNoBlockers) {
 TEST(BishopMoveGeneratorTest, NorthEastRayWithBlocker) {
   Bitboard occupied;
   occupied.set(Square::D4);  // Blocker at D4
-  Square from = Squares::A1;
+  Square from = squares::A1;
 
   Bitboard result = bishop_north_east_attacks(from, occupied);
 
@@ -56,7 +57,7 @@ TEST(BishopMoveGeneratorTest, NorthEastRayWithBlocker) {
 TEST(BishopMoveGeneratorTest, NorthEastRayWithImmediateBlocker) {
   Bitboard occupied;
   occupied.set(Square::B2);  // Immediate blocker
-  Square from = Squares::A1;
+  Square from = squares::A1;
 
   Bitboard result = bishop_north_east_attacks(from, occupied);
 
@@ -72,7 +73,7 @@ TEST(BishopMoveGeneratorTest, NorthEastRayWithImmediateBlocker) {
  */
 TEST(BishopMoveGeneratorTest, NorthEastRayFromCenter) {
   Bitboard occupied;
-  Square from = Squares::D4;
+  Square from = squares::D4;
 
   Bitboard result = bishop_north_east_attacks(from, occupied);
 
@@ -92,7 +93,7 @@ TEST(BishopMoveGeneratorTest, NorthEastRayStopAtFirstBlockerOnly) {
   Bitboard occupied;
   occupied.set(Square::C3);  // First blocker
   occupied.set(Square::E5);  // Second blocker (should be ignored)
-  Square from = Squares::A1;
+  Square from = squares::A1;
 
   Bitboard result = bishop_north_east_attacks(from, occupied);
 
@@ -113,7 +114,7 @@ TEST(BishopMoveGeneratorTest, NorthEastRayFromEdgeSquares) {
   Bitboard occupied;
 
   // NE from H8 (top-right corner) - no squares available
-  Bitboard ne_result = bishop_north_east_attacks(Squares::H8, occupied);
+  Bitboard ne_result = bishop_north_east_attacks(squares::H8, occupied);
   EXPECT_EQ(ne_result.count(), 0);
 }
 

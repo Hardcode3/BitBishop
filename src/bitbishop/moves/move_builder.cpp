@@ -1,9 +1,9 @@
 #include <bitbishop/constants.hpp>
 #include <bitbishop/moves/move_builder.hpp>
 
-namespace bitbishop {
+namespace bitbishop::moves {
 
-MoveBuilder::MoveBuilder(const Board& board, const Move& move) : board(board), move(move) {
+MoveBuilder::MoveBuilder(const Board& board, const Move& move) : move(move), board(board) {
   moving_piece = *board.get_piece(move.from);
   opt_captured_piece = board.get_piece(move.to);
 
@@ -54,7 +54,6 @@ void MoveBuilder::handle_en_passant_capture() {
     return;
   }
 
-  using namespace Const;
   int direction = prev_state.m_is_white_turn ? -BOARD_WIDTH : +BOARD_WIDTH;
   Square en_passant_sq(move.to.value() + direction);
   Piece captured_piece = *board.get_piece(en_passant_sq);
@@ -74,7 +73,6 @@ void MoveBuilder::handle_rook_castling() {
     return;
   }
 
-  using namespace Const;
   const bool is_kingside = move.to.value() > move.from.value();
   const int from_rank = move.from.rank();
   Color color = prev_state.m_is_white_turn ? Color::WHITE : Color::BLACK;
@@ -96,7 +94,7 @@ void MoveBuilder::handle_rook_castling() {
 }
 
 void MoveBuilder::revoke_castling_if_rook_at(Square sq) {
-  using namespace Squares;
+  using namespace squares;
 
   if (sq == A1) {
     next_state.m_white_castle_queenside = false;
@@ -113,7 +111,7 @@ void MoveBuilder::revoke_castling_if_rook_at(Square sq) {
 }
 
 void MoveBuilder::revoke_castling_if_king_at(Square sq) {
-  using namespace Squares;
+  using namespace squares;
 
   if (sq == E1) {
     next_state.m_white_castle_queenside = false;
@@ -164,7 +162,8 @@ void MoveBuilder::update_half_move_clock() {
 }
 
 void MoveBuilder::update_full_move_number() {
-  if (!next_state.m_is_white_turn) {
+  // FEN fullmove number: starts at 1 and is incremented after Black's move.
+  if (!prev_state.m_is_white_turn) {
     next_state.m_fullmove_number++;
   }
 }
@@ -173,4 +172,4 @@ void MoveBuilder::flip_side_to_move() { next_state.m_is_white_turn = !prev_state
 
 void MoveBuilder::reset_en_passant_square() { next_state.m_en_passant_sq = std::nullopt; }
 
-}  // namespace bitbishop
+}  // namespace bitbishop::moves

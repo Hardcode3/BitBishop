@@ -3,6 +3,7 @@
 #include <bitbishop/tools/perft.hpp>
 #include <ranges>
 #include <sstream>
+#include <string_view>
 
 namespace bitbishop::testing {
 
@@ -11,7 +12,7 @@ using PerftDivideMap = std::unordered_map<std::string, std::uint64_t>;
 /**
  * @brief Test helper to split output of perft divide by lines and check its result.
  */
-std::vector<std::string> split_string(const std::string& input, const std::string sep) {
+std::vector<std::string> split_string(std::string_view input, std::string_view sep) {
   std::vector<std::string> result;
   for (auto&& part : input | std::ranges::views::split(sep)) {
     result.emplace_back(part.begin(), part.end());
@@ -27,7 +28,9 @@ PerftDivideMap convert_perft_divide_to_map(const std::string& input) {
 
   for (const auto& line : split_string(input, "\n")) {
     auto parts = split_string(line, ": ");
-    if (parts.size() != 2) continue;
+    if (parts.size() != 2) {
+      continue;
+    }
 
     const auto& move = parts[0];
     auto count = std::stoull(parts[1]);
@@ -64,7 +67,7 @@ void RunPerftDivideTest(const PerftDivideTestCase& param) {
   std::ostringstream oss;
   auto* old = std::cout.rdbuf(oss.rdbuf());
 
-  Tools::perft_divide(board, param.depth);
+  tools::perft_divide(board, param.depth);
 
   std::cout.rdbuf(old);
 

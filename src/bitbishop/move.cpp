@@ -2,7 +2,7 @@
 
 namespace bitbishop {
 
-[[nodiscard]] std::string Move::to_uci() const {
+std::string Move::to_uci() const {
   std::string uci;
   uci.reserve(UCI_MOVE_PROMOTION_CHAR_REPR_SIZE);
 
@@ -10,7 +10,7 @@ namespace bitbishop {
   uci += to.to_string();
 
   if (promotion && promotion->is_promotion()) {
-    // Turn to lowecase by ORing the char with 0010 0000 = 0x20 = 32
+    // Turn to lowercase by ORing the char with 0010 0000 = 0x20 = 32
     static const char CHAR_TO_LOWER_OR_VALUE = 0x20;
     uci += (promotion->to_char() | CHAR_TO_LOWER_OR_VALUE);
   }
@@ -29,7 +29,7 @@ Move Move::from_uci(const std::string& str) {
 
   Move move = Move::make(from, to);
 
-  using namespace Squares;
+  using namespace squares;
   if ((from == E1 && (to == G1 || to == C1)) || (from == E8 && (to == G8 || to == C8))) {
     move.is_castling = true;
   }
@@ -45,11 +45,11 @@ Move Move::from_uci(const std::string& str) {
       throw std::runtime_error(std::format("Invalid UCI move '{}', unknown promotion piece '{}'", str, str.at(4)));
     }
 
-    if (to.rank() != Const::RANK_8_IND && to.rank() != Const::RANK_1_IND) {
+    if (to.rank() != RANK_8_IND && to.rank() != RANK_1_IND) {
       throw std::runtime_error(std::format("Invalid UCI move '{}', promotion must land on rank 1 or 8", str));
     }
 
-    const Color color = (to.rank() == Const::RANK_8_IND) ? Color::WHITE : Color::BLACK;
+    const Color color = (to.rank() == RANK_8_IND) ? Color::WHITE : Color::BLACK;
     move.promotion = Piece(promo_piece.type(), color);
   }
 

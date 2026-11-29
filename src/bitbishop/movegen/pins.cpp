@@ -1,12 +1,12 @@
 
 #include <bitbishop/movegen/pins.hpp>
 
-namespace bitbishop {
+namespace bitbishop::movegen {
 
 void scan_pin_ray(Square king_sq, const PinRay& ray_info, const Board& board, Color us, PinResult& result) {
   const Bitboard occupied = board.occupied();
   const Bitboard own = board.friendly(us);
-  const Color them = ColorUtil::opposite(us);
+  const Color them = opposite(us);
 
   Bitboard blockers = ray_info.ray & occupied;
   if (!blockers) {
@@ -19,7 +19,7 @@ void scan_pin_ray(Square king_sq, const PinRay& ray_info, const Board& board, Co
     return;
   }
 
-  Bitboard beyond = ray_info.ray & ~(Lookups::BETWEEN[king_sq.value()][first_blocker_sq.value()] | first_blocker_bb);
+  Bitboard beyond = ray_info.ray & ~(lookups::BETWEEN[king_sq.value()][first_blocker_sq.value()] | first_blocker_bb);
   Bitboard second_blockers_bb = beyond & occupied;
   if (!second_blockers_bb) {
     return;
@@ -33,7 +33,7 @@ void scan_pin_ray(Square king_sq, const PinRay& ray_info, const Board& board, Co
 
   result.pinned |= first_blocker_bb;
   result.pin_ray[first_blocker_sq.value()] =
-      Lookups::BETWEEN[king_sq.value()][second_blocker_sq.value()] | second_blocker_bb;
+      lookups::BETWEEN[king_sq.value()][second_blocker_sq.value()] | second_blocker_bb;
 }
 
 PinResult compute_pins(Square king_sq, const Board& board, Color us) {
@@ -41,14 +41,14 @@ PinResult compute_pins(Square king_sq, const Board& board, Color us) {
 
   const std::array<PinRay, 8> ray_infos = {
       {
-          PinRay{.ray = Lookups::ROOK_NORTH_RAYS[king_sq.value()], .type = RayType::ROOK, .dir = RayDir::N},
-          PinRay{.ray = Lookups::ROOK_SOUTH_RAYS[king_sq.value()], .type = RayType::ROOK, .dir = RayDir::S},
-          PinRay{.ray = Lookups::ROOK_EAST_RAYS[king_sq.value()], .type = RayType::ROOK, .dir = RayDir::E},
-          PinRay{.ray = Lookups::ROOK_WEST_RAYS[king_sq.value()], .type = RayType::ROOK, .dir = RayDir::W},
-          PinRay{.ray = Lookups::BISHOP_NORTHEAST_RAYS[king_sq.value()], .type = RayType::BISHOP, .dir = RayDir::NE},
-          PinRay{.ray = Lookups::BISHOP_NORTHWEST_RAYS[king_sq.value()], .type = RayType::BISHOP, .dir = RayDir::NW},
-          PinRay{.ray = Lookups::BISHOP_SOUTHEAST_RAYS[king_sq.value()], .type = RayType::BISHOP, .dir = RayDir::SE},
-          PinRay{.ray = Lookups::BISHOP_SOUTHWEST_RAYS[king_sq.value()], .type = RayType::BISHOP, .dir = RayDir::SW},
+          PinRay{.ray = lookups::ROOK_NORTH_RAYS[king_sq.value()], .type = RayType::ROOK, .dir = RayDir::N},
+          PinRay{.ray = lookups::ROOK_SOUTH_RAYS[king_sq.value()], .type = RayType::ROOK, .dir = RayDir::S},
+          PinRay{.ray = lookups::ROOK_EAST_RAYS[king_sq.value()], .type = RayType::ROOK, .dir = RayDir::E},
+          PinRay{.ray = lookups::ROOK_WEST_RAYS[king_sq.value()], .type = RayType::ROOK, .dir = RayDir::W},
+          PinRay{.ray = lookups::BISHOP_NORTHEAST_RAYS[king_sq.value()], .type = RayType::BISHOP, .dir = RayDir::NE},
+          PinRay{.ray = lookups::BISHOP_NORTHWEST_RAYS[king_sq.value()], .type = RayType::BISHOP, .dir = RayDir::NW},
+          PinRay{.ray = lookups::BISHOP_SOUTHEAST_RAYS[king_sq.value()], .type = RayType::BISHOP, .dir = RayDir::SE},
+          PinRay{.ray = lookups::BISHOP_SOUTHWEST_RAYS[king_sq.value()], .type = RayType::BISHOP, .dir = RayDir::SW},
       },
   };
 
@@ -59,4 +59,4 @@ PinResult compute_pins(Square king_sq, const Board& board, Color us) {
   return result;
 }
 
-}  // namespace bitbishop
+}  // namespace bitbishop::movegen

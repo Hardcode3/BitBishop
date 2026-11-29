@@ -72,17 +72,22 @@ protocol coverage and search strength are not yet "finished engine" level.
 
 ### Prerequisites
 
-- CMake 3.10 or newer
-- Clang on Unix-like systems, or MSVC on Windows
+- CMake 3.27 or newer (4.2 or newer on Windows)
+- Clang from LLVM 23 on Linux and macOS, or MSVC from Visual Studio 2026 on Windows
 - vcpkg with `VCPKG_ROOT` configured
-- Ninja on Unix-like systems, or Visual Studio 17/18 on Windows
+- Ninja on Linux and macOS
 
-Optional developer tools:
+Optional developer tools, all from LLVM 23 (on Windows too):
 
 - `clang-format` (code formatting)
 - `clang-tidy` (code linting)
 - `llvm-cov` (code coverage)
 - `llvm-profdata` (code coverage)
+
+The exact versions, and why they matter, are detailed in
+[Development environment and tool versions](./docs/dev_environment.md). To get all of them without
+installing anything on your machine, use the [dev container](./docs/dev_environment.md#dev-container)
+(Docker needed).
 
 ### Build and Test
 
@@ -134,6 +139,7 @@ For more information about available commands, see [this doc](./docs/commands.md
 #### Guides
 
 - [Engine commands (UCI and extensions)](./docs/commands.md)
+- [Development environment and tool versions](./docs/dev_environment.md)
 - [Build the project with CMake](./docs/cmake.md)
 - [Run CI on GitHub](./docs/ci.md)
 - [Internal architecture](./include/bitbishop/readme.md)

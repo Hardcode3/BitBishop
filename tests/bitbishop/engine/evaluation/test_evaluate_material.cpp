@@ -5,9 +5,9 @@
 
 namespace bitbishop::testing {
 
-using namespace Eval;
-using namespace Squares;
-using namespace Pieces;
+using namespace engine;
+using namespace squares;
+using namespace pieces;
 
 TEST(MaterialEvaluationTest, WhitesHavePositiveMaterialScore) {
   Board board = Board::Empty();
@@ -98,18 +98,17 @@ TEST(MaterialEvaluationTest, NoPieceButKingAndQueen) {
 TEST(MaterialEvaluationTest, MixedMaterialCorrectlyAccumulates) {
   Board board("8/8/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
 
-  std::size_t nb_queens = 1;
-  std::size_t nb_rooks = 2;
-  std::size_t nb_bishops = 2;
-  std::size_t nb_knights = 2;
-  std::size_t nb_pawns = 8;
-  std::size_t nb_king = 1;
+  const int nb_queens = 1;
+  const int nb_rooks = 2;
+  const int nb_bishops = 2;
+  const int nb_knights = 2;
+  const int nb_pawns = 8;
 
   int score = evaluate_material(board, Color::WHITE);
 
-  int expected_score = nb_queens * MaterialValue::QUEEN + nb_rooks * MaterialValue::ROOK +
-                       nb_bishops * MaterialValue::BISHOP + nb_knights * MaterialValue::KNIGHT +
-                       nb_pawns * MaterialValue::PAWN;
+  int expected_score = (nb_queens * MaterialValue::QUEEN) + (nb_rooks * MaterialValue::ROOK) +
+                       (nb_bishops * MaterialValue::BISHOP) + (nb_knights * MaterialValue::KNIGHT) +
+                       (nb_pawns * MaterialValue::PAWN);
 
   EXPECT_EQ(score, expected_score);
 }

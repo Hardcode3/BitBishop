@@ -5,9 +5,9 @@
 
 namespace bitbishop::testing {
 
-using namespace Eval;
-using namespace Squares;
-using namespace Pieces;
+using namespace engine;
+using namespace squares;
+using namespace pieces;
 
 TEST(PSqTEvaluationTest, StartingPosWhitesHaveNonZeroEvaluation) {
   Board board = Board::StartingPosition();

@@ -8,8 +8,9 @@
 
 namespace bitbishop::testing {
 
-using namespace Squares;
-using namespace Pieces;
+using namespace movegen;
+using namespace squares;
+using namespace pieces;
 
 TEST(GenerateLegalCaptureMovesTest, StartingPositionHasNoCaptures) {
   Board board = Board::StartingPosition();

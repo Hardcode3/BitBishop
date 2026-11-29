@@ -1,7 +1,7 @@
 #include <bitbishop/lookups/between_squares.hpp>
 #include <bitbishop/movegen/check_mask.hpp>
 
-namespace bitbishop {
+namespace bitbishop::movegen {
 
 Bitboard compute_check_mask(Square king_sq, const Bitboard& checkers, const Board& board) {
   if (!checkers) {
@@ -21,7 +21,7 @@ Bitboard compute_check_mask(Square king_sq, const Bitboard& checkers, const Boar
     return checkers;
   }
 
-  return Lookups::ray_between(checker_sq, king_sq) | checkers;
+  return lookups::ray_between(checker_sq, king_sq) | checkers;
 }
 
-}  // namespace bitbishop
+}  // namespace bitbishop::movegen

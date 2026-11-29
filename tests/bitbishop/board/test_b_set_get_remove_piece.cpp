@@ -19,13 +19,13 @@ namespace bitbishop::testing {
 TEST(BoardTest, SetAndGetPiece) {
   Board board;
 
-  board.set_piece(Square(0, 0), Pieces::WHITE_ROOK);   // White rook
-  board.set_piece(Square(4, 0), Pieces::WHITE_KING);   // White king
-  board.set_piece(Square(3, 7), Pieces::BLACK_QUEEN);  // Black queen
+  board.set_piece(Square(0, 0), pieces::WHITE_ROOK);   // White rook
+  board.set_piece(Square(4, 0), pieces::WHITE_KING);   // White king
+  board.set_piece(Square(3, 7), pieces::BLACK_QUEEN);  // Black queen
 
-  EXPECT_EQ(board.get_piece(Square(0, 0)), Pieces::WHITE_ROOK);
-  EXPECT_EQ(board.get_piece(Square(4, 0)), Pieces::WHITE_KING);
-  EXPECT_EQ(board.get_piece(Square(3, 7)), Pieces::BLACK_QUEEN);
+  EXPECT_EQ(board.get_piece(Square(0, 0)), pieces::WHITE_ROOK);
+  EXPECT_EQ(board.get_piece(Square(4, 0)), pieces::WHITE_KING);
+  EXPECT_EQ(board.get_piece(Square(3, 7)), pieces::BLACK_QUEEN);
 
   EXPECT_TRUE(board.white_pieces().test(Square(0, 0)));
   EXPECT_TRUE(board.white_pieces().test(Square(4, 0)));
@@ -42,8 +42,8 @@ TEST(BoardTest, SetAndGetPiece) {
  */
 TEST(BoardTest, RemovePiece) {
   Board board;
-  board.set_piece(Square(0, 0), Pieces::WHITE_ROOK);
-  EXPECT_EQ(board.get_piece(Square(0, 0)), Pieces::WHITE_ROOK);
+  board.set_piece(Square(0, 0), pieces::WHITE_ROOK);
+  EXPECT_EQ(board.get_piece(Square(0, 0)), pieces::WHITE_ROOK);
 
   board.remove_piece(Square(0, 0));
   EXPECT_EQ(board.get_piece(Square(0, 0)), std::nullopt);
@@ -61,8 +61,8 @@ TEST(BoardTest, RemovePiece) {
 TEST(BoardTest, ReplacePiece) {
   Board board;
 
-  board.set_piece(Square(0, 0), Pieces::BLACK_KNIGHT);  // replace with black knight
-  EXPECT_EQ(board.get_piece(Square(0, 0)), Pieces::BLACK_KNIGHT);
+  board.set_piece(Square(0, 0), pieces::BLACK_KNIGHT);  // replace with black knight
+  EXPECT_EQ(board.get_piece(Square(0, 0)), pieces::BLACK_KNIGHT);
 
   EXPECT_TRUE(board.black_pieces().test(Square(0, 0)));
   EXPECT_FALSE(board.white_pieces().test(Square(0, 0)));

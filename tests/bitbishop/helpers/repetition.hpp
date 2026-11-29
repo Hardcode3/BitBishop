@@ -18,11 +18,11 @@ namespace bitbishop::testing {
  *   1. Ng1-f3  ... Ng8-f6
  *   2. Nf3-g1  ... Nf6-g8
  */
-inline void apply_knight_repetition_cycle(Position& pos) {
-  pos.apply_move(Move::make(Squares::G1, Squares::F3));
-  pos.apply_move(Move::make(Squares::G8, Squares::F6));
-  pos.apply_move(Move::make(Squares::F3, Squares::G1));
-  pos.apply_move(Move::make(Squares::F6, Squares::G8));
+inline void apply_knight_repetition_cycle(moves::Position& pos) {
+  pos.apply_move(Move::make(squares::G1, squares::F3));
+  pos.apply_move(Move::make(squares::G8, squares::F6));
+  pos.apply_move(Move::make(squares::F3, squares::G1));
+  pos.apply_move(Move::make(squares::F6, squares::G8));
 }
 
 }  // namespace bitbishop::testing

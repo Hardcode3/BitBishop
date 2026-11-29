@@ -7,7 +7,7 @@
 
 namespace bitbishop::testing {
 
-using namespace Lookups;
+using namespace lookups;
 
 /**
  * @test King attacks from A1 corner square.
