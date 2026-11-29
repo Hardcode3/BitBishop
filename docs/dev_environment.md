@@ -23,8 +23,9 @@ needs Docker, and an editor that supports dev containers, such as VS Code with t
   need no extra option.
 - **VS Code extensions**: clangd (code navigation, clang-tidy diagnostics and clang-format formatting, with
   the compile commands of the `clang_debug` preset), CMake Tools, CodeLLDB, GitHub Actions and a Mermaid
-  preview for the readmes. The C/C++ extension is not installed: the **Debug** actions of CMake Tools (status
-  bar, CMake panel, tests) use CodeLLDB.
+  preview for the readmes. The C/C++ extension is only there for the **Debug** button of CMake Tools, which
+  needs it to show up: its IntelliSense is disabled, and the **Debug** actions of CMake Tools (status bar,
+  CMake panel, tests) use CodeLLDB.
 - **`build/`** is a Docker volume, not the `build/` of your checkout: builds are faster than on a bind
   mount on macOS and Windows, and the build directories of the host, configured for another system, do not
   get in the way. The volume outlives the container; delete it (`bitbishop-build-<id>`) to start from

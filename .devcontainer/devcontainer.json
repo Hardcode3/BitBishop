@@ -29,6 +29,8 @@
       "extensions": [
         "llvm-vs-code-extensions.vscode-clangd",
         "ms-vscode.cmake-tools",
+        // Only for the Debug button of CMake Tools, shown when the C/C++ extension is installed
+        "ms-vscode.cpptools",
         "vadimcn.vscode-lldb",
         "github.vscode-github-actions",
         "bierner.markdown-mermaid"
@@ -37,8 +39,10 @@
         // clangd (LLVM version of the CI) reads .clang-tidy and .clang-format, and the compile commands of
         // the clang_debug preset
         "clangd.arguments": ["--compile-commands-dir=${workspaceFolder}/build/clang_debug"],
+        // clangd provides IntelliSense, not the C/C++ extension
+        "C_Cpp.intelliSenseEngine": "disabled",
         // The Debug actions of CMake Tools (status bar, CMake panel, tests) start CodeLLDB: their default
-        // configuration (cppdbg) needs the C/C++ extension, which is not installed
+        // configuration (cppdbg) would need gdb, or an lldb-mi that LLVM no longer ships
         "cmake.debugConfig": {
           "type": "lldb"
         },
