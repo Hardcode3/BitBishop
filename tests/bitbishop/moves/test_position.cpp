@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 
 #include <bitbishop/board.hpp>
+#include <bitbishop/helpers/assertions.hpp>
 #include <bitbishop/helpers/repetition.hpp>
 #include <bitbishop/moves/position.hpp>
 #include <bitbishop/piece.hpp>
@@ -93,6 +94,17 @@ TEST(PositionTest, RevertMoveRestoresBoard) {
   EXPECT_FALSE(pos.get_board().get_piece(E4).has_value());
 }
 
+TEST(PositionTest, RevertMoveWithoutMoveDoesNothing) {
+  Board board = Board::StartingPosition();
+  Position pos(board);
+
+  pos.revert_move();
+
+  EXPECT_EQ(board, Board::StartingPosition());
+  EXPECT_FALSE(pos.can_unmake());
+  EXPECT_EQ(pos.repetition_count(), 1);
+}
+
 TEST(PositionTest, CanUnmakeReflectsMoveHistory) {
   Board board = Board::Empty();
   board.set_piece(E2, WHITE_PAWN);
@@ -154,6 +166,29 @@ TEST(PositionTest, RepetitionCountRollsBackOnRevert) {
 
   EXPECT_EQ(pos.repetition_count(), 2);
   EXPECT_FALSE(pos.is_threefold_repetition());
+}
+
+// The position holds a reference to a board it does not own: reverting a move of a board modified behind its back
+// is caught by an assertion, as the board no longer matches the history of the position.
+
+TEST(PositionDeathTest, RevertMoveAssertsWhenBoardWasModifiedAfterTheMove) {
+  Board board = Board::StartingPosition();
+  Position pos(board);
+  pos.apply_move(Move::make(E2, E4));
+
+  board.remove_piece(A2);
+
+  EXPECT_ASSERTION_FAILURE(pos.revert_move(), "Assertion.*get_zobrist_hash");
+}
+
+TEST(PositionDeathTest, RevertMoveAssertsWhenBoardWasModifiedBeforeTheMove) {
+  Board board = Board::StartingPosition();
+  Position pos(board);
+
+  board.remove_piece(A2);  // reset() would re-sync the position with the board
+  pos.apply_move(Move::make(E2, E4));
+
+  EXPECT_ASSERTION_FAILURE(pos.revert_move(), "Assertion.*get_zobrist_hash");
 }
 
 }  // namespace bitbishop::testing
