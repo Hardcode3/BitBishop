@@ -97,6 +97,11 @@ TEST(PieceTest, ColorFromImvalidCharsThrows) {
   EXPECT_THROW(std::ignore = Piece::color_from_char('?'), std::invalid_argument);
   EXPECT_THROW(std::ignore = Piece::color_from_char('@'), std::invalid_argument);
   EXPECT_THROW(std::ignore = Piece::color_from_char('.'), std::invalid_argument);
+
+  // Just around the letters: '[' follows 'Z', '`' precedes 'a', '{' follows 'z'
+  EXPECT_THROW(std::ignore = Piece::color_from_char('['), std::invalid_argument);
+  EXPECT_THROW(std::ignore = Piece::color_from_char('`'), std::invalid_argument);
+  EXPECT_THROW(std::ignore = Piece::color_from_char('{'), std::invalid_argument);
 }
 
 }  // namespace bitbishop::testing

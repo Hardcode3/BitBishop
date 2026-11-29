@@ -58,6 +58,15 @@ TEST_F(ColorFormatterTest, FormatToOutputIterator) {
   EXPECT_EQ(result, "Color is: black");
 }
 
+/**
+ * @brief Tests that a value out of the Color enumerators formats to "unknown".
+ */
+TEST_F(ColorFormatterTest, FormatUnknownColor) {
+  const auto color = static_cast<Color>(42);  // NOLINT(clang-analyzer-optin.core.EnumCastOutOfRange)
+  const std::string msg = std::format("{}", color);
+  EXPECT_EQ(msg, "unknown");
+}
+
 TEST(ColorHelpersTest, HasCorrectNumberOfColors) {
   const std::size_t nb_colors = COLOR_COUNT;
 
