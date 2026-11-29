@@ -1,10 +1,8 @@
-# About the `interface/` directory
+# About the `uci/` directory
 
 ## Purpose
 
-`interface/` is the **boundary between BitBishop and the outside world**.
-
-In the current codebase this directory is **primarily the UCI layer**.
+`uci/` is the **boundary between BitBishop and the outside world**: the UCI layer.
 
 It is responsible for:
 
@@ -29,25 +27,23 @@ flowchart TD
         -
         include/bitbishop/engine/*.hpp
     `")
-    Interface("`
-        **Interface**
+    Uci("`
+        **UCI**
         UCI protocol and search orchestration
         -
-        include/bitbishop/interface/*.hpp
+        include/bitbishop/uci/*.hpp
     `")
 
-    OutsideWorld --> Interface
+    OutsideWorld --> Uci
 
-    Interface --> Engine
+    Uci --> Engine
 
     Engine --> Other
 ```
 
 ## Files and namespace
 
-Everything in this folder lives in the `bitbishop::uci` namespace (the folder is not named `uci` because it
-may host other front-ends one day, and `interface` cannot be a namespace name: it is a macro in some Windows
-SDK headers).
+Everything in this folder lives in the `bitbishop::uci` namespace.
 
 | File                       | Content                                                                     |
 | -------------------------- | --------------------------------------------------------------------------- |
@@ -62,7 +58,7 @@ SDK headers).
 
 ### Thread Lifecycle (runtime)
 
-Interface defines threading concepts in order to work with the UCI protocol.
+This layer defines threading concepts in order to work with the UCI protocol.
 
 There are currently three long-lived threads, plus a short-lived timer:
 
