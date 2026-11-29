@@ -14,7 +14,6 @@ using PerftDivideMap = std::unordered_map<std::string, std::uint64_t>;
  */
 std::vector<std::string> split_string(std::string_view input, std::string_view sep) {
   std::vector<std::string> result;
-  // The separator must be a view: libstdc++ rejects a std::string pattern here
   for (auto&& part : input | std::ranges::views::split(sep)) {
     result.emplace_back(part.begin(), part.end());
   }
