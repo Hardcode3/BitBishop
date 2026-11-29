@@ -1,6 +1,8 @@
 #include <gtest/gtest.h>
 
 #include <bitbishop/board.hpp>
+#include <bitbishop/helpers/assertions.hpp>
+#include <tuple>
 
 namespace bitbishop::testing {
 
@@ -42,9 +44,29 @@ TEST(BoardTest, KN_vs_kn_IsInsufficientMaterial) {
   EXPECT_TRUE(board.has_insufficient_material());
 }
 
+TEST(BoardTest, KB_vs_kn_IsSufficientMaterial) {
+  Board board("8/8/6n1/8/4k3/8/5B2/2K5 w - - 0 1");
+  EXPECT_FALSE(board.has_insufficient_material());
+}
+
+TEST(BoardTest, KN_vs_kb_IsSufficientMaterial) {
+  Board board("8/2b5/8/8/4k3/2N5/8/2K5 w - - 0 1");
+  EXPECT_FALSE(board.has_insufficient_material());
+}
+
 TEST(BoardTest, StartingPosIsNotInsufficientMaterial) {
   Board board = Board::StartingPosition();
   EXPECT_FALSE(board.has_insufficient_material());
+}
+
+TEST(BoardDeathTest, HasInsufficientMaterialAssertsWithoutWhiteKing) {
+  const Board board("4k3/8/8/8/8/8/8/8 w - - 0 1");
+  EXPECT_ASSERTION_FAILURE(std::ignore = board.has_insufficient_material(), "Assertion.*m_w_king");
+}
+
+TEST(BoardDeathTest, HasInsufficientMaterialAssertsWithoutBlackKing) {
+  const Board board("8/8/8/8/8/8/8/4K3 w - - 0 1");
+  EXPECT_ASSERTION_FAILURE(std::ignore = board.has_insufficient_material(), "Assertion.*m_b_king");
 }
 
 }  // namespace bitbishop::testing
