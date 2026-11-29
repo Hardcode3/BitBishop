@@ -44,7 +44,8 @@ ctest --preset quick-validation-clang-debug
 ```
 
 The image is built on your machine from [`.devcontainer/Dockerfile`](../.devcontainer/Dockerfile). After
-a change of the Dockerfile or of the LLVM version, run **Dev Containers: Rebuild Container**.
+a change of the Dockerfile or of the LLVM version, or when the [vcpkg baseline](#dependencies) is newer than
+the image, run **Dev Containers: Rebuild Container**.
 
 ## Versions at a Glance
 
@@ -57,7 +58,7 @@ a change of the Dockerfile or of the LLVM version, run **Dev Containers: Rebuild
 | Visual Studio 2026       | 18.x, with the MSVC v145 toolset           | Windows        | Compiler and build tool (`msvc_*` presets) |
 | CMake                    | 3.27 or newer                              | Linux, macOS   | Configure, build and test (presets v6)     |
 | CMake                    | **4.2 or newer**                           | Windows        | `Visual Studio 18 2026` generator          |
-| vcpkg                    | Any recent checkout, with `VCPKG_ROOT` set | All            | Dependencies (GoogleTest)                  |
+| vcpkg                    | At the baseline or newer, `VCPKG_ROOT` set | All            | Dependencies (GoogleTest)                  |
 
 On Windows, the code is compiled by MSVC: LLVM 23 is only needed for clang-tidy and clang-format.
 
@@ -164,8 +165,45 @@ cannot export `compile_commands.json` (see [`cmake/clang_tidy.cmake`](../cmake/c
 
 ## Dependencies
 
-vcpkg installs GoogleTest, the only dependency, for the tests. `vcpkg.json` has no `builtin-baseline`
-yet: the GoogleTest version is the one of your vcpkg checkout.
+vcpkg installs GoogleTest, the only dependency, for the tests. The `builtin-baseline` of
+[`vcpkg.json`](../vcpkg.json) is the commit of the vcpkg release `2026.10.16`. It pins GoogleTest to
+**1.18.0**, whatever the vcpkg checkout: on developer machines, on the CI runners and in the dev container.
+
+vcpkg reads the baseline from the git history of the checkout of `VCPKG_ROOT`, and does not download it: the
+checkout must be at the baseline commit or newer. With an older checkout, configuring fails with:
+
+```text
+error: while checking out baseline from commit '9eec002df1cd109f8f104cd966a763daf9751489', failed to
+`git show` versions/baseline.json. This may be fixed by fetching commits with `git fetch`.
+```
+
+Update the checkout, then rebuild the vcpkg executable:
+
+```bash
+git -C "$VCPKG_ROOT" pull
+"$VCPKG_ROOT/bootstrap-vcpkg.sh"     # bootstrap-vcpkg.bat on Windows
+```
+
+The CI uses the vcpkg preinstalled on the GitHub runner images, a recent checkout that is updated with the
+images. The dev container clones the latest vcpkg when its image is built.
+
+### Changing the Baseline
+
+1. Pick a [vcpkg release](https://github.com/microsoft/vcpkg/releases) that the runner images already
+   include: they do not download a newer baseline either. The software list of each image gives the date of
+   its vcpkg.
+2. Update your checkout, then get the commit of the release. The release tags are annotated: the commit is
+   `<tag>^{commit}`, not the tag itself.
+
+   ```bash
+   git -C "$VCPKG_ROOT" pull
+   git -C "$VCPKG_ROOT" rev-parse "2026.10.16^{commit}"
+   ```
+
+3. Set it as `builtin-baseline` in [`vcpkg.json`](../vcpkg.json), and update the release and the GoogleTest
+   version given on this page (`ports/gtest/vcpkg.json` of the release).
+4. Configure from scratch, then build and run the tests. Rebuild the dev container if its image is older than
+   the new baseline.
 
 ## Checking Your Environment
 

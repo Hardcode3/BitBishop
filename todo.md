@@ -109,8 +109,6 @@ inside each section. Nothing here is urgent for correctness.
   `clang-diagnostic-*` from `WarningsAsErrors`.
 - [ ] **Sanitizer presets**: AddressSanitizer/UndefinedBehaviorSanitizer for the core, ThreadSanitizer for the UCI
   threads.
-- [ ] **Reproducible dependencies**: add a vcpkg `builtin-baseline` to `vcpkg.json`. The GoogleTest version
-  currently depends on each vcpkg checkout, including the one preinstalled on the CI runners.
 - [ ] **Packaging**: `install()` rules run even when `COMPILE_PACKAGE` is OFF (the option only controls CPack).
   If logging is added back (spdlog was removed as unused), remember the matching `find_dependency()` in
   `cmake/BitBishopConfig.cmake.in`.
