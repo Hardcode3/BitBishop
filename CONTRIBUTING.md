@@ -123,13 +123,13 @@ As a rule of thumb:
 - `movegen/` is for legal move generation
 - `moves/` is for applying and reverting chosen moves
 - `engine/` is for evaluation and search
-- `interface/` is for UCI and external control
+- `uci/` is for UCI and external control
 - `tools/` is for developer-facing validation helpers
 
 If a change crosses these boundaries, please explain why in the pull request.
 
-Each folder is also a namespace (`lookups/` is `bitbishop::lookups`, `movegen/` is `bitbishop::movegen`, ...;
-`interface/` is `bitbishop::uci`). New code should follow the namespace conventions described in the
+Each folder is also a namespace (`lookups/` is `bitbishop::lookups`, `movegen/` is `bitbishop::movegen`, ...).
+New code should follow the namespace conventions described in the
 [architecture guide](./include/bitbishop/readme.md#namespaces): lowercase namespaces, no `using namespace` in
 headers, and file-private helpers in an anonymous namespace.
 

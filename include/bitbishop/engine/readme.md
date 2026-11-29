@@ -32,11 +32,11 @@ flowchart TD
         -
         include/bitbishop/engine/*.hpp
     `")
-    Interface("`
-        **Interface**
+    Uci("`
+        **UCI**
         UCI protocol and search orchestration
         -
-        include/bitbishop/interface/*.hpp
+        include/bitbishop/uci/*.hpp
     `")
 
     MoveGen --> Other1
@@ -46,9 +46,9 @@ flowchart TD
     Engine --> Moves
     Engine --> MoveGen
 
-    Interface --> Engine
+    Uci --> Engine
 
-    Other2 --> Interface
+    Other2 --> Uci
 ```
 
 ## Responsibilities

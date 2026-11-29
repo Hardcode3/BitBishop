@@ -34,11 +34,11 @@ blocks of the chess engine.
 include/bitbishop/\
 ├── [attacks](attacks/readme.md) - Occupancy-aware attack queries\
 ├── [engine](engine/readme.md) - Evaluation and search\
-├── [interface](interface/readme.md) - UCI protocol and search orchestration\
 ├── [lookups](lookups/readme.md) - Compile-time geometry and precomputed tables\
 ├── [movegen](movegen/readme.md) - Legal move generation and king safety\
 ├── [moves](moves/readme.md) - Reversible move execution and move history\
-└── [tools](tools/readme.md) - Perft and other developer tools
+├── [tools](tools/readme.md) - Perft and other developer tools\
+└── [uci](uci/readme.md) - UCI protocol and search orchestration
 
 ## Namespaces
 
@@ -53,7 +53,7 @@ of its header**: knowing one tells you the other.
 | `include/bitbishop/movegen/`      | `bitbishop::movegen`   | `movegen::generate_legal_moves()`, `movegen::PinResult`          |
 | `include/bitbishop/moves/`        | `bitbishop::moves`     | `moves::Position`, `moves::MoveBuilder`                          |
 | `include/bitbishop/engine/`       | `bitbishop::engine`    | `engine::negamax()`, `engine::evaluate()`                        |
-| `include/bitbishop/interface/`    | `bitbishop::uci`       | `uci::UciEngine`, `uci::SearchSession`                           |
+| `include/bitbishop/uci/`          | `bitbishop::uci`       | `uci::UciEngine`, `uci::SearchSession`                           |
 | `include/bitbishop/tools/`        | `bitbishop::tools`     | `tools::perft()`                                                 |
 | `tests/bitbishop/`                | `bitbishop::testing`   | test helpers such as `testing::wait_for()`                       |
 
@@ -61,8 +61,6 @@ Conventions:
 
 - **Namespaces are lowercase**, like `std`. Types are `PascalCase`, functions and variables `snake_case`, and
   constants `UPPER_CASE`.
-- **`interface/` is the only exception to the folder rule**: its namespace is `uci`, the protocol it implements,
-  because `interface` is a macro in some Windows SDK headers.
 - **A few top-level headers group families of values or helpers in a nested namespace** named after them:
   `bitbishop::squares` (`squares::E4`), `bitbishop::pieces` (`pieces::WHITE_KING`), `bitbishop::bitmasks`
   (`bitmasks::FILE_A`) and `bitbishop::zobrist` (`zobrist::compute_hash()`). Self-explanatory constants such as
@@ -115,11 +113,11 @@ flowchart TD
         -
         include/bitbishop/engine/*.hpp
     `")
-    Interface("`
-        **Interface**
+    Uci("`
+        **UCI**
         UCI protocol and search orchestration
         -
-        include/bitbishop/interface/*.hpp
+        include/bitbishop/uci/*.hpp
     `")
     Tools("`
         **Dev tools**
@@ -144,12 +142,12 @@ flowchart TD
     Engine --> Moves
     Engine --> MoveGen
 
-    Interface --> Engine
+    Uci --> Engine
 
     Tools --> Moves
     Tools --> MoveGen
 
-    OutsideWorld --> Interface
+    OutsideWorld --> Uci
 ```
 
 ## Dependency rule of thumb
@@ -159,5 +157,5 @@ flowchart TD
 - If it decides which moves are legal, it belongs in `movegen/`.
 - If it applies or reverts a chosen move, it belongs in `moves/`.
 - If it evaluates or selects moves, it belongs in `engine/`.
-- If it talks to a GUI, CLI, or protocol, it belongs in `interface/`.
+- If it talks to a GUI, CLI, or protocol, it belongs in `uci/`.
 - If it exists mainly to validate or debug the engine, it belongs in `tools/`.
