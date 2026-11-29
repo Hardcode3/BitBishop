@@ -61,12 +61,12 @@ TEST(BoardTest, StartingPosIsNotInsufficientMaterial) {
 
 TEST(BoardDeathTest, HasInsufficientMaterialAssertsWithoutWhiteKing) {
   const Board board("4k3/8/8/8/8/8/8/8 w - - 0 1");
-  EXPECT_ASSERTION_FAILURE(std::ignore = board.has_insufficient_material(), "Assertion.*m_w_king");
+  EXPECT_ASSERTION_FAILURE(std::ignore = board.has_insufficient_material(), "Assertion.*king.Color::WHITE..count");
 }
 
 TEST(BoardDeathTest, HasInsufficientMaterialAssertsWithoutBlackKing) {
   const Board board("8/8/8/8/8/8/8/4K3 w - - 0 1");
-  EXPECT_ASSERTION_FAILURE(std::ignore = board.has_insufficient_material(), "Assertion.*m_b_king");
+  EXPECT_ASSERTION_FAILURE(std::ignore = board.has_insufficient_material(), "Assertion.*king.Color::BLACK..count");
 }
 
 }  // namespace bitbishop::testing

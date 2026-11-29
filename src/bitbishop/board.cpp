@@ -97,63 +97,29 @@ std::ostream& operator<<(std::ostream& out, const Board& board) noexcept {
   return out;
 }
 
-Bitboard Board::white_pieces() const noexcept {
+Bitboard Board::side_pieces(Color side) const noexcept {
   Bitboard bitboard;
-  bitboard |= m_w_pawns;
-  bitboard |= m_w_rooks;
-  bitboard |= m_w_bishops;
-  bitboard |= m_w_knights;
-  bitboard |= m_w_king;
-  bitboard |= m_w_queens;
+  for (const Bitboard& pieces : m_pieces[to_index(side)]) {
+    bitboard |= pieces;
+  }
   return bitboard;
 }
 
-Bitboard Board::black_pieces() const noexcept {
-  Bitboard bitboard;
-  bitboard |= m_b_pawns;
-  bitboard |= m_b_rooks;
-  bitboard |= m_b_bishops;
-  bitboard |= m_b_knights;
-  bitboard |= m_b_king;
-  bitboard |= m_b_queens;
-  return bitboard;
-}
+Bitboard Board::white_pieces() const noexcept { return side_pieces(Color::WHITE); }
 
-Bitboard Board::occupied() const noexcept {
-  Bitboard bitboard;
-  bitboard |= m_b_pawns;
-  bitboard |= m_b_rooks;
-  bitboard |= m_b_bishops;
-  bitboard |= m_b_knights;
-  bitboard |= m_b_king;
-  bitboard |= m_b_queens;
-  bitboard |= m_w_pawns;
-  bitboard |= m_w_rooks;
-  bitboard |= m_w_bishops;
-  bitboard |= m_w_knights;
-  bitboard |= m_w_king;
-  bitboard |= m_w_queens;
-  return bitboard;
-}
+Bitboard Board::black_pieces() const noexcept { return side_pieces(Color::BLACK); }
+
+Bitboard Board::occupied() const noexcept { return white_pieces() | black_pieces(); }
 
 std::optional<Piece> Board::get_piece(Square square) const noexcept {
-  // clang-format off
-  if (m_w_pawns.test(square))   { return pieces::WHITE_PAWN;    }
-  if (m_w_knights.test(square)) { return pieces::WHITE_KNIGHT;  }
-  if (m_w_bishops.test(square)) { return pieces::WHITE_BISHOP;  }
-  if (m_w_rooks.test(square))   { return pieces::WHITE_ROOK;    }
-  if (m_w_queens.test(square))   { return pieces::WHITE_QUEEN;   }
-  if (m_w_king.test(square))    { return pieces::WHITE_KING;    }
-
-  if (m_b_pawns.test(square))   { return pieces::BLACK_PAWN;    }
-  if (m_b_knights.test(square)) { return pieces::BLACK_KNIGHT;  }
-  if (m_b_bishops.test(square)) { return pieces::BLACK_BISHOP;  }
-  if (m_b_rooks.test(square))   { return pieces::BLACK_ROOK;    }
-  if (m_b_queens.test(square))   { return pieces::BLACK_QUEEN;   }
-  if (m_b_king.test(square))    { return pieces::BLACK_KING;    }
-  // clang-format on
-
-  return std::nullopt;  // NO_PIECE
+  for (Color color : ALL_COLORS) {
+    for (Piece::Type type : Piece::ALL_TYPES) {
+      if (piece_bitboard(color, type).test(square)) {
+        return Piece(type, color);
+      }
+    }
+  }
+  return std::nullopt;
 }
 
 void Board::move_piece(Square from, Square to) noexcept {
@@ -172,58 +138,17 @@ void Board::move_piece(Square from, Square to) noexcept {
 
 void Board::set_piece(Square square, Piece piece) noexcept {
   // Remove any existing piece if existent
-  const std::optional<Piece> existing_piece = get_piece(square);
-  if (existing_piece.has_value()) {
-    remove_piece(square);
-  }
+  remove_piece(square);
 
-  // Use color to select white or black bitboards, then type for the specific piece
-  if (piece.is_white()) {
-    switch (piece.type()) {
-        // clang-format off
-      case Piece::PAWN:   m_w_pawns.set(square);   break;
-      case Piece::KNIGHT: m_w_knights.set(square); break;
-      case Piece::BISHOP: m_w_bishops.set(square); break;
-      case Piece::ROOK:   m_w_rooks.set(square);   break;
-      case Piece::QUEEN:  m_w_queens.set(square);  break;
-      case Piece::KING:   m_w_king.set(square);    break;
-        // clang-format on
-    }
-  } else {  // is_black()
-    switch (piece.type()) {
-        // clang-format off
-      case Piece::PAWN:   m_b_pawns.set(square);   break;
-      case Piece::KNIGHT: m_b_knights.set(square); break;
-      case Piece::BISHOP: m_b_bishops.set(square); break;
-      case Piece::ROOK:   m_b_rooks.set(square);   break;
-      case Piece::QUEEN:  m_b_queens.set(square);  break;
-      case Piece::KING:   m_b_king.set(square);    break;
-        // clang-format on
-    }
-  }
-
+  piece_bitboard(piece.color(), piece.type()).set(square);
   zobrist::mutate_piece(square, piece, m_zobrist_hash);
 }
 
 void Board::remove_piece(Square square) noexcept {
   if (const std::optional<Piece> existing_piece = get_piece(square)) {
+    piece_bitboard(existing_piece->color(), existing_piece->type()).clear(square);
     zobrist::mutate_piece(square, *existing_piece, m_zobrist_hash);
   }
-
-  // clear the square from ALL bitboards (only one will match)
-  m_w_pawns.clear(square);
-  m_w_knights.clear(square);
-  m_w_bishops.clear(square);
-  m_w_rooks.clear(square);
-  m_w_queens.clear(square);
-  m_w_king.clear(square);
-
-  m_b_pawns.clear(square);
-  m_b_knights.clear(square);
-  m_b_bishops.clear(square);
-  m_b_rooks.clear(square);
-  m_b_queens.clear(square);
-  m_b_king.clear(square);
 }
 
 void Board::print() const noexcept { std::cout << *this; }
@@ -282,7 +207,7 @@ bool Board::can_castle_queenside(Color side) const noexcept {
 bool Board::has_insufficient_material() const noexcept {
   // A valid board must always have exactly one king per side.
   // If this assertion fails, there is a bug upstream.
-  assert(m_w_king.count() == 1 && m_b_king.count() == 1);
+  assert(king(Color::WHITE).count() == 1 && king(Color::BLACK).count() == 1);
 
   const std::size_t nb_pieces = pieces_count();
 
@@ -293,18 +218,18 @@ bool Board::has_insufficient_material() const noexcept {
 
   if (nb_pieces == 3) {
     // K + B vs K  or  K + N vs K
-    const bool white_has_sole_minor = (m_w_bishops.count() + m_w_knights.count()) == 1;
-    const bool black_has_sole_minor = (m_b_bishops.count() + m_b_knights.count()) == 1;
+    const bool white_has_sole_minor = (bishops(Color::WHITE).count() + knights(Color::WHITE).count()) == 1;
+    const bool black_has_sole_minor = (bishops(Color::BLACK).count() + knights(Color::BLACK).count()) == 1;
     return white_has_sole_minor || black_has_sole_minor;
   }
 
   if (nb_pieces == 4) {
-    const bool have_one_bishop_each = m_w_bishops.count() == 1 && m_b_bishops.count() == 1;
-    const bool have_one_knight_each = m_w_knights.count() == 1 && m_b_knights.count() == 1;
+    const bool have_one_bishop_each = bishops(Color::WHITE).count() == 1 && bishops(Color::BLACK).count() == 1;
+    const bool have_one_knight_each = knights(Color::WHITE).count() == 1 && knights(Color::BLACK).count() == 1;
 
     // K + B vs K + B: insufficient only if bishops share the same square color
     if (have_one_bishop_each) {
-      return m_w_bishops.lsb()->same_color(*m_b_bishops.lsb());
+      return bishops(Color::WHITE).lsb()->same_color(*bishops(Color::BLACK).lsb());
     }
 
     // K + N vs K + N: not theoretically impossible to force mate but
@@ -391,9 +316,7 @@ bool Board::operator==(const Board& other) const noexcept {
   // Do not compare half-move clock and full-move number
   // This is not relevant for position identity and we don't care about game history equality
   const auto identity = [](const Board& board) {
-    return std::tie(board.m_w_pawns, board.m_w_rooks, board.m_w_bishops, board.m_w_knights, board.m_w_king,
-                    board.m_w_queens, board.m_b_pawns, board.m_b_rooks, board.m_b_bishops, board.m_b_knights,
-                    board.m_b_king, board.m_b_queens, board.m_state.m_is_white_turn, board.m_state.m_en_passant_sq,
+    return std::tie(board.m_pieces, board.m_state.m_is_white_turn, board.m_state.m_en_passant_sq,
                     board.m_state.m_white_castle_kingside, board.m_state.m_white_castle_queenside,
                     board.m_state.m_black_castle_kingside, board.m_state.m_black_castle_queenside);
   };
