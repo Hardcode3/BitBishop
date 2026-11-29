@@ -114,7 +114,7 @@ Bitboard Board::occupied() const noexcept { return white_pieces() | black_pieces
 std::optional<Piece> Board::get_piece(Square square) const noexcept {
   for (Color color : ALL_COLORS) {
     for (Piece::Type type : Piece::ALL_TYPES) {
-      if (piece_bitboard(color, type).test(square)) {
+      if (pieces(color, type).test(square)) {
         return Piece(type, color);
       }
     }
@@ -140,13 +140,13 @@ void Board::set_piece(Square square, Piece piece) noexcept {
   // Remove any existing piece if existent
   remove_piece(square);
 
-  piece_bitboard(piece.color(), piece.type()).set(square);
+  pieces(piece.color(), piece.type()).set(square);
   zobrist::mutate_piece(square, piece, m_zobrist_hash);
 }
 
 void Board::remove_piece(Square square) noexcept {
   if (const std::optional<Piece> existing_piece = get_piece(square)) {
-    piece_bitboard(existing_piece->color(), existing_piece->type()).clear(square);
+    pieces(existing_piece->color(), existing_piece->type()).clear(square);
     zobrist::mutate_piece(square, *existing_piece, m_zobrist_hash);
   }
 }

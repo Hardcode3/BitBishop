@@ -63,10 +63,8 @@ class Board {
   std::array<std::array<Bitboard, Piece::TYPE_COUNT>, COLOR_COUNT> m_pieces{};
 
   /// Bitboard of the pieces of a color and a type
-  [[nodiscard]] Bitboard& piece_bitboard(Color side, Piece::Type type) noexcept {
-    return m_pieces[to_index(side)][type];
-  }
-  [[nodiscard]] const Bitboard& piece_bitboard(Color side, Piece::Type type) const noexcept {
+  [[nodiscard]] Bitboard& pieces(Color side, Piece::Type type) noexcept { return m_pieces[to_index(side)][type]; }
+  [[nodiscard]] const Bitboard& pieces(Color side, Piece::Type type) const noexcept {
     return m_pieces[to_index(side)][type];
   }
 
@@ -190,7 +188,7 @@ class Board {
    * @param side The color corresponding to the side to move (Color::WHITE or Color::BLACK).
    * @return Bitboard containing all squares occupied by that side's pawns.
    */
-  [[nodiscard]] Bitboard pawns(Color side) const noexcept { return piece_bitboard(side, Piece::PAWN); }
+  [[nodiscard]] Bitboard pawns(Color side) const noexcept { return pieces(side, Piece::PAWN); }
 
   /**
    * @brief Returns a bitboard representing the king belonging to the given side to move.
@@ -198,7 +196,7 @@ class Board {
    * @param side The color corresponding to the side to move (Color::WHITE or Color::BLACK).
    * @return Bitboard containing the square occupied by that side's king.
    */
-  [[nodiscard]] Bitboard king(Color side) const noexcept { return piece_bitboard(side, Piece::KING); }
+  [[nodiscard]] Bitboard king(Color side) const noexcept { return pieces(side, Piece::KING); }
 
   /**
    * @brief Returns a bitboard representing all rooks belonging to the given side.
@@ -206,7 +204,7 @@ class Board {
    * @param side The color corresponding to the side to move (Color::WHITE or Color::BLACK).
    * @return Bitboard containing all squares occupied by that side's rooks.
    */
-  [[nodiscard]] Bitboard rooks(Color side) const noexcept { return piece_bitboard(side, Piece::ROOK); }
+  [[nodiscard]] Bitboard rooks(Color side) const noexcept { return pieces(side, Piece::ROOK); }
 
   /**
    * @brief Returns a bitboard representing all knights belonging to the given side.
@@ -214,7 +212,7 @@ class Board {
    * @param side The color corresponding to the side to move (Color::WHITE or Color::BLACK).
    * @return Bitboard containing all squares occupied by that side's knights.
    */
-  [[nodiscard]] Bitboard knights(Color side) const noexcept { return piece_bitboard(side, Piece::KNIGHT); }
+  [[nodiscard]] Bitboard knights(Color side) const noexcept { return pieces(side, Piece::KNIGHT); }
 
   /**
    * @brief Returns a bitboard representing all bishops belonging to the given side.
@@ -222,7 +220,7 @@ class Board {
    * @param side The color corresponding to the side to move (Color::WHITE or Color::BLACK).
    * @return Bitboard containing all squares occupied by that side's bishop.
    */
-  [[nodiscard]] Bitboard bishops(Color side) const noexcept { return piece_bitboard(side, Piece::BISHOP); }
+  [[nodiscard]] Bitboard bishops(Color side) const noexcept { return pieces(side, Piece::BISHOP); }
 
   /**
    * @brief Returns a bitboard representing the queen(s) belonging to the given side.
@@ -230,7 +228,7 @@ class Board {
    * @param side The color corresponding to the side to move (Color::WHITE or Color::BLACK).
    * @return Bitboard containing all squares occupied by that side's queen(s).
    */
-  [[nodiscard]] Bitboard queens(Color side) const noexcept { return piece_bitboard(side, Piece::QUEEN); }
+  [[nodiscard]] Bitboard queens(Color side) const noexcept { return pieces(side, Piece::QUEEN); }
 
   /**
    * @brief Returns a bitboard of all enemy pieces relative to the given side to move.
