@@ -1,4 +1,3 @@
-# -----------------------------------------------------------------------------------
 # LLVM version used by the project.
 #
 # clang-tidy reports different diagnostics, and clang-format formats differently, from one LLVM major
@@ -10,7 +9,6 @@
 # - BITBISHOP_LLVM_MAJOR: the expected LLVM major version;
 # - bitbishop_find_llvm_tool(): finds an LLVM tool and warns when its version is not the expected one;
 # - a warning when the project is built with a Clang of another major version.
-# -----------------------------------------------------------------------------------
 
 file(STRINGS "${CMAKE_SOURCE_DIR}/cmake/llvm_major_version.txt" BITBISHOP_LLVM_MAJOR REGEX "^[0-9]+$" LIMIT_COUNT 1)
 if(NOT BITBISHOP_LLVM_MAJOR)
@@ -29,7 +27,7 @@ function(bitbishop_llvm_tool_major_version OUT_VAR TOOL_PATH)
 endfunction()
 
 # Finds the LLVM tool TOOL_NAME into the cache variable VAR.
-# The versioned name installed by Linux packages (clang-tidy-22) is preferred to the unversioned one.
+# The versioned name installed by Linux packages (clang-tidy-<major>) is preferred to the unversioned one.
 # A warning is emitted when the tool found does not have the expected major version. Any further
 # arguments are concatenated and appended to that warning.
 function(bitbishop_find_llvm_tool VAR TOOL_NAME)

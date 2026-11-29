@@ -1,18 +1,12 @@
-# ----------------------------------------------------------------------------------
-# Defines a custom CMake target `clang-format` to format source files using
-# clang-format if it is available on the system. Automatically finds and formats
-# all .cpp and .hpp files under src/ and include/ using the `.clang-format`
-# configuration file.
+# clang-format target: formats the C++ sources of the project in place, following .clang-format.
 #
-# This implementation:
-# - Spawns one process
-# - Do not use parallelism (is sequential on each file)
-# - Can hit the command line character limit if there are too much files to reformat
-# -----------------------------------------------------------------------------------
+# A single clang-format process formats the files one after the other. Its command line lists every file, so a
+# much larger project could hit the command line length limit.
 
 bitbishop_find_llvm_tool(CLANG_FORMAT_BIN clang-format)
 
 if(CLANG_FORMAT_BIN)
+    # Can be set when configuring, to format other files
     if(NOT CLANG_FORMAT_SOURCES)
         file(GLOB_RECURSE CLANG_FORMAT_SOURCES
             "${CMAKE_SOURCE_DIR}/src/*.cpp"
@@ -24,10 +18,7 @@ if(CLANG_FORMAT_BIN)
     endif()
 
     add_custom_target(clang-format
-        COMMAND ${CLANG_FORMAT_BIN}
-            -i
-            -style=file
-            ${CLANG_FORMAT_SOURCES}
+        COMMAND ${CLANG_FORMAT_BIN} -i -style=file ${CLANG_FORMAT_SOURCES}
         COMMENT "Running clang-format"
         WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
         VERBATIM
