@@ -409,4 +409,20 @@ TEST(MoveEffectTest, RevertRemoveDoesNotAffectOtherPieces) {
   EXPECT_EQ(board.get_piece(F4), WHITE_BISHOP);
 }
 
+/**
+ * @test Effect of an unknown type.
+ * @brief Confirms applying or reverting an effect whose type is none of the Type values leaves the board untouched.
+ */
+TEST(MoveEffectTest, UnknownEffectTypeLeavesBoardUntouched) {
+  Board board = Board::StartingPosition();
+  MoveEffect effect = MoveEffect::place(E4, WHITE_PAWN);
+  effect.type = static_cast<MoveEffect::Type>(42);  // NOLINT(clang-analyzer-optin.core.EnumCastOutOfRange)
+
+  effect.apply(board);
+  EXPECT_EQ(board, Board::StartingPosition());
+
+  effect.revert(board);
+  EXPECT_EQ(board, Board::StartingPosition());
+}
+
 }  // namespace bitbishop::testing
