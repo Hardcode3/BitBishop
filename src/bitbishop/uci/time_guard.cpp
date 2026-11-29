@@ -28,9 +28,8 @@ void TimeGuard::cancel() {
   }
   m_cv.notify_one();
 
-  if (m_worker.joinable()) {
-    m_worker.join();
-  }
+  // Always joinable: the constructor starts the thread, and the destructor is the only caller
+  m_worker.join();
 }
 
 }  // namespace bitbishop::uci
