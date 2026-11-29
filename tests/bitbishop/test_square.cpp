@@ -45,8 +45,10 @@ TEST(SquareTest, ConstructFromFileRankValid) {
  * @brief Ensures out-of-range file or rank throws std::invalid_argument.
  */
 TEST(SquareTest, ConstructFromFileRankInvalid) {
+  EXPECT_THROW(Square(-1, 0), std::invalid_argument);
   EXPECT_THROW(Square(8, 0), std::invalid_argument);
   EXPECT_THROW(Square(0, -1), std::invalid_argument);
+  EXPECT_THROW(Square(0, 8), std::invalid_argument);
 }
 
 /**
@@ -68,6 +70,17 @@ TEST(SquareTest, ConstructFromStringInvalid) {
   EXPECT_THROW(Square("z9"), std::invalid_argument);
   EXPECT_THROW(Square("abc"), std::invalid_argument);
   EXPECT_THROW(Square(""), std::invalid_argument);
+}
+
+/**
+ * @test Construct a Square from strings with an out-of-range file or rank.
+ * @brief Ensures each bound of the file (a to h) and of the rank (1 to 8) is checked.
+ */
+TEST(SquareTest, ConstructFromStringOutOfRangeFileOrRank) {
+  EXPECT_THROW(Square("`1"), std::invalid_argument);  // file before 'a'
+  EXPECT_THROW(Square("i1"), std::invalid_argument);  // file after 'h'
+  EXPECT_THROW(Square("a0"), std::invalid_argument);  // rank before '1'
+  EXPECT_THROW(Square("a9"), std::invalid_argument);  // rank after '8'
 }
 
 /**

@@ -21,7 +21,12 @@ class Position {
   /** History of executed moves for rollback */
   std::vector<MoveExecution> move_execution_history;
 
-  /** History of Zobrist hashes for threefold and fivefold repetition rules. */
+  /**
+   * History of Zobrist hashes for threefold and fivefold repetition rules.
+   *
+   * Never empty: it holds the hash of the board before each move of move_execution_history, then the hash of the
+   * current board, last.
+   */
   std::vector<zobrist::Key> zobrist_hashes_history;
 
  public:

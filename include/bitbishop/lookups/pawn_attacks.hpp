@@ -193,19 +193,8 @@ CX_INLINE std::array<Bitboard, BOARD_SIZE> BLACK_PAWN_ATTACKERS = WHITE_PAWN_ATT
  */
 CX_INLINE std::array<std::array<Bitboard, BOARD_SIZE>, COLOR_COUNT> PAWN_SINGLE_PUSH = [] CX_EXEC {
   std::array<std::array<Bitboard, BOARD_SIZE>, COLOR_COUNT> table{};
-
-  for (Color color : ALL_COLORS) {
-    const auto idx = to_index(color);
-    switch (color) {
-      case Color::WHITE:
-        table[idx] = WHITE_PAWN_SINGLE_PUSH;
-        break;
-      case Color::BLACK:
-        table[idx] = BLACK_PAWN_SINGLE_PUSH;
-        break;
-    }
-  }
-
+  table[to_index(Color::WHITE)] = WHITE_PAWN_SINGLE_PUSH;
+  table[to_index(Color::BLACK)] = BLACK_PAWN_SINGLE_PUSH;
   return table;
 }();
 
@@ -227,19 +216,8 @@ CX_INLINE std::array<std::array<Bitboard, BOARD_SIZE>, COLOR_COUNT> PAWN_SINGLE_
  */
 CX_INLINE std::array<std::array<Bitboard, BOARD_SIZE>, COLOR_COUNT> PAWN_DOUBLE_PUSH = [] CX_EXEC {
   std::array<std::array<Bitboard, BOARD_SIZE>, COLOR_COUNT> table{};
-
-  for (Color color : ALL_COLORS) {
-    const auto idx = to_index(color);
-    switch (color) {
-      case Color::WHITE:
-        table[idx] = WHITE_PAWN_DOUBLE_PUSH;
-        break;
-      case Color::BLACK:
-        table[idx] = BLACK_PAWN_DOUBLE_PUSH;
-        break;
-    }
-  }
-
+  table[to_index(Color::WHITE)] = WHITE_PAWN_DOUBLE_PUSH;
+  table[to_index(Color::BLACK)] = BLACK_PAWN_DOUBLE_PUSH;
   return table;
 }();
 
@@ -260,19 +238,8 @@ CX_INLINE std::array<std::array<Bitboard, BOARD_SIZE>, COLOR_COUNT> PAWN_DOUBLE_
  */
 CX_INLINE std::array<std::array<Bitboard, BOARD_SIZE>, COLOR_COUNT> PAWN_ATTACKS = [] CX_EXEC {
   std::array<std::array<Bitboard, BOARD_SIZE>, COLOR_COUNT> table{};
-
-  for (Color color : ALL_COLORS) {
-    const auto idx = to_index(color);
-    switch (color) {
-      case Color::WHITE:
-        table[idx] = WHITE_PAWN_ATTACKS;
-        break;
-      case Color::BLACK:
-        table[idx] = BLACK_PAWN_ATTACKS;
-        break;
-    }
-  }
-
+  table[to_index(Color::WHITE)] = WHITE_PAWN_ATTACKS;
+  table[to_index(Color::BLACK)] = BLACK_PAWN_ATTACKS;
   return table;
 }();
 

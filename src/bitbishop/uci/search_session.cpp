@@ -1,5 +1,4 @@
 #include <bitbishop/uci/search_session.hpp>
-#include <cassert>
 
 namespace bitbishop::uci {
 
@@ -12,7 +11,6 @@ void SearchSession::start_go(Board board, SearchLimits limits) {
 
   reporter = std::make_unique<UciReporter>(out_stream);
   worker = std::make_unique<SearchWorker>(board, limits);
-  assert(worker != nullptr);
   worker->start();
 }
 
@@ -26,7 +24,6 @@ void SearchSession::start_bench(Board board, SearchLimits limits) {
 
   reporter = std::make_unique<BenchReporter>(out_stream);
   worker = std::make_unique<SearchWorker>(board, limits);
-  assert(worker != nullptr);
   worker->start();
 }
 
@@ -37,7 +34,8 @@ void SearchSession::request_stop() {
 }
 
 void SearchSession::emit_reports() {
-  if (!worker || !reporter) {
+  // The reporter is created before the worker and destroyed after it: there is a reporter whenever there is a worker
+  if (!worker) {
     return;
   }
 
@@ -45,7 +43,7 @@ void SearchSession::emit_reports() {
   for (const SearchReport& report : reports) {
     if (report.kind == SearchReportKind::Iteration) {
       reporter->on_iteration(report.best, report.depth, report.stats);
-    } else if (report.kind == SearchReportKind::Finish) {
+    } else {  // SearchReportKind::Finish
       reporter->on_finish(report.best, report.stats);
     }
   }

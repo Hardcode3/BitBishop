@@ -16,7 +16,7 @@ void Position::apply_move(const Move& move) {
 
 void Position::revert_move() {
   if (can_unmake()) {
-    assert(!zobrist_hashes_history.empty());
+    // Fails when the board was modified behind the position's back since the last move
     assert(board.get_zobrist_hash() == zobrist_hashes_history.back());
 
     MoveExecution last_exec = move_execution_history.back();
@@ -24,7 +24,7 @@ void Position::revert_move() {
     move_execution_history.pop_back();
     zobrist_hashes_history.pop_back();
 
-    assert(!zobrist_hashes_history.empty());
+    // Fails when the board was modified behind the position's back before the last move
     assert(board.get_zobrist_hash() == zobrist_hashes_history.back());
   }
 }
@@ -36,8 +36,6 @@ void Position::reset() {
 }
 
 int Position::repetition_count() const noexcept {
-  assert(!zobrist_hashes_history.empty());
-
   const zobrist::Key key = zobrist_hashes_history.back();
 
   int count = 1;

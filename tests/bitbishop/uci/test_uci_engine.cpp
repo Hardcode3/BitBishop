@@ -229,6 +229,18 @@ TEST_F(UciEngineTest, PositionStartposWithEmptyMovesDoesNothing) {
   ASSERT_EQ(engine->get_board(), Board::StartingPosition());
 }
 
+TEST_F(UciEngineTest, PositionWithoutMovesKeywordIgnoresTrailingTokens) {
+  input.write(
+      "position startpos moves d2d4\n"
+      "position startpos e2e4\n"
+      "isready\n");
+
+  assert_output_contains(output, "readyok");
+
+  // The board is reset by the second command, which does not play e2e4 without the "moves" keyword
+  EXPECT_EQ(engine->get_board(), Board::StartingPosition());
+}
+
 TEST_F(UciEngineTest, CommandWithoutNewlineDoesNotApply) {
   input.write("position startpos moves e2e4");  // no '\n'
 
@@ -359,6 +371,17 @@ TEST_F(UciEngineTest, MalformedGoCommandKeepsEngineAlive) {
   assert_output_contains(output, "readyok");
 }
 
+TEST_F(UciEngineTest, GoWithoutBothKingsAnswersNullMoveAndKeepsEngineAlive) {
+  // Searching this position used to throw from the search thread and terminate the engine
+  input.write(
+      "position fen 4k3/8/8/8/8/8/8/8 w - - 0 1\n"
+      "go depth 1\n");
+  assert_output_contains(output, "bestmove 0000");
+
+  input.write("isready\n");
+  assert_output_contains(output, "readyok");
+}
+
 TEST_F(UciEngineTest, InvalidFenKeepsEngineAliveAndBoardUnchanged) {
   // 'X' is not a piece
   input.write(
@@ -459,6 +482,18 @@ TEST_F(UciEngineTest, EngineStopsOnInputCloseEOF) {
   engine_thread.join();
 
   SUCCEED();
+}
+
+TEST_F(UciEngineTest, InputCloseDuringSearchStopsItAndProducesBestmove) {
+  input.write(
+      "go infinite\n"
+      "isready\n");
+  assert_output_contains(output, "readyok");  // the search is running
+
+  input.close();
+  engine_thread.join();
+
+  EXPECT_TRUE(output.str().contains("bestmove "));
 }
 
 void assert_display_works(const std::stringstream& output) {

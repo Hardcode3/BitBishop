@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include <atomic>
 #include <bitbishop/engine/evaluation.hpp>
 #include <bitbishop/engine/search.hpp>
 #include <bitbishop/helpers/repetition.hpp>
@@ -229,6 +230,37 @@ TEST(NegaMaxTest, FiftyMoveRuleIsDraw) {
   EXPECT_FALSE(best.move.has_value());
 
   EXPECT_EQ(quiesce(pos, ALPHA_INIT, BETA_INIT, stats), 0);
+}
+
+/**
+ * @test A stopped search returns at once.
+ * @brief With the stop flag already set, negamax explores no node below the root and returns no move.
+ */
+TEST(NegaMaxTest, StoppedSearchReturnsWithoutMove) {
+  Board board = Board::StartingPosition();
+  Position pos(board);
+  SearchStats stats;
+  std::atomic<bool> stop_flag{true};
+
+  const BestMove best = negamax(pos, 3, ALPHA_INIT, BETA_INIT, 0, stats, &stop_flag);
+  EXPECT_FALSE(best.move.has_value());
+  EXPECT_EQ(best.score, 0);
+  EXPECT_EQ(stats.negamax_nodes, 1U);
+  EXPECT_EQ(stats.quiescence_nodes, 0U);
+}
+
+/**
+ * @test A stopped quiescence search returns at once.
+ * @brief With the stop flag already set, quiesce returns alpha without searching the capture of the hanging queen.
+ */
+TEST(QuiesceTest, StoppedSearchReturnsAlpha) {
+  Board board("4k3/8/8/3q4/4P3/8/8/4K3 w - - 0 1");
+  Position pos(board);
+  SearchStats stats;
+  std::atomic<bool> stop_flag{true};
+
+  EXPECT_EQ(quiesce(pos, -100, 100, stats, &stop_flag), -100);
+  EXPECT_EQ(stats.quiescence_nodes, 1U);
 }
 
 }  // namespace bitbishop::testing
