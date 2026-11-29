@@ -1,2 +1,4 @@
-build/*
-docs/*
+# Build context of the dev container image (.devcontainer/Dockerfile): only the files it copies
+*
+!cmake/llvm_major_version.txt
+!.github/actions/_install_llvm_linux/install_llvm.sh

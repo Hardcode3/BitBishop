@@ -1,15 +1,15 @@
-# Development environment matching the Linux CI: Ubuntu 24.04 with the LLVM version of
-# cmake/llvm_major_version.txt, CMake, Ninja and vcpkg. See docs/dev_environment.md.
+# Development environment with the toolchain of the Linux CI: Ubuntu 24.04 (as the ubuntu-24.04 runners), CMake,
+# Ninja, vcpkg, and the LLVM version of cmake/llvm_major_version.txt. See docs/dev_environment.md.
 #
-# Built by the dev container (devcontainer.json), with the repository root as build context.
+# Built by devcontainer.json, with the repository root as build context (see .dockerignore).
 
 FROM mcr.microsoft.com/devcontainers/base:ubuntu-24.04
 
 ARG DEBIAN_FRONTEND=noninteractive
 
-# Same compilers as the ubuntu-24.04 runner images: build-essential provides GCC 13, the default
-# compiler that vcpkg uses to build the dependencies, and Clang takes the standard library of the newest
-# GCC installed, GCC 14.
+# Compilers as on the runners: GCC 13 (build-essential) is the default compiler, which vcpkg uses to build the
+# dependencies, and Clang uses the standard library of the newest GCC installed, GCC 14. The other packages are the
+# build tools and the tools vcpkg needs.
 RUN apt-get update -q \
     && apt-get install -y -q --no-install-recommends \
         build-essential \
@@ -26,8 +26,8 @@ RUN apt-get update -q \
         zip \
     && rm -rf /var/lib/apt/lists/*
 
-# vcpkg, writable by any user: the dev container may change the UID of its user to the one of the host
-# user. The system tools (CMake, Ninja...) are used as vcpkg does not download them on every architecture.
+# vcpkg. It uses the CMake and Ninja installed above, as it cannot download them on every architecture (arm64).
+# Writable by any user, as the dev container may change the UID of its user to the one of the host user.
 ENV VCPKG_ROOT=/opt/vcpkg
 ENV VCPKG_FORCE_SYSTEM_BINARIES=1
 ENV PATH="${VCPKG_ROOT}:${PATH}"
@@ -36,12 +36,13 @@ RUN git clone https://github.com/microsoft/vcpkg.git "${VCPKG_ROOT}" \
     && chmod -R a+rwX "${VCPKG_ROOT}" \
     && git config --system --add safe.directory "${VCPKG_ROOT}"
 
-# LLVM, installed by the script of the Linux CI, plus the tools used for development
+# LLVM, installed by the script of the Linux CI, plus clangd and lldb for development. /opt/llvm points to it, so
+# that the PATH below does not depend on the version.
 COPY cmake/llvm_major_version.txt .github/actions/_install_llvm_linux/install_llvm.sh /tmp/llvm/
 RUN LLVM_MAJOR=$(grep -E '^[0-9]+' /tmp/llvm/llvm_major_version.txt | tr -d '\r') \
     && bash /tmp/llvm/install_llvm.sh "${LLVM_MAJOR}" clangd lldb \
     && ln -s "/usr/lib/llvm-${LLVM_MAJOR}" /opt/llvm \
     && rm -rf /var/lib/apt/lists/* /tmp/llvm
 
-# As in the CI, the unversioned names (clang++, clang-tidy, llvm-cov...) resolve to this LLVM version
+# As in the CI, the unversioned names (clang++, clang-tidy, llvm-cov...) are the tools of this LLVM version
 ENV PATH="/opt/llvm/bin:${PATH}"
