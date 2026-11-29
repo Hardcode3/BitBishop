@@ -37,6 +37,11 @@
         // clangd (LLVM version of the CI) reads .clang-tidy and .clang-format, and the compile commands of
         // the clang_debug preset
         "clangd.arguments": ["--compile-commands-dir=${workspaceFolder}/build/clang_debug"],
+        // The Debug actions of CMake Tools (status bar, CMake panel, tests) start CodeLLDB: their default
+        // configuration (cppdbg) needs the C/C++ extension, which is not installed
+        "cmake.debugConfig": {
+          "type": "lldb"
+        },
         "[cpp]": {
           "editor.defaultFormatter": "llvm-vs-code-extensions.vscode-clangd"
         }
