@@ -7,7 +7,7 @@ Describe the changes made and the motivation behind them. Include any relevant c
 ## 🧩 Type of Change
 
 Select the type of change your pull request introduces by **removing** unnecessary items, and add the
-matching labels: one `type:` label and the `area:` labels (see `docs/labels.md`).
+matching labels: one `type:`, one `severity:`, one `release:` and the `area:` labels (see `docs/labels.md`).
 
 - 🐛 Bug fix
 - ✨ New feature
