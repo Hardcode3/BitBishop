@@ -1,8 +1,8 @@
 #include <BitBishop.h>
 
 #include <algorithm>
-#include <bitbishop/interface/uci_engine.hpp>
 #include <bitbishop/movegen/legal_moves.hpp>
+#include <bitbishop/uci/uci_engine.hpp>
 #include <cctype>
 #include <exception>
 #include <tuple>

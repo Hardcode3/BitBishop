@@ -3,8 +3,8 @@
 #include <atomic>
 #include <bitbishop/board.hpp>
 #include <bitbishop/engine/search.hpp>
-#include <bitbishop/interface/search_limits.hpp>
 #include <bitbishop/moves/position.hpp>
+#include <bitbishop/uci/search_limits.hpp>
 #include <cstdint>
 #include <mutex>
 #include <thread>

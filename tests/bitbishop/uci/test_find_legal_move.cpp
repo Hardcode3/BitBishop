@@ -1,8 +1,8 @@
 #include <gtest/gtest.h>
 
 #include <bitbishop/board.hpp>
-#include <bitbishop/interface/uci_engine.hpp>
 #include <bitbishop/moves/position.hpp>
+#include <bitbishop/uci/uci_engine.hpp>
 
 namespace bitbishop::testing {
 

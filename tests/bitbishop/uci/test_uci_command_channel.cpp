@@ -2,7 +2,7 @@
 
 #include <bitbishop/helpers/async.hpp>
 #include <bitbishop/helpers/blocking_stream.hpp>
-#include <bitbishop/interface/uci_command_channel.hpp>
+#include <bitbishop/uci/uci_command_channel.hpp>
 #include <chrono>
 #include <functional>
 #include <sstream>

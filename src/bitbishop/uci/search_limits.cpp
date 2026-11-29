@@ -1,5 +1,5 @@
 #include <algorithm>
-#include <bitbishop/interface/search_limits.hpp>
+#include <bitbishop/uci/search_limits.hpp>
 
 namespace bitbishop::uci {
 

@@ -1,4 +1,4 @@
-#include <bitbishop/interface/uci_command_channel.hpp>
+#include <bitbishop/uci/uci_command_channel.hpp>
 #include <utility>
 
 namespace bitbishop::uci {

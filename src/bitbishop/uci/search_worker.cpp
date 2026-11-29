@@ -1,7 +1,7 @@
 #include <algorithm>
-#include <bitbishop/interface/search_worker.hpp>
-#include <bitbishop/interface/time_guard.hpp>
 #include <bitbishop/movegen/legal_moves.hpp>
+#include <bitbishop/uci/search_worker.hpp>
+#include <bitbishop/uci/time_guard.hpp>
 #include <chrono>
 #include <cstddef>
 

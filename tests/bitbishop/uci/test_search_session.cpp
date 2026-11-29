@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
 
 #include <bitbishop/helpers/async.hpp>
-#include <bitbishop/interface/search_session.hpp>
+#include <bitbishop/uci/search_session.hpp>
 #include <chrono>
 #include <functional>
 #include <sstream>

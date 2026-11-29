@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
 
-#include <bitbishop/interface/uci_command_registry.hpp>
+#include <bitbishop/uci/uci_command_registry.hpp>
 
 namespace bitbishop::testing {
 

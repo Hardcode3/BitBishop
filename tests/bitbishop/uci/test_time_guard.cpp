@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
 
-#include <bitbishop/interface/time_guard.hpp>
+#include <bitbishop/uci/time_guard.hpp>
 #include <functional>
 
 namespace bitbishop::testing {

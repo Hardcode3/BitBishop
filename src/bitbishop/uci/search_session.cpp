@@ -1,4 +1,4 @@
-#include <bitbishop/interface/search_session.hpp>
+#include <bitbishop/uci/search_session.hpp>
 #include <cassert>
 
 namespace bitbishop::uci {

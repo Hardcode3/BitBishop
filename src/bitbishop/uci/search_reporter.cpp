@@ -1,4 +1,4 @@
-#include <bitbishop/interface/search_reporter.hpp>
+#include <bitbishop/uci/search_reporter.hpp>
 #include <utility>
 
 namespace bitbishop::uci {

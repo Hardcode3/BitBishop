@@ -1,8 +1,8 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
-#include <bitbishop/interface/search_worker.hpp>
 #include <bitbishop/movegen/legal_moves.hpp>
+#include <bitbishop/uci/search_worker.hpp>
 #include <chrono>
 #include <string>
 #include <thread>

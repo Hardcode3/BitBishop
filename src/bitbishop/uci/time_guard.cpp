@@ -1,4 +1,4 @@
-#include <bitbishop/interface/time_guard.hpp>
+#include <bitbishop/uci/time_guard.hpp>
 
 namespace bitbishop::uci {
 

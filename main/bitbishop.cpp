@@ -1,4 +1,4 @@
-#include <bitbishop/interface/uci_engine.hpp>
+#include <bitbishop/uci/uci_engine.hpp>
 #include <iostream>
 
 /**

@@ -3,7 +3,7 @@
 
 #include <bitbishop/helpers/async.hpp>
 #include <bitbishop/helpers/blocking_stream.hpp>
-#include <bitbishop/interface/uci_engine.hpp>
+#include <bitbishop/uci/uci_engine.hpp>
 
 namespace bitbishop::testing {
 
