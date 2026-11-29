@@ -39,7 +39,9 @@ Optional tools, all from LLVM 23 (on Windows too):
 The Linux CI runs clang-tidy and the coverage with LLVM 23. clang-tidy and clang-format give different
 results from one LLVM version to the next, so install the same version to get the same results as the CI.
 See [Development environment and tool versions](./docs/dev_environment.md) for the versions and how to
-install them. CMake warns when it finds another version.
+install them. CMake warns when it finds another version. The
+[dev container](./docs/dev_environment.md#dev-container) provides the toolchain of the Linux CI, with nothing
+to install but Docker.
 
 ### Configure and Build
 

@@ -6,7 +6,40 @@ clang-format produces another layout, and generators appear in specific CMake ve
 
 **The reference is the Linux CI.** It runs every LLVM tool (clang-tidy, coverage...) with the LLVM version
 of [`cmake/llvm_major_version.txt`](../cmake/llvm_major_version.txt), currently **LLVM 23**. The other CI
-runners only configure, build and test. To get the same results as the CI, install the same LLVM version.
+runners only configure, build and test. To get the same results as the CI, install the same LLVM version, or
+use the [dev container](#dev-container), which provides the toolchain of the Linux CI without installing
+anything on your machine.
+
+## Dev Container
+
+The [`.devcontainer/`](../.devcontainer/) folder defines a [dev container](https://containers.dev): a Docker
+image with the toolchain of the Linux CI, for developers who prefer not to install it on their machine. It
+needs Docker, and an editor that supports dev containers, such as VS Code with the Dev Containers extension.
+
+- **Toolchain**: Ubuntu 24.04 with the compilers of the runner images (GCC 13 and 14), CMake and Ninja from
+  Ubuntu, vcpkg, and LLVM 23 installed by the script of the Linux CI
+  ([`install_llvm.sh`](../.github/actions/_install_llvm_linux/install_llvm.sh)), plus clangd and lldb.
+  As in the CI, the unversioned names (`clang++`, `clang-tidy`, `llvm-cov`...) are LLVM 23: the presets
+  need no extra option.
+- **VS Code extensions**: clangd (code navigation, clang-tidy diagnostics and clang-format formatting, with
+  the compile commands of the `clang_debug` preset), CMake Tools, CodeLLDB, GitHub Actions and a Mermaid
+  preview for the readmes.
+- **`build/`** is a Docker volume, not the `build/` of your checkout: builds are faster than on a bind
+  mount on macOS and Windows, and the build directories of the host, configured for another system, do not
+  get in the way. The volume outlives the container; delete it (`bitbishop-build-<id>`) to start from
+  scratch.
+
+To use it, open the repository in VS Code and run **Dev Containers: Reopen in Container**. The commands of
+the README then work as they are:
+
+```bash
+cmake --preset clang_debug
+cmake --build --preset clang_debug
+ctest --preset quick-validation-clang-debug
+```
+
+The image is built on your machine from [`.devcontainer/Dockerfile`](../.devcontainer/Dockerfile). After
+a change of the Dockerfile or of the LLVM version, run **Dev Containers: Rebuild Container**.
 
 ## Versions at a Glance
 
@@ -146,17 +179,20 @@ The configure output also shows the LLVM tools found and their versions, and war
 The CI uses the GitHub runner images, see [CI](./ci.md).
 
 - **Linux**: the Ubuntu images only provide LLVM 16 to 18, so the Linux jobs install the version from
-  `cmake/llvm_major_version.txt` from apt.llvm.org and put it first in the `PATH`. These jobs build, test,
+  `cmake/llvm_major_version.txt` from apt.llvm.org and put it first in the `PATH`, with the
+  [`_install_llvm_linux`](../.github/actions/_install_llvm_linux/action.yaml) action. The dev container
+  runs the same installation script. These jobs build, test,
   measure the coverage and run clang-tidy.
 - **macOS and Windows**: these jobs only configure, build and test, with the compilers of the images (Apple
   Clang from Xcode, MSVC from Visual Studio). They do not install LLVM.
 
 ## Changing the LLVM Version
 
-1. Check that the new version is available on apt.llvm.org for the Ubuntu version of the runners, on
-   Homebrew, and as a Windows installer.
+1. Check that the new version is available on apt.llvm.org for the Ubuntu version of the runners and of
+   the dev container, on Homebrew, and as a Windows installer.
 2. Update [`cmake/llvm_major_version.txt`](../cmake/llvm_major_version.txt).
-3. Build with the new Clang and fix the new warnings.
-4. Run the `clang-tidy` target and fix the new diagnostics.
-5. Run the `clang-format` target and commit the changes on their own.
-6. Update the versions in this page, in the README and in `CONTRIBUTING.md`.
+3. Install the new version, or rebuild the dev container, which installs it.
+4. Build with the new Clang and fix the new warnings.
+5. Run the `clang-tidy` target and fix the new diagnostics.
+6. Run the `clang-format` target and commit the changes on their own.
+7. Update the versions in this page, in the README and in `CONTRIBUTING.md`.

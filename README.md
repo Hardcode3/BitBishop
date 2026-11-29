@@ -85,7 +85,9 @@ Optional developer tools, all from LLVM 23 (on Windows too):
 - `llvm-profdata` (code coverage)
 
 The exact versions, and why they matter, are detailed in
-[Development environment and tool versions](./docs/dev_environment.md).
+[Development environment and tool versions](./docs/dev_environment.md). To get all of them without
+installing anything on your machine, use the [dev container](./docs/dev_environment.md#dev-container)
+(Docker needed).
 
 ### Build and Test
 
