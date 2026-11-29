@@ -26,6 +26,9 @@ needs Docker, and an editor that supports dev containers, such as VS Code with t
   preview for the readmes. The C/C++ extension is only there for the **Debug** button of CMake Tools, which
   needs it to show up: its IntelliSense is disabled, and the **Debug** actions of CMake Tools (status bar,
   CMake panel, tests) use CodeLLDB.
+- **VS Code settings**: C++ files are formatted on save, with a ruler at the column limit of `.clang-format`,
+  and the CMake status bar is compact (icon-only actions, no items for kits, variants, packaging or
+  workflows). Your own user settings (theme, font...) still apply in the container.
 - **`build/`** is a Docker volume, not the `build/` of your checkout: builds are faster than on a bind
   mount on macOS and Windows, and the build directories of the host, configured for another system, do not
   get in the way. The volume outlives the container; delete it (`bitbishop-build-<id>`) to start from

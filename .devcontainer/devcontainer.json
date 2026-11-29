@@ -46,8 +46,26 @@
         "cmake.debugConfig": {
           "type": "lldb"
         },
+        // Compact CMake status bar: short preset and target names, icon-only actions, and no items for what
+        // the project does not use (kits and variants, replaced by presets, packaging, workflows)
+        "cmake.options.statusBarVisibility": "compact",
+        "cmake.options.advanced": {
+          "build": { "statusBarVisibility": "icon" },
+          "launch": { "statusBarVisibility": "icon" },
+          "debug": { "statusBarVisibility": "icon" },
+          "kit": { "statusBarVisibility": "hidden" },
+          "variant": { "statusBarVisibility": "hidden" },
+          "folder": { "statusBarVisibility": "hidden" },
+          "packagePreset": { "statusBarVisibility": "hidden" },
+          "workflowPreset": { "statusBarVisibility": "hidden" },
+          "cpack": { "statusBarVisibility": "hidden" },
+          "workflow": { "statusBarVisibility": "hidden" }
+        },
         "[cpp]": {
-          "editor.defaultFormatter": "llvm-vs-code-extensions.vscode-clangd"
+          "editor.defaultFormatter": "llvm-vs-code-extensions.vscode-clangd",
+          // clang-format of the CI version, and its column limit (.clang-format)
+          "editor.formatOnSave": true,
+          "editor.rulers": [120]
         }
       }
     }
