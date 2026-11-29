@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <bitbishop/engine/evaluation.hpp>
 #include <bitbishop/movegen/legal_moves.hpp>
 #include <bitbishop/uci/search_worker.hpp>
 #include <chrono>
@@ -101,6 +102,34 @@ TEST(SearchWorkerTest, TinyTimeBudgetStillProducesALegalMove) {
   const std::string played = reports.back().best.move->to_uci();
   EXPECT_TRUE(std::ranges::any_of(legal_moves, [&](const Move& move) { return move.to_uci() == played; }))
       << played << " is not a legal move";
+}
+
+TEST(SearchWorkerTest, InterruptedFirstIterationKeepsTheBestRootMoveSearched) {
+  // Black mates in one with Ra1#, the first root move searched. The search of the next root move can never complete
+  // at this depth, so the first iteration is still running when it is stopped.
+  Board board("r6k/4N1pp/8/8/8/8/5PPP/6K1 b - - 0 1");
+  std::vector<Move> legal_moves;
+  movegen::generate_legal_moves(legal_moves, board);
+  ASSERT_GT(legal_moves.size(), 1U);
+  ASSERT_EQ(legal_moves.front().to_uci(), "a8a1") << "the mate must be the first root move searched";
+
+  uci::SearchLimits limits;
+  limits.depth = 30;
+
+  uci::SearchWorker worker(board, limits);
+  worker.start();
+  std::this_thread::sleep_for(std::chrono::milliseconds(200));
+  worker.stop();
+
+  const auto reports = worker.drain_reports();
+  ASSERT_EQ(reports.size(), 1U) << "no iteration completed, only the finish report is expected";
+  const uci::SearchReport& finish = reports.back();
+  EXPECT_EQ(finish.kind, uci::SearchReportKind::Finish);
+  ASSERT_TRUE(finish.best.move.has_value());
+  EXPECT_EQ(finish.best.move->to_uci(), "a8a1");
+  // The depth and the score of the interrupted iteration (the fallback to the first legal move has neither)
+  EXPECT_EQ(finish.depth, 30);
+  EXPECT_EQ(finish.best.score, engine::MATE_SCORE - 1);
 }
 
 TEST(SearchWorkerTest, CheckmatedSideReportsNoMove) {
