@@ -271,4 +271,26 @@ TEST(BoardEqualityTest, AllSquaresChecked) {
   EXPECT_TRUE(board1 != board2);
 }
 
+/**
+ * @test Equal Zobrist keys do not make boards equal.
+ * @brief Confirms the fields are compared when the keys are equal: the key only encodes the file of the en passant
+ * square, so en passant squares of the same file give equal keys.
+ */
+TEST(BoardEqualityTest, EnPassantSquaresOfTheSameFileWithEqualKeysAreUnequal) {
+  Board board1 = Board::StartingPosition();
+  Board board2 = Board::StartingPosition();
+
+  BoardState state1 = board1.get_state();
+  state1.m_en_passant_sq = E3;
+  board1.set_state(state1);
+
+  BoardState state2 = board2.get_state();
+  state2.m_en_passant_sq = E6;
+  board2.set_state(state2);
+
+  ASSERT_EQ(board1.get_zobrist_hash(), board2.get_zobrist_hash());
+  EXPECT_FALSE(board1 == board2);
+  EXPECT_TRUE(board1 != board2);
+}
+
 }  // namespace bitbishop::testing

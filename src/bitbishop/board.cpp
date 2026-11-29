@@ -3,6 +3,7 @@
 #include <cassert>
 #include <format>
 #include <sstream>
+#include <tuple>
 
 namespace bitbishop {
 
@@ -380,24 +381,23 @@ bool Board::operator==(const Board& other) const noexcept {
   }
 
   // Zobrist key is a fast, deterministic fingerprint of the position identity
-  // fields we compare below (piece placement + side/castling/en-passant).
+  // fields we compare below (piece placement + side/castling/en-passant file).
   // If keys differ, boards cannot be equal.
   if (m_zobrist_hash != other.m_zobrist_hash) {
     return false;
   }
 
+  // Equal keys: the fields can still differ, on a key collision or for en passant squares of the same file.
   // Do not compare half-move clock and full-move number
   // This is not relevant for position identity and we don't care about game history equality
-  return m_w_pawns == other.m_w_pawns && m_w_rooks == other.m_w_rooks && m_w_bishops == other.m_w_bishops &&
-         m_w_knights == other.m_w_knights && m_w_king == other.m_w_king && m_w_queens == other.m_w_queens &&
-         m_b_pawns == other.m_b_pawns && m_b_rooks == other.m_b_rooks && m_b_bishops == other.m_b_bishops &&
-         m_b_knights == other.m_b_knights && m_b_king == other.m_b_king && m_b_queens == other.m_b_queens &&
-         m_state.m_is_white_turn == other.m_state.m_is_white_turn &&
-         m_state.m_en_passant_sq == other.m_state.m_en_passant_sq &&
-         m_state.m_white_castle_kingside == other.m_state.m_white_castle_kingside &&
-         m_state.m_white_castle_queenside == other.m_state.m_white_castle_queenside &&
-         m_state.m_black_castle_kingside == other.m_state.m_black_castle_kingside &&
-         m_state.m_black_castle_queenside == other.m_state.m_black_castle_queenside;
+  const auto identity = [](const Board& board) {
+    return std::tie(board.m_w_pawns, board.m_w_rooks, board.m_w_bishops, board.m_w_knights, board.m_w_king,
+                    board.m_w_queens, board.m_b_pawns, board.m_b_rooks, board.m_b_bishops, board.m_b_knights,
+                    board.m_b_king, board.m_b_queens, board.m_state.m_is_white_turn, board.m_state.m_en_passant_sq,
+                    board.m_state.m_white_castle_kingside, board.m_state.m_white_castle_queenside,
+                    board.m_state.m_black_castle_kingside, board.m_state.m_black_castle_queenside);
+  };
+  return identity(*this) == identity(other);
 }
 
 }  // namespace bitbishop
