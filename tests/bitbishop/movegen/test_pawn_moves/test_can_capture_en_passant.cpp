@@ -78,6 +78,23 @@ TEST(PawnMoveGeneratorTest, BlackCanCaptureEnPassant) {
 }
 
 /**
+ * @test Verifies can_capture_en_passant returns false when a White pawn on rank 5 targets a square out of rank 6.
+ */
+TEST(PawnMoveGeneratorTest, WhiteCannotCaptureEnPassant_TargetOutOfRank6) {
+  std::vector<EnPassantCase> cases{
+      {.from = squares::E5, .en_passant = squares::D4, .color = Color::WHITE, .expected = false},
+      {.from = squares::E5, .en_passant = squares::F3, .color = Color::WHITE, .expected = false},
+      {.from = squares::E5, .en_passant = squares::D7, .color = Color::WHITE, .expected = false},
+  };
+
+  for (const EnPassantCase& test_case : cases) {
+    ASSERT_EQ(can_capture_en_passant(test_case.from, test_case.en_passant, test_case.color), test_case.expected)
+        << "from=" << test_case.from.to_string() << " en_passant=" << test_case.en_passant.to_string()
+        << " color=WHITE";
+  }
+}
+
+/**
  * @test Verifies can_capture_en_passant returns false for invalid Black en passant scenarios.
  *
  * Tests edge cases: wrong ranks, same file (non-diagonal), too far away,
