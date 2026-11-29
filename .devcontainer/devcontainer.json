@@ -1,0 +1,46 @@
+// Dev container with the toolchain of the Linux CI (see Dockerfile and docs/dev_environment.md).
+{
+  "name": "BitBishop",
+  "build": {
+    "dockerfile": "Dockerfile",
+    // The repository root: the image installs LLVM with the script and the version file of the CI
+    "context": ".."
+  },
+  "features": {
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  "remoteUser": "vscode",
+  "mounts": [
+    // build/ lives in a volume: builds are faster than on a bind mount on macOS and Windows, and the
+    // container does not see the build directories of the host, configured for another system
+    {
+      "source": "bitbishop-build-${devcontainerId}",
+      "target": "${containerWorkspaceFolder}/build",
+      "type": "volume"
+    }
+  ],
+  // A new volume belongs to root
+  "postCreateCommand": "sudo chown vscode:vscode \"${containerWorkspaceFolder}/build\"",
+  // Needed by LLDB to start and attach to processes
+  "capAdd": ["SYS_PTRACE"],
+  "securityOpt": ["seccomp=unconfined"],
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "llvm-vs-code-extensions.vscode-clangd",
+        "ms-vscode.cmake-tools",
+        "vadimcn.vscode-lldb",
+        "github.vscode-github-actions",
+        "bierner.markdown-mermaid"
+      ],
+      "settings": {
+        // clangd (LLVM version of the CI) reads .clang-tidy and .clang-format, and the compile commands of
+        // the clang_debug preset
+        "clangd.arguments": ["--compile-commands-dir=${workspaceFolder}/build/clang_debug"],
+        "[cpp]": {
+          "editor.defaultFormatter": "llvm-vs-code-extensions.vscode-clangd"
+        }
+      }
+    }
+  }
+}
