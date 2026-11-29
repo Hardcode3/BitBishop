@@ -1,7 +1,7 @@
 name: 🚀 Feature / Task
 description: Plan and track the development of engine features and logic.
 title: "[Meaningful and short feature name]"
-labels: ["feat", "testing"]
+labels: ["type: feature"]
 
 body:
   - type: textarea
