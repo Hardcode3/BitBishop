@@ -44,7 +44,8 @@ void MoveBuilder::prepare_next_state() {
 void MoveBuilder::remove_moving_piece() { effects.add(MoveEffect::remove(move.from, moving_piece)); }
 
 void MoveBuilder::handle_regular_capture() {
-  if (opt_captured_piece && !move.is_en_passant) {
+  // Never an en passant capture: its destination square is empty, the pawn it captures stands next to it
+  if (opt_captured_piece) {
     effects.add(MoveEffect::remove(move.to, *opt_captured_piece));
   }
 }
