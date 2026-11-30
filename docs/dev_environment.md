@@ -166,14 +166,14 @@ cannot export `compile_commands.json` (see [`cmake/clang_tidy.cmake`](../cmake/c
 ## Dependencies
 
 vcpkg installs GoogleTest, the only dependency, for the tests. The `builtin-baseline` of
-[`vcpkg.json`](../vcpkg.json) is the commit of the vcpkg release `2026.07.29`. It pins GoogleTest to
+[`vcpkg.json`](../vcpkg.json) is the commit of the vcpkg release `2025.12.12`. It pins GoogleTest to
 **1.17.0**, whatever the vcpkg checkout: on developer machines, on the CI runners and in the dev container.
 
 vcpkg reads the baseline from the git history of the checkout of `VCPKG_ROOT`, and does not download it: the
 checkout must be at the baseline commit or newer. With an older checkout, configuring fails with:
 
 ```text
-error: while checking out baseline from commit '9e593bb18ea69cc5095e012465dcd675a822ed0d', failed to
+error: while checking out baseline from commit '84bab45d415d22042bd0b9081aea57f362da3f35', failed to
 `git show` versions/baseline.json. This may be fixed by fetching commits with `git fetch`.
 ```
 
@@ -191,20 +191,25 @@ git -C "$VCPKG_ROOT" pull
 "$VCPKG_ROOT/bootstrap-vcpkg.sh"     # bootstrap-vcpkg.bat on Windows
 ```
 
-The CI uses the vcpkg preinstalled on the GitHub runner images, a recent checkout that is updated with the
-images. The dev container clones the latest vcpkg when its image is built.
+The CI uses the vcpkg preinstalled on the GitHub runner images. Each image has its own checkout, and some are
+much older than others: in November 2026, the vcpkg of `windows-11-arm` dated from December 2025, while the
+others dated from August to November 2026. The dev container clones the latest vcpkg when its image is built.
 
 ### Changing the Baseline
 
-1. Pick a [vcpkg release](https://github.com/microsoft/vcpkg/releases) that the runner images already
-   include: they do not download a newer baseline either. The software list of each image gives the date of
-   its vcpkg.
+1. Pick a [vcpkg release](https://github.com/microsoft/vcpkg/releases) that every runner image of the CI
+   already includes, so older than the oldest vcpkg among them: the images do not download a newer baseline
+   either. The software list of each image gives the commit of its vcpkg:
+   [actions/runner-images](https://github.com/actions/runner-images/tree/main/images) for `ubuntu-24.04`,
+   `windows-2025`, `macos-26` and `macos-26-intel`, and
+   [actions/partner-runner-images](https://github.com/actions/partner-runner-images/tree/main/images) for
+   `ubuntu-24.04-arm` and `windows-11-arm`.
 2. Update your checkout, then get the commit of the release. The release tags are annotated: the commit is
    `<tag>^{commit}`, not the tag itself.
 
    ```bash
    git -C "$VCPKG_ROOT" pull
-   git -C "$VCPKG_ROOT" rev-parse "2026.07.29^{commit}"
+   git -C "$VCPKG_ROOT" rev-parse "2025.12.12^{commit}"
    ```
 
 3. Set it as `builtin-baseline` in [`vcpkg.json`](../vcpkg.json), and update the release and the GoogleTest
