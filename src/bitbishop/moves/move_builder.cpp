@@ -44,7 +44,7 @@ void MoveBuilder::prepare_next_state() {
 void MoveBuilder::remove_moving_piece() { effects.add(MoveEffect::remove(move.from, moving_piece)); }
 
 void MoveBuilder::handle_regular_capture() {
-  if (opt_captured_piece && !move.is_en_passant) {
+  if (opt_captured_piece) {
     effects.add(MoveEffect::remove(move.to, *opt_captured_piece));
   }
 }

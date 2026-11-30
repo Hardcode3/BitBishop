@@ -43,12 +43,11 @@ void UciCommandChannel::stop() {
   state->stop_requested.store(true);
   state->lines_cv.notify_all();
 
-  if (reader_thread.joinable()) {
-    if (state->eof_reached.load()) {
-      reader_thread.join();
-    } else {
-      reader_thread.detach();
-    }
+  // start() creates the state and the reader thread together: the thread is joinable whenever there is a state
+  if (state->eof_reached.load()) {
+    reader_thread.join();
+  } else {
+    reader_thread.detach();
   }
 
   state.reset();

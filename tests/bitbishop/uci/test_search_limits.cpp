@@ -24,6 +24,17 @@ TEST(SearchLimitsTest, HasTimeLimitDetectsAnyClockField) {
   EXPECT_TRUE(limits.has_time_limit());
 }
 
+TEST(SearchLimitsTest, HasTimeLimitDetectsEachClockFieldAlone) {
+  EXPECT_TRUE(uci::SearchLimits{.movetime = 1'000}.has_time_limit());
+  EXPECT_TRUE(uci::SearchLimits{.wtime = 10'000}.has_time_limit());
+  EXPECT_TRUE(uci::SearchLimits{.btime = 10'000}.has_time_limit());
+  EXPECT_TRUE(uci::SearchLimits{.winc = 100}.has_time_limit());
+  EXPECT_TRUE(uci::SearchLimits{.binc = 100}.has_time_limit());
+
+  // The depth is not a time limit
+  EXPECT_FALSE(uci::SearchLimits{.depth = 5}.has_time_limit());
+}
+
 TEST(SearchLimitsTest, ThinkTimeUsesMovetimeWhenProvided) {
   uci::SearchLimits limits{
       .movetime = 750,

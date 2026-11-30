@@ -142,6 +142,7 @@ For more information about available commands, see [this doc](./docs/commands.md
 - [Development environment and tool versions](./docs/dev_environment.md)
 - [Build the project with CMake](./docs/cmake.md)
 - [Run CI on GitHub](./docs/ci.md)
+- [Label pull requests and issues](./docs/labels.md)
 - [Internal architecture](./include/bitbishop/readme.md)
 - [Debug with perft](./docs/debug_perft.md)
 

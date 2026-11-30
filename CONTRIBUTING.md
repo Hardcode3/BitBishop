@@ -201,6 +201,8 @@ Before requesting review, please make sure that:
 - new behavior is covered by tests when appropriate
 - documentation is updated when needed
 - the pull request description explains the motivation and the validation steps
+- the pull request has one `type:`, one `severity:` and one `release:` label, and the `area:` labels it
+  touches (see [docs/labels.md](./docs/labels.md))
 
 The repository already provides a pull request template in
 [.github/pull_request_template.md](./.github/pull_request_template.md).

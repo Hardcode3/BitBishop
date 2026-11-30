@@ -31,6 +31,13 @@ void SearchWorker::run() {
     ~FinishGuard() { finished_ref.store(true); }
   } guard{finished};
 
+  // Move generation needs the king of the side to move, and the draw rules (Board::has_insufficient_material()) need
+  // the king of each side: a position without exactly one king per side is not searched, and gets "bestmove 0000".
+  if (board.king(Color::WHITE).count() != 1 || board.king(Color::BLACK).count() != 1) {
+    push_report(SearchReport{.kind = SearchReportKind::Finish});
+    return;
+  }
+
   engine::SearchStats stats{};
   SearchReport current_best_report{.kind = SearchReportKind::Iteration};
 
@@ -81,7 +88,7 @@ void SearchWorker::run() {
 
   // The search may have been stopped before any root move was fully searched (tiny time budget, early "stop"):
   // "bestmove 0000" is only acceptable when there is no legal move, so fall back to the first legal move.
-  if (!current_best_report.best.move.has_value() && board.king_square(side).has_value()) {
+  if (!current_best_report.best.move.has_value()) {
     std::vector<Move> legal_moves;
     movegen::generate_legal_moves(legal_moves, board);
     if (!legal_moves.empty()) {

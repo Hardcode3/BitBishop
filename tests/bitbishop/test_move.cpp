@@ -182,6 +182,13 @@ TEST(MoveTest, FromUciWhiteKingsideCastlingMove) {
   }
 }
 
+TEST(MoveTest, FromUciKingMoveFromCastlingSquareIsNotCastling) {
+  for (const char* uci : {"e1e2", "e1f1", "e8e7", "e8d8"}) {
+    const Move move = Move::from_uci(uci);
+    EXPECT_FALSE(move.is_castling) << uci;
+  }
+}
+
 TEST(MoveTest, FromUciCastlingMoveWithPromotionThrows) {
   EXPECT_THROW(std::ignore = Move::from_uci("e8g8p"), std::runtime_error);
 }
