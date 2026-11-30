@@ -166,15 +166,22 @@ cannot export `compile_commands.json` (see [`cmake/clang_tidy.cmake`](../cmake/c
 ## Dependencies
 
 vcpkg installs GoogleTest, the only dependency, for the tests. The `builtin-baseline` of
-[`vcpkg.json`](../vcpkg.json) is the commit of the vcpkg release `2026.10.16`. It pins GoogleTest to
-**1.18.0**, whatever the vcpkg checkout: on developer machines, on the CI runners and in the dev container.
+[`vcpkg.json`](../vcpkg.json) is the commit of the vcpkg release `2026.07.29`. It pins GoogleTest to
+**1.17.0**, whatever the vcpkg checkout: on developer machines, on the CI runners and in the dev container.
 
 vcpkg reads the baseline from the git history of the checkout of `VCPKG_ROOT`, and does not download it: the
 checkout must be at the baseline commit or newer. With an older checkout, configuring fails with:
 
 ```text
-error: while checking out baseline from commit '9eec002df1cd109f8f104cd966a763daf9751489', failed to
+error: while checking out baseline from commit '9e593bb18ea69cc5095e012465dcd675a822ed0d', failed to
 `git show` versions/baseline.json. This may be fixed by fetching commits with `git fetch`.
+```
+
+When the checkout has the baseline commit in its history but its files are older, as on a runner image whose
+vcpkg predates the baseline, configuring fails with:
+
+```text
+error: no version database entry for gtest at 1.17.0.
 ```
 
 Update the checkout, then rebuild the vcpkg executable:
@@ -197,7 +204,7 @@ images. The dev container clones the latest vcpkg when its image is built.
 
    ```bash
    git -C "$VCPKG_ROOT" pull
-   git -C "$VCPKG_ROOT" rev-parse "2026.10.16^{commit}"
+   git -C "$VCPKG_ROOT" rev-parse "2026.07.29^{commit}"
    ```
 
 3. Set it as `builtin-baseline` in [`vcpkg.json`](../vcpkg.json), and update the release and the GoogleTest
