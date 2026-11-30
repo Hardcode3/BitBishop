@@ -15,6 +15,11 @@ the reference: developers install the same version to get the same results, see
 [Development environment and tool versions](./dev_environment.md). The macOS and Windows jobs only
 configure, build and test, with the compilers of their images.
 
+vcpkg is the other exception: every job checks it out at the `builtin-baseline` of `vcpkg.json` with the
+[`_setup_vcpkg`](../.github/actions/_setup_vcpkg/action.yaml) action, instead of using the checkout of its image,
+whose age depends on the image. Dependabot opens a pull request when a newer vcpkg release is out, see
+[Dependencies](./dev_environment.md#dependencies).
+
 ## Quick PR Checks (default)
 
 When a pull request targets `main`, the baseline checks run automatically.

@@ -1,0 +1,73 @@
+name: Setup vcpkg
+description: >
+  Checks out vcpkg at the builtin-baseline of vcpkg.json, bootstraps it, and sets VCPKG_ROOT and the vcpkg caches.
+  The CI does not use the vcpkg of the runner images: each image has its own checkout, some much older than the
+  baseline.
+
+runs:
+  using: composite
+  steps:
+    - name: Check out vcpkg at the baseline
+      if: runner.os != 'Windows'
+      shell: bash
+      run: |
+        set -euo pipefail
+
+        baseline=$(sed -n 's/.*"builtin-baseline": *"\([0-9a-f]\{40\}\)".*/\1/p' "$GITHUB_WORKSPACE/vcpkg.json")
+        if [[ -z "$baseline" ]]; then
+          echo "::error file=vcpkg.json::No builtin-baseline was found in vcpkg.json."
+          exit 1
+        fi
+        echo "vcpkg baseline: $baseline"
+
+        # Only the baseline commit: vcpkg reads the baseline and the ports from it.
+        vcpkg_root="$RUNNER_TEMP/vcpkg"
+        git init -q "$vcpkg_root"
+        git -C "$vcpkg_root" fetch -q --depth 1 https://github.com/microsoft/vcpkg.git "$baseline"
+        git -C "$vcpkg_root" -c advice.detachedHead=false checkout -q FETCH_HEAD
+        "$vcpkg_root/bootstrap-vcpkg.sh" -disableMetrics
+
+        downloads_dir="$GITHUB_WORKSPACE/.cache/vcpkg/downloads"
+        binary_cache_dir="$GITHUB_WORKSPACE/.cache/vcpkg/archives"
+        mkdir -p "$downloads_dir" "$binary_cache_dir"
+
+        {
+          echo "VCPKG_ROOT=$vcpkg_root"
+          echo "VCPKG_DOWNLOADS=$downloads_dir"
+          echo "VCPKG_DEFAULT_BINARY_CACHE=$binary_cache_dir"
+          # vcpkg cannot download CMake and Ninja on Linux ARM64: it uses the ones of the runner, as in the dev
+          # container.
+          if [[ "$RUNNER_OS" == "Linux" && "$RUNNER_ARCH" == "ARM64" ]]; then
+            echo "VCPKG_FORCE_SYSTEM_BINARIES=1"
+          fi
+        } >> "$GITHUB_ENV"
+
+    - name: Check out vcpkg at the baseline
+      if: runner.os == 'Windows'
+      shell: pwsh
+      run: |
+        $PSNativeCommandUseErrorActionPreference = $true
+
+        $baseline = (Get-Content (Join-Path $env:GITHUB_WORKSPACE 'vcpkg.json') -Raw | ConvertFrom-Json).'builtin-baseline'
+        if (-not $baseline) {
+          Write-Output '::error file=vcpkg.json::No builtin-baseline was found in vcpkg.json.'
+          exit 1
+        }
+        Write-Output "vcpkg baseline: $baseline"
+
+        # Only the baseline commit: vcpkg reads the baseline and the ports from it.
+        $vcpkgRoot = Join-Path $env:RUNNER_TEMP 'vcpkg'
+        git init -q $vcpkgRoot
+        git -C $vcpkgRoot fetch -q --depth 1 https://github.com/microsoft/vcpkg.git $baseline
+        git -C $vcpkgRoot -c advice.detachedHead=false checkout -q FETCH_HEAD
+        & (Join-Path $vcpkgRoot 'bootstrap-vcpkg.bat') -disableMetrics
+
+        $downloadsDir = Join-Path $env:GITHUB_WORKSPACE '.cache\vcpkg\downloads'
+        $binaryCacheDir = Join-Path $env:GITHUB_WORKSPACE '.cache\vcpkg\archives'
+        New-Item -ItemType Directory -Force -Path $downloadsDir, $binaryCacheDir | Out-Null
+
+        @(
+          "VCPKG_ROOT=$vcpkgRoot"
+          "VCPKG_DOWNLOADS=$downloadsDir"
+          "VCPKG_DEFAULT_BINARY_CACHE=$binaryCacheDir"
+        ) | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
