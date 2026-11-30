@@ -58,7 +58,7 @@ the image, run **Dev Containers: Rebuild Container**.
 | Visual Studio 2026       | 18.x, with the MSVC v145 toolset           | Windows        | Compiler and build tool (`msvc_*` presets) |
 | CMake                    | 3.27 or newer                              | Linux, macOS   | Configure, build and test (presets v6)     |
 | CMake                    | **4.2 or newer**                           | Windows        | `Visual Studio 18 2026` generator          |
-| vcpkg                    | At the baseline or newer, `VCPKG_ROOT` set | All            | Dependencies (GoogleTest)                  |
+| vcpkg                    | At the baseline or newer, `VCPKG_ROOT` set | All            | Dependencies of `vcpkg.json`               |
 
 On Windows, the code is compiled by MSVC: LLVM 23 is only needed for clang-tidy and clang-format.
 
@@ -165,57 +165,48 @@ cannot export `compile_commands.json` (see [`cmake/clang_tidy.cmake`](../cmake/c
 
 ## Dependencies
 
-vcpkg installs GoogleTest, the only dependency, for the tests. The `builtin-baseline` of
-[`vcpkg.json`](../vcpkg.json) is the commit of a [vcpkg release](https://github.com/microsoft/vcpkg/releases). It
-pins the version of GoogleTest, the one of `ports/gtest/vcpkg.json` at that commit, whatever the vcpkg checkout: on
-developer machines, on the CI runners and in the dev container.
+vcpkg installs the dependencies listed in [`vcpkg.json`](../vcpkg.json). Their versions are pinned by its
+`builtin-baseline`: the commit of a [vcpkg release](https://github.com/microsoft/vcpkg/releases). Every machine
+gets the same versions, whatever its vcpkg checkout.
 
-vcpkg reads the baseline from the git history of the checkout of `VCPKG_ROOT`, and does not download it: the
-checkout must be at the baseline commit or newer. With an older checkout, configuring fails with:
+### Local Checkout
 
-```text
-error: while checking out baseline from commit '<baseline>', failed to
-`git show` versions/baseline.json. This may be fixed by fetching commits with `git fetch`.
-```
-
-When the checkout has the baseline commit in its history but its files are older, for example after a
-`git fetch` without a `git pull`, configuring fails with:
+vcpkg reads the baseline from the git history of `VCPKG_ROOT`: the checkout must be at the baseline commit or
+newer. With an older checkout, configuring fails with one of these errors:
 
 ```text
-error: no version database entry for gtest at <version>.
+error: while checking out baseline from commit '<baseline>', failed to `git show` versions/baseline.json.
+error: no version database entry for <port> at <version>.
 ```
 
-Update the checkout, then rebuild the vcpkg executable:
+Update the checkout and rebuild vcpkg:
 
 ```bash
 git -C "$VCPKG_ROOT" pull
 "$VCPKG_ROOT/bootstrap-vcpkg.sh"     # bootstrap-vcpkg.bat on Windows
 ```
 
-The CI does not use the vcpkg preinstalled on the GitHub runner images: each image has its own checkout, and some
-are months older than others. The [`_setup_vcpkg`](../.github/actions/_setup_vcpkg/action.yaml) action fetches
-the baseline commit alone and bootstraps it, in a few seconds. The dev container clones the latest vcpkg when its
-image is built.
+The dev container clones the latest vcpkg when its image is built: rebuild it if it is older than the baseline.
+
+### CI
+
+The CI ignores the vcpkg of the runner images, whose age varies from one image to another. The
+[`_setup_vcpkg`](../.github/actions/_setup_vcpkg/action.yaml) action fetches the baseline commit and bootstraps
+it, in a few seconds.
 
 ### Updating the Baseline
 
-[Dependabot](../.github/dependabot.yml) checks every week for a vcpkg release newer than the baseline, and opens a
-pull request that moves the baseline to it. The pull request has the `run-pre-merge-checks` label, so the full CI
-matrix builds and tests with the new dependencies. Merge it when the CI passes.
+[Dependabot](../.github/dependabot.yml) checks weekly for a newer vcpkg release and opens a pull request that
+moves the baseline to it. The pull request has the `run-pre-merge-checks` label, so the full CI matrix runs on
+it. Merge it when the CI passes.
 
-To change the baseline by hand:
+To update it by hand, set `builtin-baseline` to the commit of the release (tags are annotated, so take the commit,
+not the tag), then configure from scratch and run the tests:
 
-1. Update your checkout, then get the commit of the release. The release tags are annotated: the commit is
-   `<tag>^{commit}`, not the tag itself.
-
-   ```bash
-   git -C "$VCPKG_ROOT" pull
-   git -C "$VCPKG_ROOT" rev-parse "<tag>^{commit}"
-   ```
-
-2. Set it as `builtin-baseline` in [`vcpkg.json`](../vcpkg.json).
-3. Configure from scratch, then build and run the tests. Rebuild the dev container if its image is older than
-   the new baseline.
+```bash
+git -C "$VCPKG_ROOT" pull
+git -C "$VCPKG_ROOT" rev-parse "<tag>^{commit}"
+```
 
 ## Checking Your Environment
 
