@@ -1,0 +1,17 @@
+# Dependabot opens a pull request when a newer vcpkg release than the builtin-baseline of vcpkg.json is out, so
+# that the baseline does not grow old. See docs/dev_environment.md.
+
+version: 2
+updates:
+  - package-ecosystem: "vcpkg"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    # The labels of docs/labels.md. run-pre-merge-checks runs the full CI matrix: a new baseline changes the
+    # dependencies on every platform.
+    labels:
+      - "type: chore"
+      - "area: build"
+      - "severity: low"
+      - "release: none"
+      - "run-pre-merge-checks"
