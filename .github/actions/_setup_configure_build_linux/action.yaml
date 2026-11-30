@@ -23,25 +23,8 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Setup VCPKG environment
-      shell: bash
-      run: |
-        set -euo pipefail
-
-        if [[ -z "${VCPKG_INSTALLATION_ROOT:-}" ]]; then
-          echo "::error::No pre-installed vcpkg root was found on this runner."
-          exit 1
-        fi
-
-        mkdir -p \
-          "$GITHUB_WORKSPACE/.cache/vcpkg/downloads" \
-          "$GITHUB_WORKSPACE/.cache/vcpkg/archives"
-
-        {
-          echo "VCPKG_ROOT=$VCPKG_INSTALLATION_ROOT"
-          echo "VCPKG_DOWNLOADS=$GITHUB_WORKSPACE/.cache/vcpkg/downloads"
-          echo "VCPKG_DEFAULT_BINARY_CACHE=$GITHUB_WORKSPACE/.cache/vcpkg/archives"
-        } >> "$GITHUB_ENV"
+    - name: Setup vcpkg
+      uses: ./.github/actions/_setup_vcpkg
 
     - name: Cache VCPKG assets
       uses: actions/cache@v5
@@ -56,7 +39,7 @@ runs:
       uses: actions/cache@v5
       with:
         path: build/${{ inputs.build-preset }}
-        key: ${{ runner.os }}-${{ inputs.arch }}-cmake-${{ inputs.build-preset }}-${{ hashFiles('CMakeLists.txt', 'CMakePresets.json', 'vcpkg.json', '**/*.cmake', 'cmake/llvm_major_version.txt', '.github/actions/_setup_configure_build_linux/action.yaml', '.github/actions/_install_llvm_linux/**') }}
+        key: ${{ runner.os }}-${{ inputs.arch }}-cmake-${{ inputs.build-preset }}-${{ hashFiles('CMakeLists.txt', 'CMakePresets.json', 'vcpkg.json', '**/*.cmake', 'cmake/llvm_major_version.txt', '.github/actions/_setup_configure_build_linux/action.yaml', '.github/actions/_setup_vcpkg/**', '.github/actions/_install_llvm_linux/**') }}
 
     - name: Install LLVM
       uses: ./.github/actions/_install_llvm_linux

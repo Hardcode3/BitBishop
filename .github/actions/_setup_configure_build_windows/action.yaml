@@ -23,24 +23,8 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Setup VCPKG environment
-      shell: pwsh
-      run: |
-        $vcpkgRoot = $env:VCPKG_INSTALLATION_ROOT
-        if (-not $vcpkgRoot -or -not (Test-Path $vcpkgRoot)) {
-          throw 'No pre-installed vcpkg root was found on this runner.'
-        }
-
-        $downloadsDir = Join-Path $env:GITHUB_WORKSPACE '.cache\vcpkg\downloads'
-        $binaryCacheDir = Join-Path $env:GITHUB_WORKSPACE '.cache\vcpkg\archives'
-
-        New-Item -ItemType Directory -Force -Path $downloadsDir, $binaryCacheDir | Out-Null
-
-        @(
-          "VCPKG_ROOT=$vcpkgRoot"
-          "VCPKG_DOWNLOADS=$downloadsDir"
-          "VCPKG_DEFAULT_BINARY_CACHE=$binaryCacheDir"
-        ) | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+    - name: Setup vcpkg
+      uses: ./.github/actions/_setup_vcpkg
 
     - name: Cache VCPKG assets
       uses: actions/cache@v5
@@ -55,7 +39,7 @@ runs:
       uses: actions/cache@v5
       with:
         path: build/${{ inputs.build-preset }}
-        key: ${{ runner.os }}-${{ inputs.arch }}-cmake-${{ inputs.build-preset }}-${{ hashFiles('CMakeLists.txt', 'CMakePresets.json', 'vcpkg.json', '**/*.cmake', '.github/actions/_setup_configure_build_windows/action.yaml') }}
+        key: ${{ runner.os }}-${{ inputs.arch }}-cmake-${{ inputs.build-preset }}-${{ hashFiles('CMakeLists.txt', 'CMakePresets.json', 'vcpkg.json', '**/*.cmake', '.github/actions/_setup_configure_build_windows/action.yaml', '.github/actions/_setup_vcpkg/**') }}
 
     - name: Configure (${{ inputs.configure-preset }})
       uses: ./.github/actions/_log_to_gh_summary_pwsh
