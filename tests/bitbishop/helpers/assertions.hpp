@@ -99,10 +99,19 @@ inline void dump_coverage_on_abort() {
  * @brief Expects @p statement to fail an assert() whose message matches @p regex.
  *
  * The statement runs in the child process of a death test, which keeps its coverage (see the top of this file).
+ *
  * Skips the test when assert() is compiled out (NDEBUG, as in Release builds).
+ * The statement is then still compiled, in an `if constexpr (false)` branch, but never run:
+ * - compiled, so that the variables it uses stay used: a variable a test only declares for the statement would
+ *   otherwise trigger -Wunused-variable;
+ * - never run, as nothing would stop it any more: with no assert(), the misuse it makes is undefined behavior.
  */
 #ifdef NDEBUG
-#define EXPECT_ASSERTION_FAILURE(statement, regex) GTEST_SKIP() << "assert() is disabled (NDEBUG)"
+#define EXPECT_ASSERTION_FAILURE(statement, regex) \
+  if constexpr (false) {                           \
+    statement;                                     \
+  } else                                           \
+    GTEST_SKIP() << "assert() is disabled (NDEBUG)"
 #else
 #define EXPECT_ASSERTION_FAILURE(statement, regex)      \
   EXPECT_DEATH(                                         \
