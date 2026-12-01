@@ -529,7 +529,7 @@ TEST(GenerateLegalMovesTest, NoDuplicateMoves) {
   // Check for duplicates
   for (size_t i = 0; i < moves.size(); i++) {
     for (size_t other = i + 1; other < moves.size(); other++) {
-      EXPECT_FALSE(moves[i] == moves[other]) << "Duplicate move found";
+      EXPECT_NE(moves[i], moves[other]) << "Duplicate move found";
     }
   }
 }
