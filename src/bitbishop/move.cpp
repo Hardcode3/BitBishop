@@ -18,6 +18,8 @@ std::string Move::to_uci() const {
   return uci;
 }
 
+std::ostream& operator<<(std::ostream& out, const Move& move) { return out << move.to_uci(); }
+
 Move Move::from_uci(const std::string& str) {
   if (str.size() != UCI_MOVE_CHAR_REPR_SIZE && str.size() != UCI_MOVE_PROMOTION_CHAR_REPR_SIZE) {
     throw std::runtime_error(std::format("Invalid UCI move '{}', expected {} or {} characters", str,

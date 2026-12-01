@@ -2,6 +2,7 @@
 
 #include <bitbishop/move.hpp>
 #include <regex>
+#include <sstream>
 
 namespace bitbishop::testing {
 
@@ -238,5 +239,52 @@ TEST(MoveTest, FromUciInvalidPromotionPieceThrows) {
 TEST(MoveTest, FromUciInvalidPromotionRankThrows) {
   EXPECT_THROW(std::ignore = Move::from_uci("e2e4q"), std::runtime_error);
 }
+TEST(MoveTest, EqualWhenEveryFieldIsEqual) {
+  EXPECT_EQ(Move::make(E2, E4), Move::make(E2, E4));
+  EXPECT_EQ(Move::make(D4, E5, true), Move::make(D4, E5, true));
+  EXPECT_EQ(Move::make_promotion(E7, E8, WHITE_QUEEN, true), Move::make_promotion(E7, E8, WHITE_QUEEN, true));
+  EXPECT_EQ(Move::make_en_passant(E5, D6), Move::make_en_passant(E5, D6));
+  EXPECT_EQ(Move::make_castling(E1, G1), Move::make_castling(E1, G1));
+}
 
+TEST(MoveTest, DifferentWhenOneFieldDiffers) {
+  const Move reference = Move::make(E2, E4);
+
+  Move other_from = reference;
+  other_from.from = D2;
+  Move other_to = reference;
+  other_to.to = E3;
+  Move other_promotion = reference;
+  other_promotion.promotion = WHITE_QUEEN;
+  Move other_capture = reference;
+  other_capture.is_capture = true;
+  Move other_en_passant = reference;
+  other_en_passant.is_en_passant = true;
+  Move other_castling = reference;
+  other_castling.is_castling = true;
+
+  EXPECT_NE(reference, other_from);
+  EXPECT_NE(reference, other_to);
+  EXPECT_NE(reference, other_promotion);
+  EXPECT_NE(reference, other_capture);
+  EXPECT_NE(reference, other_en_passant);
+  EXPECT_NE(reference, other_castling);
+}
+
+TEST(MoveTest, DifferentPromotionPiecesAreDifferentMoves) {
+  EXPECT_NE(Move::make_promotion(E7, E8, WHITE_QUEEN, false), Move::make_promotion(E7, E8, WHITE_KNIGHT, false));
+}
+
+TEST(MoveTest, SameSquaresWithDifferentFlagsAreDifferentMoves) {
+  // A capture and a quiet move between the same squares, as Move::from_uci() builds them without a position
+  EXPECT_NE(Move::make(E4, D5, true), Move::from_uci("e4d5"));
+}
+
+TEST(MoveTest, StreamOperatorWritesUciNotation) {
+  std::ostringstream out;
+  out << Move::make(E2, E4) << " " << Move::make_promotion(E7, E8, WHITE_QUEEN, false) << " "
+      << Move::make_castling(E8, C8);
+
+  EXPECT_EQ(out.str(), "e2e4 e7e8q e8c8");
+}
 }  // namespace bitbishop::testing

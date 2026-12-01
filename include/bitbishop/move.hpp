@@ -10,6 +10,7 @@
 #include <cstddef>
 #include <format>
 #include <optional>
+#include <ostream>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -100,6 +101,16 @@ struct Move {
    * @return A Move instance representing the castling move.
    */
   [[nodiscard]] static Move make_castling(Square from, Square to) noexcept;
+
+  /**
+   * @brief Two moves are equal when all their fields are: squares, promotion piece and flags.
+   */
+  [[nodiscard]] bool operator==(const Move& other) const noexcept = default;
+
+  /**
+   * @brief Writes the move in UCI notation (e.g. "e2e4", "e7e8q"), as Move::to_uci() returns it.
+   */
+  friend std::ostream& operator<<(std::ostream& out, const Move& move);
 };
 
 /**

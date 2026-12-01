@@ -98,11 +98,43 @@ inline void dump_coverage_on_abort() {
 /**
  * @brief Expects @p statement to fail an assert() whose message matches @p regex.
  *
- * The statement runs in the child process of a death test, which keeps its coverage (see the top of this file).
- * Skips the test when assert() is compiled out (NDEBUG, as in Release builds).
+ * @param statement Code that must fail an assert(), such as `pos.revert_move()`.
+ * @param regex Regular expression the message of the assert() must match (see Usage at the top of this file).
+ *
+ * ## When assert() Is Enabled
+ *
+ * The macro is a death test: EXPECT_DEATH() runs @p statement in a child process and expects that process to die
+ * with a matching message. The child first calls dump_coverage_on_abort(), so that its coverage is kept.
+ *
+ * ## When assert() Is Compiled Out (NDEBUG, Release Builds)
+ *
+ * No assert() can fail, so the macro skips the test. @p statement is placed in an `if constexpr (false)` block:
+ * the compiler checks it, but it never runs.
+ *
+ * - **Why it never runs:** without its assert(), the statement is the very misuse the assert() guards against,
+ *   such as reading past the end of a MoveList. Running it would be undefined behavior.
+ * - **Why it is still compiled:** a test often declares a variable only to pass it to the statement. If the macro
+ *   dropped the statement, that variable would be unused, and the compiler would warn (-Wunused-variable).
+ *
+ * The block is wrapped in `do { ... } while (false)`. This loop runs exactly once and has no other purpose than
+ * turning the macro into a single statement that ends with the caller's semicolon, like a function call. A plain
+ * `{ ... }` block would break this code, as the `;` after the block would end the `if` and leave the `else` alone:
+ *
+ * @code
+ * if (condition)
+ *   EXPECT_ASSERTION_FAILURE(statement, regex);
+ * else
+ *   ...
+ * @endcode
  */
 #ifdef NDEBUG
-#define EXPECT_ASSERTION_FAILURE(statement, regex) GTEST_SKIP() << "assert() is disabled (NDEBUG)"
+#define EXPECT_ASSERTION_FAILURE(statement, regex)   \
+  do {                                               \
+    if constexpr (false) {                           \
+      statement;                                     \
+    }                                                \
+    GTEST_SKIP() << "assert() is disabled (NDEBUG)"; \
+  } while (false)
 #else
 #define EXPECT_ASSERTION_FAILURE(statement, regex)      \
   EXPECT_DEATH(                                         \
