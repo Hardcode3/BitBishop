@@ -106,12 +106,12 @@ struct Move {
    * @brief Two moves are equal when all their fields are: squares, promotion piece and flags.
    */
   [[nodiscard]] bool operator==(const Move& other) const noexcept = default;
-};
 
-/**
- * @brief Writes the move in UCI notation (e.g. "e2e4", "e7e8q"), as Move::to_uci() returns it.
- */
-std::ostream& operator<<(std::ostream& out, const Move& move);
+  /**
+   * @brief Writes the move in UCI notation (e.g. "e2e4", "e7e8q"), as Move::to_uci() returns it.
+   */
+  friend std::ostream& operator<<(std::ostream& out, const Move& move);
+};
 
 /**
  * @brief Fixed-capacity list of moves, stored inline: it never allocates.
