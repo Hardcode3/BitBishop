@@ -135,6 +135,14 @@ TEST(MoveListTest, FrontIsTheFirstMove) {
   EXPECT_EQ(list.front().to_uci(), "e2e4");
 }
 
+TEST(MoveListTest, BackIsTheLastMove) {
+  MoveList list;
+  list.push_back(Move::make(E2, E4));
+  list.push_back(Move::make(D2, D4));
+
+  EXPECT_EQ(list.back().to_uci(), "d2d4");
+}
+
 TEST(MoveListTest, ClearEmptiesTheList) {
   MoveList list;
   list.push_back(Move::make(E2, E4));

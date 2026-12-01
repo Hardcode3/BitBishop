@@ -190,6 +190,15 @@ class MoveList {
     return m_moves[0];
   }
 
+  /**
+   * @brief Last move of the list.
+   * @pre The list is not empty.
+   */
+  [[nodiscard]] const Move& back() const noexcept {
+    assert(m_size > 0);
+    return m_moves[m_size - 1];
+  }
+
   [[nodiscard]] iterator begin() noexcept { return m_moves.data(); }
   [[nodiscard]] iterator end() noexcept { return m_moves.data() + m_size; }
   [[nodiscard]] const_iterator begin() const noexcept { return m_moves.data(); }
