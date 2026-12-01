@@ -13,6 +13,7 @@
 #include <algorithm>
 #include <bitbishop/color.hpp>
 #include <bitbishop/move.hpp>
+#include <iterator>
 #include <optional>
 
 namespace bitbishop::testing {
@@ -37,11 +38,7 @@ std::size_t count_if(const MoveList& moves, Pred pred) {
 template <typename Pred>
 MoveList filter_moves(const MoveList& moves, Pred pred) {
   MoveList result;
-  for (const Move& move : moves) {
-    if (pred(move)) {
-      result.push_back(move);
-    }
-  }
+  std::copy_if(moves.begin(), moves.end(), std::back_inserter(result), pred);
   return result;
 }
 
