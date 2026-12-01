@@ -13,7 +13,7 @@
 
 namespace bitbishop::movegen {
 
-void generate_legal_moves_with_scope(std::vector<Move>& moves, const Board& board, Scope scope) {
+void generate_legal_moves_with_scope(MoveList& moves, const Board& board, Scope scope) {
   const bool captures_only = scope == Scope::CapturesOnly;
 
   const Color us = board.get_side_to_move();
@@ -45,11 +45,11 @@ void generate_legal_moves_with_scope(std::vector<Move>& moves, const Board& boar
   generate_pawn_legal_moves(moves, board, us, king_sq, check_mask, pins, captures_only);
 }
 
-void generate_legal_moves(std::vector<Move>& moves, const Board& board) {
+void generate_legal_moves(MoveList& moves, const Board& board) {
   generate_legal_moves_with_scope(moves, board, Scope::AllMoves);
 }
 
-void generate_legal_capture_moves(std::vector<Move>& moves, const Board& board) {
+void generate_legal_capture_moves(MoveList& moves, const Board& board) {
   generate_legal_moves_with_scope(moves, board, Scope::CapturesOnly);
 }
 

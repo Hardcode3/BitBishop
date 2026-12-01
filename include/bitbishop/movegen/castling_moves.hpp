@@ -4,7 +4,6 @@
 #include <bitbishop/board.hpp>
 #include <bitbishop/color.hpp>
 #include <bitbishop/move.hpp>
-#include <vector>
 
 namespace bitbishop::movegen {
 
@@ -21,13 +20,13 @@ namespace bitbishop::movegen {
  * This function does not move any pieces. Castling is emitted as a king move
  * with the castling flag set; rook movement is handled during move execution.
  *
- * @param moves Vector to append generated castling moves to
+ * @param moves List to append generated castling moves to
  * @param board Current board position
  * @param us Color of the side to generate castling moves for
  * @param checkers Bitboard of pieces currently checking the king
  * @param enemy_attacks Bitboard of squares attacked by the opponent
  */
-void generate_castling_moves(std::vector<Move>& moves, const Board& board, Color us, const Bitboard& checkers,
+void generate_castling_moves(MoveList& moves, const Board& board, Color us, const Bitboard& checkers,
                              const Bitboard& enemy_attacks);
 
 }  // namespace bitbishop::movegen

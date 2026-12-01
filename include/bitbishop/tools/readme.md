@@ -51,7 +51,7 @@ flowchart TD
 
 ## Inputs
 
-- `Board`
+- `moves::Position`, wrapping the `Board`: perft applies and reverts moves on it, and leaves it unchanged
 - The move-generation and move-application stack used by perft internally
 
 ## Outputs

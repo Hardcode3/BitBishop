@@ -23,7 +23,7 @@ TEST(GenerateRookLegalMovesTest, CenterRookEmptyBoard) {
   Board board = Board::Empty();
   board.set_piece(E4, WHITE_ROOK);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins;
 
@@ -59,7 +59,7 @@ TEST(GenerateRookLegalMovesTest, CornerRookMoves) {
   Board board = Board::Empty();
   board.set_piece(A1, WHITE_ROOK);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins;
 
@@ -87,7 +87,7 @@ TEST(GenerateRookLegalMovesTest, FriendlyPiecesBlock) {
   board.set_piece(G4, WHITE_KNIGHT);  // Blocks east
   board.set_piece(C4, WHITE_BISHOP);  // Blocks west
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins;
 
@@ -120,7 +120,7 @@ TEST(GenerateRookLegalMovesTest, RookCapturesEnemyPieces) {
   board.set_piece(E2, BLACK_KNIGHT);
   board.set_piece(G4, BLACK_BISHOP);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins;
 
@@ -154,7 +154,7 @@ TEST(GenerateRookLegalMovesTest, CheckMaskRestriction) {
   check_mask.set(E6);
   check_mask.set(E7);
 
-  std::vector<Move> moves;
+  MoveList moves;
   PinResult pins;
 
   generate_rook_legal_moves(moves, board, Color::WHITE, check_mask, pins);
@@ -175,7 +175,7 @@ TEST(GenerateRookLegalMovesTest, EmptyCheckMaskNoMoves) {
   Board board = Board::Empty();
   board.set_piece(E4, WHITE_ROOK);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Zeros();
   PinResult pins;
 
@@ -195,7 +195,7 @@ TEST(GenerateRookLegalMovesTest, PinnedRookAlongRay) {
   board.set_piece(E4, WHITE_ROOK);
   board.set_piece(E8, BLACK_ROOK);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins = compute_pins(E1, board, Color::WHITE);
 
@@ -227,7 +227,7 @@ TEST(GenerateRookLegalMovesTest, PinnedRookCapturesAttacker) {
   board.set_piece(E4, WHITE_ROOK);
   board.set_piece(E8, BLACK_ROOK);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins = compute_pins(E1, board, Color::WHITE);
 
@@ -248,7 +248,7 @@ TEST(GenerateRookLegalMovesTest, DiagonallyPinnedRookNoMoves) {
   board.set_piece(F2, WHITE_ROOK);
   board.set_piece(H4, BLACK_BISHOP);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins = compute_pins(E1, board, Color::WHITE);
 
@@ -269,7 +269,7 @@ TEST(GenerateRookLegalMovesTest, MultipleRooks) {
   board.set_piece(A1, WHITE_ROOK);
   board.set_piece(H8, WHITE_ROOK);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins;
 
@@ -299,7 +299,7 @@ TEST(GenerateRookLegalMovesTest, OnePinnedOneFree) {
   board.set_piece(D1, WHITE_ROOK);  // Free
   board.set_piece(E8, BLACK_ROOK);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins = compute_pins(E1, board, Color::WHITE);
 
@@ -336,7 +336,7 @@ TEST(GenerateRookLegalMovesTest, BlackRookMoves) {
   board.set_piece(E2, BLACK_PAWN);  // Friendly
   board.set_piece(E6, WHITE_PAWN);  // Enemy
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins;
 
@@ -368,7 +368,7 @@ TEST(GenerateRookLegalMovesTest, CaptureChecker) {
   check_mask.set(E7);
   check_mask.set(E8);  // Can capture checker
 
-  std::vector<Move> moves;
+  MoveList moves;
   PinResult pins;
 
   generate_rook_legal_moves(moves, board, Color::WHITE, check_mask, pins);
@@ -387,7 +387,7 @@ TEST(GenerateRookLegalMovesTest, NoRooksOnBoard) {
   Board board = Board::Empty();
   board.set_piece(E1, WHITE_KING);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins;
 
@@ -397,15 +397,15 @@ TEST(GenerateRookLegalMovesTest, NoRooksOnBoard) {
 }
 
 /**
- * @test Moves vector accumulates correctly.
+ * @test Move list accumulates correctly.
  * @brief Confirms generate_rook_legal_moves() appends to existing moves
- *        vector without clearing it.
+ *        list without clearing it.
  */
-TEST(GenerateRookLegalMovesTest, MovesVectorAccumulates) {
+TEST(GenerateRookLegalMovesTest, MoveListAccumulates) {
   Board board = Board::Empty();
   board.set_piece(E4, WHITE_ROOK);
 
-  std::vector<Move> moves;
+  MoveList moves;
   // Add a dummy move first
   moves.emplace_back(Move::make(A1, A2));
 
@@ -437,7 +437,7 @@ TEST(GenerateRookLegalMovesTest, CombinedRestrictions) {
   check_mask.set(E7);
   check_mask.set(E8);
 
-  std::vector<Move> moves;
+  MoveList moves;
   PinResult pins = compute_pins(E1, board, Color::WHITE);
 
   generate_rook_legal_moves(moves, board, Color::WHITE, check_mask, pins);
@@ -461,7 +461,7 @@ TEST(GenerateRookLegalMovesTest, MovePropertiesCorrect) {
   board.set_piece(E4, WHITE_ROOK);
   board.set_piece(E6, BLACK_PAWN);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins;
 
@@ -491,7 +491,7 @@ TEST(GenerateRookLegalMovesTest, RookCompletelyBlocked) {
   board.set_piece(F4, WHITE_PAWN);
   board.set_piece(D4, WHITE_PAWN);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins;
 

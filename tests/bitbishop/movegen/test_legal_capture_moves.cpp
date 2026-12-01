@@ -19,7 +19,7 @@ TEST(GenerateLegalCaptureMovesTest, StartingPositionHasNoCaptures) {
   state.m_is_white_turn = true;
   board.set_state(state);
 
-  std::vector<Move> moves;
+  MoveList moves;
   generate_legal_capture_moves(moves, board);
 
   EXPECT_TRUE(moves.empty());
@@ -28,7 +28,7 @@ TEST(GenerateLegalCaptureMovesTest, StartingPositionHasNoCaptures) {
 TEST(GenerateLegalCaptureMovesTest, ExcludesQuietMovesAndCastling) {
   Board board("r3k2r/8/8/8/r7/8/8/R3K2R w KQkq - 0 1");
 
-  std::vector<Move> moves;
+  MoveList moves;
   generate_legal_capture_moves(moves, board);
 
   EXPECT_GT(moves.size(), 0);
@@ -47,7 +47,7 @@ TEST(GenerateLegalCaptureMovesTest, ExcludesQuietMovesAndCastling) {
 TEST(GenerateLegalCaptureMovesTest, IncludesEnPassantCapture) {
   Board board("rnbqkbnr/pppp1ppp/8/3Pp3/8/8/PPP1PPPP/RNBQKBNR w KQkq e6 0 1");
 
-  std::vector<Move> moves;
+  MoveList moves;
   generate_legal_capture_moves(moves, board);
 
   EXPECT_TRUE(contains_move(moves, {D5, E6, std::nullopt, true, true, false}));
@@ -68,7 +68,7 @@ TEST(GenerateLegalCaptureMovesTest, IncludesCapturePromotionsOnly) {
   state.m_is_white_turn = true;
   board.set_state(state);
 
-  std::vector<Move> moves;
+  MoveList moves;
   generate_legal_capture_moves(moves, board);
 
   EXPECT_EQ(moves.size(), 4);
@@ -95,7 +95,7 @@ TEST(GenerateLegalCaptureMovesTest, InCheckOnlyLegalCaptureResponses) {
   state.m_is_white_turn = true;
   board.set_state(state);
 
-  std::vector<Move> moves;
+  MoveList moves;
   generate_legal_capture_moves(moves, board);
 
   EXPECT_EQ(moves.size(), 1);
@@ -103,9 +103,9 @@ TEST(GenerateLegalCaptureMovesTest, InCheckOnlyLegalCaptureResponses) {
   EXPECT_FALSE(contains_move(moves, {B5, A6, std::nullopt, true, false, false}));
 }
 
-TEST(GenerateLegalCaptureMovesTest, MovesVectorIsAppendedNotCleared) {
+TEST(GenerateLegalCaptureMovesTest, MoveListIsAppendedNotCleared) {
   Board board = Board::StartingPosition();
-  std::vector<Move> moves;
+  MoveList moves;
   moves.emplace_back(Move::make(A1, A2));
 
   generate_legal_capture_moves(moves, board);

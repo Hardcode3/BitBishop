@@ -5,7 +5,6 @@
 #include <bitbishop/color.hpp>
 #include <bitbishop/move.hpp>
 #include <bitbishop/movegen/pins.hpp>
-#include <vector>
 
 namespace bitbishop::movegen {
 
@@ -25,7 +24,7 @@ namespace bitbishop::movegen {
  * preserved.
  *
  * @param[out] moves
- *   Vector to which generated bishop moves will be appended.
+ *   List to which generated bishop moves will be appended.
  *
  * @param[in] board
  *   Current board position.
@@ -48,7 +47,7 @@ namespace bitbishop::movegen {
  * - This function assumes that @p check_mask and @p pins have already been
  *   computed for the current position.
  */
-void generate_bishop_legal_moves(std::vector<Move>& moves, const Board& board, Color us, const Bitboard& check_mask,
+void generate_bishop_legal_moves(MoveList& moves, const Board& board, Color us, const Bitboard& check_mask,
                                  const PinResult& pins, const Bitboard& allowed_targets = Bitboard::Ones());
 
 }  // namespace bitbishop::movegen

@@ -10,7 +10,6 @@
 #include <bitbishop/movegen/pins.hpp>
 #include <bitbishop/piece.hpp>
 #include <bitbishop/square.hpp>
-#include <vector>
 
 namespace bitbishop::movegen {
 
@@ -97,13 +96,13 @@ CX_FN bool can_capture_en_passant(Square from, Square epsq, Color side) noexcept
  * it must promote to another piece. This function adds all four possible promotions
  * for a single pawn move.
  *
- * @param moves Vector to append promotion moves to
+ * @param moves List to append promotion moves to
  * @param from Source square of the promoting pawn
  * @param to Destination square (must be on the promotion rank)
  * @param side Color of the promoting pawn
  * @param is_capture Whether the promotion involves capturing an enemy piece
  */
-void add_pawn_promotions(std::vector<Move>& moves, Square from, Square to, Color side, bool is_capture);
+void add_pawn_promotions(MoveList& moves, Square from, Square to, Color side, bool is_capture);
 
 /**
  * @brief Generates all single-square pawn pushes from the given square.
@@ -111,14 +110,14 @@ void add_pawn_promotions(std::vector<Move>& moves, Square from, Square to, Color
  * Applies occupancy, check mask, and pin mask filters. If the target square
  * is a promotion rank, all promotion moves are added.
  *
- * @param moves Vector to append generated moves to
+ * @param moves List to append generated moves to
  * @param from Source square of the pawn
  * @param us Color of the pawn
  * @param occupied Bitboard of all occupied squares
  * @param check_mask Bitboard mask to restrict moves under check
  * @param pin_mask Bitboard mask to restrict moves due to pins
  */
-void generate_pawn_single_push(std::vector<Move>& moves, Square from, Color us, const Bitboard& occupied,
+void generate_pawn_single_push(MoveList& moves, Square from, Color us, const Bitboard& occupied,
                                const Bitboard& check_mask, const Bitboard& pin_mask);
 
 /**
@@ -127,14 +126,14 @@ void generate_pawn_single_push(std::vector<Move>& moves, Square from, Color us, 
  * Only allowed from the starting rank. Ensures the intermediate square is empty
  * and respects occupancy, check mask, and pin mask constraints.
  *
- * @param moves Vector to append generated moves to
+ * @param moves List to append generated moves to
  * @param from Source square of the pawn
  * @param us Color of the pawn
  * @param occupied Bitboard of all occupied squares
  * @param check_mask Bitboard mask to restrict moves under check
  * @param pin_mask Bitboard mask to restrict moves due to pins
  */
-void generate_pawn_double_push(std::vector<Move>& moves, Square from, Color us, const Bitboard& occupied,
+void generate_pawn_double_push(MoveList& moves, Square from, Color us, const Bitboard& occupied,
                                const Bitboard& check_mask, const Bitboard& pin_mask);
 
 /**
@@ -143,15 +142,15 @@ void generate_pawn_double_push(std::vector<Move>& moves, Square from, Color us, 
  * Only captures squares occupied by enemy pieces. Applies check mask and pin mask.
  * Automatically adds promotion moves if the destination is on the promotion rank.
  *
- * @param moves Vector to append generated moves to
+ * @param moves List to append generated moves to
  * @param from Source square of the pawn
  * @param us Color of the pawn
  * @param enemy Bitboard of enemy pieces
  * @param check_mask Bitboard mask to restrict moves under check
  * @param pin_mask Bitboard mask to restrict moves due to pins
  */
-void generate_pawn_captures(std::vector<Move>& moves, Square from, Color us, const Bitboard& enemy,
-                            const Bitboard& check_mask, const Bitboard& pin_mask);
+void generate_pawn_captures(MoveList& moves, Square from, Color us, const Bitboard& enemy, const Bitboard& check_mask,
+                            const Bitboard& pin_mask);
 
 /**
  * @brief Generates a pawn en passant move from the given square, if legal.
@@ -164,13 +163,13 @@ void generate_pawn_captures(std::vector<Move>& moves, Square from, Color us, con
  * it can expose the king along the rank of both pawns. The move is therefore validated by playing it on a
  * scratch board and looking for attacks on the king.
  *
- * @param moves Vector to append generated moves to
+ * @param moves List to append generated moves to
  * @param from Source square of the pawn
  * @param us Color of the pawn
  * @param board Current board position
  * @param king_sq Square of the king for this side
  */
-void generate_pawn_en_passant(std::vector<Move>& moves, Square from, Color us, const Board& board, Square king_sq);
+void generate_pawn_en_passant(MoveList& moves, Square from, Color us, const Board& board, Square king_sq);
 
 /**
  * @brief Generates all legal pawn moves for the given side.
@@ -179,14 +178,14 @@ void generate_pawn_en_passant(std::vector<Move>& moves, Square from, Color us, c
  * taking into account occupancy, checks, and pins. Iterates over all pawns of
  * the specified color.
  *
- * @param moves Vector to append generated moves to
+ * @param moves List to append generated moves to
  * @param board Current board position
  * @param us Color of the side to generate moves for
  * @param king_sq Square of the king for this side
  * @param check_mask Bitboard mask to restrict moves under check
  * @param pins Pin result structure indicating which pieces are pinned
  */
-void generate_pawn_legal_moves(std::vector<Move>& moves, const Board& board, Color us, Square king_sq,
+void generate_pawn_legal_moves(MoveList& moves, const Board& board, Color us, Square king_sq,
                                const Bitboard& check_mask, const PinResult& pins, bool captures_only = false);
 
 }  // namespace bitbishop::movegen

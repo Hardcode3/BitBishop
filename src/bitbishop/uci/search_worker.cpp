@@ -89,7 +89,7 @@ void SearchWorker::run() {
   // The search may have been stopped before any root move was fully searched (tiny time budget, early "stop"):
   // "bestmove 0000" is only acceptable when there is no legal move, so fall back to the first legal move.
   if (!current_best_report.best.move.has_value()) {
-    std::vector<Move> legal_moves;
+    MoveList legal_moves;
     movegen::generate_legal_moves(legal_moves, board);
     if (!legal_moves.empty()) {
       current_best_report.best.move = legal_moves.front();

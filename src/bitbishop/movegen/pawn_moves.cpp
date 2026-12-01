@@ -4,7 +4,7 @@
 
 namespace bitbishop::movegen {
 
-void add_pawn_promotions(std::vector<Move>& moves, Square from, Square to, Color side, bool is_capture) {
+void add_pawn_promotions(MoveList& moves, Square from, Square to, Color side, bool is_capture) {
   const auto& promotion_pieces = (side == Color::WHITE) ? WHITE_PROMOTIONS : BLACK_PROMOTIONS;
 
   for (const Piece piece : promotion_pieces) {
@@ -12,7 +12,7 @@ void add_pawn_promotions(std::vector<Move>& moves, Square from, Square to, Color
   }
 }
 
-void generate_pawn_single_push(std::vector<Move>& moves, Square from, Color us, const Bitboard& occupied,
+void generate_pawn_single_push(MoveList& moves, Square from, Color us, const Bitboard& occupied,
                                const Bitboard& check_mask, const Bitboard& pin_mask) {
   const auto& single_push = lookups::PAWN_SINGLE_PUSH[to_index(us)];
 
@@ -31,7 +31,7 @@ void generate_pawn_single_push(std::vector<Move>& moves, Square from, Color us, 
   }
 }
 
-void generate_pawn_double_push(std::vector<Move>& moves, Square from, Color us, const Bitboard& occupied,
+void generate_pawn_double_push(MoveList& moves, Square from, Color us, const Bitboard& occupied,
                                const Bitboard& check_mask, const Bitboard& pin_mask) {
   const auto& single_push = lookups::PAWN_SINGLE_PUSH[to_index(us)];
   const auto& double_push = lookups::PAWN_DOUBLE_PUSH[to_index(us)];
@@ -52,8 +52,8 @@ void generate_pawn_double_push(std::vector<Move>& moves, Square from, Color us, 
   }
 }
 
-void generate_pawn_captures(std::vector<Move>& moves, Square from, Color us, const Bitboard& enemy,
-                            const Bitboard& check_mask, const Bitboard& pin_mask) {
+void generate_pawn_captures(MoveList& moves, Square from, Color us, const Bitboard& enemy, const Bitboard& check_mask,
+                            const Bitboard& pin_mask) {
   const auto& captures = lookups::PAWN_ATTACKS[to_index(us)];
 
   Bitboard bb = captures[from.flat_index()];
@@ -71,7 +71,7 @@ void generate_pawn_captures(std::vector<Move>& moves, Square from, Color us, con
   }
 }
 
-void generate_pawn_en_passant(std::vector<Move>& moves, Square from, Color us, const Board& board, Square king_sq) {
+void generate_pawn_en_passant(MoveList& moves, Square from, Color us, const Board& board, Square king_sq) {
   const std::optional<Square> epsq_opt = board.en_passant_square();
 
   if (!epsq_opt || !can_capture_en_passant(from, epsq_opt.value(), us)) {
@@ -94,7 +94,7 @@ void generate_pawn_en_passant(std::vector<Move>& moves, Square from, Color us, c
   }
 }
 
-void generate_pawn_legal_moves(std::vector<Move>& moves, const Board& board, Color us, Square king_sq,
+void generate_pawn_legal_moves(MoveList& moves, const Board& board, Color us, Square king_sq,
                                const Bitboard& check_mask, const PinResult& pins, bool captures_only) {
   const Bitboard enemy = board.enemy(us);
   const Bitboard occupied = board.occupied();

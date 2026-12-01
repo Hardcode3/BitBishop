@@ -21,7 +21,7 @@ using namespace pieces;
 TEST(GenerateCastlingMovesTest, WhiteKingsideCastling) {
   Board board("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard checkers = Bitboard::Zeros();
   Bitboard enemy_attacks = Bitboard::Zeros();
 
@@ -38,7 +38,7 @@ TEST(GenerateCastlingMovesTest, WhiteKingsideCastling) {
 TEST(GenerateCastlingMovesTest, WhiteQueensideCastling) {
   Board board("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard checkers = Bitboard::Zeros();
   Bitboard enemy_attacks = Bitboard::Zeros();
 
@@ -55,7 +55,7 @@ TEST(GenerateCastlingMovesTest, WhiteQueensideCastling) {
 TEST(GenerateCastlingMovesTest, WhiteBothCastling) {
   Board board("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard checkers = Bitboard::Zeros();
   Bitboard enemy_attacks = Bitboard::Zeros();
 
@@ -74,7 +74,7 @@ TEST(GenerateCastlingMovesTest, WhiteBothCastling) {
 TEST(GenerateCastlingMovesTest, BlackKingsideCastling) {
   Board board("r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1");
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard checkers = Bitboard::Zeros();
   Bitboard enemy_attacks = Bitboard::Zeros();
 
@@ -91,7 +91,7 @@ TEST(GenerateCastlingMovesTest, BlackKingsideCastling) {
 TEST(GenerateCastlingMovesTest, BlackQueensideCastling) {
   Board board("r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1");
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard checkers = Bitboard::Zeros();
   Bitboard enemy_attacks = Bitboard::Zeros();
 
@@ -108,7 +108,7 @@ TEST(GenerateCastlingMovesTest, BlackQueensideCastling) {
 TEST(GenerateCastlingMovesTest, BlackBothCastling) {
   Board board("r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1");
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard checkers = Bitboard::Zeros();
   Bitboard enemy_attacks = Bitboard::Zeros();
 
@@ -127,7 +127,7 @@ TEST(GenerateCastlingMovesTest, BlackBothCastling) {
 TEST(GenerateCastlingMovesTest, NoCastlingWhenInCheck) {
   Board board("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard checkers = Bitboard::Zeros();
   checkers.set(E8);  // Some checker
   Bitboard enemy_attacks = Bitboard::Zeros();
@@ -145,7 +145,7 @@ TEST(GenerateCastlingMovesTest, NoCastlingWhenInCheck) {
 TEST(GenerateCastlingMovesTest, NoCastlingWithoutRights) {
   Board board("r3k2r/8/8/8/8/8/8/R3K2R w - - 0 1");
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard checkers = Bitboard::Zeros();
   Bitboard enemy_attacks = Bitboard::Zeros();
 
@@ -162,7 +162,7 @@ TEST(GenerateCastlingMovesTest, NoCastlingWithoutRights) {
 TEST(GenerateCastlingMovesTest, NoKingsideCastlingWithoutRight) {
   Board board("r3k2r/8/8/8/8/8/8/R3K2R w Qq - 0 1");
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard checkers = Bitboard::Zeros();
   Bitboard enemy_attacks = Bitboard::Zeros();
 
@@ -181,7 +181,7 @@ TEST(GenerateCastlingMovesTest, NoKingsideCastlingWithoutRight) {
 TEST(GenerateCastlingMovesTest, NoQueensideCastlingWithoutRight) {
   Board board("r3k2r/8/8/8/8/8/8/R3K2R w Kk - 0 1");
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard checkers = Bitboard::Zeros();
   Bitboard enemy_attacks = Bitboard::Zeros();
 
@@ -200,7 +200,7 @@ TEST(GenerateCastlingMovesTest, NoQueensideCastlingWithoutRight) {
 TEST(GenerateCastlingMovesTest, NoKingsideCastlingFSquareAttacked) {
   Board board("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard checkers = Bitboard::Zeros();
   Bitboard enemy_attacks = Bitboard::Zeros();
   enemy_attacks.set(F1);
@@ -220,7 +220,7 @@ TEST(GenerateCastlingMovesTest, NoKingsideCastlingFSquareAttacked) {
 TEST(GenerateCastlingMovesTest, NoKingsideCastlingGSquareAttacked) {
   Board board("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard checkers = Bitboard::Zeros();
   Bitboard enemy_attacks = Bitboard::Zeros();
   enemy_attacks.set(G1);
@@ -240,7 +240,7 @@ TEST(GenerateCastlingMovesTest, NoKingsideCastlingGSquareAttacked) {
 TEST(GenerateCastlingMovesTest, NoQueensideCastlingDSquareAttacked) {
   Board board("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard checkers = Bitboard::Zeros();
   Bitboard enemy_attacks = Bitboard::Zeros();
   enemy_attacks.set(D1);
@@ -260,7 +260,7 @@ TEST(GenerateCastlingMovesTest, NoQueensideCastlingDSquareAttacked) {
 TEST(GenerateCastlingMovesTest, NoQueensideCastlingCSquareAttacked) {
   Board board("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard checkers = Bitboard::Zeros();
   Bitboard enemy_attacks = Bitboard::Zeros();
   enemy_attacks.set(C1);
@@ -280,7 +280,7 @@ TEST(GenerateCastlingMovesTest, NoQueensideCastlingCSquareAttacked) {
 TEST(GenerateCastlingMovesTest, QueensideCastlingBSquareAttackedAllowed) {
   Board board("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard checkers = Bitboard::Zeros();
   Bitboard enemy_attacks = Bitboard::Zeros();
   enemy_attacks.set(B1);  // B square attacked but king doesn't pass through
@@ -300,7 +300,7 @@ TEST(GenerateCastlingMovesTest, QueensideCastlingBSquareAttackedAllowed) {
 TEST(GenerateCastlingMovesTest, NoCastlingBothKingsideSquaresAttacked) {
   Board board("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard checkers = Bitboard::Zeros();
   Bitboard enemy_attacks = Bitboard::Zeros();
   enemy_attacks.set(F1);
@@ -320,7 +320,7 @@ TEST(GenerateCastlingMovesTest, NoCastlingBothKingsideSquaresAttacked) {
 TEST(GenerateCastlingMovesTest, NoCastlingBothQueensideSquaresAttacked) {
   Board board("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard checkers = Bitboard::Zeros();
   Bitboard enemy_attacks = Bitboard::Zeros();
   enemy_attacks.set(D1);
@@ -340,7 +340,7 @@ TEST(GenerateCastlingMovesTest, NoCastlingBothQueensideSquaresAttacked) {
 TEST(GenerateCastlingMovesTest, NoCastlingAllSquaresAttacked) {
   Board board("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard checkers = Bitboard::Zeros();
   Bitboard enemy_attacks = Bitboard::Zeros();
   enemy_attacks.set(F1);
@@ -361,7 +361,7 @@ TEST(GenerateCastlingMovesTest, NoCastlingAllSquaresAttacked) {
 TEST(GenerateCastlingMovesTest, BlackKingsideCastlingFSquareAttacked) {
   Board board("r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1");
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard checkers = Bitboard::Zeros();
   Bitboard enemy_attacks = Bitboard::Zeros();
   enemy_attacks.set(F8);
@@ -381,7 +381,7 @@ TEST(GenerateCastlingMovesTest, BlackKingsideCastlingFSquareAttacked) {
 TEST(GenerateCastlingMovesTest, BlackQueensideCastlingDSquareAttacked) {
   Board board("r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1");
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard checkers = Bitboard::Zeros();
   Bitboard enemy_attacks = Bitboard::Zeros();
   enemy_attacks.set(D8);
@@ -394,13 +394,13 @@ TEST(GenerateCastlingMovesTest, BlackQueensideCastlingDSquareAttacked) {
 }
 
 /**
- * @test Moves vector accumulates correctly.
+ * @test Move list accumulates correctly.
  * @brief Confirms generate_castling_moves() appends to existing moves.
  */
-TEST(GenerateCastlingMovesTest, MovesVectorAccumulates) {
+TEST(GenerateCastlingMovesTest, MoveListAccumulates) {
   Board board("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
 
-  std::vector<Move> moves;
+  MoveList moves;
   moves.emplace_back(Move::make(A1, A2));
 
   Bitboard checkers = Bitboard::Zeros();
@@ -419,7 +419,7 @@ TEST(GenerateCastlingMovesTest, MovesVectorAccumulates) {
 TEST(GenerateCastlingMovesTest, CastlingMovePropertiesCorrect) {
   Board board("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard checkers = Bitboard::Zeros();
   Bitboard enemy_attacks = Bitboard::Zeros();
 
@@ -442,7 +442,7 @@ TEST(GenerateCastlingMovesTest, CastlingMovePropertiesCorrect) {
 TEST(GenerateCastlingMovesTest, StartingPositionWithClearSquares) {
   Board board("r3k2r/pppppppp/8/8/8/8/PPPPPPPP/R3K2R w KQkq - 0 1");
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard checkers = Bitboard::Zeros();
   Bitboard enemy_attacks = Bitboard::Zeros();
 
@@ -459,7 +459,7 @@ TEST(GenerateCastlingMovesTest, StartingPositionWithClearSquares) {
 TEST(GenerateCastlingMovesTest, MultipleChecksPreventCastling) {
   Board board("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard checkers = Bitboard::Zeros();
   checkers.set(D8);
   checkers.set(F8);
@@ -478,7 +478,7 @@ TEST(GenerateCastlingMovesTest, MultipleChecksPreventCastling) {
 TEST(GenerateCastlingMovesTest, CastlingRightsButEmptyBoard) {
   Board board("8/8/8/8/8/8/8/8 w KQkq - 0 1");
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard checkers = Bitboard::Zeros();
   Bitboard enemy_attacks = Bitboard::Zeros();
 

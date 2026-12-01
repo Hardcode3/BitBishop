@@ -24,7 +24,7 @@ TEST(GenerateLegalMovesTest, StartingPositionWhite) {
   state.m_is_white_turn = true;
   board.set_state(state);
 
-  std::vector<Move> moves;
+  MoveList moves;
   generate_legal_moves(moves, board);
 
   // 16 pawn moves (8 single + 8 double)
@@ -43,7 +43,7 @@ TEST(GenerateLegalMovesTest, StartingPositionBlack) {
   state.m_is_white_turn = false;
   board.set_state(state);
 
-  std::vector<Move> moves;
+  MoveList moves;
   generate_legal_moves(moves, board);
 
   // 16 pawn moves + 4 knight moves
@@ -64,7 +64,7 @@ TEST(GenerateLegalMovesTest, OnlyKingsOnBoard) {
   state.m_is_white_turn = true;
   board.set_state(state);
 
-  std::vector<Move> moves;
+  MoveList moves;
   generate_legal_moves(moves, board);
 
   // King has 5 moves (on edge, some squares attacked by black king)
@@ -83,7 +83,7 @@ TEST(GenerateLegalMovesTest, KingInSingleCheck) {
   state.m_is_white_turn = true;
   board.set_state(state);
 
-  std::vector<Move> moves;
+  MoveList moves;
   generate_legal_moves(moves, board);
 
   EXPECT_GT(moves.size(), 0);
@@ -100,7 +100,7 @@ TEST(GenerateLegalMovesTest, KingInDoubleCheck) {
   state.m_is_white_turn = true;
   board.set_state(state);
 
-  std::vector<Move> moves;
+  MoveList moves;
   generate_legal_moves(moves, board);
 
   EXPECT_EQ(moves.size(), 1);
@@ -122,7 +122,7 @@ TEST(GenerateLegalMovesTest, PinnedPiecesCanMove) {
   state.m_is_white_turn = true;
   board.set_state(state);
 
-  std::vector<Move> moves;
+  MoveList moves;
   generate_legal_moves(moves, board);
 
   // Pinned rook can move along pin ray
@@ -145,7 +145,7 @@ TEST(GenerateLegalMovesTest, CastlingIncluded) {
   state.m_is_white_turn = true;
   board.set_state(state);
 
-  std::vector<Move> moves;
+  MoveList moves;
   generate_legal_moves(moves, board);
 
   EXPECT_TRUE(contains_move(moves, {E1, G1, std::nullopt, false, false, true}));
@@ -164,7 +164,7 @@ TEST(GenerateLegalMovesTest, NoCastlingWhenInCheck) {
   state.m_is_white_turn = true;
   board.set_state(state);
 
-  std::vector<Move> moves;
+  MoveList moves;
   generate_legal_moves(moves, board);
 
   EXPECT_FALSE(contains_move(moves, {E1, G1, std::nullopt, false, false, true}));
@@ -189,7 +189,7 @@ TEST(GenerateLegalMovesTest, AllPieceTypesGenerate) {
   state.m_is_white_turn = true;
   board.set_state(state);
 
-  std::vector<Move> moves;
+  MoveList moves;
   generate_legal_moves(moves, board);
 
   // Should have moves from all piece types
@@ -243,7 +243,7 @@ TEST(GenerateLegalMovesTest, PawnPromotionsIncluded) {
   state.m_is_white_turn = true;
   board.set_state(state);
 
-  std::vector<Move> moves;
+  MoveList moves;
   generate_legal_moves(moves, board);
 
   // Should have 4 promotion moves
@@ -264,7 +264,7 @@ TEST(GenerateLegalMovesTest, EnPassantIncluded) {
   state.m_is_white_turn = true;
   board.set_state(state);
 
-  std::vector<Move> moves;
+  MoveList moves;
   generate_legal_moves(moves, board);
 
   EXPECT_TRUE(contains_move(moves, {D5, E6, std::nullopt, true, true, false}));
@@ -285,7 +285,7 @@ TEST(GenerateLegalMovesTest, CapturesIncluded) {
   state.m_is_white_turn = true;
   board.set_state(state);
 
-  std::vector<Move> moves;
+  MoveList moves;
   generate_legal_moves(moves, board);
 
   EXPECT_TRUE(contains_move(moves, {E4, E7, std::nullopt, true, false, false}));
@@ -306,7 +306,7 @@ TEST(GenerateLegalMovesTest, NoIllegalMoves) {
   state.m_is_white_turn = true;
   board.set_state(state);
 
-  std::vector<Move> moves;
+  MoveList moves;
   generate_legal_moves(moves, board);
 
   // White queen cannot move east or west as it would expose the king
@@ -323,10 +323,10 @@ TEST(GenerateLegalMovesTest, NoIllegalMoves) {
 }
 
 /**
- * @test Moves vector not cleared.
- * @brief Confirms generate_legal_moves() appends to existing moves vector.
+ * @test Move list not cleared.
+ * @brief Confirms generate_legal_moves() appends to the existing move list.
  */
-TEST(GenerateLegalMovesTest, MovesVectorNotCleared) {
+TEST(GenerateLegalMovesTest, MoveListNotCleared) {
   Board board = Board::Empty();
   board.set_piece(E1, WHITE_KING);
   board.set_piece(E8, BLACK_KING);
@@ -335,7 +335,7 @@ TEST(GenerateLegalMovesTest, MovesVectorNotCleared) {
   state.m_is_white_turn = true;
   board.set_state(state);
 
-  std::vector<Move> moves;
+  MoveList moves;
   moves.emplace_back(Move::make(A1, A2));
 
   size_t initial_size = moves.size();
@@ -356,7 +356,7 @@ TEST(GenerateLegalMovesTest, StalemateNoMoves) {
   state.m_is_white_turn = false;
   board.set_state(state);
 
-  std::vector<Move> moves;
+  MoveList moves;
   generate_legal_moves(moves, board);
 
   EXPECT_EQ(moves.size(), 0);
@@ -373,7 +373,7 @@ TEST(GenerateLegalMovesTest, CheckmatePosition) {
   state.m_is_white_turn = true;
   board.set_state(state);
 
-  std::vector<Move> moves;
+  MoveList moves;
   generate_legal_moves(moves, board);
 
   // King in checkmate - no legal moves
@@ -392,7 +392,7 @@ TEST(GenerateLegalMovesTest, BackRankMateThreat) {
   state.m_is_white_turn = true;
   board.set_state(state);
 
-  std::vector<Move> moves;
+  MoveList moves;
   generate_legal_moves(moves, board);
 
   // Should generate moves but not illegal king moves
@@ -414,7 +414,7 @@ TEST(GenerateLegalMovesTest, DiscoveredCheckRestriction) {
   state.m_is_white_turn = true;
   board.set_state(state);
 
-  std::vector<Move> moves;
+  MoveList moves;
   generate_legal_moves(moves, board);
 
   // Bishop pinned, cannot move
@@ -434,7 +434,7 @@ TEST(GenerateLegalMovesTest, ComplexPosition) {
   state.m_is_white_turn = true;
   board.set_state(state);
 
-  std::vector<Move> moves;
+  MoveList moves;
   generate_legal_moves(moves, board);
 
   // Should have many legal moves
@@ -453,7 +453,7 @@ TEST(GenerateLegalMovesTest, OnlyKingMovesInDoubleCheck) {
   state.m_is_white_turn = true;
   board.set_state(state);
 
-  std::vector<Move> moves;
+  MoveList moves;
   generate_legal_moves(moves, board);
 
   // All moves should be from the king
@@ -476,7 +476,7 @@ TEST(GenerateLegalMovesTest, BlockingMovesIncluded) {
   state.m_is_white_turn = true;
   board.set_state(state);
 
-  std::vector<Move> moves;
+  MoveList moves;
   generate_legal_moves(moves, board);
 
   // Bishop can block on E file
@@ -504,7 +504,7 @@ TEST(GenerateLegalMovesTest, CapturingCheckerIncluded) {
   state.m_is_white_turn = true;
   board.set_state(state);
 
-  std::vector<Move> moves;
+  MoveList moves;
   generate_legal_moves(moves, board);
 
   // Should include capturing the queen (if knight can reach it)
@@ -523,7 +523,7 @@ TEST(GenerateLegalMovesTest, NoDuplicateMoves) {
   state.m_is_white_turn = true;
   board.set_state(state);
 
-  std::vector<Move> moves;
+  MoveList moves;
   generate_legal_moves(moves, board);
 
   // Check for duplicates
@@ -548,7 +548,7 @@ TEST(GenerateLegalMovesTest, KnightMovesIncluded) {
   state.m_is_white_turn = true;
   board.set_state(state);
 
-  std::vector<Move> moves;
+  MoveList moves;
   generate_legal_moves(moves, board);
 
   // Knight should have moves
@@ -576,7 +576,7 @@ TEST(GenerateLegalMovesTest, PinnedKnightNoMoves) {
   state.m_is_white_turn = true;
   board.set_state(state);
 
-  std::vector<Move> moves;
+  MoveList moves;
   generate_legal_moves(moves, board);
 
   // Pinned knight cannot move
