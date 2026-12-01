@@ -287,4 +287,10 @@ TEST(MoveListDeathTest, FrontAssertsWhenEmpty) {
   EXPECT_ASSERTION_FAILURE(std::ignore = list.front(), "Assertion.*m_size > 0");
 }
 
+TEST(MoveListDeathTest, BackAssertsWhenEmpty) {
+  const MoveList list;
+
+  EXPECT_ASSERTION_FAILURE(std::ignore = list.back(), "Assertion.*m_size > 0");
+}
+
 }  // namespace bitbishop::testing
