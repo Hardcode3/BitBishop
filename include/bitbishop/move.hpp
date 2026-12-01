@@ -93,6 +93,8 @@ struct Move {
    * @return A Move instance representing the castling move.
    */
   [[nodiscard]] static Move make_castling(Square from, Square to) noexcept;
+
+  [[nodiscard]] bool operator==(const Move& other) const noexcept = default;
 };
 
 }  // namespace bitbishop
