@@ -22,7 +22,7 @@ TEST(GenerateLegalKingMovesTest, CenterKingEmptyBoard) {
   Board board = Board::Empty();
   board.set_piece(E4, WHITE_KING);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard enemy_attacks = Bitboard::Zeros();
 
   generate_king_legal_moves(moves, board, Color::WHITE, E4, enemy_attacks);
@@ -49,7 +49,7 @@ TEST(GenerateLegalKingMovesTest, CornerKingLimitedMoves) {
   Board board = Board::Empty();
   board.set_piece(A1, WHITE_KING);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard enemy_attacks = Bitboard::Zeros();
 
   generate_king_legal_moves(moves, board, Color::WHITE, A1, enemy_attacks);
@@ -71,7 +71,7 @@ TEST(GenerateLegalKingMovesTest, EdgeKingLimitedMoves) {
   Board board = Board::Empty();
   board.set_piece(E1, WHITE_KING);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard enemy_attacks = Bitboard::Zeros();
 
   generate_king_legal_moves(moves, board, Color::WHITE, E1, enemy_attacks);
@@ -98,7 +98,7 @@ TEST(GenerateLegalKingMovesTest, FriendlyPiecesBlocked) {
   board.set_piece(E5, WHITE_KNIGHT);
   board.set_piece(F4, WHITE_BISHOP);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard enemy_attacks = Bitboard::Zeros();
 
   generate_king_legal_moves(moves, board, Color::WHITE, E4, enemy_attacks);
@@ -132,7 +132,7 @@ TEST(GenerateLegalKingMovesTest, EnemyAttacksBlocked) {
   enemy_attacks.set(D4);
   enemy_attacks.set(D5);
 
-  std::vector<Move> moves;
+  MoveList moves;
 
   generate_king_legal_moves(moves, board, Color::WHITE, E4, enemy_attacks);
 
@@ -162,7 +162,7 @@ TEST(GenerateLegalKingMovesTest, KingCapturesEnemyPieces) {
   board.set_piece(D3, BLACK_PAWN);
   board.set_piece(E5, BLACK_KNIGHT);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard enemy_attacks = Bitboard::Zeros();
 
   generate_king_legal_moves(moves, board, Color::WHITE, E4, enemy_attacks);
@@ -196,7 +196,7 @@ TEST(GenerateLegalKingMovesTest, CannotCaptureOnAttackedSquare) {
   Bitboard enemy_attacks = Bitboard::Zeros();
   enemy_attacks.set(D3);  // Square is defended
 
-  std::vector<Move> moves;
+  MoveList moves;
 
   generate_king_legal_moves(moves, board, Color::WHITE, E4, enemy_attacks);
 
@@ -223,7 +223,7 @@ TEST(GenerateLegalKingMovesTest, AllRestrictionsCombined) {
   enemy_attacks.set(E5);  // Knight square defended
   enemy_attacks.set(F3);  // Attacked by knight
 
-  std::vector<Move> moves;
+  MoveList moves;
 
   generate_king_legal_moves(moves, board, Color::WHITE, E4, enemy_attacks);
 
@@ -246,7 +246,7 @@ TEST(GenerateLegalKingMovesTest, MovePropertiesCorrect) {
   board.set_piece(E4, WHITE_KING);
   board.set_piece(D3, BLACK_PAWN);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard enemy_attacks = Bitboard::Zeros();
 
   generate_king_legal_moves(moves, board, Color::WHITE, E4, enemy_attacks);
@@ -273,7 +273,7 @@ TEST(GenerateLegalKingMovesTest, BlackKingMoves) {
   board.set_piece(D7, BLACK_PAWN);  // Friendly
   board.set_piece(E7, WHITE_PAWN);  // Enemy
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard enemy_attacks = Bitboard::Zeros();
 
   generate_king_legal_moves(moves, board, Color::BLACK, E8, enemy_attacks);
@@ -310,7 +310,7 @@ TEST(GenerateLegalKingMovesTest, KingSurroundedNoMoves) {
   board.set_piece(F4, WHITE_PAWN);
   board.set_piece(F5, WHITE_PAWN);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard enemy_attacks = Bitboard::Zeros();
 
   generate_king_legal_moves(moves, board, Color::WHITE, E4, enemy_attacks);
@@ -337,7 +337,7 @@ TEST(GenerateLegalKingMovesTest, AllSquaresAttackedNoMoves) {
   enemy_attacks.set(F4);
   enemy_attacks.set(F5);
 
-  std::vector<Move> moves;
+  MoveList moves;
 
   generate_king_legal_moves(moves, board, Color::WHITE, E4, enemy_attacks);
 
@@ -345,15 +345,15 @@ TEST(GenerateLegalKingMovesTest, AllSquaresAttackedNoMoves) {
 }
 
 /**
- * @test Moves vector accumulates correctly.
+ * @test Move list accumulates correctly.
  * @brief Confirms generate_king_legal_moves() appends to existing moves
- *        vector without clearing it.
+ *        list without clearing it.
  */
-TEST(GenerateLegalKingMovesTest, MovesVectorAccumulates) {
+TEST(GenerateLegalKingMovesTest, MoveListAccumulates) {
   Board board = Board::Empty();
   board.set_piece(E4, WHITE_KING);
 
-  std::vector<Move> moves;
+  MoveList moves;
   // Add a dummy move first
   moves.emplace_back(Move::make(A1, A2));
 
@@ -380,7 +380,7 @@ TEST(GenerateLegalKingMovesTest, CaptureUndefendedOnly) {
   Bitboard enemy_attacks = Bitboard::Zeros();
   enemy_attacks.set(E5);  // E5 is defended
 
-  std::vector<Move> moves;
+  MoveList moves;
 
   generate_king_legal_moves(moves, board, Color::WHITE, E4, enemy_attacks);
 

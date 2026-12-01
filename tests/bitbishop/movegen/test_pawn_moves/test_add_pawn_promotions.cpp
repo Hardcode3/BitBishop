@@ -9,11 +9,11 @@ using namespace movegen;
 /**
  * @brief Test fixture for pawn promotion move generation.
  *
- * Provides a clean move vector for each test case.
+ * Provides a clean move list for each test case.
  */
 class PawnPromotionTest : public ::testing::Test {
  protected:
-  std::vector<Move> moves;
+  MoveList moves;
 
   void SetUp() override { moves.clear(); }
 
@@ -269,7 +269,7 @@ TEST_F(PawnPromotionTest, BlackPromotionCaptureContainsSpecificMoves) {
 }
 
 /**
- * @test Verifies promotions are appended to existing moves without clearing the vector.
+ * @test Verifies promotions are appended to existing moves without clearing the list.
  */
 TEST_F(PawnPromotionTest, PromotionAppendsToExistingMoves) {
   moves.push_back({.from = squares::E2, .to = squares::E4});
@@ -305,7 +305,7 @@ TEST_F(PawnPromotionTest, PromotionWithDifferentSquareCombinations) {
   };
 
   for (const auto& [from, to] : white_test_cases) {
-    std::vector<Move> temp_moves;
+    MoveList temp_moves;
     add_pawn_promotions(temp_moves, from, to, Color::WHITE, false);
     EXPECT_EQ(temp_moves.size(), 4);
   }
@@ -318,7 +318,7 @@ TEST_F(PawnPromotionTest, PromotionWithDifferentSquareCombinations) {
   };
 
   for (const auto& [from, to] : black_test_cases) {
-    std::vector<Move> temp_moves;
+    MoveList temp_moves;
     add_pawn_promotions(temp_moves, from, to, Color::BLACK, false);
     EXPECT_EQ(temp_moves.size(), 4);
   }

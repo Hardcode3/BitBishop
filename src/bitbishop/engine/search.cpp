@@ -36,7 +36,7 @@ int quiesce(moves::Position& position, int alpha, int beta, SearchStats& stats, 
     alpha = std::max(alpha, stand_pat);
   }
 
-  std::vector<Move> legal_moves;
+  MoveList legal_moves;
   movegen::generate_legal_capture_moves(legal_moves, board);
 
   for (const Move& move : legal_moves) {
@@ -70,7 +70,6 @@ BestMove negamax(moves::Position& position, std::size_t depth, int alpha, int be
   const Board& board = position.get_board();
 
   BestMove best;
-  std::vector<Move> legal_moves;
 
   if (stop_flag != nullptr && stop_flag->load()) {
     best.score = 0;
@@ -87,6 +86,7 @@ BestMove negamax(moves::Position& position, std::size_t depth, int alpha, int be
     return best;
   }
 
+  MoveList legal_moves;
   movegen::generate_legal_moves(legal_moves, board);
 
   if (board.has_insufficient_material()) {

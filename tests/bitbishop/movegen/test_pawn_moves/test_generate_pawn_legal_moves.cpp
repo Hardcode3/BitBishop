@@ -24,7 +24,7 @@ TEST(GeneratePawnLegalMovesTest, WhiteSinglePush) {
   board.set_piece(E1, WHITE_KING);
   board.set_piece(E2, WHITE_PAWN);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins;
 
@@ -44,7 +44,7 @@ TEST(GeneratePawnLegalMovesTest, BlackSinglePush) {
   board.set_piece(E8, BLACK_KING);
   board.set_piece(E7, BLACK_PAWN);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins;
 
@@ -64,7 +64,7 @@ TEST(GeneratePawnLegalMovesTest, WhiteDoublePush) {
   board.set_piece(E1, WHITE_KING);
   board.set_piece(E2, WHITE_PAWN);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins;
 
@@ -85,7 +85,7 @@ TEST(GeneratePawnLegalMovesTest, BlackDoublePush) {
   board.set_piece(E8, BLACK_KING);
   board.set_piece(E7, BLACK_PAWN);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins;
 
@@ -107,7 +107,7 @@ TEST(GeneratePawnLegalMovesTest, BlockedByFriendlyPiece) {
   board.set_piece(E2, WHITE_PAWN);
   board.set_piece(E3, WHITE_KNIGHT);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins;
 
@@ -127,7 +127,7 @@ TEST(GeneratePawnLegalMovesTest, BlockedByEnemyPiece) {
   board.set_piece(E2, WHITE_PAWN);
   board.set_piece(E3, BLACK_PAWN);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins;
 
@@ -147,7 +147,7 @@ TEST(GeneratePawnLegalMovesTest, DoublePushBlockedIntermediate) {
   board.set_piece(E2, WHITE_PAWN);
   board.set_piece(E3, BLACK_PAWN);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins;
 
@@ -168,7 +168,7 @@ TEST(GeneratePawnLegalMovesTest, DoublePushBlockedTarget) {
   board.set_piece(E2, WHITE_PAWN);
   board.set_piece(E4, BLACK_PAWN);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins;
 
@@ -190,7 +190,7 @@ TEST(GeneratePawnLegalMovesTest, DiagonalCapture) {
   board.set_piece(D5, BLACK_PAWN);
   board.set_piece(F5, BLACK_KNIGHT);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins;
 
@@ -214,7 +214,7 @@ TEST(GeneratePawnLegalMovesTest, NoFriendlyCapture) {
   board.set_piece(D5, WHITE_PAWN);
   board.set_piece(F5, WHITE_KNIGHT);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins;
 
@@ -237,7 +237,7 @@ TEST(GeneratePawnLegalMovesTest, WhitePawnPromotion) {
   board.set_piece(E1, WHITE_KING);
   board.set_piece(E7, WHITE_PAWN);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins;
 
@@ -260,7 +260,7 @@ TEST(GeneratePawnLegalMovesTest, BlackPawnPromotion) {
   board.set_piece(E8, BLACK_KING);
   board.set_piece(E2, BLACK_PAWN);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins;
 
@@ -284,7 +284,7 @@ TEST(GeneratePawnLegalMovesTest, CaptureWithPromotion) {
   board.set_piece(D8, BLACK_ROOK);
   board.set_piece(F8, BLACK_KNIGHT);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins;
 
@@ -311,7 +311,7 @@ TEST(GeneratePawnLegalMovesTest, CheckMaskRestriction) {
   Bitboard check_mask = Bitboard::Zeros();
   check_mask.set(E3);
 
-  std::vector<Move> moves;
+  MoveList moves;
   PinResult pins;
 
   generate_pawn_legal_moves(moves, board, Color::WHITE, E1, check_mask, pins);
@@ -331,7 +331,7 @@ TEST(GeneratePawnLegalMovesTest, EmptyCheckMaskNoMoves) {
   board.set_piece(E1, WHITE_KING);
   board.set_piece(E2, WHITE_PAWN);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Zeros();
   PinResult pins;
 
@@ -351,7 +351,7 @@ TEST(GeneratePawnLegalMovesTest, PinnedPawnAlongRay) {
   board.set_piece(E3, WHITE_PAWN);
   board.set_piece(E8, BLACK_ROOK);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins = compute_pins(E1, board, Color::WHITE);
 
@@ -373,7 +373,7 @@ TEST(GeneratePawnLegalMovesTest, DiagonallyPinnedPawnNoMoves) {
   board.set_piece(F2, WHITE_PAWN);
   board.set_piece(H4, BLACK_BISHOP);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins = compute_pins(E1, board, Color::WHITE);
 
@@ -394,7 +394,7 @@ TEST(GeneratePawnLegalMovesTest, DiagonallyPinnedPawnCapturesAttacker) {
   board.set_piece(F2, WHITE_PAWN);
   board.set_piece(G3, BLACK_BISHOP);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins = compute_pins(E1, board, Color::WHITE);
 
@@ -415,7 +415,7 @@ TEST(GeneratePawnLegalMovesTest, MultiplePawns) {
   board.set_piece(D2, WHITE_PAWN);
   board.set_piece(F2, WHITE_PAWN);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins;
 
@@ -436,7 +436,7 @@ TEST(GeneratePawnLegalMovesTest, PawnOnEdge) {
   board.set_piece(A4, WHITE_PAWN);
   board.set_piece(B5, BLACK_PAWN);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins;
 
@@ -455,7 +455,7 @@ TEST(GeneratePawnLegalMovesTest, NoPawnsOnBoard) {
   Board board = Board::Empty();
   board.set_piece(E1, WHITE_KING);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins;
 
@@ -465,15 +465,15 @@ TEST(GeneratePawnLegalMovesTest, NoPawnsOnBoard) {
 }
 
 /**
- * @test Moves vector accumulates correctly.
+ * @test Move list accumulates correctly.
  * @brief Confirms generate_pawn_legal_moves() appends to existing moves.
  */
-TEST(GeneratePawnLegalMovesTest, MovesVectorAccumulates) {
+TEST(GeneratePawnLegalMovesTest, MoveListAccumulates) {
   Board board = Board::Empty();
   board.set_piece(E1, WHITE_KING);
   board.set_piece(E2, WHITE_PAWN);
 
-  std::vector<Move> moves;
+  MoveList moves;
   moves.emplace_back(Move::make(A1, A2));
 
   Bitboard check_mask = Bitboard::Ones();
@@ -493,7 +493,7 @@ TEST(GeneratePawnLegalMovesTest, MovesVectorAccumulates) {
 TEST(GeneratePawnLegalMovesTest, StartingPositionPawns) {
   Board board = Board::StartingPosition();
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins;
 
@@ -514,7 +514,7 @@ TEST(GeneratePawnLegalMovesTest, MovePropertiesCorrect) {
   board.set_piece(E2, WHITE_PAWN);
   board.set_piece(D3, BLACK_PAWN);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins;
 
@@ -542,7 +542,7 @@ TEST(GeneratePawnLegalMovesTest, NoDoublePushOffStartingRank) {
   board.set_piece(E1, WHITE_KING);
   board.set_piece(E3, WHITE_PAWN);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins;
 
@@ -561,7 +561,7 @@ TEST(GeneratePawnLegalMovesTest, NoDoublePushOffStartingRank) {
 TEST(GeneratePawnLegalMovesTest, WhiteEnPassantCapture) {
   Board board("rnbqkbnr/pppp1ppp/8/3Pp3/8/8/PPP1PPPP/RNBQKBNR w KQkq e6 0 1");
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins = compute_pins(E1, board, Color::WHITE);
 
@@ -579,7 +579,7 @@ TEST(GeneratePawnLegalMovesTest, WhiteEnPassantCapture) {
 TEST(GeneratePawnLegalMovesTest, BlackEnPassantCapture) {
   Board board("rnbqkbnr/ppp1pppp/8/8/3pP3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1");
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins = compute_pins(E8, board, Color::BLACK);
 
@@ -597,7 +597,7 @@ TEST(GeneratePawnLegalMovesTest, BlackEnPassantCapture) {
 TEST(GeneratePawnLegalMovesTest, EnPassantBothSides) {
   Board board("rnbqkbnr/ppp1pppp/8/2PpP3/8/8/PP1P1PPP/RNBQKBNR w KQkq d6 0 1");
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins = compute_pins(E1, board, Color::WHITE);
 
@@ -619,7 +619,7 @@ TEST(GeneratePawnLegalMovesTest, NoEnPassantWithoutTarget) {
   board.set_piece(D5, WHITE_PAWN);
   board.set_piece(E5, BLACK_PAWN);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins;
 
@@ -640,7 +640,7 @@ TEST(GeneratePawnLegalMovesTest, EnPassantAllowedByCheckMask) {
   Bitboard check_mask = Bitboard::Zeros();
   check_mask.set(D6);  // En passant square E6 not in mask
 
-  std::vector<Move> moves;
+  MoveList moves;
   PinResult pins = compute_pins(E1, board, Color::WHITE);
 
   generate_pawn_legal_moves(moves, board, Color::WHITE, E1, check_mask, pins);
@@ -664,7 +664,7 @@ TEST(GeneratePawnLegalMovesTest, EnPassantBlockedByPin) {
   // Manually set en passant square
   Board board_with_ep("8/8/8/3pP3/8/8/8/4K2r b - e6 0 1");
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins = compute_pins(E1, board_with_ep, Color::WHITE);
 
@@ -684,7 +684,7 @@ TEST(GeneratePawnLegalMovesTest, EnPassantRevealsHorizontalCheck) {
   // If white captures en passant on E6, removes both pawns and exposes king
   Board board("8/8/8/r2PpK2/8/8/8/8 w - e6 0 1");
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins = compute_pins(F5, board, Color::WHITE);
 
@@ -702,7 +702,7 @@ TEST(GeneratePawnLegalMovesTest, EnPassantRevealsHorizontalCheck) {
 TEST(GeneratePawnLegalMovesTest, EnPassantLegalWhenSafe) {
   Board board("rnbqkbnr/ppp2ppp/8/3Pp3/8/8/PPP1PPPP/RNBQKBNR w KQkq e6 0 1");
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins = compute_pins(E1, board, Color::WHITE);
 
@@ -724,7 +724,7 @@ TEST(GeneratePawnLegalMovesTest, EnPassantOnlyOnCorrectRank) {
   board.set_piece(D6, WHITE_PAWN);
   board.set_piece(E6, BLACK_PAWN);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins;
 
@@ -741,7 +741,7 @@ TEST(GeneratePawnLegalMovesTest, EnPassantOnlyOnCorrectRank) {
 TEST(GeneratePawnLegalMovesTest, EnPassantMoveProperties) {
   Board board("rnbqkbnr/pppp1ppp/8/3Pp3/8/8/PPP1PPPP/RNBQKBNR w KQkq e6 0 1");
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins = compute_pins(E1, board, Color::WHITE);
 

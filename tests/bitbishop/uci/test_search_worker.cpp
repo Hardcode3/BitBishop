@@ -7,7 +7,6 @@
 #include <chrono>
 #include <string>
 #include <thread>
-#include <vector>
 
 namespace bitbishop::testing {
 
@@ -97,7 +96,7 @@ TEST(SearchWorkerTest, TinyTimeBudgetStillProducesALegalMove) {
   ASSERT_FALSE(reports.empty());
   ASSERT_TRUE(reports.back().best.move.has_value()) << "the engine must never answer bestmove 0000 with legal moves";
 
-  std::vector<Move> legal_moves;
+  MoveList legal_moves;
   movegen::generate_legal_moves(legal_moves, board);
   const std::string played = reports.back().best.move->to_uci();
   EXPECT_TRUE(std::ranges::any_of(legal_moves, [&](const Move& move) { return move.to_uci() == played; }))
@@ -108,7 +107,7 @@ TEST(SearchWorkerTest, InterruptedFirstIterationKeepsTheBestRootMoveSearched) {
   // Black mates in one with Ra1#, the first root move searched. The search of the next root move can never complete
   // at this depth, so the first iteration is still running when it is stopped.
   Board board("r6k/4N1pp/8/8/8/8/5PPP/6K1 b - - 0 1");
-  std::vector<Move> legal_moves;
+  MoveList legal_moves;
   movegen::generate_legal_moves(legal_moves, board);
   ASSERT_GT(legal_moves.size(), 1U);
   ASSERT_EQ(legal_moves.front().to_uci(), "a8a1") << "the mate must be the first root move searched";

@@ -23,7 +23,7 @@ TEST(GenerateBishopLegalMovesTest, CenterBishopEmptyBoard) {
   Board board = Board::Empty();
   board.set_piece(E4, WHITE_BISHOP);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins;
 
@@ -62,7 +62,7 @@ TEST(GenerateBishopLegalMovesTest, CornerBishopMoves) {
   Board board = Board::Empty();
   board.set_piece(A1, WHITE_BISHOP);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins;
 
@@ -93,7 +93,7 @@ TEST(GenerateBishopLegalMovesTest, FriendlyPiecesBlock) {
   board.set_piece(G2, WHITE_ROOK);    // Blocks SE
   board.set_piece(C2, WHITE_QUEEN);   // Blocks SW
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins;
 
@@ -126,7 +126,7 @@ TEST(GenerateBishopLegalMovesTest, BishopCapturesEnemyPieces) {
   board.set_piece(C6, BLACK_KNIGHT);
   board.set_piece(G2, BLACK_ROOK);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins;
 
@@ -160,7 +160,7 @@ TEST(GenerateBishopLegalMovesTest, CheckMaskRestriction) {
   check_mask.set(G6);
   check_mask.set(H7);
 
-  std::vector<Move> moves;
+  MoveList moves;
   PinResult pins;
 
   generate_bishop_legal_moves(moves, board, Color::WHITE, check_mask, pins);
@@ -181,7 +181,7 @@ TEST(GenerateBishopLegalMovesTest, EmptyCheckMaskNoMoves) {
   Board board = Board::Empty();
   board.set_piece(E4, WHITE_BISHOP);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Zeros();
   PinResult pins;
 
@@ -201,7 +201,7 @@ TEST(GenerateBishopLegalMovesTest, PinnedBishopAlongRay) {
   board.set_piece(F2, WHITE_BISHOP);
   board.set_piece(H4, BLACK_BISHOP);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins = compute_pins(E1, board, Color::WHITE);
 
@@ -229,7 +229,7 @@ TEST(GenerateBishopLegalMovesTest, PinnedBishopCapturesAttacker) {
   board.set_piece(F2, WHITE_BISHOP);
   board.set_piece(H4, BLACK_BISHOP);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins = compute_pins(E1, board, Color::WHITE);
 
@@ -250,7 +250,7 @@ TEST(GenerateBishopLegalMovesTest, OrthogonallyPinnedBishopNoMoves) {
   board.set_piece(E4, WHITE_BISHOP);
   board.set_piece(E8, BLACK_ROOK);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins = compute_pins(E1, board, Color::WHITE);
 
@@ -271,7 +271,7 @@ TEST(GenerateBishopLegalMovesTest, MultipleBishops) {
   board.set_piece(A1, WHITE_BISHOP);
   board.set_piece(H8, WHITE_BISHOP);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins;
 
@@ -312,7 +312,7 @@ TEST(GenerateBishopLegalMovesTest, OnePinnedOneFree) {
   board.set_piece(D1, WHITE_BISHOP);  // Free
   board.set_piece(H4, BLACK_BISHOP);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins = compute_pins(E1, board, Color::WHITE);
 
@@ -342,7 +342,7 @@ TEST(GenerateBishopLegalMovesTest, BlackBishopMoves) {
   board.set_piece(D5, BLACK_PAWN);  // Friendly
   board.set_piece(F5, WHITE_PAWN);  // Enemy
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins;
 
@@ -374,7 +374,7 @@ TEST(GenerateBishopLegalMovesTest, CaptureChecker) {
   check_mask.set(G6);
   check_mask.set(H7);  // Can capture checker
 
-  std::vector<Move> moves;
+  MoveList moves;
   PinResult pins;
 
   generate_bishop_legal_moves(moves, board, Color::WHITE, check_mask, pins);
@@ -393,7 +393,7 @@ TEST(GenerateBishopLegalMovesTest, NoBishopsOnBoard) {
   Board board = Board::Empty();
   board.set_piece(E1, WHITE_KING);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins;
 
@@ -403,15 +403,15 @@ TEST(GenerateBishopLegalMovesTest, NoBishopsOnBoard) {
 }
 
 /**
- * @test Moves vector accumulates correctly.
+ * @test Move list accumulates correctly.
  * @brief Confirms generate_bishop_legal_moves() appends to existing moves
- *        vector without clearing it.
+ *        list without clearing it.
  */
-TEST(GenerateBishopLegalMovesTest, MovesVectorAccumulates) {
+TEST(GenerateBishopLegalMovesTest, MoveListAccumulates) {
   Board board = Board::Empty();
   board.set_piece(E4, WHITE_BISHOP);
 
-  std::vector<Move> moves;
+  MoveList moves;
   // Add a dummy move first
   moves.emplace_back(Move::make(A1, A2));
 
@@ -449,7 +449,7 @@ TEST(GenerateBishopLegalMovesTest, CombinedRestrictions) {
   check_mask.set(E7);
   check_mask.set(E8);
 
-  std::vector<Move> moves;
+  MoveList moves;
   PinResult pins = compute_pins(E1, board, Color::WHITE);
 
   generate_bishop_legal_moves(moves, board, Color::WHITE, check_mask, pins);
@@ -476,7 +476,7 @@ TEST(GenerateBishopLegalMovesTest, MovePropertiesCorrect) {
   board.set_piece(E4, WHITE_BISHOP);
   board.set_piece(G6, BLACK_PAWN);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins;
 
@@ -506,7 +506,7 @@ TEST(GenerateBishopLegalMovesTest, BishopCompletelyBlocked) {
   board.set_piece(F3, WHITE_PAWN);
   board.set_piece(D3, WHITE_PAWN);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins;
 
@@ -524,7 +524,7 @@ TEST(GenerateBishopLegalMovesTest, BishopOnEdge) {
   Board board = Board::Empty();
   board.set_piece(A4, WHITE_BISHOP);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins;
 

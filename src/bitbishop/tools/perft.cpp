@@ -13,7 +13,7 @@ uint64_t perft(moves::Position& position, std::size_t depth) {
     return 1;
   }
 
-  std::vector<Move> legal_moves;
+  MoveList legal_moves;
   movegen::generate_legal_moves(legal_moves, position.get_board());
 
   for (const Move& move : legal_moves) {
@@ -27,7 +27,7 @@ uint64_t perft(moves::Position& position, std::size_t depth) {
 void perft_divide(moves::Position& position, std::size_t depth) {
   uint64_t total_nodes = 0;
 
-  std::vector<Move> legal_moves;
+  MoveList legal_moves;
   movegen::generate_legal_moves(legal_moves, position.get_board());
 
   for (const Move& move : legal_moves) {
