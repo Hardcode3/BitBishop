@@ -7,6 +7,7 @@
 #include <cctype>
 #include <format>
 #include <optional>
+#include <ostream>
 #include <stdexcept>
 #include <string>
 
@@ -99,5 +100,10 @@ struct Move {
    */
   [[nodiscard]] bool operator==(const Move& other) const noexcept = default;
 };
+
+/**
+ * @brief Writes the move in UCI notation (e.g. "e2e4", "e7e8q"), as Move::to_uci() returns it.
+ */
+std::ostream& operator<<(std::ostream& out, const Move& move);
 
 }  // namespace bitbishop
