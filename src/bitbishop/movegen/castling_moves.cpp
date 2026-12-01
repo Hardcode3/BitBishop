@@ -2,7 +2,7 @@
 
 namespace bitbishop::movegen {
 
-void generate_castling_moves(std::vector<Move>& moves, const Board& board, Color us, const Bitboard& checkers,
+void generate_castling_moves(MoveList& moves, const Board& board, Color us, const Bitboard& checkers,
                              const Bitboard& enemy_attacks) {
   using namespace squares;
 

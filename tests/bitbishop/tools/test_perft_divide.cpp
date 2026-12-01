@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include <bitbishop/moves/position.hpp>
 #include <bitbishop/tools/perft.hpp>
 #include <ranges>
 #include <sstream>
@@ -63,13 +64,19 @@ class PerftDivideSmokeTest : public ::testing::TestWithParam<PerftDivideTestCase
 template <typename T>
 void RunPerftDivideTest(const PerftDivideTestCase& param) {
   Board board(param.fen);
+  const Board initial = board;
+  moves::Position pos(board);
 
   std::ostringstream oss;
   auto* old = std::cout.rdbuf(oss.rdbuf());
 
-  tools::perft_divide(board, param.depth);
+  tools::perft_divide(pos, param.depth);
 
   std::cout.rdbuf(old);
+
+  // The position is shared by the whole recursion: every applied move must be reverted on return
+  EXPECT_EQ(board, initial) << param.test_name;
+  EXPECT_FALSE(pos.can_unmake()) << param.test_name;
 
   auto mine = convert_perft_divide_to_map(oss.str());
   auto expected = convert_perft_divide_to_map(param.expected_output);

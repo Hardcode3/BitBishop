@@ -23,7 +23,7 @@ TEST(GenerateKnightLegalMovesTest, CenterKnightEmptyBoard) {
   Board board = Board::Empty();
   board.set_piece(E4, WHITE_KNIGHT);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins;
 
@@ -51,7 +51,7 @@ TEST(GenerateKnightLegalMovesTest, CornerKnightLimitedMoves) {
   Board board = Board::Empty();
   board.set_piece(A1, WHITE_KNIGHT);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins;
 
@@ -72,7 +72,7 @@ TEST(GenerateKnightLegalMovesTest, EdgeKnightLimitedMoves) {
   Board board = Board::Empty();
   board.set_piece(E1, WHITE_KNIGHT);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins;
 
@@ -98,7 +98,7 @@ TEST(GenerateKnightLegalMovesTest, FriendlyPiecesBlocked) {
   board.set_piece(C3, WHITE_BISHOP);
   board.set_piece(G5, WHITE_ROOK);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins;
 
@@ -131,7 +131,7 @@ TEST(GenerateKnightLegalMovesTest, KnightCapturesEnemyPieces) {
   board.set_piece(C3, BLACK_BISHOP);
   board.set_piece(G5, BLACK_ROOK);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins;
 
@@ -165,7 +165,7 @@ TEST(GenerateKnightLegalMovesTest, CheckMaskRestriction) {
   check_mask.set(D2);
   check_mask.set(C3);
 
-  std::vector<Move> moves;
+  MoveList moves;
   PinResult pins;
 
   generate_knight_legal_moves(moves, board, Color::WHITE, check_mask, pins);
@@ -185,7 +185,7 @@ TEST(GenerateKnightLegalMovesTest, EmptyCheckMaskNoMoves) {
   Board board = Board::Empty();
   board.set_piece(E4, WHITE_KNIGHT);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Zeros();
   PinResult pins;
 
@@ -205,7 +205,7 @@ TEST(GenerateKnightLegalMovesTest, PinnedKnightNoMoves) {
   board.set_piece(E3, WHITE_KNIGHT);
   board.set_piece(E8, BLACK_ROOK);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins = compute_pins(E1, board, Color::WHITE);
 
@@ -225,7 +225,7 @@ TEST(GenerateKnightLegalMovesTest, MultipleKnights) {
   board.set_piece(B1, WHITE_KNIGHT);
   board.set_piece(G1, WHITE_KNIGHT);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins;
 
@@ -258,7 +258,7 @@ TEST(GenerateKnightLegalMovesTest, OnePinnedOneFree) {
   board.set_piece(C3, WHITE_KNIGHT);  // Free
   board.set_piece(E8, BLACK_ROOK);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins = compute_pins(E1, board, Color::WHITE);
 
@@ -290,7 +290,7 @@ TEST(GenerateKnightLegalMovesTest, BlackKnightMoves) {
   board.set_piece(D2, BLACK_PAWN);  // Friendly
   board.set_piece(C3, WHITE_PAWN);  // Enemy
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins;
 
@@ -318,7 +318,7 @@ TEST(GenerateKnightLegalMovesTest, CheckMaskWithCapture) {
   Bitboard check_mask = Bitboard::Zeros();
   check_mask.set(D2);  // Must capture or block checker
 
-  std::vector<Move> moves;
+  MoveList moves;
   PinResult pins;
 
   generate_knight_legal_moves(moves, board, Color::WHITE, check_mask, pins);
@@ -337,7 +337,7 @@ TEST(GenerateKnightLegalMovesTest, NoKnightsOnBoard) {
   Board board = Board::Empty();
   board.set_piece(E1, WHITE_KING);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins;
 
@@ -359,7 +359,7 @@ TEST(GenerateKnightLegalMovesTest, AllKnightsPinned) {
   board.set_piece(C3, WHITE_KNIGHT);
   board.set_piece(A3, BLACK_QUEEN);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins = compute_pins(E3, board, Color::WHITE);
 
@@ -371,15 +371,15 @@ TEST(GenerateKnightLegalMovesTest, AllKnightsPinned) {
 }
 
 /**
- * @test Moves vector accumulates correctly.
+ * @test Move list accumulates correctly.
  * @brief Confirms generate_knight_legal_moves() appends to existing moves
- *        vector without clearing it.
+ *        list without clearing it.
  */
-TEST(GenerateKnightLegalMovesTest, MovesVectorAccumulates) {
+TEST(GenerateKnightLegalMovesTest, MoveListAccumulates) {
   Board board = Board::Empty();
   board.set_piece(E4, WHITE_KNIGHT);
 
-  std::vector<Move> moves;
+  MoveList moves;
   // Add a dummy move first
   moves.emplace_back(Move::make(A1, A2));
 
@@ -411,7 +411,7 @@ TEST(GenerateKnightLegalMovesTest, CombinedRestrictions) {
   check_mask.set(E7);
   check_mask.set(E8);
 
-  std::vector<Move> moves;
+  MoveList moves;
   PinResult pins = compute_pins(E1, board, Color::WHITE);
 
   generate_knight_legal_moves(moves, board, Color::WHITE, check_mask, pins);
@@ -432,7 +432,7 @@ TEST(GenerateKnightLegalMovesTest, MovePropertiesCorrect) {
   board.set_piece(E4, WHITE_KNIGHT);
   board.set_piece(D2, BLACK_PAWN);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins;
 
@@ -458,7 +458,7 @@ TEST(GenerateKnightLegalMovesTest, KnightNearEdge) {
   Board board = Board::Empty();
   board.set_piece(B2, WHITE_KNIGHT);
 
-  std::vector<Move> moves;
+  MoveList moves;
   Bitboard check_mask = Bitboard::Ones();
   PinResult pins;
 

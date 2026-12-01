@@ -29,10 +29,10 @@ std::optional<Move> find_legal_move(const Board& board, const std::string& uci_m
   std::ranges::transform(normalized, normalized.begin(),
                          [](unsigned char character) { return static_cast<char>(std::tolower(character)); });
 
-  std::vector<Move> legal_moves;
+  MoveList legal_moves;
   movegen::generate_legal_moves(legal_moves, board);
 
-  const auto match = std::ranges::find_if(legal_moves, [&](const Move& move) { return move.to_uci() == normalized; });
+  auto* const match = std::ranges::find_if(legal_moves, [&](const Move& move) { return move.to_uci() == normalized; });
   if (match == legal_moves.end()) {
     return std::nullopt;
   }

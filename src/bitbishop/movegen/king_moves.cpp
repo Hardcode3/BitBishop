@@ -3,7 +3,7 @@
 
 namespace bitbishop::movegen {
 
-void generate_king_legal_moves(std::vector<Move>& moves, const Board& board, Color us, Square king_sq,
+void generate_king_legal_moves(MoveList& moves, const Board& board, Color us, Square king_sq,
                                const Bitboard& enemy_attacks, const Bitboard& allowed_targets) {
   const Bitboard own = board.friendly(us);
   const Bitboard enemy = board.enemy(us);

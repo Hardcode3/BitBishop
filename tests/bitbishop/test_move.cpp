@@ -12,6 +12,17 @@ namespace {
 const std::regex uci_move_regex("^[a-z1-8]{4,5}$");
 }
 
+TEST(MoveTest, DefaultConstructedMoveIsA1A1WithoutFlags) {
+  const Move move{};
+
+  EXPECT_EQ(move.from, A1);
+  EXPECT_EQ(move.to, A1);
+  EXPECT_FALSE(move.promotion.has_value());
+  EXPECT_FALSE(move.is_capture);
+  EXPECT_FALSE(move.is_en_passant);
+  EXPECT_FALSE(move.is_castling);
+}
+
 TEST(MoveTest, NormalMove_NoCapture) {
   Square from = E2;
   Square to = E4;

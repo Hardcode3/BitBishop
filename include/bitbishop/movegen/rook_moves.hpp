@@ -5,7 +5,6 @@
 #include <bitbishop/color.hpp>
 #include <bitbishop/move.hpp>
 #include <bitbishop/movegen/pins.hpp>
-#include <vector>
 
 namespace bitbishop::movegen {
 
@@ -25,7 +24,7 @@ namespace bitbishop::movegen {
  * preserved.
  *
  * @param[out] moves
- *   Vector to which generated rook moves will be appended.
+ *   List to which generated rook moves will be appended.
  *
  * @param[in] board
  *   Current board position.
@@ -49,7 +48,7 @@ namespace bitbishop::movegen {
  *   computed for the current position.
  * - Promotions, en passant, and castling are not applicable to rook moves.
  */
-void generate_rook_legal_moves(std::vector<Move>& moves, const Board& board, Color us, const Bitboard& check_mask,
+void generate_rook_legal_moves(MoveList& moves, const Board& board, Color us, const Bitboard& check_mask,
                                const PinResult& pins, const Bitboard& allowed_targets = Bitboard::Ones());
 
 }  // namespace bitbishop::movegen

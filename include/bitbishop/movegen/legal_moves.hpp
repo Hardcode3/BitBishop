@@ -3,7 +3,6 @@
 #include <bitbishop/board.hpp>
 #include <bitbishop/move.hpp>
 #include <cstdint>
-#include <vector>
 
 namespace bitbishop::movegen {
 
@@ -22,17 +21,17 @@ enum class Scope : std::uint8_t {
  * king and castling moves are generated, and, unless the king is in double check, knight, bishop, rook,
  * queen and pawn moves.
  *
- * @param moves Vector the generated moves are appended to (existing content is kept)
+ * @param moves List the generated moves are appended to (existing content is kept)
  * @param board Current position
  * @param scope Whether to generate every legal move or only captures
  * @throw std::bad_optional_access if the side to move has no king
  */
-void generate_legal_moves_with_scope(std::vector<Move>& moves, const Board& board, Scope scope);
+void generate_legal_moves_with_scope(MoveList& moves, const Board& board, Scope scope);
 
 /**
  * @brief Generates all legal moves for the side to move.
  */
-void generate_legal_moves(std::vector<Move>& moves, const Board& board);
+void generate_legal_moves(MoveList& moves, const Board& board);
 
 /**
  * @brief Generates only legal capture moves for the side to move.
@@ -40,6 +39,6 @@ void generate_legal_moves(std::vector<Move>& moves, const Board& board);
  * Includes king captures, piece captures, pawn captures and legal en passant.
  * Excludes non-capture moves (quiet king moves, pawn pushes, castling, ...).
  */
-void generate_legal_capture_moves(std::vector<Move>& moves, const Board& board);
+void generate_legal_capture_moves(MoveList& moves, const Board& board);
 
 }  // namespace bitbishop::movegen
