@@ -105,14 +105,9 @@ struct Move {
 /**
  * @brief Fixed-capacity list of moves, stored inline: it never allocates.
  *
- * Move generation appends to a MoveList instead of a std::vector<Move>. Search and perft declare one in each node of
- * their recursion, on the stack, so that exploring a node allocates nothing on the heap.
- *
- * The capacity, MAX_MOVE_COUNT, is above the largest number of legal moves of any chess position (218). Appending to a
- * full list, or accessing an element out of [0, size()), is caught by an assertion.
- *
- * @warning A list belongs to one node: its legal moves are those of one position. Sharing a list between the levels of
- * a recursion breaks the iteration of the parent, as the child clears and refills it.
+ * @note The capacity, MAX_MOVE_COUNT, is above the largest number of legal moves of any chess position (218), see
+ * https://chessprogramming.org/Chess_Position.
+ * @note Appending to a full list, or accessing an element out of [0, size()), is caught by an assertion.
  */
 class MoveList {
  public:
@@ -125,7 +120,6 @@ class MoveList {
  public:
   using value_type = Move;
   using size_type = std::size_t;
-  // Plain pointers: random access iterators of the same type on every standard library
   using iterator = Move*;
   using const_iterator = const Move*;
 
