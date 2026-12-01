@@ -49,11 +49,7 @@ std::vector<Move> filter_moves(const std::vector<Move>& moves, Pred pred) {
  * @return true if an exact match is found, false otherwise.
  */
 inline bool contains_move(const std::vector<Move>& moves, const Move& target) {
-  return std::ranges::any_of(moves, [&](const Move& move) {
-    return move.from == target.from && move.to == target.to && move.promotion == target.promotion &&
-           move.is_capture == target.is_capture && move.is_en_passant == target.is_en_passant &&
-           move.is_castling == target.is_castling;
-  });
+  return std::ranges::any_of(moves, [&](const Move& move) { return move == target; });
 }
 
 /**
