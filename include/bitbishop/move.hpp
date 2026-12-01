@@ -94,6 +94,9 @@ struct Move {
    */
   [[nodiscard]] static Move make_castling(Square from, Square to) noexcept;
 
+  /**
+   * @brief Two moves are equal when all their fields are: squares, promotion piece and flags.
+   */
   [[nodiscard]] bool operator==(const Move& other) const noexcept = default;
 };
 
