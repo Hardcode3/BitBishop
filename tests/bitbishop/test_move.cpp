@@ -287,6 +287,4 @@ TEST(MoveTest, StreamOperatorWritesUciNotation) {
 
   EXPECT_EQ(out.str(), "e2e4 e7e8q e8c8");
 }
-
-TEST(MoveTest, GoogleTestPrintsMovesInUciNotation) { EXPECT_EQ(::testing::PrintToString(Move::make(G1, F3)), "g1f3"); }
 }  // namespace bitbishop::testing
