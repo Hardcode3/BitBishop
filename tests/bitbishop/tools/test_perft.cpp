@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
 
-#include <bitbishop/board.hpp>
+#include <bitbishop/moves/position.hpp>
 #include <bitbishop/tools/perft.hpp>
 
 namespace bitbishop::testing {
@@ -26,7 +26,9 @@ class PerftExhaustiveTest : public ::testing::TestWithParam<PerftTestCase> {};
 template <typename T>
 void RunPerftTest(const PerftTestCase& param) {
   Board board(param.fen);
-  uint64_t nodes = tools::perft(board, param.depth);
+  moves::Position pos(board);
+
+  uint64_t nodes = tools::perft(pos, param.depth);
   EXPECT_EQ(nodes, param.expected_nodes_count) << "FEN: " << param.fen << "\nDepth: " << param.depth;
 }
 
@@ -308,13 +310,32 @@ INSTANTIATE_TEST_SUITE_P(
  * @brief Confirms perft produces same count from symmetric positions.
  */
 TEST(PerftTest, SymmetricPositionsEqual) {
-  Board white_to_move = Board::StartingPosition();
-  Board black_to_move("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 1");
+  Board white_to_move_board = Board::StartingPosition();
+  moves::Position white_pos(white_to_move_board);
 
-  uint64_t white_nodes = tools::perft(white_to_move, 1);
-  uint64_t black_nodes = tools::perft(black_to_move, 1);
+  Board black_to_move_board("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 1");
+  moves::Position black_pos(black_to_move_board);
+
+  uint64_t white_nodes = tools::perft(white_pos, 1);
+  uint64_t black_nodes = tools::perft(black_pos, 1);
 
   EXPECT_EQ(white_nodes, black_nodes);
+}
+
+/**
+ * @test Perft leaves the position as it found it.
+ * @brief The position is shared by the whole recursion: every applied move must be reverted on return.
+ */
+TEST(PerftTest, RestoresThePosition) {
+  Board board("r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1");
+  const Board initial = board;
+  moves::Position position(board);
+
+  EXPECT_EQ(tools::perft(position, 3), 97'862U);
+
+  EXPECT_EQ(board, initial);
+  EXPECT_EQ(position.get_board().get_fen(), initial.get_fen());
+  EXPECT_FALSE(position.can_unmake());
 }
 
 }  // namespace bitbishop::testing
