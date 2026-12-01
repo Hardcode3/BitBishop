@@ -1,14 +1,18 @@
 #pragma once
 
+#include <array>
 #include <bitbishop/config.hpp>
 #include <bitbishop/constants.hpp>
 #include <bitbishop/piece.hpp>
 #include <bitbishop/square.hpp>
+#include <cassert>
 #include <cctype>
+#include <cstddef>
 #include <format>
 #include <optional>
 #include <stdexcept>
 #include <string>
+#include <utility>
 
 namespace bitbishop {
 
@@ -20,10 +24,13 @@ namespace bitbishop {
  * - The starting and target squares.
  * - Optional promotion piece (for pawn promotions).
  * - Flags indicating special move types (capture, en passant, castling).
+ *
+ * A default-constructed move goes from a1 to a1 and is never legal: the default values only exist so that MoveList can
+ * store its moves in a std::array.
  */
 struct Move {
-  Square from;                                    ///< The starting square of the move.
-  Square to;                                      ///< The target square of the move.
+  Square from = squares::A1;                      ///< The starting square of the move.
+  Square to = squares::A1;                        ///< The target square of the move.
   std::optional<Piece> promotion = std::nullopt;  ///< The piece to promote to (if applicable, e.g., for pawns).
   bool is_capture = false;                        ///< True if the move captures an opponent's piece.
   bool is_en_passant = false;                     ///< True if the move is an en passant capture.
@@ -93,6 +100,106 @@ struct Move {
    * @return A Move instance representing the castling move.
    */
   [[nodiscard]] static Move make_castling(Square from, Square to) noexcept;
+};
+
+/**
+ * @brief Fixed-capacity list of moves, stored inline: it never allocates.
+ *
+ * Move generation appends to a MoveList instead of a std::vector<Move>. Search and perft declare one in each node of
+ * their recursion, on the stack, so that exploring a node allocates nothing on the heap.
+ *
+ * The capacity, MAX_MOVE_COUNT, is above the largest number of legal moves of any chess position (218). Appending to a
+ * full list, or accessing an element out of [0, size()), is caught by an assertion.
+ *
+ * @warning A list belongs to one node: its legal moves are those of one position. Sharing a list between the levels of
+ * a recursion breaks the iteration of the parent, as the child clears and refills it.
+ */
+class MoveList {
+ public:
+  static CX_VALUE std::size_t MAX_MOVE_COUNT = 256;  ///< Capacity of the list
+
+ private:
+  std::array<Move, MAX_MOVE_COUNT> m_moves;  ///< Storage, of which only the first m_size moves are meaningful
+  std::size_t m_size = 0;                    ///< Number of moves in the list
+
+ public:
+  using value_type = Move;
+  using size_type = std::size_t;
+  // Plain pointers: random access iterators of the same type on every standard library
+  using iterator = Move*;
+  using const_iterator = const Move*;
+
+  /**
+   * @brief Appends a copy of @p move.
+   * @pre The list is not full.
+   */
+  void push_back(const Move& move) noexcept {
+    assert(m_size < MAX_MOVE_COUNT);
+    m_moves[m_size++] = move;
+  }
+
+  /**
+   * @brief Appends a move built from @p args, as Move(args...).
+   * @return The appended move.
+   * @pre The list is not full.
+   */
+  template <class... Args>
+  Move& emplace_back(Args&&... args) noexcept {
+    assert(m_size < MAX_MOVE_COUNT);
+    return m_moves[m_size++] = Move(std::forward<Args>(args)...);
+  }
+
+  /**
+   * @brief Removes every move. The storage is kept: this only resets the size.
+   */
+  void clear() noexcept { m_size = 0; }
+
+  /**
+   * @brief Number of moves in the list.
+   */
+  [[nodiscard]] std::size_t size() const noexcept { return m_size; }
+
+  /**
+   * @brief Whether the list holds no move.
+   */
+  [[nodiscard]] bool empty() const noexcept { return m_size == 0; }
+
+  /**
+   * @brief Capacity of the list, MAX_MOVE_COUNT.
+   */
+  [[nodiscard]] static std::size_t max_size() noexcept { return MAX_MOVE_COUNT; }
+
+  /**
+   * @brief Move at @p idx.
+   * @pre idx < size()
+   */
+  [[nodiscard]] Move& operator[](std::size_t idx) noexcept {
+    assert(idx < m_size);
+    return m_moves[idx];
+  }
+
+  /**
+   * @brief Move at @p idx.
+   * @pre idx < size()
+   */
+  [[nodiscard]] const Move& operator[](std::size_t idx) const noexcept {
+    assert(idx < m_size);
+    return m_moves[idx];
+  }
+
+  /**
+   * @brief First move of the list.
+   * @pre The list is not empty.
+   */
+  [[nodiscard]] const Move& front() const noexcept {
+    assert(m_size > 0);
+    return m_moves[0];
+  }
+
+  [[nodiscard]] iterator begin() noexcept { return m_moves.data(); }
+  [[nodiscard]] iterator end() noexcept { return m_moves.data() + m_size; }
+  [[nodiscard]] const_iterator begin() const noexcept { return m_moves.data(); }
+  [[nodiscard]] const_iterator end() const noexcept { return m_moves.data() + m_size; }
 };
 
 }  // namespace bitbishop
