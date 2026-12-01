@@ -101,7 +101,7 @@ TEST(SearchWorkerTest, TinyTimeBudgetStillProducesALegalMove) {
   movegen::generate_legal_moves(legal_moves, board);
   const Move& played = reports.back().best.move.value();
   EXPECT_TRUE(std::ranges::any_of(legal_moves, [&](const Move& move) { return move == played; }))
-      << played.to_uci() << " is not a legal move";
+      << played << " is not a legal move";
 }
 
 TEST(SearchWorkerTest, InterruptedFirstIterationKeepsTheBestRootMoveSearched) {
