@@ -48,9 +48,6 @@ inside each section. Nothing here is urgent for correctness.
   `set_piece()`/`remove_piece()` use switches, and `occupied()`/`friendly()`/`enemy()` recompute 6 to 12 ORs
   on every call. An array indexed by `[color][piece type]`, cached occupancies, and possibly a 64-square
   mailbox for `get_piece()` would be both simpler and faster.
-- [ ] **No allocation per node**: search and perft allocate a `std::vector<Move>` per node, and `perft()` builds
-  a new `moves::Position` (with its vectors) at every node. A fixed-capacity move list (e.g. 256 moves) and a
-  single `Position` passed down the recursion would remove these allocations.
 - [ ] **Lighter move undo**: every `MoveEffect` stores two full `BoardState`s even for piece placements, and
   `Position::revert_move()` copies the whole `MoveExecution` instead of reading it by reference.
 - [ ] **En passant legality** copies the whole `Board` and recomputes every enemy attack for each candidate
