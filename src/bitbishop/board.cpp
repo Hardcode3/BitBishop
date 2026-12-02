@@ -71,7 +71,7 @@ Board::Board(const std::string& fen) {
   iss >> m_state.m_fullmove_number;
 
   // Only the pieces were hashed incrementally; the state fields were written directly, so the full hash is recomputed.
-  m_zobrist_hash = zobrist::compute_hash(*this);
+  m_zobrist_hash = zobrist::Key::compute(*this);
 }
 
 Board Board::StartingPosition() noexcept { return Board(std::string(STARTING_POSITION_FEN)); }
@@ -84,7 +84,7 @@ void Board::set_piece(Square square, Piece piece) noexcept {
   m_pieces[to_index(piece.color())][piece.type()].set(square);
   m_side_occupancy[to_index(piece.color())].set(square);
   m_mailbox[square.flat_index()] = piece;
-  zobrist::mutate_piece(square, piece, m_zobrist_hash);
+  m_zobrist_hash.toggle_piece(square, piece);
 }
 
 void Board::remove_piece(Square square) noexcept {
@@ -96,7 +96,7 @@ void Board::remove_piece(Square square) noexcept {
   m_pieces[to_index(piece->color())][piece->type()].clear(square);
   m_side_occupancy[to_index(piece->color())].clear(square);
   m_mailbox[square.flat_index()] = std::nullopt;
-  zobrist::mutate_piece(square, *piece, m_zobrist_hash);
+  m_zobrist_hash.toggle_piece(square, *piece);
 }
 
 void Board::move_piece(Square from, Square to) noexcept {

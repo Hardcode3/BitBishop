@@ -51,7 +51,7 @@ class Board {
 
   // Game state
   BoardState m_state;
-  zobrist::Key m_zobrist_hash = zobrist::NULL_HASH;
+  zobrist::Key m_zobrist_hash;
 
  public:
   /**
@@ -409,7 +409,7 @@ inline std::size_t Board::pieces_count() const noexcept { return occupied().coun
 inline BoardState Board::get_state() const noexcept { return m_state; }
 
 inline void Board::set_state(BoardState state) noexcept {
-  zobrist::mutate_board_state_diff(m_state, state, m_zobrist_hash);
+  m_zobrist_hash.apply_state_change(m_state, state);
   m_state = state;
 }
 
@@ -421,7 +421,7 @@ inline void Board::set_side_to_move(Color us) noexcept {
     return;
   }
   m_state.m_is_white_turn = next_is_white_turn;
-  zobrist::mutate_side_to_move(m_zobrist_hash);
+  m_zobrist_hash.toggle_side_to_move();
 }
 
 inline std::optional<Square> Board::en_passant_square() const noexcept { return m_state.m_en_passant_sq; }
