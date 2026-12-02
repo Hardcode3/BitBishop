@@ -30,12 +30,6 @@ namespace {
 
 }  // namespace
 
-void mutate_piece(Square square, Piece piece, Key& key) noexcept {
-  const int sq_ind = square.flat_index();
-  const int p_ind = piece_index(piece);
-  key ^= tables.pieces[p_ind][sq_ind];
-}
-
 void mutate_side_to_move(Key& key) noexcept { key ^= tables.side; }
 
 void mutate_castling_rights(const BoardState& state, Key& key) noexcept {

@@ -163,7 +163,9 @@ CX_INLINE Tables tables = generate();
  * @param piece Piece whose contribution should be toggled.
  * @param key Zobrist hash key to mutate.
  */
-void mutate_piece(Square square, Piece piece, Key& key) noexcept;
+CX_FN void mutate_piece(Square square, Piece piece, Key& key) noexcept {
+  key ^= tables.pieces[piece_index(piece)][square.flat_index()];
+}
 
 /**
  * @brief Toggles the Zobrist key representing the side to move.
