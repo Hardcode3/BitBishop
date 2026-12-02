@@ -14,34 +14,34 @@
 
 namespace bitbishop {
 
-// bitbishop/board.hpp includes this header, so Board can only be forward declared here. Key::compute() is the only
+// bitbishop/board.hpp includes this header, so Board can only be forward declared here. Hash::compute() is the only
 // function needing the full Board definition: it is defined in bitbishop/zobrist.cpp, every other function is inline.
 class Board;
 
 /**
- * @brief Zobrist hashing: summarizes a chess position in a single 64-bit number, its key.
+ * @brief Zobrist hashing: summarizes a chess position in a single 64-bit number.
  *
- * The same position always gets the same key, and two different positions almost always get different keys.
- * Comparing two keys is therefore a cheap way to compare two positions: the engine uses keys to detect repeated
+ * The same position always gets the same hash, and two different positions almost always get different hashes.
+ * Comparing two hashes is therefore a cheap way to compare two positions: the engine uses hashes to detect repeated
  * positions, and Board::operator== compares them before comparing the boards.
  *
  * - Tables holds one random number for each element a position can contain (a white knight on e4, Black to move...).
- * - Key combines the random numbers of the elements present in a position.
+ * - Hash combines the random numbers of the elements present in a position.
  */
 namespace zobrist {
 
 /**
  * @brief Seed from which generate() draws the random numbers of the tables.
  *
- * Fixed, so that every run, build and platform gets the same tables, hence the same key for the same position.
- * Changing it changes every key.
+ * Fixed, so that every run, build and platform gets the same tables, hence the same hash for the same position.
+ * Changing it changes every hash.
  */
 CX_INLINE uint64_t SEED = 0x994c3ac5e71fafcbULL;
 
 /**
- * @brief The random 64-bit numbers that keys are made of: one per element a position can contain.
+ * @brief The random 64-bit numbers that hashes are made of: one per element a position can contain.
  *
- * | Member       | One random number for...                   | Count   | Part of the key of a position... |
+ * | Member       | One random number for...                   | Count   | Part of a position's hash...     |
  * |--------------|--------------------------------------------|---------|----------------------------------|
  * | `pieces`     | each piece (type and color) on each square | 12 × 64 | for each piece on the board      |
  * | `castling`   | each combination of castling rights        | 16      | always, exactly one              |
@@ -49,7 +49,7 @@ CX_INLINE uint64_t SEED = 0x994c3ac5e71fafcbULL;
  * | `side`       | Black to move                              | 1       | if Black is to move              |
  *
  * piece_index() and castling_rights_index() give the index of a piece and of castling rights in these arrays. Even
- * when no castling right is left, a key contains a castling number: the one of combination 0.
+ * when no castling right is left, a hash contains a castling number: the one of combination 0.
  */
 struct Tables {
   std::array<std::array<uint64_t, BOARD_SIZE>, Piece::DISTINCT_PIECES_COUNT> pieces{};
@@ -90,7 +90,7 @@ CX_FN Tables generate() noexcept {
 }
 
 /**
- * @brief The tables used by every Key.
+ * @brief The tables used by every Hash.
  *
  * Generated once: at compile time in normal builds, at program start-up in coverage builds (see config.hpp).
  */
@@ -144,73 +144,73 @@ CX_INLINE Tables tables = generate();
 }
 
 /**
- * @class Key
- * @brief Zobrist key of a chess position: a 64-bit number summarizing it.
+ * @class Hash
+ * @brief Zobrist hash of a chess position: a 64-bit number summarizing it.
  *
- * A key is the XOR of the random numbers (see Tables) of the elements present in the position:
+ * A hash is the XOR of the random numbers (see Tables) of the elements present in the position:
  * - every piece, on its square;
  * - the current castling rights;
  * - the file of the en-passant square, if there is one;
  * - the side to move, if it is Black.
  *
- * ## Getting a Key
+ * ## Getting a Hash
  *
- * - compute() builds the key of a board from scratch, by going through all of its squares.
- * - `Key{}` is 0: the key of nothing, to which elements can then be added one by one.
+ * - compute() builds the hash of a board from scratch, by going through all of its squares.
+ * - `Hash{}` is 0: the hash of nothing, to which elements can then be added one by one.
  *
- * There is no constructor from an integer: every key is made of numbers from the tables.
+ * There is no constructor from an integer: every hash is made of numbers from the tables.
  *
- * ## Updating a Key
+ * ## Updating a Hash
  *
- * Recomputing the key after every move would be slow, so it is updated with only the elements that change. XOR-ing
- * the same number twice cancels it out, so each `toggle_*()` method adds an element to the key, and calling it again
+ * Recomputing the hash after every move would be slow, so it is updated with only the elements that change. XOR-ing
+ * the same number twice cancels it out, so each `toggle_*()` method adds an element to the hash, and calling it again
  * removes it. For example, moving the white pawn from e2 to e4 removes it from e2, then adds it on e4:
  *
  * @code
- * key.toggle_piece(squares::E2, pieces::WHITE_PAWN).toggle_piece(squares::E4, pieces::WHITE_PAWN);
+ * hash.toggle_piece(squares::E2, pieces::WHITE_PAWN).toggle_piece(squares::E4, pieces::WHITE_PAWN);
  * @endcode
  *
- * Each `toggle_*()` method returns the key itself, so calls can be chained as above. apply_state_change() updates
+ * Each `toggle_*()` method returns the hash itself, so calls can be chained as above. apply_state_change() updates
  * the side to move, castling rights and en-passant file from one BoardState to another in one call.
  *
- * The key does not know the position: it trusts the caller. Toggling a piece that is not on the board adds it to the
- * key, and the key no longer matches the position.
+ * The hash does not know the position: it trusts the caller. Toggling a piece that is not on the board adds it to the
+ * hash, and the hash no longer matches the position.
  *
  * ## Cost
  *
- * Key holds a single uint64_t and all its methods but compute() are inline: storing, copying and comparing a Key
+ * Hash holds a single uint64_t and all its methods but compute() are inline: storing, copying and comparing a Hash
  * costs the same as with the raw integer (checked by the static_assert below the class).
  */
-class Key {
+class Hash {
  public:
-  /// Builds the key of nothing: 0.
-  CX_FN Key() = default;
+  /// Builds the hash of nothing: 0.
+  CX_FN Hash() = default;
 
   /**
-   * @brief Computes the key of a board from scratch.
+   * @brief Computes the hash of a board from scratch.
    *
    * Starts from 0 and adds every element of the position: each piece, the side to move if it is Black, the castling
    * rights and the en-passant file if there is one.
    *
-   * Goes through all 64 squares: use it to initialize a key, or in tests to check a key updated with the `toggle_*()`
+   * Goes through all 64 squares: use it to initialize a hash, or in tests to check a hash updated with the `toggle_*()`
    * methods.
    *
-   * @param board Board to compute the key of.
-   * @return Key of the board.
+   * @param board Board to compute the hash of.
+   * @return Hash of the board.
    */
-  [[nodiscard]] static Key compute(const Board& board) noexcept;
+  [[nodiscard]] static Hash compute(const Board& board) noexcept;
 
   /**
-   * @brief Adds a piece on a square to the key, or removes it if it is already in.
+   * @brief Adds a piece on a square to the hash, or removes it if it is already in.
    *
    * Call it when the piece is placed on the square, and again when it leaves it. A move calls it on the source
    * square, then on the target square; a capture also calls it for the captured piece.
    *
    * @param square Square of the piece.
    * @param piece Piece to add or remove.
-   * @return This key.
+   * @return This hash.
    */
-  CX_FN Key& toggle_piece(Square square, Piece piece) noexcept {
+  CX_FN Hash& toggle_piece(Square square, Piece piece) noexcept {
     m_value ^= tables.pieces[piece_index(piece)][square.flat_index()];
     return *this;
   }
@@ -218,55 +218,55 @@ class Key {
   /**
    * @brief Switches the side to move.
    *
-   * The key contains the side number when Black is to move, and not when White is: call it every time the side to
+   * The hash contains the side number when Black is to move, and not when White is: call it every time the side to
    * move changes.
    *
-   * @return This key.
+   * @return This hash.
    */
-  CX_FN Key& toggle_side_to_move() noexcept {
+  CX_FN Hash& toggle_side_to_move() noexcept {
     m_value ^= tables.side;
     return *this;
   }
 
   /**
-   * @brief Adds the castling rights of a state to the key, or removes them if they are already in.
+   * @brief Adds the castling rights of a state to the hash, or removes them if they are already in.
    *
-   * A key always contains exactly one combination of castling rights. To change them, call it with the old state to
+   * A hash always contains exactly one combination of castling rights. To change them, call it with the old state to
    * remove the old rights, then with the new state to add the new ones.
    *
    * @param state Board state holding the castling rights.
-   * @return This key.
+   * @return This hash.
    */
-  CX_FN Key& toggle_castling_rights(const BoardState& state) noexcept {
+  CX_FN Hash& toggle_castling_rights(const BoardState& state) noexcept {
     m_value ^= tables.castling[castling_rights_index(state)];
     return *this;
   }
 
   /**
-   * @brief Adds an en-passant square to the key, or removes it if it is already in.
+   * @brief Adds an en-passant square to the hash, or removes it if it is already in.
    *
    * Only its file (a–h) is used: its rank is always the 3rd or the 6th, depending on the side that pushed the pawn.
    *
    * @param epsq En-passant square.
-   * @return This key.
+   * @return This hash.
    */
-  CX_FN Key& toggle_en_passant_square(Square epsq) noexcept {
+  CX_FN Hash& toggle_en_passant_square(Square epsq) noexcept {
     m_value ^= tables.en_passant[epsq.file()];
     return *this;
   }
 
   /**
-   * @brief Updates the key from one board state to another.
+   * @brief Updates the hash from one board state to another.
    *
-   * Removes from the key the side to move, castling rights and en-passant file of `prev`, and adds those of `next`,
-   * skipping the fields that did not change. The halfmove clock and the fullmove number are not part of the key.
+   * Removes from the hash the side to move, castling rights and en-passant file of `prev`, and adds those of `next`,
+   * skipping the fields that did not change. The halfmove clock and the fullmove number are not part of the hash.
    * Calling it again with `prev` and `next` swapped undoes it.
    *
-   * @param prev State the key currently contains.
+   * @param prev State the hash currently contains.
    * @param next New state.
-   * @return This key.
+   * @return This hash.
    */
-  CX_FN Key& apply_state_change(const BoardState& prev, const BoardState& next) noexcept {
+  CX_FN Hash& apply_state_change(const BoardState& prev, const BoardState& next) noexcept {
     if (prev.m_is_white_turn != next.m_is_white_turn) {
       toggle_side_to_move();
     }
@@ -287,22 +287,22 @@ class Key {
     return *this;
   }
 
-  /// Returns the key as a raw 64-bit number, e.g. to index a transposition table.
+  /// Returns the hash as a raw 64-bit number, e.g. to index a transposition table.
   [[nodiscard]] CX_FN uint64_t value() const noexcept { return m_value; }
 
-  /// Two keys are equal when their values are equal (operator!= is generated from it).
-  [[nodiscard]] CX_FN bool operator==(const Key& other) const noexcept = default;
+  /// Two hashes are equal when their values are equal (operator!= is generated from it).
+  [[nodiscard]] CX_FN bool operator==(const Hash& other) const noexcept = default;
 
-  /// Writes the value of the key, in decimal.
-  friend std::ostream& operator<<(std::ostream& out, Key key);
+  /// Writes the value of the hash, in decimal.
+  friend std::ostream& operator<<(std::ostream& out, Hash hash);
 
  private:
   uint64_t m_value = 0ULL;
 };
 
-// Key must stay as cheap as the uint64_t it holds: same size, and copied as plain bytes (passed in registers).
-static_assert(sizeof(Key) == sizeof(uint64_t));
-static_assert(std::is_trivially_copyable_v<Key>);
+// Hash must stay as cheap as the uint64_t it holds: same size, and copied as plain bytes (passed in registers).
+static_assert(sizeof(Hash) == sizeof(uint64_t));
+static_assert(std::is_trivially_copyable_v<Hash>);
 
 }  // namespace zobrist
 

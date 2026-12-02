@@ -12,7 +12,7 @@ namespace bitbishop {
  * a partial FEN (e.g. an EPD-like FEN without the two clocks).
  *
  * Kept in its own header, separate from Board, so that bitbishop/zobrist.hpp can define the state toggles of
- * zobrist::Key inline without including bitbishop/board.hpp (which itself includes bitbishop/zobrist.hpp).
+ * zobrist::Hash inline without including bitbishop/board.hpp (which itself includes bitbishop/zobrist.hpp).
  */
 struct BoardState {
   bool m_is_white_turn = true;                           ///< True if it is White's turn

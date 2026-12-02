@@ -13,39 +13,39 @@ using namespace zobrist;
 
 namespace {
 
-/// Applies every toggle twice to a fresh key: each second toggle cancels the first.
-CX_FN Key toggle_everything_twice() noexcept {
+/// Applies every toggle twice to a fresh hash: each second toggle cancels the first.
+CX_FN Hash toggle_everything_twice() noexcept {
   CX_CONST BoardState state{.m_en_passant_sq = squares::E6, .m_white_castle_kingside = true};
-  Key key;
+  Hash hash;
   for (int pass = 0; pass < 2; ++pass) {
-    key.toggle_piece(squares::E4, pieces::WHITE_KNIGHT)
+    hash.toggle_piece(squares::E4, pieces::WHITE_KNIGHT)
         .toggle_side_to_move()
         .toggle_castling_rights(state)
         .toggle_en_passant_square(*state.m_en_passant_sq);
   }
-  return key;
+  return hash;
 }
 
-/// Applies the state change from `start` to `end`, then back from `end` to `start`, to a fresh key.
-CX_FN Key state_change_round_trip(const BoardState& start, const BoardState& end) noexcept {
-  Key key;
-  key.apply_state_change(start, end).apply_state_change(end, start);
-  return key;
+/// Applies the state change from `start` to `end`, then back from `end` to `start`, to a fresh hash.
+CX_FN Hash state_change_round_trip(const BoardState& start, const BoardState& end) noexcept {
+  Hash hash;
+  hash.apply_state_change(start, end).apply_state_change(end, start);
+  return hash;
 }
 
 }  // namespace
 
-TEST(ZobristTest, DefaultKeyIsZero) {
-  VALIDATE_CX(Key{}.value() == 0ULL);
-  EXPECT_EQ(Key{}.value(), 0ULL);
+TEST(ZobristTest, DefaultHashIsZero) {
+  VALIDATE_CX(Hash{}.value() == 0ULL);
+  EXPECT_EQ(Hash{}.value(), 0ULL);
 }
 
-TEST(ZobristTest, KeysAreEqualWhenTheirValuesAreEqual) {
-  Key knight_e4;
+TEST(ZobristTest, HashesAreEqualWhenTheirValuesAreEqual) {
+  Hash knight_e4;
   knight_e4.toggle_piece(squares::E4, pieces::WHITE_KNIGHT);
-  Key knight_e4_again;
+  Hash knight_e4_again;
   knight_e4_again.toggle_piece(squares::E4, pieces::WHITE_KNIGHT);
-  Key knight_e5;
+  Hash knight_e5;
   knight_e5.toggle_piece(squares::E5, pieces::WHITE_KNIGHT);
 
   EXPECT_EQ(knight_e4, knight_e4_again);
@@ -57,29 +57,29 @@ TEST(ZobristTest, KeysAreEqualWhenTheirValuesAreEqual) {
 TEST(ZobristTest, TogglesMatchTheirTableValues) {
   CX_CONST BoardState state{.m_white_castle_queenside = true};
 
-  EXPECT_EQ(Key{}.toggle_piece(squares::E4, pieces::BLACK_QUEEN).value(),
+  EXPECT_EQ(Hash{}.toggle_piece(squares::E4, pieces::BLACK_QUEEN).value(),
             tables.pieces[piece_index(pieces::BLACK_QUEEN)][squares::E4.flat_index()]);
-  EXPECT_EQ(Key{}.toggle_side_to_move().value(), tables.side);
-  EXPECT_EQ(Key{}.toggle_castling_rights(state).value(), tables.castling[castling_rights_index(state)]);
-  EXPECT_EQ(Key{}.toggle_en_passant_square(squares::C6).value(), tables.en_passant[squares::C6.file()]);
+  EXPECT_EQ(Hash{}.toggle_side_to_move().value(), tables.side);
+  EXPECT_EQ(Hash{}.toggle_castling_rights(state).value(), tables.castling[castling_rights_index(state)]);
+  EXPECT_EQ(Hash{}.toggle_en_passant_square(squares::C6).value(), tables.en_passant[squares::C6.file()]);
 }
 
-TEST(ZobristTest, TogglesReturnTheKeyItself) {
-  Key key;
+TEST(ZobristTest, TogglesReturnTheHashItself) {
+  Hash hash;
   const BoardState state{};
 
-  EXPECT_EQ(&key.toggle_piece(squares::E4, pieces::WHITE_KNIGHT), &key);
-  EXPECT_EQ(&key.toggle_side_to_move(), &key);
-  EXPECT_EQ(&key.toggle_castling_rights(state), &key);
-  EXPECT_EQ(&key.toggle_en_passant_square(squares::E6), &key);
-  EXPECT_EQ(&key.apply_state_change(state, state), &key);
+  EXPECT_EQ(&hash.toggle_piece(squares::E4, pieces::WHITE_KNIGHT), &hash);
+  EXPECT_EQ(&hash.toggle_side_to_move(), &hash);
+  EXPECT_EQ(&hash.toggle_castling_rights(state), &hash);
+  EXPECT_EQ(&hash.toggle_en_passant_square(squares::E6), &hash);
+  EXPECT_EQ(&hash.apply_state_change(state, state), &hash);
 }
 
 TEST(ZobristTest, ChainedTogglesMatchSeparateToggles) {
-  Key chained;
+  Hash chained;
   chained.toggle_piece(squares::E2, pieces::WHITE_PAWN).toggle_piece(squares::E4, pieces::WHITE_PAWN);
 
-  Key separate;
+  Hash separate;
   separate.toggle_piece(squares::E2, pieces::WHITE_PAWN);
   separate.toggle_piece(squares::E4, pieces::WHITE_PAWN);
 
@@ -87,26 +87,26 @@ TEST(ZobristTest, ChainedTogglesMatchSeparateToggles) {
 }
 
 TEST(ZobristTest, StreamOperatorWritesValueInDecimal) {
-  Key key;
-  key.toggle_side_to_move();
+  Hash hash;
+  hash.toggle_side_to_move();
 
   std::ostringstream out;
-  out << key;
+  out << hash;
 
-  EXPECT_EQ(out.str(), std::to_string(key.value()));
+  EXPECT_EQ(out.str(), std::to_string(hash.value()));
 }
 
 TEST(ZobristTest, TogglesAreConstexprAndReversible) {
-  VALIDATE_CX(toggle_everything_twice() == Key{});
-  EXPECT_EQ(toggle_everything_twice(), Key{});
+  VALIDATE_CX(toggle_everything_twice() == Hash{});
+  EXPECT_EQ(toggle_everything_twice(), Hash{});
 }
 
 TEST(ZobristTest, StateChangeIsConstexprAndReversible) {
   CX_CONST BoardState prev{.m_white_castle_kingside = true, .m_black_castle_queenside = true};
   CX_CONST BoardState next{.m_is_white_turn = false, .m_en_passant_sq = squares::E3};
 
-  VALIDATE_CX(state_change_round_trip(prev, next) == Key{});
-  EXPECT_EQ(state_change_round_trip(prev, next), Key{});
+  VALIDATE_CX(state_change_round_trip(prev, next) == Hash{});
+  EXPECT_EQ(state_change_round_trip(prev, next), Hash{});
 }
 
 TEST(ZobristTest, CastlingRightsIndexEncodesOneBitPerRight) {
@@ -131,30 +131,30 @@ TEST(ZobristTest, CastlingRightsIndexEncodesOneBitPerRight) {
 }
 
 TEST(ZobristTest, TogglePieceIsReversible) {
-  Key key;
-  key.toggle_piece(squares::E4, pieces::WHITE_KNIGHT);
-  EXPECT_NE(key, Key{});
+  Hash hash;
+  hash.toggle_piece(squares::E4, pieces::WHITE_KNIGHT);
+  EXPECT_NE(hash, Hash{});
 
-  key.toggle_piece(squares::E4, pieces::WHITE_KNIGHT);
-  EXPECT_EQ(key, Key{});
+  hash.toggle_piece(squares::E4, pieces::WHITE_KNIGHT);
+  EXPECT_EQ(hash, Hash{});
 }
 
 TEST(ZobristTest, ToggleSideToMoveIsReversible) {
-  Key key;
-  key.toggle_side_to_move();
-  EXPECT_NE(key, Key{});
+  Hash hash;
+  hash.toggle_side_to_move();
+  EXPECT_NE(hash, Hash{});
 
-  key.toggle_side_to_move();
-  EXPECT_EQ(key, Key{});
+  hash.toggle_side_to_move();
+  EXPECT_EQ(hash, Hash{});
 }
 
 TEST(ZobristTest, ToggleEnPassantSquareIsReversible) {
-  Key key;
-  key.toggle_en_passant_square(squares::E6);
-  EXPECT_NE(key, Key{});
+  Hash hash;
+  hash.toggle_en_passant_square(squares::E6);
+  EXPECT_NE(hash, Hash{});
 
-  key.toggle_en_passant_square(squares::E6);
-  EXPECT_EQ(key, Key{});
+  hash.toggle_en_passant_square(squares::E6);
+  EXPECT_EQ(hash, Hash{});
 }
 
 TEST(ZobristTest, ToggleCastlingRightsIsReversible) {
@@ -164,12 +164,12 @@ TEST(ZobristTest, ToggleCastlingRightsIsReversible) {
   state.m_black_castle_kingside = false;
   state.m_black_castle_queenside = true;
 
-  Key key;
-  key.toggle_castling_rights(state);
-  EXPECT_NE(key, Key{});
+  Hash hash;
+  hash.toggle_castling_rights(state);
+  EXPECT_NE(hash, Hash{});
 
-  key.toggle_castling_rights(state);
-  EXPECT_EQ(key, Key{});
+  hash.toggle_castling_rights(state);
+  EXPECT_EQ(hash, Hash{});
 }
 
 TEST(ZobristTest, StateChangeSideToMove) {
@@ -178,13 +178,13 @@ TEST(ZobristTest, StateChangeSideToMove) {
   prev.m_is_white_turn = true;
   next.m_is_white_turn = false;
 
-  Key key;
-  key.apply_state_change(prev, next);
+  Hash hash;
+  hash.apply_state_change(prev, next);
 
-  Key expected;
+  Hash expected;
   expected.toggle_side_to_move();
 
-  EXPECT_EQ(key, expected);
+  EXPECT_EQ(hash, expected);
 }
 
 TEST(ZobristTest, StateChangeCastlingRights) {
@@ -193,13 +193,13 @@ TEST(ZobristTest, StateChangeCastlingRights) {
   prev.m_white_castle_kingside = true;
   next.m_white_castle_kingside = false;
 
-  Key key;
-  key.apply_state_change(prev, next);
+  Hash hash;
+  hash.apply_state_change(prev, next);
 
-  Key expected;
+  Hash expected;
   expected.toggle_castling_rights(prev).toggle_castling_rights(next);
 
-  EXPECT_EQ(key, expected);
+  EXPECT_EQ(hash, expected);
 }
 
 TEST(ZobristTest, StateChangeEnPassant) {
@@ -208,13 +208,13 @@ TEST(ZobristTest, StateChangeEnPassant) {
   prev.m_en_passant_sq = squares::E6;
   next.m_en_passant_sq = squares::D6;
 
-  Key key;
-  key.apply_state_change(prev, next);
+  Hash hash;
+  hash.apply_state_change(prev, next);
 
-  Key expected;
+  Hash expected;
   expected.toggle_en_passant_square(*prev.m_en_passant_sq).toggle_en_passant_square(*next.m_en_passant_sq);
 
-  EXPECT_EQ(key, expected);
+  EXPECT_EQ(hash, expected);
 }
 
 TEST(ZobristTest, StateChangeIgnoresHistoryCounters) {
@@ -223,10 +223,10 @@ TEST(ZobristTest, StateChangeIgnoresHistoryCounters) {
   next.m_halfmove_clock = 12;   // NOLINT(readability-magic-numbers)
   next.m_fullmove_number = 34;  // NOLINT(readability-magic-numbers)
 
-  Key key;
-  key.apply_state_change(prev, next);
+  Hash hash;
+  hash.apply_state_change(prev, next);
 
-  EXPECT_EQ(key, Key{});
+  EXPECT_EQ(hash, Hash{});
 }
 
 TEST(ZobristTest, ComputeMatchesIncrementalPlacement) {
@@ -236,12 +236,12 @@ TEST(ZobristTest, ComputeMatchesIncrementalPlacement) {
   board.set_piece(squares::E7, pieces::BLACK_PAWN);
   board.set_side_to_move(Color::WHITE);
 
-  Key incremental;
+  Hash incremental;
   incremental.toggle_piece(squares::E2, pieces::WHITE_PAWN)
       .toggle_piece(squares::E7, pieces::BLACK_PAWN)
       .toggle_castling_rights(board.get_state());
 
-  EXPECT_EQ(Key::compute(board), incremental);
+  EXPECT_EQ(Hash::compute(board), incremental);
 }
 
 TEST(ZobristTest, ComputeIncludesSideToMove) {
@@ -250,12 +250,12 @@ TEST(ZobristTest, ComputeIncludesSideToMove) {
   board.set_piece(squares::E4, pieces::WHITE_KNIGHT);
   board.set_side_to_move(Color::BLACK);
 
-  Key incremental;
+  Hash incremental;
   incremental.toggle_piece(squares::E4, pieces::WHITE_KNIGHT)
       .toggle_side_to_move()
       .toggle_castling_rights(board.get_state());
 
-  EXPECT_EQ(Key::compute(board), incremental);
+  EXPECT_EQ(Hash::compute(board), incremental);
 }
 
 TEST(ZobristTest, ComputeIncludesCastlingRights) {
@@ -272,12 +272,12 @@ TEST(ZobristTest, ComputeIncludesCastlingRights) {
   state.m_black_castle_queenside = false;
   board.set_state(state);
 
-  Key incremental;
+  Hash incremental;
   incremental.toggle_piece(squares::E1, pieces::WHITE_KING)
       .toggle_piece(squares::H1, pieces::WHITE_ROOK)
       .toggle_castling_rights(board.get_state());
 
-  EXPECT_EQ(Key::compute(board), incremental);
+  EXPECT_EQ(Hash::compute(board), incremental);
 }
 
 TEST(ZobristTest, ComputeIncludesEnPassant) {
@@ -291,16 +291,16 @@ TEST(ZobristTest, ComputeIncludesEnPassant) {
   state.m_en_passant_sq = squares::E6;
   board.set_state(state);
 
-  Key incremental;
+  Hash incremental;
   incremental.toggle_piece(squares::E5, pieces::WHITE_PAWN)
       .toggle_piece(squares::D5, pieces::BLACK_PAWN)
       .toggle_castling_rights(board.get_state())
       .toggle_en_passant_square(*board.en_passant_square());
 
-  EXPECT_EQ(Key::compute(board), incremental);
+  EXPECT_EQ(Hash::compute(board), incremental);
 }
 
-TEST(ZobristTest, ComputeDifferentCastlingStatesProduceDifferentKeys) {
+TEST(ZobristTest, ComputeDifferentCastlingStatesProduceDifferentHashes) {
   Board board1 = Board::Empty();
   Board board2 = Board::Empty();
 
@@ -316,49 +316,49 @@ TEST(ZobristTest, ComputeDifferentCastlingStatesProduceDifferentKeys) {
   board1.set_state(state1);
   board2.set_state(state2);
 
-  EXPECT_NE(Key::compute(board1), Key::compute(board2));
+  EXPECT_NE(Hash::compute(board1), Hash::compute(board2));
 }
 
-TEST(ZobristTest, IncrementalMoveMatchesRecomputedKey) {
+TEST(ZobristTest, IncrementalMoveMatchesRecomputedHash) {
   Board board = Board::Empty();
 
   board.set_piece(squares::E2, pieces::WHITE_PAWN);
 
-  Key incremental = Key::compute(board);
+  Hash incremental = Hash::compute(board);
   incremental.toggle_piece(squares::E2, pieces::WHITE_PAWN).toggle_piece(squares::E4, pieces::WHITE_PAWN);
 
   board.move_piece(squares::E2, squares::E4);
 
-  EXPECT_EQ(incremental, Key::compute(board));
+  EXPECT_EQ(incremental, Hash::compute(board));
 }
 
-TEST(ZobristTest, ComputeDifferentPositionsProduceDifferentKeys) {
+TEST(ZobristTest, ComputeDifferentPositionsProduceDifferentHashes) {
   Board board1 = Board::Empty();
   Board board2 = Board::Empty();
 
   board1.set_piece(squares::E4, pieces::WHITE_KNIGHT);
   board2.set_piece(squares::E5, pieces::WHITE_KNIGHT);
 
-  EXPECT_NE(Key::compute(board1), Key::compute(board2));
+  EXPECT_NE(Hash::compute(board1), Hash::compute(board2));
 }
 
 TEST(ZobristTest, ComputeSideToMoveMatters) {
   Board board = Board::StartingPosition();
 
-  const Key white_key = Key::compute(board);
+  const Hash white_hash = Hash::compute(board);
 
   board.set_side_to_move(Color::BLACK);
 
-  const Key black_key = Key::compute(board);
+  const Hash black_hash = Hash::compute(board);
 
-  EXPECT_NE(white_key, black_key);
+  EXPECT_NE(white_hash, black_hash);
 }
 
-TEST(ZobristTest, IncrementalKeyMatchesFullRecompute) {
+TEST(ZobristTest, IncrementalHashMatchesFullRecompute) {
   Board board = Board::StartingPosition();
 
-  const Key full = Key::compute(board);
-  Key incremental = full;
+  const Hash full = Hash::compute(board);
+  Hash incremental = full;
 
   const Square from = squares::E2;
   const Square to = squares::E4;
@@ -368,7 +368,7 @@ TEST(ZobristTest, IncrementalKeyMatchesFullRecompute) {
 
   board.move_piece(from, to);
 
-  EXPECT_EQ(incremental, Key::compute(board));
+  EXPECT_EQ(incremental, Hash::compute(board));
 }
 
 }  // namespace bitbishop::testing

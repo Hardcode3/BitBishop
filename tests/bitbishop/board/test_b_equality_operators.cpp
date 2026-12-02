@@ -272,11 +272,11 @@ TEST(BoardEqualityTest, AllSquaresChecked) {
 }
 
 /**
- * @test Equal Zobrist keys do not make boards equal.
- * @brief Confirms the fields are compared when the keys are equal: the key only encodes the file of the en passant
- * square, so en passant squares of the same file give equal keys.
+ * @test Equal Zobrist hashes do not make boards equal.
+ * @brief Confirms the fields are compared when the hashes are equal: the hash only encodes the file of the en passant
+ * square, so en passant squares of the same file give equal hashes.
  */
-TEST(BoardEqualityTest, EnPassantSquaresOfTheSameFileWithEqualKeysAreUnequal) {
+TEST(BoardEqualityTest, EnPassantSquaresOfTheSameFileWithEqualHashesAreUnequal) {
   Board board1 = Board::StartingPosition();
   Board board2 = Board::StartingPosition();
 

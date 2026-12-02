@@ -71,7 +71,7 @@ Board::Board(const std::string& fen) {
   iss >> m_state.m_fullmove_number;
 
   // Only the pieces were hashed incrementally; the state fields were written directly, so the full hash is recomputed.
-  m_zobrist_hash = zobrist::Key::compute(*this);
+  m_zobrist_hash = zobrist::Hash::compute(*this);
 }
 
 Board Board::StartingPosition() noexcept { return Board(std::string(STARTING_POSITION_FEN)); }
@@ -207,14 +207,14 @@ bool Board::operator==(const Board& other) const noexcept {
     return true;
   }
 
-  // Zobrist key is a fast, deterministic fingerprint of the position identity
+  // Zobrist hash is a fast, deterministic fingerprint of the position identity
   // fields we compare below (piece placement + side/castling/en-passant file).
-  // If keys differ, boards cannot be equal.
+  // If hashes differ, boards cannot be equal.
   if (m_zobrist_hash != other.m_zobrist_hash) {
     return false;
   }
 
-  // Equal keys: the fields can still differ, on a key collision or for en passant squares of the same file.
+  // Equal hashes: the fields can still differ, on a hash collision or for en passant squares of the same file.
   // Only the piece bitboards are compared: the mailbox and the side occupancy are caches derived from them.
   // Do not compare half-move clock and full-move number
   // This is not relevant for position identity and we don't care about game history equality

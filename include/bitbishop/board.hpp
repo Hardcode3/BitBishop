@@ -51,7 +51,7 @@ class Board {
 
   // Game state
   BoardState m_state;
-  zobrist::Key m_zobrist_hash;
+  zobrist::Hash m_zobrist_hash;
 
  public:
   /**
@@ -329,7 +329,7 @@ class Board {
   /**
    * @brief Returns the Zobrist hash of the position, maintained incrementally.
    */
-  [[nodiscard]] zobrist::Key get_zobrist_hash() const noexcept;
+  [[nodiscard]] zobrist::Hash get_zobrist_hash() const noexcept;
 
   /**
    * @brief Checks if two boards represent the same chess position.
@@ -434,6 +434,6 @@ inline bool Board::has_queenside_castling_rights(Color side) const noexcept {
   return (side == Color::WHITE) ? m_state.m_white_castle_queenside : m_state.m_black_castle_queenside;
 }
 
-inline zobrist::Key Board::get_zobrist_hash() const noexcept { return m_zobrist_hash; }
+inline zobrist::Hash Board::get_zobrist_hash() const noexcept { return m_zobrist_hash; }
 
 }  // namespace bitbishop

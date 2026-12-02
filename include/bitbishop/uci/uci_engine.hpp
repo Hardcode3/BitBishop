@@ -158,7 +158,7 @@ class UciEngine {
    * Other information includes:
    *
    * - FEN
-   * - Zobrist hash key
+   * - Zobrist hash
    */
   void handle_display();
 
