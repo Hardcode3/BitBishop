@@ -15,13 +15,13 @@ using namespace pieces;
  */
 TEST(BoardZobristTest, StoredHashMatchesFullRecompute) {
   Board empty = Board::Empty();
-  EXPECT_EQ(empty.get_zobrist_hash(), zobrist::compute_hash(empty));
+  EXPECT_EQ(empty.get_zobrist_hash(), zobrist::Key::compute(empty));
 
   Board start = Board::StartingPosition();
-  EXPECT_EQ(start.get_zobrist_hash(), zobrist::compute_hash(start));
+  EXPECT_EQ(start.get_zobrist_hash(), zobrist::Key::compute(start));
 
   Board fen("rnbqkbnr/pppp1ppp/8/3Pp3/8/8/PPP1PPPP/RNBQKBNR w KQkq e6 0 1");
-  EXPECT_EQ(fen.get_zobrist_hash(), zobrist::compute_hash(fen));
+  EXPECT_EQ(fen.get_zobrist_hash(), zobrist::Key::compute(fen));
 }
 
 /**
@@ -33,10 +33,10 @@ TEST(BoardZobristTest, SetPieceUpdatesHash) {
   const zobrist::Key reference_hash = board.get_zobrist_hash();
 
   board.set_piece(E4, WHITE_PAWN);
-  zobrist::Key place_delta = zobrist::NULL_HASH;
-  zobrist::mutate_piece(E4, WHITE_PAWN, place_delta);
-  EXPECT_EQ(board.get_zobrist_hash(), reference_hash ^ place_delta);
-  EXPECT_EQ(board.get_zobrist_hash(), zobrist::compute_hash(board));
+  zobrist::Key expected = reference_hash;
+  expected.toggle_piece(E4, WHITE_PAWN);
+  EXPECT_EQ(board.get_zobrist_hash(), expected);
+  EXPECT_EQ(board.get_zobrist_hash(), zobrist::Key::compute(board));
 }
 
 /**
@@ -50,10 +50,10 @@ TEST(BoardZobristTest, RemovePieceUpdatesHash) {
   const zobrist::Key reference_hash = board.get_zobrist_hash();
 
   board.remove_piece(E4);
-  zobrist::Key remove_delta = zobrist::NULL_HASH;
-  zobrist::mutate_piece(E4, WHITE_PAWN, remove_delta);
-  EXPECT_EQ(board.get_zobrist_hash(), reference_hash ^ remove_delta);
-  EXPECT_EQ(board.get_zobrist_hash(), zobrist::compute_hash(board));
+  zobrist::Key expected = reference_hash;
+  expected.toggle_piece(E4, WHITE_PAWN);
+  EXPECT_EQ(board.get_zobrist_hash(), expected);
+  EXPECT_EQ(board.get_zobrist_hash(), zobrist::Key::compute(board));
 }
 
 /**
@@ -66,7 +66,7 @@ TEST(BoardZobristTest, RemovePieceNoopDoesNotChangeHash) {
 
   board.remove_piece(E4);
   EXPECT_EQ(board.get_zobrist_hash(), reference_hash);
-  EXPECT_EQ(board.get_zobrist_hash(), zobrist::compute_hash(board));
+  EXPECT_EQ(board.get_zobrist_hash(), zobrist::Key::compute(board));
 
   // No-op removal should not change the key.
   board.remove_piece(E4);
@@ -84,10 +84,10 @@ TEST(BoardZobristTest, ReplacePieceUpdatesHash) {
   board.set_piece(E4, WHITE_PAWN);
   board.set_piece(E4, BLACK_QUEEN);
 
-  zobrist::Key queen_delta = zobrist::NULL_HASH;
-  zobrist::mutate_piece(E4, BLACK_QUEEN, queen_delta);
-  EXPECT_EQ(board.get_zobrist_hash(), reference_hash ^ queen_delta);
-  EXPECT_EQ(board.get_zobrist_hash(), zobrist::compute_hash(board));
+  zobrist::Key expected = reference_hash;
+  expected.toggle_piece(E4, BLACK_QUEEN);
+  EXPECT_EQ(board.get_zobrist_hash(), expected);
+  EXPECT_EQ(board.get_zobrist_hash(), zobrist::Key::compute(board));
 }
 
 /**
@@ -101,11 +101,10 @@ TEST(BoardZobristTest, MovePieceToEmptySquareUpdatesHash) {
 
   board.move_piece(E2, E4);
 
-  zobrist::Key move_delta = zobrist::NULL_HASH;
-  zobrist::mutate_piece(E2, WHITE_PAWN, move_delta);
-  zobrist::mutate_piece(E4, WHITE_PAWN, move_delta);
-  EXPECT_EQ(board.get_zobrist_hash(), reference_hash ^ move_delta);
-  EXPECT_EQ(board.get_zobrist_hash(), zobrist::compute_hash(board));
+  zobrist::Key expected = reference_hash;
+  expected.toggle_piece(E2, WHITE_PAWN).toggle_piece(E4, WHITE_PAWN);
+  EXPECT_EQ(board.get_zobrist_hash(), expected);
+  EXPECT_EQ(board.get_zobrist_hash(), zobrist::Key::compute(board));
 }
 
 /**
@@ -122,12 +121,13 @@ TEST(BoardZobristTest, MovePieceCaptureUpdatesHash) {
   // e4xd5
   board.move_piece(E4, D5);
 
-  zobrist::Key capture_delta = zobrist::NULL_HASH;
-  zobrist::mutate_piece(D5, BLACK_PAWN, capture_delta);  // captured
-  zobrist::mutate_piece(E4, WHITE_PAWN, capture_delta);  // moved-from
-  zobrist::mutate_piece(D5, WHITE_PAWN, capture_delta);  // moved-to
-  EXPECT_EQ(board.get_zobrist_hash(), reference_hash ^ capture_delta);
-  EXPECT_EQ(board.get_zobrist_hash(), zobrist::compute_hash(board));
+  zobrist::Key expected = reference_hash;
+  expected
+      .toggle_piece(D5, BLACK_PAWN)   // captured
+      .toggle_piece(E4, WHITE_PAWN)   // moved-from
+      .toggle_piece(D5, WHITE_PAWN);  // moved-to
+  EXPECT_EQ(board.get_zobrist_hash(), expected);
+  EXPECT_EQ(board.get_zobrist_hash(), zobrist::Key::compute(board));
 }
 
 /**
@@ -142,13 +142,12 @@ TEST(BoardZobristTest, SetStateCastlingRightsUpdatesHash) {
   BoardState next = prev;
   next.m_white_castle_kingside = false;
 
-  zobrist::Key expected_delta = zobrist::NULL_HASH;
-  zobrist::mutate_castling_rights(prev, expected_delta);
-  zobrist::mutate_castling_rights(next, expected_delta);
+  zobrist::Key expected = reference_hash;
+  expected.toggle_castling_rights(prev).toggle_castling_rights(next);
 
   board.set_state(next);
-  EXPECT_EQ(board.get_zobrist_hash(), reference_hash ^ expected_delta);
-  EXPECT_EQ(board.get_zobrist_hash(), zobrist::compute_hash(board));
+  EXPECT_EQ(board.get_zobrist_hash(), expected);
+  EXPECT_EQ(board.get_zobrist_hash(), zobrist::Key::compute(board));
 }
 
 /**
@@ -163,12 +162,12 @@ TEST(BoardZobristTest, SetStateEnPassantUpdatesHash) {
   BoardState next = prev;
   next.m_en_passant_sq = std::nullopt;
 
-  zobrist::Key expected_delta = zobrist::NULL_HASH;
-  zobrist::mutate_en_passant_square(*prev.m_en_passant_sq, expected_delta);
+  zobrist::Key expected = reference_hash;
+  expected.toggle_en_passant_square(*prev.m_en_passant_sq);
 
   board.set_state(next);
-  EXPECT_EQ(board.get_zobrist_hash(), reference_hash ^ expected_delta);
-  EXPECT_EQ(board.get_zobrist_hash(), zobrist::compute_hash(board));
+  EXPECT_EQ(board.get_zobrist_hash(), expected);
+  EXPECT_EQ(board.get_zobrist_hash(), zobrist::Key::compute(board));
 }
 
 /**
@@ -183,12 +182,12 @@ TEST(BoardZobristTest, SetStateSideToMoveUpdatesHash) {
   BoardState next = prev;
   next.m_is_white_turn = false;
 
-  zobrist::Key expected_delta = zobrist::NULL_HASH;
-  zobrist::mutate_side_to_move(expected_delta);
+  zobrist::Key expected = reference_hash;
+  expected.toggle_side_to_move();
 
   board.set_state(next);
-  EXPECT_EQ(board.get_zobrist_hash(), reference_hash ^ expected_delta);
-  EXPECT_EQ(board.get_zobrist_hash(), zobrist::compute_hash(board));
+  EXPECT_EQ(board.get_zobrist_hash(), expected);
+  EXPECT_EQ(board.get_zobrist_hash(), zobrist::Key::compute(board));
 }
 
 /**
@@ -206,7 +205,7 @@ TEST(BoardZobristTest, SetStateHistoryCountersDoNotAffectHash) {
 
   board.set_state(next);
   EXPECT_EQ(board.get_zobrist_hash(), reference_hash);
-  EXPECT_EQ(board.get_zobrist_hash(), zobrist::compute_hash(board));
+  EXPECT_EQ(board.get_zobrist_hash(), zobrist::Key::compute(board));
 }
 
 TEST(BoardZobristTest, SetSideToMoveTogglesHash) {
@@ -215,10 +214,10 @@ TEST(BoardZobristTest, SetSideToMoveTogglesHash) {
 
   board.set_side_to_move(Color::BLACK);
 
-  zobrist::Key expected_delta = zobrist::NULL_HASH;
-  zobrist::mutate_side_to_move(expected_delta);
-  EXPECT_EQ(board.get_zobrist_hash(), reference_hash ^ expected_delta);
-  EXPECT_EQ(board.get_zobrist_hash(), zobrist::compute_hash(board));
+  zobrist::Key expected = reference_hash;
+  expected.toggle_side_to_move();
+  EXPECT_EQ(board.get_zobrist_hash(), expected);
+  EXPECT_EQ(board.get_zobrist_hash(), zobrist::Key::compute(board));
 }
 
 }  // namespace bitbishop::testing
