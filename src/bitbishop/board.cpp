@@ -9,7 +9,7 @@
 namespace bitbishop {
 
 void Board::place_piece(Square square, Piece piece) noexcept {
-  assert(!m_mailbox[square.flat_index()] && "add_piece_unchecked(): square must be empty");
+  assert(!m_mailbox[square.flat_index()] && "place_piece(): square must be empty");
 
   m_pieces[to_index(piece.color())][piece.type()].set(square);
   m_side_occupancy[to_index(piece.color())].set(square);
@@ -18,7 +18,7 @@ void Board::place_piece(Square square, Piece piece) noexcept {
 }
 
 void Board::lift_piece(Square square, Piece piece) noexcept {
-  assert(m_mailbox[square.flat_index()] == piece && "remove_piece_unchecked(): piece must stand on square");
+  assert(m_mailbox[square.flat_index()] == piece && "lift_piece(): piece must stand on square");
 
   m_pieces[to_index(piece.color())][piece.type()].clear(square);
   m_side_occupancy[to_index(piece.color())].clear(square);

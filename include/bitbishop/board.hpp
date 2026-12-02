@@ -51,7 +51,7 @@ struct BoardState {
  * - one occupancy Bitboard per color (cache for friendly(), enemy() and occupied()).
  *
  * The three representations and the Zobrist hash are only modified together, by the two private primitives
- * add_piece_unchecked() and remove_piece_unchecked(): every public edit (set_piece(), remove_piece(),
+ * place_piece() and lift_piece(): every public edit (set_piece(), remove_piece(),
  * move_piece()) goes through them, so the caches can never drift from the piece bitboards.
  *
  * Additional game state is tracked in a BoardState:
