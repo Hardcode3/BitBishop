@@ -9,6 +9,65 @@ namespace bitbishop::testing {
 
 using namespace zobrist;
 
+namespace {
+
+/// Applies every incremental mutator twice to a fresh key: each second mutation cancels the first.
+CX_FN Key mutate_everything_twice() noexcept {
+  CX_CONST BoardState state{.m_en_passant_sq = squares::E6, .m_white_castle_kingside = true};
+  Key key = NULL_HASH;
+  for (int pass = 0; pass < 2; ++pass) {
+    mutate_piece(squares::E4, pieces::WHITE_KNIGHT, key);
+    mutate_side_to_move(key);
+    mutate_castling_rights(state, key);
+    mutate_en_passant_square(*state.m_en_passant_sq, key);
+  }
+  return key;
+}
+
+/// Applies the state diff from `start` to `end`, then back from `end` to `start`, to a fresh key.
+CX_FN Key state_diff_round_trip(const BoardState& start, const BoardState& end) noexcept {
+  Key key = NULL_HASH;
+  mutate_board_state_diff(start, end, key);
+  mutate_board_state_diff(end, start, key);
+  return key;
+}
+
+}  // namespace
+
+TEST(ZobristTest, MutatorsAreConstexprAndReversible) {
+  VALIDATE_CX(mutate_everything_twice() == NULL_HASH);
+  EXPECT_EQ(mutate_everything_twice(), NULL_HASH);
+}
+
+TEST(ZobristTest, BoardStateDiffIsConstexprAndReversible) {
+  CX_CONST BoardState prev{.m_white_castle_kingside = true, .m_black_castle_queenside = true};
+  CX_CONST BoardState next{.m_is_white_turn = false, .m_en_passant_sq = squares::E3};
+
+  VALIDATE_CX(state_diff_round_trip(prev, next) == NULL_HASH);
+  EXPECT_EQ(state_diff_round_trip(prev, next), NULL_HASH);
+}
+
+TEST(ZobristTest, CastlingRightsIndexEncodesOneBitPerRight) {
+  CX_CONST BoardState none{};
+  CX_CONST BoardState white_kingside{.m_white_castle_kingside = true};
+  CX_CONST BoardState white_queenside{.m_white_castle_queenside = true};
+  CX_CONST BoardState black_kingside{.m_black_castle_kingside = true};
+  CX_CONST BoardState black_queenside{.m_black_castle_queenside = true};
+  CX_CONST BoardState all{
+      .m_white_castle_kingside = true,
+      .m_white_castle_queenside = true,
+      .m_black_castle_kingside = true,
+      .m_black_castle_queenside = true,
+  };
+
+  VALIDATE_CX(castling_rights_index(none) == 0U);
+  VALIDATE_CX(castling_rights_index(white_kingside) == 1U);
+  VALIDATE_CX(castling_rights_index(white_queenside) == 2U);
+  VALIDATE_CX(castling_rights_index(black_kingside) == 4U);
+  VALIDATE_CX(castling_rights_index(black_queenside) == 8U);
+  VALIDATE_CX(castling_rights_index(all) == 15U);
+}
+
 TEST(ZobristTest, MutatePieceIsReversible) {
   Key key = NULL_HASH;
 

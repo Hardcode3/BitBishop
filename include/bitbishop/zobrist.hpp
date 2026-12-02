@@ -1,18 +1,19 @@
 #pragma once
 
 #include <array>
+#include <bitbishop/board_state.hpp>
 #include <bitbishop/config.hpp>
 #include <bitbishop/constants.hpp>
 #include <bitbishop/piece.hpp>
 #include <bitbishop/random.hpp>
 #include <bitbishop/square.hpp>
+#include <cstddef>
 #include <cstdint>
 
 namespace bitbishop {
 
-// bitbishop/board.hpp uses Zobrist features and the current Zobrist implementation also uses Board & BoardState.
-// Forward declaration below and include inside bitbishop/zobrist.cpp solves this circular dependency.
-struct BoardState;
+// bitbishop/board.hpp includes this header, so Board can only be forward declared here. compute_hash() is the only
+// function needing the full Board definition: it is defined in bitbishop/zobrist.cpp, every other function is inline.
 class Board;
 
 /**
@@ -142,6 +143,32 @@ CX_INLINE Tables tables = generate();
 }
 
 /**
+ * @brief Encodes the castling rights of a state as a 4-bit index into Tables::castling.
+ *
+ *   [ bq | bk | wq | wk ]
+ *      3    2    1    0
+ *
+ * @param state Board state containing castling rights.
+ * @return Index into Tables::castling, from 0 (no castling rights) to 15 (all castling rights).
+ */
+[[nodiscard]] CX_FN std::size_t castling_rights_index(const BoardState& state) noexcept {
+  std::size_t index = 0;
+  if (state.m_white_castle_kingside) {
+    index |= 1U;
+  }
+  if (state.m_white_castle_queenside) {
+    index |= 2U;
+  }
+  if (state.m_black_castle_kingside) {
+    index |= 4U;
+  }
+  if (state.m_black_castle_queenside) {
+    index |= 8U;  // NOLINT(readability-magic-numbers)
+  }
+  return index;
+}
+
+/**
  * @brief XORs the Zobrist key corresponding to a piece on a square.
  *
  * This function toggles the hash contribution of a specific piece
@@ -178,28 +205,7 @@ CX_FN void mutate_piece(Square square, Piece piece, Key& key) noexcept {
  *
  * @param key Zobrist hash key to mutate.
  */
-void mutate_side_to_move(Key& key) noexcept;
-
-/**
- * @brief Applies the Zobrist hash delta between two board states.
- *
- * This function updates the hash by XOR-removing the contributions
- * of the previous state and XOR-adding the contributions of the next state.
- *
- * The following components are considered:
- *
- *  - Side to move
- *  - Castling rights
- *  - En-passant file
- *
- * Only fields that differ between the two states are mutated.
- * This allows efficient incremental hashing when applying or undoing moves.
- *
- * @param prev Previous board state.
- * @param next Next board state.
- * @param key Zobrist hash key to mutate.
- */
-void mutate_board_state_diff(const BoardState& prev, const BoardState& next, Key& key) noexcept;
+CX_FN void mutate_side_to_move(Key& key) noexcept { key ^= tables.side; }
 
 /**
  * @brief XORs the Zobrist key encoding the board's castling rights.
@@ -225,7 +231,9 @@ void mutate_board_state_diff(const BoardState& prev, const BoardState& next, Key
  * @param state Board state containing castling rights.
  * @param key Zobrist hash key to mutate.
  */
-void mutate_castling_rights(const BoardState& state, Key& key) noexcept;
+CX_FN void mutate_castling_rights(const BoardState& state, Key& key) noexcept {
+  key ^= tables.castling[castling_rights_index(state)];
+}
 
 /**
  * @brief XORs the Zobrist key representing the en-passant file.
@@ -242,7 +250,46 @@ void mutate_castling_rights(const BoardState& state, Key& key) noexcept;
  * @param epsq En-passant square.
  * @param key Zobrist hash key to mutate.
  */
-void mutate_en_passant_square(Square epsq, Key& key) noexcept;
+CX_FN void mutate_en_passant_square(Square epsq, Key& key) noexcept { key ^= tables.en_passant[epsq.file()]; }
+
+/**
+ * @brief Applies the Zobrist hash delta between two board states.
+ *
+ * This function updates the hash by XOR-removing the contributions
+ * of the previous state and XOR-adding the contributions of the next state.
+ *
+ * The following components are considered:
+ *
+ *  - Side to move
+ *  - Castling rights
+ *  - En-passant file
+ *
+ * Only fields that differ between the two states are mutated.
+ * This allows efficient incremental hashing when applying or undoing moves.
+ *
+ * @param prev Previous board state.
+ * @param next Next board state.
+ * @param key Zobrist hash key to mutate.
+ */
+CX_FN void mutate_board_state_diff(const BoardState& prev, const BoardState& next, Key& key) noexcept {
+  if (prev.m_is_white_turn != next.m_is_white_turn) {
+    mutate_side_to_move(key);
+  }
+
+  if (castling_rights_index(prev) != castling_rights_index(next)) {
+    mutate_castling_rights(prev, key);
+    mutate_castling_rights(next, key);
+  }
+
+  if (prev.m_en_passant_sq != next.m_en_passant_sq) {
+    if (prev.m_en_passant_sq) {
+      mutate_en_passant_square(*prev.m_en_passant_sq, key);
+    }
+    if (next.m_en_passant_sq) {
+      mutate_en_passant_square(*next.m_en_passant_sq, key);
+    }
+  }
+}
 
 /**
  * @brief Computes the Zobrist hash of an entire board position.

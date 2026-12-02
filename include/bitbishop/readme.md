@@ -15,6 +15,7 @@ blocks of the chess engine.
 ### Core board model
 
 - [`board.hpp`](board.hpp)
+- [`board_state.hpp`](board_state.hpp)
 - [`bitboard.hpp`](bitboard.hpp)
 - [`move.hpp`](move.hpp)
 - [`square.hpp`](square.hpp)
