@@ -1,31 +1,34 @@
 #include <bitbishop/board.hpp>
 #include <bitbishop/zobrist.hpp>
+#include <ostream>
 
 namespace bitbishop::zobrist {
 
 // Defined here rather than inline in bitbishop/zobrist.hpp: it needs the full Board definition, and
 // bitbishop/board.hpp includes bitbishop/zobrist.hpp.
-Key compute_hash(const Board& board) noexcept {
-  Key key = NULL_HASH;
+Key Key::compute(const Board& board) noexcept {
+  Key key;
 
   for (int sq = 0; sq < BOARD_SIZE; ++sq) {
     const Square square(sq, std::in_place);
     if (const std::optional<Piece> piece = board.get_piece(square)) {
-      mutate_piece(square, *piece, key);
+      key.toggle_piece(square, *piece);
     }
   }
 
   if (board.get_side_to_move() == Color::BLACK) {
-    mutate_side_to_move(key);
+    key.toggle_side_to_move();
   }
 
-  mutate_castling_rights(board.get_state(), key);
+  key.toggle_castling_rights(board.get_state());
 
   if (const std::optional<Square> epsq = board.en_passant_square()) {
-    mutate_en_passant_square(*epsq, key);
+    key.toggle_en_passant_square(*epsq);
   }
 
   return key;
 }
+
+std::ostream& operator<<(std::ostream& out, Key key) { return out << key.value(); }
 
 }  // namespace bitbishop::zobrist

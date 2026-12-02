@@ -9,73 +9,62 @@
 #include <bitbishop/square.hpp>
 #include <cstddef>
 #include <cstdint>
+#include <iosfwd>
+#include <type_traits>
 
 namespace bitbishop {
 
-// bitbishop/board.hpp includes this header, so Board can only be forward declared here. compute_hash() is the only
+// bitbishop/board.hpp includes this header, so Board can only be forward declared here. Key::compute() is the only
 // function needing the full Board definition: it is defined in bitbishop/zobrist.cpp, every other function is inline.
 class Board;
 
 /**
- * @brief Zobrist hashing: 64-bit keys identifying positions (repetition detection, position identity).
+ * @brief Zobrist hashing: summarizes a chess position in a single 64-bit number, its key.
+ *
+ * The same position always gets the same key, and two different positions almost always get different keys.
+ * Comparing two keys is therefore a cheap way to compare two positions: the engine uses keys to detect repeated
+ * positions, and Board::operator== compares them before comparing the boards.
+ *
+ * - Tables holds one random number for each element a position can contain (a white knight on e4, Black to move...).
+ * - Key combines the random numbers of the elements present in a position.
  */
 namespace zobrist {
 
-using Key = uint64_t;
-
 /**
- * Neutral hash value to start a fresh Zobrist hash.
- */
-CX_INLINE Key NULL_HASH = 0ULL;
-
-/**
- * Fixed seed to compute Zobrist hash tables consistently across different systems.
- * Do not change this value.
+ * @brief Seed from which generate() draws the random numbers of the tables.
+ *
+ * Fixed, so that every run, build and platform gets the same tables, hence the same key for the same position.
+ * Changing it changes every key.
  */
 CX_INLINE uint64_t SEED = 0x994c3ac5e71fafcbULL;
 
 /**
- * @brief Zobrist random key tables used for chess position hashing.
+ * @brief The random 64-bit numbers that keys are made of: one per element a position can contain.
  *
- * Zobrist hashing assigns a random 64-bit value to each independent
- * component of a chess position. A position hash is produced by XOR-
- * combining the values corresponding to the current board state.
+ * | Member       | One random number for...                   | Count   | Part of the key of a position... |
+ * |--------------|--------------------------------------------|---------|----------------------------------|
+ * | `pieces`     | each piece (type and color) on each square | 12 × 64 | for each piece on the board      |
+ * | `castling`   | each combination of castling rights        | 16      | always, exactly one              |
+ * | `en_passant` | each file (a–h) of the en-passant square   | 8       | if there is an en-passant square |
+ * | `side`       | Black to move                              | 1       | if Black is to move              |
  *
- * This structure stores the pre-generated random keys for all position
- * features required by the hash:
- *
- *  - Piece placement:
- *      One key for every (piece type, square) combination.
- *
- *  - Castling rights:
- *      One key for each of the 16 possible castling-rights states.
- *
- *  - En-passant file:
- *      One key for each file (a–h) that may contain an en-passant target.
- *
- *  - Side to move:
- *      A single key toggled when the side to move is black.
- *
- * These values are XOR-combined to compute a unique hash (with very high
- * probability) for a given chess position.
+ * piece_index() and castling_rights_index() give the index of a piece and of castling rights in these arrays. Even
+ * when no castling right is left, a key contains a castling number: the one of combination 0.
  */
 struct Tables {
-  std::array<std::array<Key, BOARD_SIZE>, Piece::DISTINCT_PIECES_COUNT> pieces{};
-  std::array<Key, CASTLING_RIGHTS_STATES_COUNT> castling{};
-  std::array<Key, EN_PASSANT_STATES_COUNT> en_passant{};
-  Key side{};
+  std::array<std::array<uint64_t, BOARD_SIZE>, Piece::DISTINCT_PIECES_COUNT> pieces{};
+  std::array<uint64_t, CASTLING_RIGHTS_STATES_COUNT> castling{};
+  std::array<uint64_t, EN_PASSANT_STATES_COUNT> en_passant{};
+  uint64_t side{};
 };
 
 /**
- * @brief Generates deterministic Zobrist key tables.
+ * @brief Fills the tables with random numbers.
  *
- * The tables are filled using the splitmix64 pseudo-random number generator.
- * A fixed seed is used so the same random values are produced across
- * program runs and builds, ensuring deterministic hashes.
+ * The numbers come from the splitmix64 pseudo-random generator, started from SEED: each call to splitmix64() returns
+ * a new number and advances the seed. The tables are always filled in the same order, so they are always the same.
  *
- * Each call to splitmix64 mutates the seed and returns a new random 64-bit value.
- *
- * @return Fully initialized Zobrist key tables.
+ * @return The filled tables.
  */
 CX_FN Tables generate() noexcept {
   Tables zobrist_tbl{};
@@ -101,40 +90,24 @@ CX_FN Tables generate() noexcept {
 }
 
 /**
- * @brief Global Zobrist tables instance.
+ * @brief The tables used by every Key.
  *
- * The tables are generated once and reused throughout the engine.
- * They are typically computed at compile time when supported by the compiler.
- *
- * All hashing operations reference this shared table.
+ * Generated once: at compile time in normal builds, at program start-up in coverage builds (see config.hpp).
  */
 CX_INLINE Tables tables = generate();
 
 /**
- * @brief Converts a Piece to its Zobrist table index.
+ * @brief Returns the row of a piece in Tables::pieces.
  *
- * Zobrist piece keys are organized as:
+ * White pieces take rows 0 to 5 and black pieces rows 6 to 11, both in Piece::Type order:
  *
- *  White pieces:
- *    0  Pawn
- *    1  Knight
- *    2  Bishop
- *    3  Rook
- *    4  Queen
- *    5  King
+ *   | Type   | Pawn | Knight | Bishop | Rook | Queen | King |
+ *   |--------|------|--------|--------|------|-------|------|
+ *   | White  | 0    | 1      | 2      | 3    | 4     | 5    |
+ *   | Black  | 6    | 7      | 8      | 9    | 10    | 11   |
  *
- *  Black pieces:
- *    6  Pawn
- *    7  Knight
- *    8  Bishop
- *    9  Rook
- *   10  Queen
- *   11  King
- *
- * This mapping ensures a unique index for every piece type and color.
- *
- * @param piece Piece to convert.
- * @return Index into Tables::pieces.
+ * @param piece Piece to look up.
+ * @return Row of the piece, from 0 to 11.
  */
 [[nodiscard]] CX_FN int piece_index(Piece piece) noexcept {
   const int base = (piece.color() == Color::WHITE) ? 0 : 6;  // NOLINT: (readability-magic-numbers)
@@ -143,13 +116,15 @@ CX_INLINE Tables tables = generate();
 }
 
 /**
- * @brief Encodes the castling rights of a state as a 4-bit index into Tables::castling.
+ * @brief Returns the index of the castling rights of a state in Tables::castling.
  *
- *   [ bq | bk | wq | wk ]
- *      3    2    1    0
+ * Each of the four rights sets one bit of the index:
  *
- * @param state Board state containing castling rights.
- * @return Index into Tables::castling, from 0 (no castling rights) to 15 (all castling rights).
+ *   bit:    3    2    1    0
+ *         [ bq | bk | wq | wk ]     (b/w: Black/White, k/q: kingside/queenside)
+ *
+ * @param state Board state holding the castling rights.
+ * @return Index from 0 (no right left) to 15 (all four rights).
  */
 [[nodiscard]] CX_FN std::size_t castling_rights_index(const BoardState& state) noexcept {
   std::size_t index = 0;
@@ -169,161 +144,165 @@ CX_INLINE Tables tables = generate();
 }
 
 /**
- * @brief XORs the Zobrist key corresponding to a piece on a square.
+ * @class Key
+ * @brief Zobrist key of a chess position: a 64-bit number summarizing it.
  *
- * This function toggles the hash contribution of a specific piece
- * occupying a given square.
+ * A key is the XOR of the random numbers (see Tables) of the elements present in the position:
+ * - every piece, on its square;
+ * - the current castling rights;
+ * - the file of the en-passant square, if there is one;
+ * - the side to move, if it is Black.
  *
- * Because Zobrist hashing uses XOR, applying the same mutation twice
- * cancels the effect. This allows efficient incremental updates when
- * pieces are moved, captured, or restored.
+ * ## Getting a Key
  *
- * Typical usage:
+ * - compute() builds the key of a board from scratch, by going through all of its squares.
+ * - `Key{}` is 0: the key of nothing, to which elements can then be added one by one.
  *
- *  - Removing a piece:
- *      mutate_piece(square, piece, hash)
+ * There is no constructor from an integer: every key is made of numbers from the tables.
  *
- *  - Placing the same piece again:
- *      mutate_piece(square, piece, hash)
+ * ## Updating a Key
  *
- * @param square Square occupied by the piece.
- * @param piece Piece whose contribution should be toggled.
- * @param key Zobrist hash key to mutate.
+ * Recomputing the key after every move would be slow, so it is updated with only the elements that change. XOR-ing
+ * the same number twice cancels it out, so each `toggle_*()` method adds an element to the key, and calling it again
+ * removes it. For example, moving the white pawn from e2 to e4 removes it from e2, then adds it on e4:
+ *
+ * @code
+ * key.toggle_piece(squares::E2, pieces::WHITE_PAWN).toggle_piece(squares::E4, pieces::WHITE_PAWN);
+ * @endcode
+ *
+ * Each `toggle_*()` method returns the key itself, so calls can be chained as above. apply_state_change() updates
+ * the side to move, castling rights and en-passant file from one BoardState to another in one call.
+ *
+ * The key does not know the position: it trusts the caller. Toggling a piece that is not on the board adds it to the
+ * key, and the key no longer matches the position.
+ *
+ * ## Cost
+ *
+ * Key holds a single uint64_t and all its methods but compute() are inline: storing, copying and comparing a Key
+ * costs the same as with the raw integer (checked by the static_assert below the class).
  */
-CX_FN void mutate_piece(Square square, Piece piece, Key& key) noexcept {
-  key ^= tables.pieces[piece_index(piece)][square.flat_index()];
-}
+class Key {
+ public:
+  /// Builds the key of nothing: 0.
+  CX_FN Key() = default;
 
-/**
- * @brief Toggles the Zobrist key representing the side to move.
- *
- * A single random key distinguishes positions where the board layout
- * is identical but the active player differs.
- *
- * By convention, the key is XORed when the side to move becomes black.
- * Calling this function again reverts the change.
- *
- * @param key Zobrist hash key to mutate.
- */
-CX_FN void mutate_side_to_move(Key& key) noexcept { key ^= tables.side; }
+  /**
+   * @brief Computes the key of a board from scratch.
+   *
+   * Starts from 0 and adds every element of the position: each piece, the side to move if it is Black, the castling
+   * rights and the en-passant file if there is one.
+   *
+   * Goes through all 64 squares: use it to initialize a key, or in tests to check a key updated with the `toggle_*()`
+   * methods.
+   *
+   * @param board Board to compute the key of.
+   * @return Key of the board.
+   */
+  [[nodiscard]] static Key compute(const Board& board) noexcept;
 
-/**
- * @brief XORs the Zobrist key encoding the board's castling rights.
- *
- * Castling rights are encoded into a 4-bit integer:
- *
- *   bit 0 → white kingside
- *   bit 1 → white queenside
- *   bit 2 → black kingside
- *   bit 3 → black queenside
- *
- * The resulting value ranges from 0–15 and indexes Tables::castling.
- *
- * Example encodings:
- *
- *   0000 → no castling rights
- *   0001 → white kingside
- *   0011 → white kingside + queenside
- *   1111 → all castling rights
- *
- * The corresponding random key is XORed into the hash.
- *
- * @param state Board state containing castling rights.
- * @param key Zobrist hash key to mutate.
- */
-CX_FN void mutate_castling_rights(const BoardState& state, Key& key) noexcept {
-  key ^= tables.castling[castling_rights_index(state)];
-}
-
-/**
- * @brief XORs the Zobrist key representing the en-passant file.
- *
- * When an en-passant capture is possible, only the file (a–h) of the
- * en-passant square contributes to the hash. The rank is implied by
- * the side that performed the double pawn push.
- *
- * The file index (0–7) selects one of the eight keys stored in
- * Tables::en_passant.
- *
- * Applying the same mutation twice cancels the contribution.
- *
- * @param epsq En-passant square.
- * @param key Zobrist hash key to mutate.
- */
-CX_FN void mutate_en_passant_square(Square epsq, Key& key) noexcept { key ^= tables.en_passant[epsq.file()]; }
-
-/**
- * @brief Applies the Zobrist hash delta between two board states.
- *
- * This function updates the hash by XOR-removing the contributions
- * of the previous state and XOR-adding the contributions of the next state.
- *
- * The following components are considered:
- *
- *  - Side to move
- *  - Castling rights
- *  - En-passant file
- *
- * Only fields that differ between the two states are mutated.
- * This allows efficient incremental hashing when applying or undoing moves.
- *
- * @param prev Previous board state.
- * @param next Next board state.
- * @param key Zobrist hash key to mutate.
- */
-CX_FN void mutate_board_state_diff(const BoardState& prev, const BoardState& next, Key& key) noexcept {
-  if (prev.m_is_white_turn != next.m_is_white_turn) {
-    mutate_side_to_move(key);
+  /**
+   * @brief Adds a piece on a square to the key, or removes it if it is already in.
+   *
+   * Call it when the piece is placed on the square, and again when it leaves it. A move calls it on the source
+   * square, then on the target square; a capture also calls it for the captured piece.
+   *
+   * @param square Square of the piece.
+   * @param piece Piece to add or remove.
+   * @return This key.
+   */
+  CX_FN Key& toggle_piece(Square square, Piece piece) noexcept {
+    m_value ^= tables.pieces[piece_index(piece)][square.flat_index()];
+    return *this;
   }
 
-  if (castling_rights_index(prev) != castling_rights_index(next)) {
-    mutate_castling_rights(prev, key);
-    mutate_castling_rights(next, key);
+  /**
+   * @brief Switches the side to move.
+   *
+   * The key contains the side number when Black is to move, and not when White is: call it every time the side to
+   * move changes.
+   *
+   * @return This key.
+   */
+  CX_FN Key& toggle_side_to_move() noexcept {
+    m_value ^= tables.side;
+    return *this;
   }
 
-  if (prev.m_en_passant_sq != next.m_en_passant_sq) {
-    if (prev.m_en_passant_sq) {
-      mutate_en_passant_square(*prev.m_en_passant_sq, key);
+  /**
+   * @brief Adds the castling rights of a state to the key, or removes them if they are already in.
+   *
+   * A key always contains exactly one combination of castling rights. To change them, call it with the old state to
+   * remove the old rights, then with the new state to add the new ones.
+   *
+   * @param state Board state holding the castling rights.
+   * @return This key.
+   */
+  CX_FN Key& toggle_castling_rights(const BoardState& state) noexcept {
+    m_value ^= tables.castling[castling_rights_index(state)];
+    return *this;
+  }
+
+  /**
+   * @brief Adds an en-passant square to the key, or removes it if it is already in.
+   *
+   * Only its file (a–h) is used: its rank is always the 3rd or the 6th, depending on the side that pushed the pawn.
+   *
+   * @param epsq En-passant square.
+   * @return This key.
+   */
+  CX_FN Key& toggle_en_passant_square(Square epsq) noexcept {
+    m_value ^= tables.en_passant[epsq.file()];
+    return *this;
+  }
+
+  /**
+   * @brief Updates the key from one board state to another.
+   *
+   * Removes from the key the side to move, castling rights and en-passant file of `prev`, and adds those of `next`,
+   * skipping the fields that did not change. The halfmove clock and the fullmove number are not part of the key.
+   * Calling it again with `prev` and `next` swapped undoes it.
+   *
+   * @param prev State the key currently contains.
+   * @param next New state.
+   * @return This key.
+   */
+  CX_FN Key& apply_state_change(const BoardState& prev, const BoardState& next) noexcept {
+    if (prev.m_is_white_turn != next.m_is_white_turn) {
+      toggle_side_to_move();
     }
-    if (next.m_en_passant_sq) {
-      mutate_en_passant_square(*next.m_en_passant_sq, key);
-    }
-  }
-}
 
-/**
- * @brief Computes the Zobrist hash of an entire board position.
- *
- * This function builds the hash from scratch by XOR-combining
- * the random keys associated with all components of the position:
- *
- *  1. Piece placement
- *     Every piece on the board contributes its (piece, square) key.
- *
- *  2. Side to move
- *     A dedicated key is toggled when the side to move is black.
- *
- *  3. Castling rights
- *     The current castling-rights mask selects one of 16 keys.
- *
- *  4. En-passant file
- *     If an en-passant square exists, its file selects one of 8 keys.
- *
- * The resulting 64-bit value uniquely identifies the position with
- * extremely high probability.
- *
- * This function is typically used:
- *
- *  - when initializing a position
- *  - when verifying incremental hash correctness
- *
- * During normal search, engines update the hash incrementally using
- * the mutation functions instead of recomputing it entirely.
- *
- * @param board Board position to hash.
- * @return Zobrist hash key representing the position.
- */
-[[nodiscard]] Key compute_hash(const Board& board) noexcept;
+    if (castling_rights_index(prev) != castling_rights_index(next)) {
+      toggle_castling_rights(prev);
+      toggle_castling_rights(next);
+    }
+
+    if (prev.m_en_passant_sq != next.m_en_passant_sq) {
+      if (prev.m_en_passant_sq) {
+        toggle_en_passant_square(*prev.m_en_passant_sq);
+      }
+      if (next.m_en_passant_sq) {
+        toggle_en_passant_square(*next.m_en_passant_sq);
+      }
+    }
+    return *this;
+  }
+
+  /// Returns the key as a raw 64-bit number, e.g. to index a transposition table.
+  [[nodiscard]] CX_FN uint64_t value() const noexcept { return m_value; }
+
+  /// Two keys are equal when their values are equal (operator!= is generated from it).
+  [[nodiscard]] CX_FN bool operator==(const Key& other) const noexcept = default;
+
+  /// Writes the value of the key, in decimal.
+  friend std::ostream& operator<<(std::ostream& out, Key key);
+
+ private:
+  uint64_t m_value = 0ULL;
+};
+
+// Key must stay as cheap as the uint64_t it holds: same size, and copied as plain bytes (passed in registers).
+static_assert(sizeof(Key) == sizeof(uint64_t));
+static_assert(std::is_trivially_copyable_v<Key>);
 
 }  // namespace zobrist
 
