@@ -1,11 +1,30 @@
 #include <bitbishop/board.hpp>
 #include <bitbishop/constants.hpp>
 #include <cassert>
-#include <format>
+#include <cctype>
+#include <iostream>
 #include <sstream>
 #include <tuple>
 
 namespace bitbishop {
+
+void Board::place_piece(Square square, Piece piece) noexcept {
+  assert(!m_mailbox[square.flat_index()] && "add_piece_unchecked(): square must be empty");
+
+  m_pieces[to_index(piece.color())][piece.type()].set(square);
+  m_side_occupancy[to_index(piece.color())].set(square);
+  m_mailbox[square.flat_index()] = piece;
+  zobrist::mutate_piece(square, piece, m_zobrist_hash);
+}
+
+void Board::lift_piece(Square square, Piece piece) noexcept {
+  assert(m_mailbox[square.flat_index()] == piece && "remove_piece_unchecked(): piece must stand on square");
+
+  m_pieces[to_index(piece.color())][piece.type()].clear(square);
+  m_side_occupancy[to_index(piece.color())].clear(square);
+  m_mailbox[square.flat_index()] = std::nullopt;
+  zobrist::mutate_piece(square, piece, m_zobrist_hash);
+}
 
 Board::Board() : Board(std::string(STARTING_POSITION_FEN)) {}
 
@@ -40,9 +59,7 @@ Board::Board(const std::string& fen) {
       index += skip;
       continue;
     }
-    const Square square(index);
-    Piece piece(character);
-    set_piece(square, piece);
+    set_piece(Square(index), Piece(character));
     index++;
   }
 
@@ -71,55 +88,23 @@ Board::Board(const std::string& fen) {
   // Sixth token: Fullmove number
   iss >> m_state.m_fullmove_number;
 
+  // Only the pieces were hashed incrementally; the state fields were written directly, so the full hash is recomputed.
   m_zobrist_hash = zobrist::compute_hash(*this);
 }
 
-std::ostream& operator<<(std::ostream& out, const Board& board) noexcept {
-  const std::string separator = "+---+---+---+---+---+---+---+---+\n";
-  const std::string files = "  a   b   c   d   e   f   g   h  \n";
+Board Board::StartingPosition() noexcept { return Board(std::string(STARTING_POSITION_FEN)); }
 
-  out << "   " << files;
-  out << "   " << separator;
-  for (int rank = RANK_8_IND; rank >= RANK_1_IND; --rank) {
-    out << " " << (rank + 1) << " |";
-    for (int file = FILE_A_IND; file <= FILE_H_IND; ++file) {
-      Square square(file, rank);
-      std::optional<Piece> opt_p = board.get_piece(square);
+Board Board::Empty() noexcept { return Board("8/8/8/8/8/8/8/8 b - - 0 1"); }
 
-      const char piece_char = opt_p ? opt_p->to_char() : ' ';
-      out << " " << piece_char << " |";
-    }
-
-    out << " " << (rank + 1) << "\n";
-    out << "   " << separator;
-  }
-  out << "   " << files;
-  return out;
+void Board::set_piece(Square square, Piece piece) noexcept {
+  remove_piece(square);
+  place_piece(square, piece);
 }
 
-Bitboard Board::side_pieces(Color side) const noexcept {
-  Bitboard bitboard;
-  for (const Bitboard& pieces : m_pieces[to_index(side)]) {
-    bitboard |= pieces;
+void Board::remove_piece(Square square) noexcept {
+  if (const std::optional<Piece> piece = get_piece(square)) {
+    lift_piece(square, *piece);
   }
-  return bitboard;
-}
-
-Bitboard Board::white_pieces() const noexcept { return side_pieces(Color::WHITE); }
-
-Bitboard Board::black_pieces() const noexcept { return side_pieces(Color::BLACK); }
-
-Bitboard Board::occupied() const noexcept { return white_pieces() | black_pieces(); }
-
-std::optional<Piece> Board::get_piece(Square square) const noexcept {
-  for (Color color : ALL_COLORS) {
-    for (Piece::Type type : Piece::ALL_TYPES) {
-      if (pieces(color, type).test(square)) {
-        return Piece(type, color);
-      }
-    }
-  }
-  return std::nullopt;
 }
 
 void Board::move_piece(Square from, Square to) noexcept {
@@ -132,26 +117,9 @@ void Board::move_piece(Square from, Square to) noexcept {
     return;
   }
 
-  remove_piece(from);
-  set_piece(to, *moving_piece);  // set_piece() removes any piece standing on `to` (capture)
+  lift_piece(from, *moving_piece);
+  set_piece(to, *moving_piece);
 }
-
-void Board::set_piece(Square square, Piece piece) noexcept {
-  // Remove any existing piece if existent
-  remove_piece(square);
-
-  pieces(piece.color(), piece.type()).set(square);
-  zobrist::mutate_piece(square, piece, m_zobrist_hash);
-}
-
-void Board::remove_piece(Square square) noexcept {
-  if (const std::optional<Piece> existing_piece = get_piece(square)) {
-    pieces(existing_piece->color(), existing_piece->type()).clear(square);
-    zobrist::mutate_piece(square, *existing_piece, m_zobrist_hash);
-  }
-}
-
-void Board::print() const noexcept { std::cout << *this; }
 
 bool Board::can_castle_kingside(Color side) const noexcept {
   if (!this->has_kingside_castling_rights(side)) {
@@ -242,6 +210,30 @@ bool Board::has_insufficient_material() const noexcept {
   return false;
 }
 
+bool Board::operator==(const Board& other) const noexcept {
+  if (this == &other) {
+    return true;
+  }
+
+  // Zobrist key is a fast, deterministic fingerprint of the position identity
+  // fields we compare below (piece placement + side/castling/en-passant file).
+  // If keys differ, boards cannot be equal.
+  if (m_zobrist_hash != other.m_zobrist_hash) {
+    return false;
+  }
+
+  // Equal keys: the fields can still differ, on a key collision or for en passant squares of the same file.
+  // Only the piece bitboards are compared: the mailbox and the side occupancy are caches derived from them.
+  // Do not compare half-move clock and full-move number
+  // This is not relevant for position identity and we don't care about game history equality
+  const auto identity = [](const Board& board) {
+    return std::tie(board.m_pieces, board.m_state.m_is_white_turn, board.m_state.m_en_passant_sq,
+                    board.m_state.m_white_castle_kingside, board.m_state.m_white_castle_queenside,
+                    board.m_state.m_black_castle_kingside, board.m_state.m_black_castle_queenside);
+  };
+  return identity(*this) == identity(other);
+}
+
 std::string Board::get_fen() const noexcept {
   std::string fen;
   fen.reserve(FEN_NOTATION_MAX_CHAR_COUNT);
@@ -300,27 +292,28 @@ std::string Board::get_fen() const noexcept {
   return fen;
 }
 
-bool Board::operator==(const Board& other) const noexcept {
-  if (this == &other) {
-    return true;
-  }
+void Board::print() const noexcept { std::cout << *this; }
 
-  // Zobrist key is a fast, deterministic fingerprint of the position identity
-  // fields we compare below (piece placement + side/castling/en-passant file).
-  // If keys differ, boards cannot be equal.
-  if (m_zobrist_hash != other.m_zobrist_hash) {
-    return false;
-  }
+std::ostream& operator<<(std::ostream& out, const Board& board) noexcept {
+  const std::string separator = "+---+---+---+---+---+---+---+---+\n";
+  const std::string files = "  a   b   c   d   e   f   g   h  \n";
 
-  // Equal keys: the fields can still differ, on a key collision or for en passant squares of the same file.
-  // Do not compare half-move clock and full-move number
-  // This is not relevant for position identity and we don't care about game history equality
-  const auto identity = [](const Board& board) {
-    return std::tie(board.m_pieces, board.m_state.m_is_white_turn, board.m_state.m_en_passant_sq,
-                    board.m_state.m_white_castle_kingside, board.m_state.m_white_castle_queenside,
-                    board.m_state.m_black_castle_kingside, board.m_state.m_black_castle_queenside);
-  };
-  return identity(*this) == identity(other);
+  out << "   " << files;
+  out << "   " << separator;
+  for (int rank = RANK_8_IND; rank >= RANK_1_IND; --rank) {
+    out << " " << (rank + 1) << " |";
+    for (int file = FILE_A_IND; file <= FILE_H_IND; ++file) {
+      const std::optional<Piece> opt_p = board.get_piece(Square(file, rank));
+
+      const char piece_char = opt_p ? opt_p->to_char() : ' ';
+      out << " " << piece_char << " |";
+    }
+
+    out << " " << (rank + 1) << "\n";
+    out << "   " << separator;
+  }
+  out << "   " << files;
+  return out;
 }
 
 }  // namespace bitbishop
