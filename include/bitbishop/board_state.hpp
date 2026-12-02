@@ -11,7 +11,7 @@ namespace bitbishop {
  * Every field has a default value so that a state is always fully initialized, even when it is built from
  * a partial FEN (e.g. an EPD-like FEN without the two clocks).
  *
- * Kept in its own header, separate from Board, so that bitbishop/zobrist.hpp can define the state mutators inline
+ * Kept in its own header, separate from Board, so that bitbishop/zobrist.hpp can define the state toggles of zobrist::Key inline
  * without including bitbishop/board.hpp (which itself includes bitbishop/zobrist.hpp).
  */
 struct BoardState {
