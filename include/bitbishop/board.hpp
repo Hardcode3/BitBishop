@@ -7,6 +7,7 @@
 #include <bitbishop/piece.hpp>
 #include <bitbishop/square.hpp>
 #include <bitbishop/zobrist.hpp>
+#include <cstddef>
 #include <optional>
 #include <ostream>
 #include <string>
@@ -44,32 +45,34 @@ struct BoardState {
  * @class Board
  * @brief Represents a complete chess position.
  *
- * Internally, each piece type for each color is stored in its own Bitboard, in an array indexed by the color
- * (to_index()) then by the piece type (Piece::Type).
+ * Piece placement is stored in three representations, each one answering a different query in constant time:
+ * - one Bitboard per color and piece type (the reference representation, used by move generation);
+ * - a mailbox, giving the piece standing on each square (cache for get_piece());
+ * - one occupancy Bitboard per color (cache for friendly(), enemy() and occupied()).
  *
- * Additional game state is tracked:
+ * The three representations and the Zobrist hash are only modified together, by set_piece() and remove_piece():
+ * every other edit (move_piece(), the FEN constructor) goes through them, so the caches can never drift from the
+ * piece bitboards.
+ *
+ * Additional game state is tracked in a BoardState:
  * - Active color (white to move or black to move)
  * - En passant target square (if available)
  * - Castling rights (white/black kingside/queenside)
  * - Halfmove clock (for 50-move rule)
  * - Fullmove number (increments after Black’s move)
  *
- * The class provides utilities to query occupied squares,
- * retrieve/set/remove individual pieces, and print the board.
+ * Small getters called in move generation hot loops are defined inline below the class definition.
  */
 class Board {
  private:
-  // Piece bitboards, indexed by color (to_index()) then by piece type (Piece::Type)
+  /// Piece bitboards, indexed by color (to_index()) then by piece type (Piece::Type)
   std::array<std::array<Bitboard, Piece::TYPE_COUNT>, COLOR_COUNT> m_pieces{};
 
-  /// Bitboard of the pieces of a color and a type
-  [[nodiscard]] Bitboard& pieces(Color side, Piece::Type type) noexcept { return m_pieces[to_index(side)][type]; }
-  [[nodiscard]] const Bitboard& pieces(Color side, Piece::Type type) const noexcept {
-    return m_pieces[to_index(side)][type];
-  }
+  /// Cache: piece standing on each square, indexed by Square::flat_index()
+  std::array<std::optional<Piece>, BOARD_SIZE> m_mailbox{};
 
-  /// Bitboard of all the pieces of a color
-  [[nodiscard]] Bitboard side_pieces(Color side) const noexcept;
+  /// Cache: all the pieces of a color, indexed by color (to_index())
+  std::array<Bitboard, COLOR_COUNT> m_side_occupancy{};
 
   // Game state
   BoardState m_state;
@@ -77,9 +80,7 @@ class Board {
 
  public:
   /**
-   * @brief Constructs an empty starting board.
-   *
-   * By default, initializes to the standard chess opening position.
+   * @brief Constructs a board set to the standard chess starting position.
    *
    * @see https://www.chess.com/terms/fen-chess
    */
@@ -93,16 +94,163 @@ class Board {
    */
   explicit Board(const std::string& fen);
 
-  [[nodiscard]] static Board StartingPosition() noexcept { return Board(std::string(STARTING_POSITION_FEN)); }
+  /**
+   * @brief Returns a board set to the standard chess starting position.
+   */
+  [[nodiscard]] static Board StartingPosition() noexcept;
 
-  [[nodiscard]] static Board Empty() noexcept { return Board("8/8/8/8/8/8/8/8 b - - 0 1"); }
+  /**
+   * @brief Returns a board without any piece, Black to move.
+   */
+  [[nodiscard]] static Board Empty() noexcept;
+
+  /**
+   * @brief Returns a bitboard of the pieces of a given color and type.
+   *
+   * @param side The color of the pieces.
+   * @param type The type of the pieces.
+   * @return Bitboard containing all squares occupied by these pieces.
+   */
+  [[nodiscard]] Bitboard get_pieces(Color side, Piece::Type type) const noexcept;
+
+  /**
+   * @brief Returns a bitboard of all the pieces of a given color.
+   *
+   * @param side The color of the pieces.
+   * @return Bitboard containing all squares occupied by that side's pieces.
+   */
+  [[nodiscard]] Bitboard get_pieces(Color side) const noexcept;
 
   /**
    * @brief Retrieves the piece on a given square.
    * @param square The square to query.
-   * @return Piece located on `sq' or std::nullopt if no piece lays on that square.
+   * @return Piece located on `square`, or std::nullopt if no piece lies on that square.
    */
   [[nodiscard]] std::optional<Piece> get_piece(Square square) const noexcept;
+
+  /**
+   * @brief Returns a bitboard representing all pawns belonging to the given side.
+   *
+   * @param side The color corresponding to the side to move (Color::WHITE or Color::BLACK).
+   * @return Bitboard containing all squares occupied by that side's pawns.
+   */
+  [[nodiscard]] Bitboard pawns(Color side) const noexcept;
+
+  /**
+   * @brief Returns a bitboard representing all knights belonging to the given side.
+   *
+   * @param side The color corresponding to the side to move (Color::WHITE or Color::BLACK).
+   * @return Bitboard containing all squares occupied by that side's knights.
+   */
+  [[nodiscard]] Bitboard knights(Color side) const noexcept;
+
+  /**
+   * @brief Returns a bitboard representing all bishops belonging to the given side.
+   *
+   * @param side The color corresponding to the side to move (Color::WHITE or Color::BLACK).
+   * @return Bitboard containing all squares occupied by that side's bishops.
+   */
+  [[nodiscard]] Bitboard bishops(Color side) const noexcept;
+
+  /**
+   * @brief Returns a bitboard representing all rooks belonging to the given side.
+   *
+   * @param side The color corresponding to the side to move (Color::WHITE or Color::BLACK).
+   * @return Bitboard containing all squares occupied by that side's rooks.
+   */
+  [[nodiscard]] Bitboard rooks(Color side) const noexcept;
+
+  /**
+   * @brief Returns a bitboard representing the queen(s) belonging to the given side.
+   *
+   * @param side The color corresponding to the side to move (Color::WHITE or Color::BLACK).
+   * @return Bitboard containing all squares occupied by that side's queen(s).
+   */
+  [[nodiscard]] Bitboard queens(Color side) const noexcept;
+
+  /**
+   * @brief Returns a bitboard representing the king belonging to the given side.
+   *
+   * @param side The color corresponding to the side to move (Color::WHITE or Color::BLACK).
+   * @return Bitboard containing the square occupied by that side's king.
+   */
+  [[nodiscard]] Bitboard king(Color side) const noexcept;
+
+  /**
+   * @brief Returns the square of the king for the given color.
+   *
+   * In standard chess, a king is always present. However, for tests, variants,
+   * or incomplete board setups, the king may be missing. To handle this safely,
+   * the result is returned as a std::optional.
+   *
+   * @param us Color of the king
+   * @return std::optional<Square> containing the king's square if present, std::nullopt otherwise
+   */
+  [[nodiscard]] std::optional<Square> king_square(Color us) const noexcept;
+
+  /**
+   * @brief Returns a bitboard containing all white pieces.
+   */
+  [[nodiscard]] Bitboard white_pieces() const noexcept;
+
+  /**
+   * @brief Returns a bitboard containing all black pieces.
+   */
+  [[nodiscard]] Bitboard black_pieces() const noexcept;
+
+  /**
+   * @brief Returns a bitboard of all friendly pieces relative to the given side to move.
+   *
+   * @param side The color corresponding to the side to move (Color::WHITE or Color::BLACK).
+   * @return Bitboard of all friendly pieces.
+   */
+  [[nodiscard]] Bitboard friendly(Color side) const noexcept;
+
+  /**
+   * @brief Returns a bitboard of all enemy pieces relative to the given side to move.
+   *
+   * @param side The color corresponding to the side to move (Color::WHITE or Color::BLACK).
+   * @return Bitboard of all opposing pieces.
+   */
+  [[nodiscard]] Bitboard enemy(Color side) const noexcept;
+
+  /**
+   * @brief Returns a bitboard containing all occupied squares (both sides).
+   */
+  [[nodiscard]] Bitboard occupied() const noexcept;
+
+  /**
+   * @brief Returns a bitboard of all empty squares on the board.
+   *
+   * @return Bitboard with bits set where no piece occupies a square.
+   */
+  [[nodiscard]] Bitboard unoccupied() const noexcept;
+
+  /**
+   * @brief Returns the number of pieces on the board.
+   *
+   * @return Number of squares occupied by pieces on the board.
+   */
+  [[nodiscard]] std::size_t pieces_count() const noexcept;
+
+  /**
+   * @brief (Re)Places a piece on a given square.
+   *
+   * Any piece already standing on `square` is removed first.
+   *
+   * @param square The square where the piece will be placed.
+   * @param piece The piece type (including color).
+   */
+  void set_piece(Square square, Piece piece) noexcept;
+
+  /**
+   * @brief Removes any piece from a given square.
+   *
+   * If no piece stands on `square`, silently returns.
+   *
+   * @param square The square to clear.
+   */
+  void remove_piece(Square square) noexcept;
 
   /**
    * @brief Moves a piece from one square to another.
@@ -118,158 +266,26 @@ class Board {
   void move_piece(Square from, Square to) noexcept;
 
   /**
-   * @brief (Re)Places a piece on a given square.
-   * @param square The square where the piece will be placed.
-   * @param piece The piece type (including color).
+   * @brief Returns a copy of the game state (side to move, castling rights, en passant square, clocks).
    */
-  void set_piece(Square square, Piece piece) noexcept;
+  [[nodiscard]] BoardState get_state() const noexcept;
 
   /**
-   * @brief Removes any piece from a given square.
-   * @param square The square to clear.
+   * @brief Replaces the game state, updating the Zobrist hash accordingly.
+   * @param state The new game state.
    */
-  void remove_piece(Square square) noexcept;
+  void set_state(BoardState state) noexcept;
 
   /**
-   * @brief Prints the board to std::cout.
-   *
-   * Prints an ASCII board with ranks 8 → 1 and files A → H.
-   * Example:
-   * @code
-   * r n b q k b n r
-   * p p p p p p p p
-   * . . . . . . . .
-   * . . . . . . . .
-   * . . . . . . . .
-   * . . . . . . . .
-   * P P P P P P P P
-   * R N B Q K B N R
-   * @endcode
+   * @brief Returns the color of the side to move.
    */
-  void print() const noexcept;
+  [[nodiscard]] Color get_side_to_move() const noexcept;
 
   /**
-   * @brief Returns a bitboard containing all white pieces.
+   * @brief Sets the side to move, updating the Zobrist hash accordingly.
+   * @param us The color of the side to move.
    */
-  [[nodiscard]] Bitboard white_pieces() const noexcept;
-
-  /**
-   * @brief Returns a bitboard containing all black pieces.
-   */
-  [[nodiscard]] Bitboard black_pieces() const noexcept;
-
-  /**
-   * @brief Returns a bitboard containing all occupied squares (both sides).
-   */
-  [[nodiscard]] Bitboard occupied() const noexcept;
-
-  /**
-   * @brief Returns a bitboard of all empty squares on the board.
-   *
-   * @return Bitboard with bits set where no piece occupies a square.
-   */
-  [[nodiscard]] Bitboard unoccupied() const noexcept { return ~occupied(); }
-
-  /**
-   * @brief Returns the square of the king for the given color.
-   *
-   * In standard chess, a king is always present. However, for tests, variants,
-   * or incomplete board setups, the king may be missing. To handle this safely,
-   * the result is returned as a std::optional.
-   *
-   * @param us Color of the king
-   * @return std::optional<Square> containing the king's square if present, std::nullopt otherwise
-   */
-  [[nodiscard]] std::optional<Square> king_square(Color us) const noexcept { return king(us).pop_lsb(); }
-
-  /**
-   * @brief Returns a bitboard representing all pawns belonging to the given side to move.
-   *
-   * @param side The color corresponding to the side to move (Color::WHITE or Color::BLACK).
-   * @return Bitboard containing all squares occupied by that side's pawns.
-   */
-  [[nodiscard]] Bitboard pawns(Color side) const noexcept { return pieces(side, Piece::PAWN); }
-
-  /**
-   * @brief Returns a bitboard representing the king belonging to the given side to move.
-   *
-   * @param side The color corresponding to the side to move (Color::WHITE or Color::BLACK).
-   * @return Bitboard containing the square occupied by that side's king.
-   */
-  [[nodiscard]] Bitboard king(Color side) const noexcept { return pieces(side, Piece::KING); }
-
-  /**
-   * @brief Returns a bitboard representing all rooks belonging to the given side.
-   *
-   * @param side The color corresponding to the side to move (Color::WHITE or Color::BLACK).
-   * @return Bitboard containing all squares occupied by that side's rooks.
-   */
-  [[nodiscard]] Bitboard rooks(Color side) const noexcept { return pieces(side, Piece::ROOK); }
-
-  /**
-   * @brief Returns a bitboard representing all knights belonging to the given side.
-   *
-   * @param side The color corresponding to the side to move (Color::WHITE or Color::BLACK).
-   * @return Bitboard containing all squares occupied by that side's knights.
-   */
-  [[nodiscard]] Bitboard knights(Color side) const noexcept { return pieces(side, Piece::KNIGHT); }
-
-  /**
-   * @brief Returns a bitboard representing all bishops belonging to the given side.
-   *
-   * @param side The color corresponding to the side to move (Color::WHITE or Color::BLACK).
-   * @return Bitboard containing all squares occupied by that side's bishop.
-   */
-  [[nodiscard]] Bitboard bishops(Color side) const noexcept { return pieces(side, Piece::BISHOP); }
-
-  /**
-   * @brief Returns a bitboard representing the queen(s) belonging to the given side.
-   *
-   * @param side The color corresponding to the side to move (Color::WHITE or Color::BLACK).
-   * @return Bitboard containing all squares occupied by that side's queen(s).
-   */
-  [[nodiscard]] Bitboard queens(Color side) const noexcept { return pieces(side, Piece::QUEEN); }
-
-  /**
-   * @brief Returns a bitboard of all enemy pieces relative to the given side to move.
-   *
-   * @param side The color corresponding to the side to move (Color::WHITE or Color::BLACK).
-   * @return Bitboard of all opposing pieces.
-   */
-  [[nodiscard]] Bitboard enemy(Color side) const noexcept { return side_pieces(opposite(side)); }
-
-  /**
-   * @brief Returns a bitboard of all friendly pieces relative to the given side to move.
-   *
-   * @param side The color corresponding to the side to move (Color::WHITE or Color::BLACK).
-   * @return Bitboard of all friendly pieces.
-   */
-  [[nodiscard]] Bitboard friendly(Color side) const noexcept { return side_pieces(side); }
-
-  /**
-   * @brief Returns the number of pieces on the board.
-   *
-   * @return Number of squares occupied by pieces on the board.
-   */
-  [[nodiscard]] std::size_t pieces_count() const noexcept { return occupied().count(); }
-
-  [[nodiscard]] BoardState get_state() const noexcept { return m_state; }
-  void set_state(BoardState state) noexcept {
-    zobrist::mutate_board_state_diff(m_state, state, m_zobrist_hash);
-    m_state = state;
-  }
-
-  [[nodiscard]] Color get_side_to_move() const noexcept {
-    return m_state.m_is_white_turn ? Color::WHITE : Color::BLACK;
-  }
-  void set_side_to_move(Color us) noexcept {
-    const bool next_is_white_turn = (us == Color::WHITE);
-    if (m_state.m_is_white_turn == next_is_white_turn) {
-      return;
-    }
-    m_state.m_is_white_turn = next_is_white_turn;
-    zobrist::mutate_side_to_move(m_zobrist_hash);
-  }
+  void set_side_to_move(Color us) noexcept;
 
   /**
    * @brief Returns the current en passant target square, if any.
@@ -284,25 +300,21 @@ class Board {
    * }
    * @endcode
    */
-  [[nodiscard]] std::optional<Square> en_passant_square() const noexcept { return m_state.m_en_passant_sq; }
+  [[nodiscard]] std::optional<Square> en_passant_square() const noexcept;
 
   /**
    * @brief Checks if the given side has kingside castling rights.
    * @param side The color corresponding to the side to move (Color::WHITE or Color::BLACK).
    * @return true if kingside castling rights is available, false otherwise
    */
-  [[nodiscard]] bool has_kingside_castling_rights(Color side) const noexcept {
-    return (side == Color::WHITE) ? m_state.m_white_castle_kingside : m_state.m_black_castle_kingside;
-  }
+  [[nodiscard]] bool has_kingside_castling_rights(Color side) const noexcept;
 
   /**
    * @brief Checks if the given side has queenside castling rights.
    * @param side The color corresponding to the side to move (Color::WHITE or Color::BLACK).
    * @return true if queenside castling rights is available, false otherwise
    */
-  [[nodiscard]] bool has_queenside_castling_rights(Color side) const noexcept {
-    return (side == Color::WHITE) ? m_state.m_white_castle_queenside : m_state.m_black_castle_queenside;
-  }
+  [[nodiscard]] bool has_queenside_castling_rights(Color side) const noexcept;
 
   /**
    * @brief Checks if kingside castling is legal.
@@ -332,17 +344,17 @@ class Board {
    */
   [[nodiscard]] bool can_castle_queenside(Color side) const noexcept;
 
+  /**
+   * @brief Checks if neither side has enough material to deliver checkmate (FIDE dead position subset).
+   *
+   * Recognized cases: K vs K, K+B vs K, K+N vs K, K+B vs K+B with same-colored bishops, K+N vs K+N.
+   */
   [[nodiscard]] bool has_insufficient_material() const noexcept;
 
-  [[nodiscard]] zobrist::Key get_zobrist_hash() const noexcept { return m_zobrist_hash; }
-
   /**
-   * @brief Retrieves Board's FEN.
-   * @return FEN built from to the internal board representation.
+   * @brief Returns the Zobrist hash of the position, maintained incrementally.
    */
-  [[nodiscard]] std::string get_fen() const noexcept;
-
-  friend std::ostream& operator<<(std::ostream& out, const Board& board) noexcept;
+  [[nodiscard]] zobrist::Key get_zobrist_hash() const noexcept;
 
   /**
    * @brief Checks if two boards represent the same chess position.
@@ -355,6 +367,98 @@ class Board {
    * @return true if positions are identical, false otherwise
    */
   [[nodiscard]] bool operator==(const Board& other) const noexcept;
+
+  /**
+   * @brief Retrieves Board's FEN.
+   * @return FEN built from to the internal board representation.
+   */
+  [[nodiscard]] std::string get_fen() const noexcept;
+
+  /**
+   * @brief Prints the board to std::cout.
+   *
+   * Prints an ASCII board with ranks 8 → 1 and files A → H.
+   * Example:
+   * @code
+   * r n b q k b n r
+   * p p p p p p p p
+   * . . . . . . . .
+   * . . . . . . . .
+   * . . . . . . . .
+   * . . . . . . . .
+   * P P P P P P P P
+   * R N B Q K B N R
+   * @endcode
+   */
+  void print() const noexcept;
+
+  friend std::ostream& operator<<(std::ostream& out, const Board& board) noexcept;
 };
+
+inline Bitboard Board::get_pieces(Color side, Piece::Type type) const noexcept {
+  return m_pieces[to_index(side)][type];
+}
+
+inline Bitboard Board::get_pieces(Color side) const noexcept { return m_side_occupancy[to_index(side)]; }
+
+inline std::optional<Piece> Board::get_piece(Square square) const noexcept { return m_mailbox[square.flat_index()]; }
+
+inline Bitboard Board::pawns(Color side) const noexcept { return get_pieces(side, Piece::PAWN); }
+
+inline Bitboard Board::knights(Color side) const noexcept { return get_pieces(side, Piece::KNIGHT); }
+
+inline Bitboard Board::bishops(Color side) const noexcept { return get_pieces(side, Piece::BISHOP); }
+
+inline Bitboard Board::rooks(Color side) const noexcept { return get_pieces(side, Piece::ROOK); }
+
+inline Bitboard Board::queens(Color side) const noexcept { return get_pieces(side, Piece::QUEEN); }
+
+inline Bitboard Board::king(Color side) const noexcept { return get_pieces(side, Piece::KING); }
+
+inline std::optional<Square> Board::king_square(Color us) const noexcept { return king(us).lsb(); }
+
+inline Bitboard Board::white_pieces() const noexcept { return get_pieces(Color::WHITE); }
+
+inline Bitboard Board::black_pieces() const noexcept { return get_pieces(Color::BLACK); }
+
+inline Bitboard Board::friendly(Color side) const noexcept { return get_pieces(side); }
+
+inline Bitboard Board::enemy(Color side) const noexcept { return get_pieces(opposite(side)); }
+
+inline Bitboard Board::occupied() const noexcept { return white_pieces() | black_pieces(); }
+
+inline Bitboard Board::unoccupied() const noexcept { return ~occupied(); }
+
+inline std::size_t Board::pieces_count() const noexcept { return occupied().count(); }
+
+inline BoardState Board::get_state() const noexcept { return m_state; }
+
+inline void Board::set_state(BoardState state) noexcept {
+  zobrist::mutate_board_state_diff(m_state, state, m_zobrist_hash);
+  m_state = state;
+}
+
+inline Color Board::get_side_to_move() const noexcept { return m_state.m_is_white_turn ? Color::WHITE : Color::BLACK; }
+
+inline void Board::set_side_to_move(Color us) noexcept {
+  const bool next_is_white_turn = (us == Color::WHITE);
+  if (m_state.m_is_white_turn == next_is_white_turn) {
+    return;
+  }
+  m_state.m_is_white_turn = next_is_white_turn;
+  zobrist::mutate_side_to_move(m_zobrist_hash);
+}
+
+inline std::optional<Square> Board::en_passant_square() const noexcept { return m_state.m_en_passant_sq; }
+
+inline bool Board::has_kingside_castling_rights(Color side) const noexcept {
+  return (side == Color::WHITE) ? m_state.m_white_castle_kingside : m_state.m_black_castle_kingside;
+}
+
+inline bool Board::has_queenside_castling_rights(Color side) const noexcept {
+  return (side == Color::WHITE) ? m_state.m_white_castle_queenside : m_state.m_black_castle_queenside;
+}
+
+inline zobrist::Key Board::get_zobrist_hash() const noexcept { return m_zobrist_hash; }
 
 }  // namespace bitbishop

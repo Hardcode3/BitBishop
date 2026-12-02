@@ -44,10 +44,6 @@ inside each section. Nothing here is urgent for correctness.
 
 ## Performance
 
-- [ ] **Board storage**: 12 named bitboards selected through ternaries means `get_piece()` tests 12 bitboards,
-  `set_piece()`/`remove_piece()` use switches, and `occupied()`/`friendly()`/`enemy()` recompute 6 to 12 ORs
-  on every call. An array indexed by `[color][piece type]`, cached occupancies, and possibly a 64-square
-  mailbox for `get_piece()` would be both simpler and faster.
 - [ ] **Lighter move undo**: every `MoveEffect` stores two full `BoardState`s even for piece placements, and
   `Position::revert_move()` copies the whole `MoveExecution` instead of reading it by reference.
 - [ ] **En passant legality** copies the whole `Board` and recomputes every enemy attack for each candidate
