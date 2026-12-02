@@ -50,9 +50,9 @@ struct BoardState {
  * - a mailbox, giving the piece standing on each square (cache for get_piece());
  * - one occupancy Bitboard per color (cache for friendly(), enemy() and occupied()).
  *
- * The three representations and the Zobrist hash are only modified together, by the two private primitives
- * place_piece() and lift_piece(): every public edit (set_piece(), remove_piece(),
- * move_piece()) goes through them, so the caches can never drift from the piece bitboards.
+ * The three representations and the Zobrist hash are only modified together, by set_piece() and remove_piece():
+ * every other edit (move_piece(), the FEN constructor) goes through them, so the caches can never drift from the
+ * piece bitboards.
  *
  * Additional game state is tracked in a BoardState:
  * - Active color (white to move or black to move)
@@ -77,30 +77,6 @@ class Board {
   // Game state
   BoardState m_state;
   zobrist::Key m_zobrist_hash = zobrist::NULL_HASH;
-
-  /**
-   * @brief Adds a piece on an empty square.
-   *
-   * Updates the piece bitboards, both caches and the Zobrist hash.
-   * Precondition checked in debug builds only.
-   *
-   * @pre `square` is empty.
-   * @param square The square where the piece is added.
-   * @param piece The piece to add.
-   */
-  void place_piece(Square square, Piece piece) noexcept;
-
-  /**
-   * @brief Removes a piece known to stand on a square.
-   *
-   * Updates the piece bitboards, both caches and the Zobrist hash.
-   * Precondition checked in debug builds only.
-   *
-   * @pre `piece` stands on `square`.
-   * @param square The square to clear.
-   * @param piece The piece standing on `square`.
-   */
-  void lift_piece(Square square, Piece piece) noexcept;
 
  public:
   /**

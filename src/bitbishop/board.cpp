@@ -8,24 +8,6 @@
 
 namespace bitbishop {
 
-void Board::place_piece(Square square, Piece piece) noexcept {
-  assert(!m_mailbox[square.flat_index()] && "place_piece(): square must be empty");
-
-  m_pieces[to_index(piece.color())][piece.type()].set(square);
-  m_side_occupancy[to_index(piece.color())].set(square);
-  m_mailbox[square.flat_index()] = piece;
-  zobrist::mutate_piece(square, piece, m_zobrist_hash);
-}
-
-void Board::lift_piece(Square square, Piece piece) noexcept {
-  assert(m_mailbox[square.flat_index()] == piece && "lift_piece(): piece must stand on square");
-
-  m_pieces[to_index(piece.color())][piece.type()].clear(square);
-  m_side_occupancy[to_index(piece.color())].clear(square);
-  m_mailbox[square.flat_index()] = std::nullopt;
-  zobrist::mutate_piece(square, piece, m_zobrist_hash);
-}
-
 Board::Board() : Board(std::string(STARTING_POSITION_FEN)) {}
 
 Board::Board(const std::string& fen) {
@@ -98,13 +80,23 @@ Board Board::Empty() noexcept { return Board("8/8/8/8/8/8/8/8 b - - 0 1"); }
 
 void Board::set_piece(Square square, Piece piece) noexcept {
   remove_piece(square);
-  place_piece(square, piece);
+
+  m_pieces[to_index(piece.color())][piece.type()].set(square);
+  m_side_occupancy[to_index(piece.color())].set(square);
+  m_mailbox[square.flat_index()] = piece;
+  zobrist::mutate_piece(square, piece, m_zobrist_hash);
 }
 
 void Board::remove_piece(Square square) noexcept {
-  if (const std::optional<Piece> piece = get_piece(square)) {
-    lift_piece(square, *piece);
+  const std::optional<Piece> piece = get_piece(square);
+  if (!piece) {
+    return;
   }
+
+  m_pieces[to_index(piece->color())][piece->type()].clear(square);
+  m_side_occupancy[to_index(piece->color())].clear(square);
+  m_mailbox[square.flat_index()] = std::nullopt;
+  zobrist::mutate_piece(square, *piece, m_zobrist_hash);
 }
 
 void Board::move_piece(Square from, Square to) noexcept {
@@ -117,7 +109,7 @@ void Board::move_piece(Square from, Square to) noexcept {
     return;
   }
 
-  lift_piece(from, *moving_piece);
+  remove_piece(from);
   set_piece(to, *moving_piece);
 }
 
