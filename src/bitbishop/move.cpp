@@ -18,9 +18,8 @@ std::string Move::to_uci() const {
   uci += to.to_string();
 
   if (promotion.is_promotion()) {  // false for NO_PIECE
-    // Turn to lowercase by ORing the char with 0010 0000 = 0x20 = 32
-    static const char CHAR_TO_LOWER_OR_VALUE = 0x20;
-    uci += (promotion.to_char() | CHAR_TO_LOWER_OR_VALUE);
+    // UCI writes the promotion piece in lowercase, as the character of a black piece
+    uci += Piece::to_char(promotion.type(), Color::BLACK);
   }
 
   return uci;

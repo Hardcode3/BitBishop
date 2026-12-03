@@ -36,12 +36,13 @@ Board::Board(const std::string& fen) {
   iss >> token;
 
   int index = BOARD_SIZE - BOARD_WIDTH;
-  for (const unsigned char character : token) {
+  for (const char character : token) {
     if (character == '/') {
       index -= 2 * BOARD_WIDTH;
       continue;
     }
-    if (std::isdigit(character) != 0) {
+    // std::isdigit() takes the character as an unsigned char: a negative char would be undefined behavior
+    if (std::isdigit(static_cast<unsigned char>(character)) != 0) {
       const int skip = character - '0';
       index += skip;
       continue;
