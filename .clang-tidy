@@ -66,7 +66,7 @@ CheckOptions:
   - key: misc-non-private-member-variables-in-classes.IgnoreClassesWithAllMemberVariablesBeingPublic
     value: true
 
-  # Reports everything as before, but --fix no longer adds "static": the convention of BitBishop is an anonymous
-  # namespace, to write by hand.
+  # Keep the warning, drop its automatic fix: --fix would add "static", but BitBishop gives internal linkage with an
+  # anonymous namespace.
   - key: misc-use-internal-linkage.FixMode
     value: None

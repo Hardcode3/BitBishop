@@ -2,19 +2,17 @@
 InheritParentConfig: true
 
 Checks:
-  # Forbids "using namespace". Nearly every test opens squares, pieces or the namespace it tests, to write E4 or
-  # WHITE_KING in its positions: one using-declaration per name would mean dozens per file. The source files follow
-  # the check.
+  # Allow "using namespace" in tests: their positions name many squares and pieces (E4, WHITE_KING...), which would
+  # take dozens of using-declarations per file. The source files still follow the check.
   - "-google-build-using-namespace"
 
 CheckOptions:
-  # Do not count the branches that each GoogleTest assertion expands into: they would put a plain list of assertions
-  # over the threshold. The loops and conditions written in the tests still count.
+  # Do not count the branches hidden inside GoogleTest assertion macros: a plain list of EXPECT_EQ would exceed the
+  # threshold. Loops and conditions written in the tests still count.
   - key: readability-function-cognitive-complexity.IgnoreMacros
     value: true
 
-  # Allow optional::value() without a visible check: it throws on an empty optional, which GoogleTest reports as a
-  # failure. The check does not see the ASSERT_TRUE(opt.has_value()) that precedes it. *opt and opt-> are still
-  # reported.
+  # Allow opt.value() without a has_value() check: on an empty optional it throws, and GoogleTest reports a failure.
+  # *opt and opt-> are still reported: on an empty optional they are undefined behavior.
   - key: bugprone-unchecked-optional-access.IgnoreValueCalls
     value: true
