@@ -30,7 +30,7 @@ TEST(MoveTest, DefaultConstructedMoveHasNoSquaresAndNoFlags) {
   EXPECT_FALSE(move.is_castling);
 }
 
-TEST(MoveTest, NormalMove_NoCapture) {
+TEST(MoveTest, NormalMoveWithoutCapture) {
   const Square from = E2;
   const Square to = E4;
 
@@ -44,7 +44,7 @@ TEST(MoveTest, NormalMove_NoCapture) {
   EXPECT_FALSE(move.is_castling);
 }
 
-TEST(MoveTest, NormalMove_WithCapture) {
+TEST(MoveTest, NormalMoveWithCapture) {
   const Square from = D4;
   const Square to = E5;
 
@@ -58,7 +58,7 @@ TEST(MoveTest, NormalMove_WithCapture) {
   EXPECT_FALSE(move.is_castling);
 }
 
-TEST(MoveTest, PromotionMove_NoCapture) {
+TEST(MoveTest, PromotionMoveWithoutCapture) {
   const Square from = E7;
   const Square to = E8;
 
@@ -73,7 +73,7 @@ TEST(MoveTest, PromotionMove_NoCapture) {
   EXPECT_FALSE(move.is_castling);
 }
 
-TEST(MoveTest, PromotionMove_WithCapture) {
+TEST(MoveTest, PromotionMoveWithCapture) {
   const Square from = D7;
   const Square to = E8;
 

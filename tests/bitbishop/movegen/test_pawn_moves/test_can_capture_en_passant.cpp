@@ -83,7 +83,7 @@ TEST(PawnMoveGeneratorTest, BlackCanCaptureEnPassant) {
 /**
  * @test Verifies can_capture_en_passant returns false when a White pawn on rank 5 targets a square out of rank 6.
  */
-TEST(PawnMoveGeneratorTest, WhiteCannotCaptureEnPassant_TargetOutOfRank6) {
+TEST(PawnMoveGeneratorTest, WhiteCannotCaptureEnPassantWhenTargetIsNotOnRank6) {
   const std::vector<EnPassantCase> cases{
       {.from = squares::E5, .en_passant = squares::D4, .color = Color::WHITE, .expected = false},
       {.from = squares::E5, .en_passant = squares::F3, .color = Color::WHITE, .expected = false},
@@ -103,7 +103,7 @@ TEST(PawnMoveGeneratorTest, WhiteCannotCaptureEnPassant_TargetOutOfRank6) {
  * Tests edge cases: wrong ranks, same file (non-diagonal), too far away,
  * wrong direction, and board edges.
  */
-TEST(PawnMoveGeneratorTest, BlackCannotCaptureEnPassant_InvalidCombinations) {
+TEST(PawnMoveGeneratorTest, BlackCannotCaptureEnPassantWithInvalidCombinations) {
   const std::vector<EnPassantCase> cases{
       // Wrong rank (must be rank 4 for Black)
       {.from = squares::E5, .en_passant = squares::D4, .color = Color::BLACK, .expected = false},
