@@ -20,6 +20,7 @@ void add_pawn_promotions(MoveList& moves, Square from, Square to, Color side, bo
   }
 }
 
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters): masks with distinct roles, a swap fails the perft tests
 void generate_pawn_single_push(MoveList& moves, Square from, Color us, const Bitboard& occupied,
                                const Bitboard& check_mask, const Bitboard& pin_mask) {
   const auto& single_push = lookups::PAWN_SINGLE_PUSH[to_index(us)];
@@ -39,6 +40,7 @@ void generate_pawn_single_push(MoveList& moves, Square from, Color us, const Bit
   }
 }
 
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters): masks with distinct roles, a swap fails the perft tests
 void generate_pawn_double_push(MoveList& moves, Square from, Color us, const Bitboard& occupied,
                                const Bitboard& check_mask, const Bitboard& pin_mask) {
   const auto& single_push = lookups::PAWN_SINGLE_PUSH[to_index(us)];

@@ -7,6 +7,7 @@
 
 namespace bitbishop::movegen {
 
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters): masks with distinct roles, a swap fails the perft tests
 void generate_castling_moves(MoveList& moves, const Board& board, Color us, const Bitboard& checkers,
                              const Bitboard& enemy_attacks) {
   using squares::C1, squares::C8, squares::D1, squares::D8, squares::E1, squares::E8, squares::F1, squares::F8,

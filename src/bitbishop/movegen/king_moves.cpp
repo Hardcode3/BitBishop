@@ -9,6 +9,8 @@
 namespace bitbishop::movegen {
 
 void generate_king_legal_moves(MoveList& moves, const Board& board, Color us, Square king_sq,
+                               // Masks with distinct roles: a swap fails the perft tests
+                               // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
                                const Bitboard& enemy_attacks, const Bitboard& allowed_targets) {
   const Bitboard own = board.friendly(us);
   const Bitboard enemy = board.enemy(us);

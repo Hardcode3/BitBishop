@@ -72,12 +72,6 @@ CheckOptions:
   - key: readability-identifier-length.IgnoredLoopCounterNames
     value: "^(r|f|i)$"
 
-  # Bitboard is the type of every set of squares: move generation takes several of them (occupancy, enemy attacks,
-  # check mask...), and a type for each role would be a redesign. Bitboard (by value) and Bitboard& (by reference) are
-  # added to the default list; the check still applies to every other type (squares, depths, durations...).
-  - key: bugprone-easily-swappable-parameters.IgnoredParameterTypeSuffixes
-    value: "bool;Bool;_Bool;it;It;iterator;Iterator;inputit;InputIt;forwardit;ForwardIt;bidirit;BidirIt;constiterator;const_iterator;Const_Iterator;Constiterator;ConstIterator;RandomIt;randomit;random_iterator;ReverseIt;reverse_iterator;reverse_const_iterator;ConstReverseIterator;Const_Reverse_Iterator;const_reverse_iterator;Constreverseiterator;constreverseiterator;Bitboard;Bitboard&"
-
   # The private headers of libstdc++ (bits/...) must never be included: the check sometimes suggests them, for the
   # chrono literals for instance, instead of the standard header.
   - key: misc-include-cleaner.IgnoreHeaders
