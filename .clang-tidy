@@ -32,13 +32,13 @@ Checks:
   # - The lookup tables are global arrays, computed at compile time or once at startup.
   - "-fuchsia-statically-constructed-objects"
 
-  # Aliases: the same check under a second name, which reports every diagnostic twice and makes a NOLINT name both.
-  # Only the original check, named in the comment, is kept; its options apply.
+  # Aliases: the same check under a second name. An alias adds its name to the diagnostics of the original check, but
+  # a NOLINT that names only the original check does not silence it. The aliases of the checks that have NOLINT
+  # exceptions in the code are disabled, so that each NOLINT names one check: the original one, named in the comment,
+  # still reports everything.
   - "-cert-dcl37-c"                                              # bugprone-reserved-identifier
   - "-cert-dcl51-cpp"                                            # bugprone-reserved-identifier
-  - "-cert-err58-cpp"                                            # bugprone-throwing-static-initialization
   - "-cppcoreguidelines-avoid-magic-numbers"                     # readability-magic-numbers
-  - "-cppcoreguidelines-narrowing-conversions"                   # bugprone-narrowing-conversions
   - "-cppcoreguidelines-non-private-member-variables-in-classes" # misc-non-private-member-variables-in-classes
 
   # Wants every operand of a bitwise operator unsigned. In a bitboard engine the shifted value is always a uint64_t,
