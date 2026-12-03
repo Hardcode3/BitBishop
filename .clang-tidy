@@ -7,15 +7,13 @@ Checks:
   - "*"
 
   # Modules written for another project, platform or library. Their checks either target APIs that BitBishop does
-  # not use, or enforce the coding rules of that project, which contradict ours: the Fuchsia rules forbid default
-  # arguments and operator overloading (Bitboard, Move...), the LLVM libc rules want every called function in the
-  # LLVM libc namespace, the Altera ones tune loops and structs for FPGAs...
+  # not use, or enforce the coding rules of that project, which contradict ours: the LLVM libc rules want every called
+  # function in the LLVM libc namespace, the Altera ones tune loops and structs for FPGAs...
   - "-abseil-*"       # Abseil library
   - "-altera-*"       # OpenCL code for Intel FPGAs
   - "-android-*"      # Android C library
   - "-boost-*"        # Boost libraries
   - "-darwin-*"       # Apple system APIs
-  - "-fuchsia-*"      # Fuchsia operating system
   - "-linuxkernel-*"  # Linux kernel
   - "-llvm-*"         # LLVM project: header guards instead of #pragma once, its own include order, Twine...
   - "-llvmlibc-*"     # LLVM C library
@@ -23,6 +21,16 @@ Checks:
   - "-objc-*"         # Objective-C
   - "-openmp-*"       # OpenMP
   - "-zircon-*"       # Fuchsia kernel
+
+  # Rules of the Fuchsia operating system that contradict the design of BitBishop. Its general rules still apply: no
+  # inheritance from several classes that are not interfaces, no virtual inheritance, no trailing return type.
+  # - Optional parameters have default values: Move::make(from, to, is_capture = false), the stop flag of the search...
+  - "-fuchsia-default-arguments-calls"
+  - "-fuchsia-default-arguments-declarations"
+  # - Bitboard, Square and Move are value types, used through their operators.
+  - "-fuchsia-overloaded-operator"
+  # - The lookup tables are global arrays, computed at compile time or once at startup.
+  - "-fuchsia-statically-constructed-objects"
 
   # Aliases: the same check under a second name, which reports every diagnostic twice and makes a NOLINT name both.
   # Only the original check, named in the comment, is kept; its options apply.
