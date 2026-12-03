@@ -24,17 +24,14 @@ CX_FN uint64_t knight_attacks_for_square(int square) noexcept {
 
   using bitmasks::FILE_A, bitmasks::FILE_B, bitmasks::FILE_G, bitmasks::FILE_H;
 
-  // The shifts are the square offsets of each jump, named at the end of their line
-  // NOLINTBEGIN(readability-magic-numbers)
-  attacks |= (bitboard << 17) & ~FILE_A;             // NNE
-  attacks |= (bitboard << 15) & ~FILE_H;             // NNW
-  attacks |= (bitboard << 10) & ~(FILE_A | FILE_B);  // ENN
-  attacks |= (bitboard << 6) & ~(FILE_G | FILE_H);   // WNN
-  attacks |= (bitboard >> 17) & ~FILE_H;             // SSE
-  attacks |= (bitboard >> 15) & ~FILE_A;             // SSW
-  attacks |= (bitboard >> 10) & ~(FILE_G | FILE_H);  // ESS
-  attacks |= (bitboard >> 6) & ~(FILE_A | FILE_B);   // WSS
-  // NOLINTEND(readability-magic-numbers)
+  attacks |= (bitboard << ((2 * BOARD_WIDTH) + 1)) & ~FILE_A;       // NNE
+  attacks |= (bitboard << ((2 * BOARD_WIDTH) - 1)) & ~FILE_H;       // NNW
+  attacks |= (bitboard << (BOARD_WIDTH + 2)) & ~(FILE_A | FILE_B);  // ENN
+  attacks |= (bitboard << (BOARD_WIDTH - 2)) & ~(FILE_G | FILE_H);  // WNN
+  attacks |= (bitboard >> ((2 * BOARD_WIDTH) + 1)) & ~FILE_H;       // SSE
+  attacks |= (bitboard >> ((2 * BOARD_WIDTH) - 1)) & ~FILE_A;       // SSW
+  attacks |= (bitboard >> (BOARD_WIDTH + 2)) & ~(FILE_G | FILE_H);  // ESS
+  attacks |= (bitboard >> (BOARD_WIDTH - 2)) & ~(FILE_A | FILE_B);  // WSS
 
   return attacks;
 }

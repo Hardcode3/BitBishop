@@ -26,21 +26,18 @@ CX_FN uint64_t king_attacks_for_square(int square) noexcept {
 
   // Cardinal directions
   // No wrap around for N/S moves because the number falls off 64-bit integer
-  // aka. <<8 on rank 8 make the N attack square fall off 64-bit integer
+  // aka. << BOARD_WIDTH on rank 8 make the N attack square fall off 64-bit integer
   // Hence it's 0, no horizontal wrap around
-  // The shifts are the square offsets of each direction, named at the end of their line
-  // NOLINTBEGIN(readability-magic-numbers)
-  attacks |= (bitboard << 8);            // North
-  attacks |= (bitboard >> 8);            // South
+  attacks |= (bitboard << BOARD_WIDTH);  // North
+  attacks |= (bitboard >> BOARD_WIDTH);  // South
   attacks |= (bitboard << 1) & ~FILE_A;  // East
   attacks |= (bitboard >> 1) & ~FILE_H;  // West
 
   // Diagonals
-  attacks |= (bitboard << 9) & ~FILE_A;  // North-East
-  attacks |= (bitboard << 7) & ~FILE_H;  // North-West
-  attacks |= (bitboard >> 7) & ~FILE_A;  // South-East
-  attacks |= (bitboard >> 9) & ~FILE_H;  // South-West
-  // NOLINTEND(readability-magic-numbers)
+  attacks |= (bitboard << (BOARD_WIDTH + 1)) & ~FILE_A;  // North-East
+  attacks |= (bitboard << (BOARD_WIDTH - 1)) & ~FILE_H;  // North-West
+  attacks |= (bitboard >> (BOARD_WIDTH - 1)) & ~FILE_A;  // South-East
+  attacks |= (bitboard >> (BOARD_WIDTH + 1)) & ~FILE_H;  // South-West
 
   return attacks;
 }
