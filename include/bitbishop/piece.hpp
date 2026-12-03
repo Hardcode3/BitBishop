@@ -28,7 +28,17 @@ namespace bitbishop {
 class Piece {
  public:
   /** Enum of all supported piece types, plus NO_TYPE, the type of NO_PIECE. */
-  enum Type : std::uint8_t { PAWN, KNIGHT, BISHOP, ROOK, QUEEN, KING, NO_TYPE };
+  enum class Type : std::uint8_t { PAWN, KNIGHT, BISHOP, ROOK, QUEEN, KING, NO_TYPE };
+  using enum Type;  // The types are named Piece::PAWN, Piece::KNIGHT...
+
+  /**
+   * @brief Converts a piece type to an index, for arrays of TYPE_COUNT entries.
+   *
+   * @pre `type` is not NO_TYPE.
+   * @param type The piece type to convert
+   * @return 0 for PAWN to 5 for KING, in the order of Type
+   */
+  [[nodiscard]] friend CX_FN std::size_t to_index(Type type) noexcept { return static_cast<std::size_t>(type); }
 
   /**
    * @brief Number of distinct piece types discarding color.
@@ -163,7 +173,7 @@ class Piece {
   [[nodiscard]] static CX_FN char to_char(Type type, Color color) noexcept {
     static CX_CONST std::array<char, TYPE_COUNT> whiteSymbols = {'P', 'N', 'B', 'R', 'Q', 'K'};
     static CX_CONST std::array<char, TYPE_COUNT> blackSymbols = {'p', 'n', 'b', 'r', 'q', 'k'};
-    return (color == Color::WHITE) ? whiteSymbols[type] : blackSymbols[type];
+    return (color == Color::WHITE) ? whiteSymbols[to_index(type)] : blackSymbols[to_index(type)];
   }
 
   /**

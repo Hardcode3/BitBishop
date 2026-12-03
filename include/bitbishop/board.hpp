@@ -368,7 +368,7 @@ class Board {
 };
 
 inline Bitboard Board::get_pieces(Color side, Piece::Type type) const noexcept {
-  return m_pieces[to_index(side)][type];
+  return m_pieces[to_index(side)][to_index(type)];
 }
 
 inline Bitboard Board::get_pieces(Color side) const noexcept { return m_side_occupancy[to_index(side)]; }

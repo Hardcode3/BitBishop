@@ -82,11 +82,6 @@ CheckOptions:
   - key: cppcoreguidelines-avoid-do-while.IgnoreMacros
     value: true
 
-  # Piece::Type and Square::Value are unscoped enums nested in their class: the class scopes their names already
-  # (Piece::PAWN), and their implicit conversion to an integer indexes the lookup tables.
-  - key: cppcoreguidelines-use-enum-class.IgnoreUnscopedEnumsInClasses
-    value: true
-
   # The private headers of libstdc++ (bits/...) must never be included: the check sometimes suggests them, for the
   # chrono literals for instance, instead of the standard header.
   - key: misc-include-cleaner.IgnoreHeaders
