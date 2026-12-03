@@ -644,13 +644,13 @@ TEST_F(UciEngineTest, GoWtimeWincUsesCorrectBudgetForWhites) {
       "position startpos\n"
       "go wtime 10000 winc 100\n");
 
-  assert_output_contains(output, "bestmove ", milliseconds(*budget * 2));
+  assert_output_contains(output, "bestmove ", milliseconds(budget.value() * 2));
   const auto end = steady_clock::now();
 
   const auto duration = duration_cast<milliseconds>(end - start);
 
-  EXPECT_GE(duration.count(), *budget * 0.5);
-  EXPECT_LE(duration.count(), *budget * 1.5);
+  EXPECT_GE(duration.count(), budget.value() * 0.5);
+  EXPECT_LE(duration.count(), budget.value() * 1.5);
 }
 
 TEST_F(UciEngineTest, GoBtimeBincUsesCorrectBudgetForBlacks) {
@@ -666,13 +666,13 @@ TEST_F(UciEngineTest, GoBtimeBincUsesCorrectBudgetForBlacks) {
       "position startpos moves e2e4\n"
       "go btime 10000 binc 100\n");
 
-  assert_output_contains(output, "bestmove ", milliseconds(*budget * 2));
+  assert_output_contains(output, "bestmove ", milliseconds(budget.value() * 2));
   const auto end = steady_clock::now();
 
   const auto duration = duration_cast<milliseconds>(end - start);
 
-  EXPECT_GE(duration.count(), *budget * 0.5);
-  EXPECT_LE(duration.count(), *budget * 1.5);
+  EXPECT_GE(duration.count(), budget.value() * 0.5);
+  EXPECT_LE(duration.count(), budget.value() * 1.5);
 }
 
 TEST_F(UciEngineTest, GoWtimeWincGoesInfiniteWhenItsBlackTurn) {
@@ -687,7 +687,7 @@ TEST_F(UciEngineTest, GoWtimeWincGoesInfiniteWhenItsBlackTurn) {
       "position startpos moves e2e4\n"
       "go wtime 10000 winc 100\n");
 
-  assert_output_not_contains(output, "bestmove ", milliseconds(*budget * 2));
+  assert_output_not_contains(output, "bestmove ", milliseconds(budget.value() * 2));
 }
 
 TEST_F(UciEngineTest, GoBtimeBincGoesInfiniteWhenItsWhiteTurn) {
@@ -702,7 +702,7 @@ TEST_F(UciEngineTest, GoBtimeBincGoesInfiniteWhenItsWhiteTurn) {
       "position startpos\n"
       "go btime 10000 binc 100\n");
 
-  assert_output_not_contains(output, "bestmove ", milliseconds(*budget * 2));
+  assert_output_not_contains(output, "bestmove ", milliseconds(budget.value() * 2));
 }
 
 }  // namespace

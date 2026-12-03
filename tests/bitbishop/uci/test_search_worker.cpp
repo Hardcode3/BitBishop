@@ -128,7 +128,7 @@ TEST(SearchWorkerTest, InterruptedFirstIterationKeepsTheBestRootMoveSearched) {
   const uci::SearchReport& finish = reports.back();
   EXPECT_EQ(finish.kind, uci::SearchReportKind::Finish);
   ASSERT_TRUE(finish.best.move.has_value());
-  EXPECT_EQ(finish.best.move->to_uci(), "a8a1");
+  EXPECT_EQ(finish.best.move.value().to_uci(), "a8a1");
   // The depth and the score of the interrupted iteration (the fallback to the first legal move has neither)
   EXPECT_EQ(finish.depth, 30);
   EXPECT_EQ(finish.best.score, engine::MATE_SCORE - 1);

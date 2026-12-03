@@ -32,7 +32,7 @@ TEST_F(SearchReporterTest, UciOutputsBestMoveWhenPresent) {
 
   reporter.on_finish(best_move, stats);
 
-  EXPECT_EQ(out.str(), "bestmove " + best_move.move->to_uci() + "\n");
+  EXPECT_EQ(out.str(), "bestmove " + best_move.move.value().to_uci() + "\n");
 }
 
 TEST_F(SearchReporterTest, UciOutputsNullMoveWhenMissing) {
