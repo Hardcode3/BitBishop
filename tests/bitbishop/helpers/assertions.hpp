@@ -76,7 +76,7 @@
 #ifdef __LLVM_INSTR_PROFILE_GENERATE
 // Function of the LLVM coverage runtime that writes the coverage profile of the process. It is declared by
 // <profile/instr_prof_interface.h>, which some LLVM distributions do not install, hence this declaration.
-extern "C" int __llvm_profile_dump();
+extern "C" int __llvm_profile_dump();  // NOLINT(bugprone-reserved-identifier): name given by the LLVM runtime
 #endif
 
 namespace bitbishop::testing {
@@ -89,7 +89,8 @@ namespace bitbishop::testing {
  */
 inline void dump_coverage_on_abort() {
 #ifdef __LLVM_INSTR_PROFILE_GENERATE
-  std::signal(SIGABRT, [](int /*signal*/) { __llvm_profile_dump(); });
+  // Failures are ignored: without the handler or the profile, only the coverage of this death test is lost
+  static_cast<void>(std::signal(SIGABRT, [](int /*signal*/) { static_cast<void>(__llvm_profile_dump()); }));
 #endif
 }
 
