@@ -68,8 +68,9 @@ Conventions:
   `BOARD_SIZE` or `RANK_1_IND`, and helpers of a core type such as `opposite(Color)`, stay in `bitbishop`.
 - **Inside a layer, refer to other layers through their namespace** (`attacks::generate_attacks(...)` in
   `movegen/`): the call site shows which layer it depends on.
-- **`using namespace` only in source files and tests**, never in headers. Tests typically start with
-  `using namespace squares;` and import the namespace of the layer they test.
+- **`using namespace` only in tests**: they typically start with `using namespace squares;` and import the namespace
+  of the layer they test. Headers and source files name what they use with a using-declaration, in the function that
+  uses it (`using squares::E1, squares::E8;`): clang-tidy (google-build-using-namespace) enforces it.
 - **Helpers private to a source file go in an anonymous namespace** (see `zobrist.cpp` or `search_limits.cpp`).
 
 ## Layering

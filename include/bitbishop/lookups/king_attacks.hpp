@@ -22,7 +22,7 @@ CX_FN uint64_t king_attacks_for_square(int square) noexcept {
   const uint64_t bitboard = 1ULL << square;
   uint64_t attacks = 0ULL;
 
-  using namespace bitmasks;
+  using bitmasks::FILE_A, bitmasks::FILE_H;
 
   // Cardinal directions
   // No wrap around for N/S moves because the number falls off 64-bit integer

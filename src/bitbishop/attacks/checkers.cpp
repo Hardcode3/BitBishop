@@ -14,7 +14,8 @@
 namespace bitbishop::attacks {
 
 Bitboard compute_checkers(const Board& board, Square king_sq, Color attacker) {
-  using namespace lookups;
+  using lookups::BISHOP_ATTACKER_RAYS, lookups::BLACK_PAWN_ATTACKERS, lookups::KING_ATTACKERS,
+      lookups::KNIGHT_ATTACKERS, lookups::ROOK_ATTACKER_RAYS, lookups::WHITE_PAWN_ATTACKERS;
 
   Bitboard checkers;
   const Bitboard occupied = board.occupied();

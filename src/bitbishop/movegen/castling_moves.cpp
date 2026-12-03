@@ -9,7 +9,8 @@ namespace bitbishop::movegen {
 
 void generate_castling_moves(MoveList& moves, const Board& board, Color us, const Bitboard& checkers,
                              const Bitboard& enemy_attacks) {
-  using namespace squares;
+  using squares::C1, squares::C8, squares::D1, squares::D8, squares::E1, squares::E8, squares::F1, squares::F8,
+      squares::G1, squares::G8;
 
   if (checkers.any()) {
     return;

@@ -22,7 +22,7 @@ CX_FN uint64_t knight_attacks_for_square(int square) noexcept {
   const uint64_t bitboard = 1ULL << square;
   uint64_t attacks = 0ULL;
 
-  using namespace bitmasks;
+  using bitmasks::FILE_A, bitmasks::FILE_B, bitmasks::FILE_G, bitmasks::FILE_H;
 
   // NOLINTBEGIN(readability-magic-numbers)
   attacks |= (bitboard << 17) & ~FILE_A;             // NNE
