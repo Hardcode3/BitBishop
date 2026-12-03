@@ -1,3 +1,5 @@
+#include <bitbishop/board.hpp>
+#include <bitbishop/moves/move_effect.hpp>
 #include <bitbishop/moves/move_execution.hpp>
 
 namespace bitbishop::moves {

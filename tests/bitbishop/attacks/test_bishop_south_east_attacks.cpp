@@ -2,8 +2,8 @@
 #include <gtest/gtest.h>
 
 #include <bitbishop/attacks/bishop_attacks.hpp>
-#include <bitbishop/helpers/moves.hpp>
-#include <bitbishop/move.hpp>
+#include <bitbishop/bitboard.hpp>
+#include <bitbishop/square.hpp>
 
 namespace bitbishop::testing {
 

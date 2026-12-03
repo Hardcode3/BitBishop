@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 
 #include <bitbishop/board.hpp>
+#include <bitbishop/board_state.hpp>
 #include <bitbishop/moves/move_effect.hpp>
 #include <bitbishop/moves/move_execution.hpp>
 #include <bitbishop/piece.hpp>

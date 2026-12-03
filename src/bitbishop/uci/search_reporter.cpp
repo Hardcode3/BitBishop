@@ -1,4 +1,10 @@
+#include <bitbishop/engine/search.hpp>
 #include <bitbishop/uci/search_reporter.hpp>
+#include <chrono>
+#include <cstdint>
+#include <functional>
+#include <ostream>
+#include <string>
 #include <utility>
 
 namespace bitbishop::uci {

@@ -1,5 +1,13 @@
 
+#include <array>
+#include <bitbishop/bitboard.hpp>
+#include <bitbishop/board.hpp>
+#include <bitbishop/color.hpp>
+#include <bitbishop/lookups/between_squares.hpp>
+#include <bitbishop/lookups/bishop_rays.hpp>
+#include <bitbishop/lookups/rook_rays.hpp>
 #include <bitbishop/movegen/pins.hpp>
+#include <bitbishop/square.hpp>
 
 namespace bitbishop::movegen {
 

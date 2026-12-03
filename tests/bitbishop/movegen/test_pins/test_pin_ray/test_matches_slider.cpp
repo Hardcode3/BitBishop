@@ -2,7 +2,10 @@
 
 #include <bitbishop/bitboard.hpp>
 #include <bitbishop/board.hpp>
+#include <bitbishop/lookups/bishop_rays.hpp>
+#include <bitbishop/lookups/rook_rays.hpp>
 #include <bitbishop/movegen/pins.hpp>
+#include <bitbishop/piece.hpp>
 #include <bitbishop/square.hpp>
 
 namespace bitbishop::testing {

@@ -1,7 +1,6 @@
 #include <gtest/gtest.h>
 
 #include <bitbishop/bitboard.hpp>
-#include <bitbishop/bitmasks.hpp>
 #include <bitbishop/lookups/knight_attacks.hpp>
 #include <bitbishop/square.hpp>
 

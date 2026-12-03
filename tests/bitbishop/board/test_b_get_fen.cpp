@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 
 #include <bitbishop/board.hpp>
+#include <string>
 
 namespace bitbishop::testing {
 

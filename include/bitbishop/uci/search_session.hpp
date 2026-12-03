@@ -1,5 +1,7 @@
 #pragma once
 
+#include <bitbishop/board.hpp>
+#include <bitbishop/uci/search_limits.hpp>
 #include <bitbishop/uci/search_reporter.hpp>
 #include <bitbishop/uci/search_worker.hpp>
 #include <memory>

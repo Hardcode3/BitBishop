@@ -3,7 +3,9 @@
 #include <array>
 #include <bitbishop/bitboard.hpp>
 #include <bitbishop/board.hpp>
+#include <bitbishop/color.hpp>
 #include <bitbishop/movegen/check_mask.hpp>
+#include <bitbishop/piece.hpp>
 #include <bitbishop/square.hpp>
 #include <cstddef>
 

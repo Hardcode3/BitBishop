@@ -2,7 +2,9 @@
 
 #include <bitbishop/bitboard.hpp>
 #include <bitbishop/square.hpp>
+#include <iostream>
 #include <sstream>
+#include <streambuf>
 
 namespace bitbishop::testing {
 

@@ -1,5 +1,9 @@
+#include <bitbishop/bitboard.hpp>
+#include <bitbishop/board.hpp>
+#include <bitbishop/color.hpp>
 #include <bitbishop/lookups/between_squares.hpp>
 #include <bitbishop/movegen/check_mask.hpp>
+#include <bitbishop/square.hpp>
 
 namespace bitbishop::movegen {
 

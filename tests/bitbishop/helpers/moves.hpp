@@ -8,11 +8,11 @@
  * by providing reusable predicates, counters, and filters.
  */
 
-#include <gtest/gtest.h>
-
 #include <algorithm>
 #include <bitbishop/color.hpp>
 #include <bitbishop/move.hpp>
+#include <bitbishop/square.hpp>
+#include <cstddef>
 #include <iterator>
 #include <optional>
 

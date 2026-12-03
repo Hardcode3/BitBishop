@@ -4,14 +4,13 @@
 #include <bitbishop/bitboard.hpp>
 #include <bitbishop/board_state.hpp>
 #include <bitbishop/color.hpp>
-#include <bitbishop/move.hpp>
+#include <bitbishop/constants.hpp>
 #include <bitbishop/piece.hpp>
 #include <bitbishop/square.hpp>
 #include <bitbishop/zobrist.hpp>
 #include <cstddef>
 #include <ostream>
 #include <string>
-#include <vector>
 
 namespace bitbishop {
 

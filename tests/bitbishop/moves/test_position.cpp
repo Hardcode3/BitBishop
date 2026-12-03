@@ -3,6 +3,7 @@
 #include <bitbishop/board.hpp>
 #include <bitbishop/helpers/assertions.hpp>
 #include <bitbishop/helpers/repetition.hpp>
+#include <bitbishop/move.hpp>
 #include <bitbishop/moves/position.hpp>
 #include <bitbishop/piece.hpp>
 #include <bitbishop/square.hpp>

@@ -1,7 +1,9 @@
+#include <bitbishop/move.hpp>
 #include <bitbishop/movegen/legal_moves.hpp>
 #include <bitbishop/moves/position.hpp>
 #include <bitbishop/tools/perft.hpp>
-#include <iomanip>
+#include <cstddef>
+#include <cstdint>
 #include <iostream>
 
 namespace bitbishop::tools {

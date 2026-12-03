@@ -1,7 +1,11 @@
 #include <gtest/gtest.h>
 
+#include <algorithm>
+#include <atomic>
 #include <bitbishop/uci/time_guard.hpp>
+#include <chrono>
 #include <functional>
+#include <thread>
 
 namespace bitbishop::testing {
 

@@ -1,14 +1,14 @@
 #pragma once
 
+#include <bitbishop/board.hpp>
+#include <bitbishop/move.hpp>
 #include <bitbishop/moves/position.hpp>
 #include <bitbishop/uci/search_session.hpp>
 #include <bitbishop/uci/uci_command_channel.hpp>
 #include <bitbishop/uci/uci_command_registry.hpp>
 #include <iostream>
 #include <optional>
-#include <sstream>
 #include <string>
-#include <string_view>
 #include <vector>
 
 namespace bitbishop::uci {

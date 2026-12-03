@@ -1,7 +1,9 @@
 #include <gtest/gtest.h>
 
 #include <bitbishop/bitboard.hpp>
+#include <bitbishop/config.hpp>
 #include <bitbishop/square.hpp>
+#include <vector>
 
 namespace bitbishop::testing {
 

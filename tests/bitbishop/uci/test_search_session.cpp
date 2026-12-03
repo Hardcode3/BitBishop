@@ -1,6 +1,8 @@
 #include <gtest/gtest.h>
 
+#include <bitbishop/board.hpp>
 #include <bitbishop/helpers/async.hpp>
+#include <bitbishop/uci/search_limits.hpp>
 #include <bitbishop/uci/search_session.hpp>
 #include <chrono>
 #include <functional>

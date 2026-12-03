@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 
 #include <bitbishop/board.hpp>
+#include <bitbishop/color.hpp>
 #include <bitbishop/engine/evaluation.hpp>
 
 namespace bitbishop::testing {

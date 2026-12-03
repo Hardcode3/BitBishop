@@ -1,9 +1,17 @@
 #include <BitBishop.h>
 #include <gtest/gtest.h>
 
+#include <bitbishop/board.hpp>
+#include <bitbishop/color.hpp>
 #include <bitbishop/helpers/async.hpp>
 #include <bitbishop/helpers/blocking_stream.hpp>
+#include <bitbishop/square.hpp>
+#include <bitbishop/uci/search_limits.hpp>
 #include <bitbishop/uci/uci_engine.hpp>
+#include <chrono>
+#include <memory>
+#include <sstream>
+#include <thread>
 
 namespace bitbishop::testing {
 

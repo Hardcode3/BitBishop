@@ -1,4 +1,11 @@
 #include <bitbishop/uci/uci_command_channel.hpp>
+#include <chrono>
+#include <functional>
+#include <istream>
+#include <memory>
+#include <mutex>
+#include <string>
+#include <thread>
 #include <utility>
 
 namespace bitbishop::uci {

@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include <bitbishop/color.hpp>
 #include <bitbishop/config.hpp>
 #include <bitbishop/constants.hpp>
 #include <bitbishop/square.hpp>

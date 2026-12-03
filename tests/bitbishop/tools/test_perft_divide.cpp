@@ -1,10 +1,19 @@
 #include <gtest/gtest.h>
 
+#include <bitbishop/board.hpp>
+#include <bitbishop/config.hpp>
 #include <bitbishop/moves/position.hpp>
 #include <bitbishop/tools/perft.hpp>
+#include <cstddef>
+#include <cstdint>
+#include <iostream>
 #include <ranges>
 #include <sstream>
+#include <stdexcept>
+#include <string>
 #include <string_view>
+#include <unordered_map>
+#include <vector>
 
 namespace bitbishop::testing {
 

@@ -2,6 +2,7 @@
 
 #include <bitbishop/bitboard.hpp>
 #include <bitbishop/square.hpp>
+#include <cstdint>
 
 namespace bitbishop::testing {
 

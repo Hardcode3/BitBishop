@@ -1,12 +1,12 @@
 #pragma once
 
 #include <array>
+#include <bitbishop/bitboard.hpp>
 #include <bitbishop/board.hpp>
+#include <bitbishop/color.hpp>
 #include <bitbishop/config.hpp>
 #include <bitbishop/constants.hpp>
-#include <bitbishop/piece.hpp>
 #include <cstddef>
-#include <cstdint>
 
 namespace bitbishop::engine {
 

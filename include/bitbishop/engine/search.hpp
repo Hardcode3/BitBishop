@@ -1,7 +1,6 @@
 #pragma once
 
 #include <atomic>
-#include <bitbishop/board.hpp>
 #include <bitbishop/config.hpp>
 #include <bitbishop/move.hpp>
 #include <cstddef>

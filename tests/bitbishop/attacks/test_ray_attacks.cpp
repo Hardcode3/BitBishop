@@ -1,8 +1,10 @@
 #include <gtest/gtest.h>
 
 #include <bitbishop/attacks/ray_attacks.hpp>
+#include <bitbishop/bitboard.hpp>
 #include <bitbishop/lookups/bishop_rays.hpp>
 #include <bitbishop/lookups/rook_rays.hpp>
+#include <bitbishop/square.hpp>
 
 namespace bitbishop::testing {
 

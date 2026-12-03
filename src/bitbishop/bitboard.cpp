@@ -1,4 +1,7 @@
 #include <bitbishop/bitboard.hpp>
+#include <bitbishop/constants.hpp>
+#include <bitbishop/square.hpp>
+#include <iostream>
 
 namespace bitbishop {
 

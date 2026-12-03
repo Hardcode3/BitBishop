@@ -4,6 +4,8 @@
 #include <bitbishop/color.hpp>
 #include <bitbishop/lookups/attackers.hpp>
 #include <bitbishop/square.hpp>
+#include <cstddef>
+#include <utility>
 
 namespace bitbishop::testing {
 

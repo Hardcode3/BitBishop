@@ -4,6 +4,7 @@
 #include <bitbishop/bitboard.hpp>
 #include <bitbishop/color.hpp>
 #include <bitbishop/config.hpp>
+#include <bitbishop/constants.hpp>
 #include <bitbishop/lookups/bishop_rays.hpp>
 #include <bitbishop/lookups/king_attacks.hpp>
 #include <bitbishop/lookups/knight_attacks.hpp>

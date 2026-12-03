@@ -1,8 +1,14 @@
 #include <gtest/gtest.h>
 
+#include <array>
+#include <bitbishop/constants.hpp>
 #include <bitbishop/move.hpp>
+#include <bitbishop/piece.hpp>
+#include <bitbishop/square.hpp>
 #include <regex>
 #include <sstream>
+#include <stdexcept>
+#include <tuple>
 
 namespace bitbishop::testing {
 

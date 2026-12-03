@@ -1,5 +1,11 @@
+#include <bitbishop/bitboard.hpp>
+#include <bitbishop/board.hpp>
+#include <bitbishop/color.hpp>
 #include <bitbishop/lookups/knight_attacks.hpp>
+#include <bitbishop/move.hpp>
 #include <bitbishop/movegen/knight_moves.hpp>
+#include <bitbishop/movegen/pins.hpp>
+#include <bitbishop/square.hpp>
 
 namespace bitbishop::movegen {
 

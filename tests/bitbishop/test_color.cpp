@@ -1,7 +1,10 @@
 #include <gtest/gtest.h>
 
 #include <bitbishop/color.hpp>
+#include <bitbishop/config.hpp>
+#include <cstddef>
 #include <format>
+#include <iterator>
 #include <string>
 
 namespace bitbishop::testing {

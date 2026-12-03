@@ -1,10 +1,16 @@
 #include <gtest/gtest.h>
 
 #include <atomic>
+#include <bitbishop/board.hpp>
+#include <bitbishop/color.hpp>
 #include <bitbishop/engine/evaluation.hpp>
 #include <bitbishop/engine/search.hpp>
 #include <bitbishop/helpers/repetition.hpp>
+#include <bitbishop/move.hpp>
 #include <bitbishop/moves/position.hpp>
+#include <bitbishop/piece.hpp>
+#include <bitbishop/square.hpp>
+#include <cstddef>
 #include <stdexcept>
 #include <tuple>
 

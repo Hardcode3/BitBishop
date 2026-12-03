@@ -1,9 +1,14 @@
 #include <bitbishop/board.hpp>
+#include <bitbishop/color.hpp>
 #include <bitbishop/constants.hpp>
+#include <bitbishop/piece.hpp>
+#include <bitbishop/square.hpp>
 #include <cassert>
 #include <cctype>
+#include <cstddef>
 #include <iostream>
 #include <sstream>
+#include <string>
 #include <tuple>
 
 namespace bitbishop {

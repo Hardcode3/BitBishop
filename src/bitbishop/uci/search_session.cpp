@@ -1,4 +1,10 @@
+#include <bitbishop/board.hpp>
+#include <bitbishop/uci/search_limits.hpp>
+#include <bitbishop/uci/search_reporter.hpp>
 #include <bitbishop/uci/search_session.hpp>
+#include <bitbishop/uci/search_worker.hpp>
+#include <memory>
+#include <ostream>
 
 namespace bitbishop::uci {
 

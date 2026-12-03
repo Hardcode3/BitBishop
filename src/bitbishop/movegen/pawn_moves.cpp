@@ -1,6 +1,14 @@
 #include <bitbishop/attacks/generate_attacks.hpp>
+#include <bitbishop/bitboard.hpp>
+#include <bitbishop/board.hpp>
+#include <bitbishop/color.hpp>
+#include <bitbishop/constants.hpp>
 #include <bitbishop/lookups/pawn_attacks.hpp>
+#include <bitbishop/move.hpp>
 #include <bitbishop/movegen/pawn_moves.hpp>
+#include <bitbishop/movegen/pins.hpp>
+#include <bitbishop/piece.hpp>
+#include <bitbishop/square.hpp>
 
 namespace bitbishop::movegen {
 

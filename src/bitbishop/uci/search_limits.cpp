@@ -1,5 +1,10 @@
 #include <algorithm>
+#include <bitbishop/color.hpp>
 #include <bitbishop/uci/search_limits.hpp>
+#include <cstddef>
+#include <optional>
+#include <string>
+#include <vector>
 
 namespace bitbishop::uci {
 

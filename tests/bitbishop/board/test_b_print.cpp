@@ -1,9 +1,9 @@
 #include <gtest/gtest.h>
 
 #include <bitbishop/board.hpp>
-#include <bitbishop/piece.hpp>
-#include <bitbishop/square.hpp>
+#include <iostream>
 #include <sstream>
+#include <streambuf>
 
 namespace bitbishop::testing {
 

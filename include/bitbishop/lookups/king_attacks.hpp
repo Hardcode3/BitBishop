@@ -4,6 +4,7 @@
 #include <bitbishop/bitboard.hpp>
 #include <bitbishop/bitmasks.hpp>
 #include <bitbishop/config.hpp>
+#include <bitbishop/constants.hpp>
 #include <cstdint>
 
 namespace bitbishop::lookups {

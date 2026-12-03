@@ -4,7 +4,6 @@
 #include <cstddef>
 #include <istream>
 #include <mutex>
-#include <sstream>
 #include <streambuf>
 #include <string>
 

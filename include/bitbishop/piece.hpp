@@ -6,7 +6,6 @@
 #include <cctype>
 #include <cstddef>
 #include <cstdint>
-#include <format>
 #include <stdexcept>
 
 namespace bitbishop {

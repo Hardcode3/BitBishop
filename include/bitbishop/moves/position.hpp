@@ -1,7 +1,10 @@
 #pragma once
 
 #include <bitbishop/board.hpp>
+#include <bitbishop/constants.hpp>
+#include <bitbishop/move.hpp>
 #include <bitbishop/moves/move_execution.hpp>
+#include <bitbishop/zobrist.hpp>
 #include <vector>
 
 namespace bitbishop::moves {

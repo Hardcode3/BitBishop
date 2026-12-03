@@ -1,6 +1,9 @@
 #include <gtest/gtest.h>
 
+#include <bitbishop/color.hpp>
 #include <bitbishop/uci/search_limits.hpp>
+#include <optional>
+#include <vector>
 
 namespace bitbishop::testing {
 

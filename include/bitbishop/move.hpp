@@ -2,15 +2,12 @@
 
 #include <array>
 #include <bitbishop/config.hpp>
-#include <bitbishop/constants.hpp>
 #include <bitbishop/piece.hpp>
 #include <bitbishop/square.hpp>
 #include <cassert>
 #include <cctype>
 #include <cstddef>
-#include <format>
 #include <ostream>
-#include <stdexcept>
 #include <string>
 #include <utility>
 

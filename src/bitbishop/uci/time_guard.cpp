@@ -1,4 +1,7 @@
+#include <atomic>
 #include <bitbishop/uci/time_guard.hpp>
+#include <chrono>
+#include <mutex>
 
 namespace bitbishop::uci {
 

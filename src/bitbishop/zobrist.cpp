@@ -1,6 +1,11 @@
 #include <bitbishop/board.hpp>
+#include <bitbishop/color.hpp>
+#include <bitbishop/constants.hpp>
+#include <bitbishop/piece.hpp>
+#include <bitbishop/square.hpp>
 #include <bitbishop/zobrist.hpp>
 #include <ostream>
+#include <utility>
 
 namespace bitbishop::zobrist {
 

@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include <array>
 #include <bitbishop/piece.hpp>
 
 namespace bitbishop::testing {

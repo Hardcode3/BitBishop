@@ -1,6 +1,9 @@
 #include <gtest/gtest.h>
 
+#include <bitbishop/color.hpp>
 #include <bitbishop/movegen/pawn_moves.hpp>
+#include <bitbishop/square.hpp>
+#include <vector>
 
 namespace bitbishop::testing {
 

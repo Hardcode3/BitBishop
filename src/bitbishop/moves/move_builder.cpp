@@ -1,5 +1,11 @@
+#include <bitbishop/board.hpp>
+#include <bitbishop/color.hpp>
 #include <bitbishop/constants.hpp>
+#include <bitbishop/move.hpp>
 #include <bitbishop/moves/move_builder.hpp>
+#include <bitbishop/moves/move_effect.hpp>
+#include <bitbishop/moves/move_execution.hpp>
+#include <bitbishop/square.hpp>
 
 namespace bitbishop::moves {
 

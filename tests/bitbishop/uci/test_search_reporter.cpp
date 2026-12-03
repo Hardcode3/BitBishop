@@ -1,8 +1,13 @@
 #include <gtest/gtest.h>
 
+#include <bitbishop/engine/search.hpp>
+#include <bitbishop/move.hpp>
 #include <bitbishop/uci/search_reporter.hpp>
+#include <chrono>
+#include <cstdint>
+#include <optional>
 #include <sstream>
-#include <thread>
+#include <string>
 
 namespace bitbishop::testing {
 

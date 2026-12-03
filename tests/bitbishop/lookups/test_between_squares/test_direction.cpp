@@ -1,6 +1,5 @@
 #include <gtest/gtest.h>
 
-#include <bitbishop/bitboard.hpp>
 #include <bitbishop/lookups/between_squares.hpp>
 #include <bitbishop/square.hpp>
 

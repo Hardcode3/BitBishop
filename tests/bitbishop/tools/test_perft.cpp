@@ -1,7 +1,12 @@
 #include <gtest/gtest.h>
 
+#include <bitbishop/board.hpp>
+#include <bitbishop/config.hpp>
 #include <bitbishop/moves/position.hpp>
 #include <bitbishop/tools/perft.hpp>
+#include <cstddef>
+#include <cstdint>
+#include <string>
 
 namespace bitbishop::testing {
 

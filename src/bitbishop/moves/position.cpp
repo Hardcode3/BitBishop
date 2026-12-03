@@ -1,8 +1,15 @@
 #include <algorithm>
 #include <bitbishop/attacks/checkers.hpp>
+#include <bitbishop/color.hpp>
+#include <bitbishop/constants.hpp>
+#include <bitbishop/move.hpp>
 #include <bitbishop/moves/move_builder.hpp>
+#include <bitbishop/moves/move_execution.hpp>
 #include <bitbishop/moves/position.hpp>
+#include <bitbishop/square.hpp>
+#include <bitbishop/zobrist.hpp>
 #include <cassert>
+#include <cstddef>
 
 namespace bitbishop::moves {
 

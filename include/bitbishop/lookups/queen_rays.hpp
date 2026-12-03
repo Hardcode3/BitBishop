@@ -2,7 +2,6 @@
 
 #include <array>
 #include <bitbishop/bitboard.hpp>
-#include <bitbishop/bitmasks.hpp>
 #include <bitbishop/config.hpp>
 #include <bitbishop/constants.hpp>
 #include <bitbishop/lookups/bishop_rays.hpp>

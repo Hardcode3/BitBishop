@@ -3,6 +3,9 @@
 #include <algorithm>
 #include <bitbishop/helpers/assertions.hpp>
 #include <bitbishop/move.hpp>
+#include <bitbishop/piece.hpp>
+#include <bitbishop/square.hpp>
+#include <cstddef>
 #include <iterator>
 #include <ranges>
 #include <string>

@@ -5,7 +5,6 @@
 #include <bitbishop/constants.hpp>
 #include <bitbishop/square.hpp>
 #include <cstdint>
-#include <iostream>
 #include <utility>
 
 namespace bitbishop {

@@ -1,7 +1,13 @@
+#include <algorithm>
+#include <atomic>
+#include <bitbishop/board.hpp>
+#include <bitbishop/constants.hpp>
 #include <bitbishop/engine/evaluation.hpp>
 #include <bitbishop/engine/search.hpp>
+#include <bitbishop/move.hpp>
 #include <bitbishop/movegen/legal_moves.hpp>
 #include <bitbishop/moves/position.hpp>
+#include <cstddef>
 
 namespace bitbishop::engine {
 

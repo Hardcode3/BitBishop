@@ -1,8 +1,15 @@
 #include <gtest/gtest.h>
 
 #include <bitbishop/board.hpp>
+#include <bitbishop/move.hpp>
 #include <bitbishop/moves/position.hpp>
+#include <bitbishop/piece.hpp>
+#include <bitbishop/square.hpp>
 #include <bitbishop/uci/uci_engine.hpp>
+#include <cstddef>
+#include <optional>
+#include <string>
+#include <vector>
 
 namespace bitbishop::testing {
 

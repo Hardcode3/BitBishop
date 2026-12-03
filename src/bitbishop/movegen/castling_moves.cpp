@@ -1,4 +1,9 @@
+#include <bitbishop/bitboard.hpp>
+#include <bitbishop/board.hpp>
+#include <bitbishop/color.hpp>
+#include <bitbishop/move.hpp>
 #include <bitbishop/movegen/castling_moves.hpp>
+#include <bitbishop/square.hpp>
 
 namespace bitbishop::movegen {
 

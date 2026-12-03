@@ -1,6 +1,8 @@
 #pragma once
 
 #include <array>
+#include <bitbishop/board.hpp>
+#include <bitbishop/config.hpp>
 #include <bitbishop/moves/move_effect.hpp>
 
 namespace bitbishop::moves {

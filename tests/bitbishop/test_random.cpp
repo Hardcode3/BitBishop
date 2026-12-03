@@ -3,6 +3,7 @@
 #include <array>
 #include <bitbishop/random.hpp>
 #include <cstdint>
+#include <tuple>
 
 namespace bitbishop::testing {
 

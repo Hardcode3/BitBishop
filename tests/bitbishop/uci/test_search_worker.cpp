@@ -1,8 +1,11 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <bitbishop/board.hpp>
 #include <bitbishop/engine/evaluation.hpp>
+#include <bitbishop/move.hpp>
 #include <bitbishop/movegen/legal_moves.hpp>
+#include <bitbishop/uci/search_limits.hpp>
 #include <bitbishop/uci/search_worker.hpp>
 #include <chrono>
 #include <string>

@@ -1,9 +1,18 @@
 #include <algorithm>
+#include <atomic>
+#include <bitbishop/board.hpp>
+#include <bitbishop/color.hpp>
+#include <bitbishop/engine/search.hpp>
+#include <bitbishop/move.hpp>
 #include <bitbishop/movegen/legal_moves.hpp>
+#include <bitbishop/uci/search_limits.hpp>
 #include <bitbishop/uci/search_worker.hpp>
 #include <bitbishop/uci/time_guard.hpp>
 #include <chrono>
 #include <cstddef>
+#include <mutex>
+#include <optional>
+#include <vector>
 
 namespace bitbishop::uci {
 
