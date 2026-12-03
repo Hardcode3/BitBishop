@@ -206,10 +206,13 @@ class MoveList {
     return m_moves[m_size - 1];
   }
 
+  // The iterators are raw pointers into m_moves: end() is one past its last meaningful move
+  // NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic)
   [[nodiscard]] iterator begin() noexcept { return m_moves.data(); }
   [[nodiscard]] iterator end() noexcept { return m_moves.data() + m_size; }
   [[nodiscard]] const_iterator begin() const noexcept { return m_moves.data(); }
   [[nodiscard]] const_iterator end() const noexcept { return m_moves.data() + m_size; }
+  // NOLINTEND(cppcoreguidelines-pro-bounds-pointer-arithmetic)
 };
 
 }  // namespace bitbishop

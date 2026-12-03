@@ -3,6 +3,7 @@
 #include <condition_variable>
 #include <cstddef>
 #include <istream>
+#include <iterator>
 #include <mutex>
 #include <streambuf>
 #include <string>
@@ -62,7 +63,7 @@ class BlockingStreamBuf : public std::streambuf {
     char* base = &buffer_[pos_];
 
     // Set the values of the pointers defining the get area
-    this->setg(base, base, base + 1);
+    this->setg(base, base, std::next(base));
 
     ++pos_;
 
