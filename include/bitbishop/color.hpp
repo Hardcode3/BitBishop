@@ -19,9 +19,6 @@ namespace bitbishop {
  * Because they live in the same namespace as Color, argument-dependent lookup finds them from any
  * namespace: `opposite(us)` works without qualification.
  *
- * NO_COLOR is the color of pieces::NO_PIECE, "no piece". It is not a player: it is not in ALL_COLORS nor counted
- * in COLOR_COUNT, and opposite() and to_index() must not be given it. Test it with is_valid().
- *
  * @see std::formatter<Color> for formatting support with std::format
  */
 enum class Color : std::uint8_t {
