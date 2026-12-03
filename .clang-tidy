@@ -1,8 +1,10 @@
 # clang-tidy configuration of BitBishop (tests/.clang-tidy adds the overrides of the tests).
 #
-# Every check is enabled, then the checks below are disabled, each with its reason. A check is only disabled when it
-# does not apply to BitBishop or contradicts a deliberate choice of its design: any other diagnostic is fixed in the
-# code. A single justified exception is a NOLINT comment that gives its reason, next to the code.
+# Every check is enabled, then the checks below are disabled, each with its reason. A check is disabled here only when
+# it targets another project, or when BitBishop breaks its rule on purpose all over the code (every shift, every table
+# lookup, every header...). A rule broken in a few places stays enabled: each of these places carries a NOLINT comment
+# that gives its reason, next to the code, so that any new case gets reported and thought through. The CheckOptions
+# follow the same rule: they tune a check for the whole code base, never for a few places.
 Checks:
   - "*"
 
@@ -42,20 +44,24 @@ Checks:
   - "-cppcoreguidelines-non-private-member-variables-in-classes" # misc-non-private-member-variables-in-classes
 
   # Wants every operand of a bitwise operator unsigned. In a bitboard engine the shifted value is always a uint64_t,
-  # but the shift count is a square index, an int everywhere: its sign makes no difference (only its range, 0 to 63,
-  # does), and a cast on each shift would add noise without making anything safer.
+  # but the shift count is a square index, an int everywhere: the check reports each shift of Bitboard and of the
+  # lookup tables. The sign of the count makes no difference (only its range, 0 to 63, does), and a cast on each shift
+  # would add noise without making anything safer.
   - "-bugprone-signed-bitwise"
 
   # Want array and container indexes checked: .at() instead of [], or gsl::at() for a non-constant index. The lookup
-  # tables are indexed by squares and colors in the hot loops of move generation and search, where a bounds check on
-  # each access would cost speed, for indexes that are valid by construction (Square and Color values).
+  # tables are indexed by squares and colors all over move generation and search, in hot loops where a bounds check on
+  # each of these hundreds of accesses would cost speed, for indexes that are valid by construction (Square and Color
+  # values).
   - "-cppcoreguidelines-pro-bounds-avoid-unchecked-container-access"
   - "-cppcoreguidelines-pro-bounds-constant-array-index"
 
-  # Wants "auto f() -> int" for every function: BitBishop writes return types first.
+  # Wants "auto f() -> int" for every function: BitBishop writes return types first, as fuchsia-trailing-return
+  # enforces.
   - "-modernize-use-trailing-return-type"
 
-  # Wants header guards instead of #pragma once, which every compiler of BitBishop supports (Clang, GCC, MSVC).
+  # Wants header guards instead of the #pragma once of every header, which every compiler of BitBishop supports
+  # (Clang, GCC, MSVC).
   - "-portability-avoid-pragma-once"
 
 SystemHeaders: false
@@ -72,8 +78,8 @@ CheckOptions:
   - key: readability-identifier-length.IgnoredLoopCounterNames
     value: "^(r|f|i)$"
 
-  # The private headers of libstdc++ (bits/...) must never be included: the check sometimes suggests them, for the
-  # chrono literals for instance, instead of the standard header.
+  # The private headers of libstdc++ (bits/...) must never be included, but the check knows some standard symbols only
+  # through them: it asks for <bits/chrono.h> at each chrono literal (10ms...), which <chrono> already provides.
   - key: misc-include-cleaner.IgnoreHeaders
     value: "bits/.*"
 

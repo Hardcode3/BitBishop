@@ -13,7 +13,8 @@ CheckOptions:
   - key: readability-function-cognitive-complexity.IgnoreMacros
     value: true
 
-  # optional::value() throws when the optional is empty, and GoogleTest reports the exception as a failure: tests use
-  # it after asserting the value is there, as the check does not follow ASSERT_TRUE(optional.has_value()).
+  # optional::value() throws when the optional is empty, and GoogleTest reports the exception as a failure: the tests
+  # of every function that returns an optional read it with value(), after asserting the value is there, as the check
+  # does not follow ASSERT_TRUE(optional.has_value()).
   - key: bugprone-unchecked-optional-access.IgnoreValueCalls
     value: true
