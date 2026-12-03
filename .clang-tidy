@@ -78,10 +78,6 @@ CheckOptions:
   - key: bugprone-easily-swappable-parameters.IgnoredParameterTypeSuffixes
     value: "bool;Bool;_Bool;it;It;iterator;Iterator;inputit;InputIt;forwardit;ForwardIt;bidirit;BidirIt;constiterator;const_iterator;Const_Iterator;Constiterator;ConstIterator;RandomIt;randomit;random_iterator;ReverseIt;reverse_iterator;reverse_const_iterator;ConstReverseIterator;Const_Reverse_Iterator;const_reverse_iterator;Constreverseiterator;constreverseiterator;Bitboard;Bitboard&"
 
-  # "do { ... } while (false)" is the standard way to make a macro behave as one statement: it is only allowed there.
-  - key: cppcoreguidelines-avoid-do-while.IgnoreMacros
-    value: true
-
   # The private headers of libstdc++ (bits/...) must never be included: the check sometimes suggests them, for the
   # chrono literals for instance, instead of the standard header.
   - key: misc-include-cleaner.IgnoreHeaders

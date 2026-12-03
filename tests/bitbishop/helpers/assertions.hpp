@@ -131,6 +131,8 @@ inline void dump_coverage_on_abort() {
 // A macro, not a function: the statement must reach EXPECT_DEATH unevaluated, to run in the death test child process
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)
 #ifdef NDEBUG
+// The do-while turns the macro into a single statement, as explained above
+// NOLINTBEGIN(cppcoreguidelines-avoid-do-while)
 #define EXPECT_ASSERTION_FAILURE(statement, regex)   \
   do {                                               \
     if constexpr (false) {                           \
@@ -138,6 +140,7 @@ inline void dump_coverage_on_abort() {
     }                                                \
     GTEST_SKIP() << "assert() is disabled (NDEBUG)"; \
   } while (false)
+// NOLINTEND(cppcoreguidelines-avoid-do-while)
 #else
 #define EXPECT_ASSERTION_FAILURE(statement, regex)      \
   EXPECT_DEATH(                                         \
