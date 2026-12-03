@@ -95,13 +95,12 @@ struct UciReporter : SearchReporter {
 struct BenchReporter : SearchReporter {
   using Clock = std::chrono::steady_clock;
 
- public:
+ private:
   /** Injectable time source. Mainly for testing.
    * Must be declared *before* start.
    */
   std::function<Clock::time_point()> now;
 
- private:
   /** Output stream used for writing benchmark results. */
   std::ostream& out_stream;
 
