@@ -125,7 +125,8 @@ CX_INLINE Tables tables = generate();
     index |= 4U;
   }
   if (state.m_black_castle_queenside) {
-    index |= 8U;  // NOLINT(readability-magic-numbers): the bit of this right, as documented above
+    // The bit of this right, as documented above
+    index |= 8U;  // NOLINT(readability-magic-numbers,cppcoreguidelines-avoid-magic-numbers)
   }
   return index;
 }

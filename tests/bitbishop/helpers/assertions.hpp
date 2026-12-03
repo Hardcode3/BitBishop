@@ -75,8 +75,9 @@
 
 #ifdef __LLVM_INSTR_PROFILE_GENERATE
 // Function of the LLVM coverage runtime that writes the coverage profile of the process. It is declared by
-// <profile/instr_prof_interface.h>, which some LLVM distributions do not install, hence this declaration.
-extern "C" int __llvm_profile_dump();  // NOLINT(bugprone-reserved-identifier): name given by the LLVM runtime
+// <profile/instr_prof_interface.h>, which some LLVM distributions do not install, hence this declaration, under the
+// reserved name that the LLVM runtime gives it.
+extern "C" int __llvm_profile_dump();  // NOLINT(bugprone-reserved-identifier,cert-dcl37-c,cert-dcl51-cpp)
 #endif
 
 namespace bitbishop::testing {

@@ -97,13 +97,13 @@ constexpr int CLOCK_INCREMENT_MS = 100;
  */
 class UciEngineTest : public ::testing::Test {
  protected:
-  // The TEST_F bodies, subclasses of the fixture, use its members
-  // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
+  // The TEST_F bodies, subclasses of the fixture, use its members (misc- and cppcoreguidelines- checks)
+  // NOLINTBEGIN(*-non-private-member-variables-in-classes)
   BlockingIStream input;                   ///< Simulated stdin
   std::stringstream output;                ///< Captured stdout
   std::unique_ptr<uci::UciEngine> engine;  ///< Engine under test
   std::thread engine_thread;               ///< Engine execution thread
-  // NOLINTEND(misc-non-private-member-variables-in-classes)
+  // NOLINTEND(*-non-private-member-variables-in-classes)
 
   /**
    * @brief Start engine loop in a separate thread.

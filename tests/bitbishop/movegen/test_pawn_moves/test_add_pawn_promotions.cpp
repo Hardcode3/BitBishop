@@ -21,7 +21,8 @@ using namespace movegen;
  */
 class PawnPromotionTest : public ::testing::Test {
  protected:
-  // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes): the TEST_F bodies, subclasses of the fixture, use it
+  // The TEST_F bodies, subclasses of the fixture, use it (misc- and cppcoreguidelines- checks)
+  // NOLINTNEXTLINE(*-non-private-member-variables-in-classes)
   MoveList moves;
 
   void SetUp() override { moves.clear(); }
