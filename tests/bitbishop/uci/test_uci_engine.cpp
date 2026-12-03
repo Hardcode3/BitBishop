@@ -143,9 +143,6 @@ TEST_F(UciEngineTest, UciCommandOutputsIdAndOk) {
   input.write("uci\n");
 
   assert_output_contains(output, "uciok");
-
-  const std::string res = output.str();
-
   assert_output_contains(output, "id name BitBishop");
   assert_output_contains(output, "id author Hardcode");
 }
