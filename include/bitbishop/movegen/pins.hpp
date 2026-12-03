@@ -47,9 +47,9 @@ enum class RayDir : std::uint8_t {
  *  - validate enemy sliding pieces that can create pins
  */
 struct PinRay {
-  Bitboard ray;  ///< Precomputed ray bitboard from the king square
-  RayType type;  ///< Type of sliding piece relevant for this ray
-  RayDir dir;    ///< Direction of the ray
+  Bitboard ray;    ///< Precomputed ray bitboard from the king square
+  RayType type{};  ///< Type of sliding piece relevant for this ray
+  RayDir dir{};    ///< Direction of the ray
 
   /**
    * @brief Returns the first blocker along this ray.

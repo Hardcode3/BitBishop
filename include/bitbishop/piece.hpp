@@ -74,10 +74,8 @@ class Piece {
    * @param character Character representing the piece ('P', 'n', etc.)
    * @throw std::invalid_argument If the character does not represent a valid piece
    */
-  explicit CX_FN Piece(char character) {
-    m_type = Piece::type_from_char(character);
-    m_color = Piece::color_from_char(character);
-  }
+  explicit CX_FN Piece(char character)
+      : m_type(Piece::type_from_char(character)), m_color(Piece::color_from_char(character)) {}
 
   /**
    * @brief Returns the type associated with a character representation.
