@@ -79,9 +79,9 @@ Board::Board(const std::string& fen) {
   m_zobrist_hash = zobrist::Hash::compute(*this);
 }
 
-Board Board::StartingPosition() noexcept { return Board(std::string(STARTING_POSITION_FEN)); }
+Board Board::StartingPosition() { return Board(std::string(STARTING_POSITION_FEN)); }
 
-Board Board::Empty() noexcept { return Board("8/8/8/8/8/8/8/8 b - - 0 1"); }
+Board Board::Empty() { return Board("8/8/8/8/8/8/8/8 b - - 0 1"); }
 
 void Board::set_piece(Square square, Piece piece) noexcept {
   remove_piece(square);
@@ -231,7 +231,7 @@ bool Board::operator==(const Board& other) const noexcept {
   return identity(*this) == identity(other);
 }
 
-std::string Board::get_fen() const noexcept {
+std::string Board::get_fen() const {
   std::string fen;
   fen.reserve(FEN_NOTATION_MAX_CHAR_COUNT);
 
@@ -289,9 +289,9 @@ std::string Board::get_fen() const noexcept {
   return fen;
 }
 
-void Board::print() const noexcept { std::cout << *this; }
+void Board::print() const { std::cout << *this; }
 
-std::ostream& operator<<(std::ostream& out, const Board& board) noexcept {
+std::ostream& operator<<(std::ostream& out, const Board& board) {
   const std::string separator = "+---+---+---+---+---+---+---+---+\n";
   const std::string files = "  a   b   c   d   e   f   g   h  \n";
 

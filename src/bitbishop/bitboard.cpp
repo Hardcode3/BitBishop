@@ -5,7 +5,7 @@
 
 namespace bitbishop {
 
-void Bitboard::print() const noexcept {
+void Bitboard::print() const {
   // defined in cpp to allow usage inside debugger
 
   for (int rank = RANK_8_IND; rank >= RANK_1_IND; --rank) {
