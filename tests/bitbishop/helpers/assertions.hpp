@@ -1,50 +1,16 @@
 /**
  * @file assertions.hpp
- * @brief Death tests of the assert() of the library: EXPECT_ASSERTION_FAILURE().
+ * @brief EXPECT_ASSERTION_FAILURE(): tests that an assert() of the library fires.
  *
- * ## Why Death Tests
+ * ## What It Tests
  *
- * Some assert() of the library catch a misuse, such as a board modified behind the back of the moves::Position that
- * references it. A death test checks that such an assert() really fires: GoogleTest runs the statement in a child
- * process, expects that process to die, and checks what it wrote on stderr.
+ * Some assert() of the library catch a misuse instead of a bug of the library itself: reading past the end of a
+ * MoveList, or reverting a move on a board modified behind the back of the moves::Position that references it. A test
+ * of such an assert() must check that the misuse makes the program stop, with the message of that assert().
  *
- * ## Why Their Coverage Gets Lost
- *
- * LLVM source-based coverage counts the executed code in memory, in counters of the process. The coverage runtime
- * only writes these counters to the profile (the `.profraw` file named by `LLVM_PROFILE_FILE`) when the process
- * exits normally, from an exit handler.
- *
- * A failed assert() calls abort(), which kills the process with the SIGABRT signal, without running the exit
- * handlers. So the child process of a death test dies with its counters: the failure path of the assert(), the very
- * code the test was written for, shows up as uncovered in the reports, although the test runs it.
- *
- * ## How It Is Recovered
- *
- * Just before running the statement, the child process installs a SIGABRT handler that writes the counters with
- * __llvm_profile_dump(), a function of the LLVM coverage runtime. When the assert() fails:
- *
- * 1. abort() raises SIGABRT, and the handler writes the counters to the profile. The `%m` in `LLVM_PROFILE_FILE`
- *    (see CMakePresets.json) makes the processes of a test executable merge their counters into the same file, so
- *    the child adds its counters to those of the parent instead of overwriting them.
- * 2. The handler returns, and abort() kills the process anyway: the death test sees the expected crash.
- *
- * The handler only exists in the child process: the parent, which runs the rest of the tests, is not affected.
- *
- * Notes:
- * - The counters of the child also hold what the parent ran before the death test started, so some code is counted
- *   twice. Coverage reports only tell whether the code ran, so this does not matter.
- * - A signal handler should only call async-signal-safe functions, which __llvm_profile_dump() is not. Here, SIGABRT
- *   is raised by abort(), called by our own code in a single-threaded child: it never interrupts the coverage
- *   runtime or the memory allocator in the middle of an operation.
- *
- * ## When It Is Active
- *
- * Only in coverage builds: Clang defines `__LLVM_INSTR_PROFILE_GENERATE` when it instruments the code
- * (`-fprofile-instr-generate`), and only these builds link the coverage runtime. In the other builds,
- * dump_coverage_on_abort() does nothing, and the death tests run without it.
- *
- * In builds where assert() is compiled out (NDEBUG, as in Release builds), no statement can fail an assert():
- * EXPECT_ASSERTION_FAILURE() skips the test.
+ * A failed assert() kills the whole process, so the test cannot run the misuse itself. It uses a GoogleTest death
+ * test: GoogleTest runs the statement in a child process (fork() on Linux and macOS), and the test passes if that
+ * child dies and its stderr matches a regular expression. The parent process survives and runs the other tests.
  *
  * ## Usage
  *
@@ -59,12 +25,49 @@
  * }
  * @endcode
  *
- * - The regex must match the message of the assert() on every platform. glibc, macOS and MSVC format it
- *   differently, but all of them write "Assertion" and the asserted expression on one line, hence
- *   `"Assertion.*<part of the expression>"`. Avoid parentheses: on Windows, GoogleTest uses its own simple regex
- *   syntax, without groups.
- * - Name the test suite `*DeathTest`: GoogleTest runs these suites first, before other tests start threads, which
- *   would make the fork() of the child process unsafe.
+ * Three rules:
+ * - **Name the test suite `*DeathTest`.** GoogleTest runs these suites before all the others. The child process is
+ *   created by fork(), which copies only the calling thread: if another test had started threads, the child could
+ *   inherit a mutex locked by a thread that no longer exists, and hang.
+ * - **Write the regex as `"Assertion.*<part of the asserted expression>"`.** Each C library formats the message of
+ *   assert() in its own way, but glibc, macOS and MSVC all write "Assertion" and the expression on one line. Write
+ *   `.` in place of each parenthesis, as in `"king.Color::WHITE..count"`: on Windows, GoogleTest uses its own simple
+ *   regex syntax, where parentheses are not groups.
+ * - **Make it the last statement of the test.** In builds without assert(), the macro ends the test (see below).
+ *
+ * ## In Builds Without assert() (NDEBUG, Release Builds)
+ *
+ * NDEBUG compiles every assert() out, so no statement can fail one: the macro skips the test with GTEST_SKIP(). Like
+ * any skip, it returns from the test function, so nothing written after it runs.
+ *
+ * ## Coverage of the Child Process
+ *
+ * **The problem.** LLVM source-based coverage counts the code that runs in counters held in the memory of the process.
+ * The coverage runtime writes these counters to the profile file (`.profraw`) only when the process exits normally,
+ * from an exit handler. A failed assert() calls abort(), which kills the process with the SIGABRT signal and runs no
+ * exit handler. The counters of the child are lost, so the failure branch of the assert(), the code this test was
+ * written for, shows up as uncovered although it ran.
+ *
+ * **The fix.** Before it runs the statement, the child installs a SIGABRT handler, dump_coverage_on_abort(), that
+ * writes the counters with __llvm_profile_dump(). When the assert() fails:
+ * 1. abort() raises SIGABRT, and the handler writes the counters. `LLVM_PROFILE_FILE` (CMakePresets.json) names the
+ *    profile with `%m`, which makes every process of one test executable merge its counters into the same file: the
+ *    child adds its counters to those of the parent instead of overwriting them.
+ * 2. The handler returns, and abort() kills the process anyway: the death test sees the crash it expects.
+ *
+ * Only the child installs the handler: the parent, which runs the other tests, keeps the default behavior.
+ *
+ * **Limits, both harmless:**
+ * - The child is a copy of the parent, so its counters also hold the code the parent ran before the fork, and the
+ *   merge counts that code twice. The reports only show whether a line ran, not how many times.
+ * - A signal handler should only call async-signal-safe functions, and __llvm_profile_dump() is not one: it writes
+ *   files and allocates memory. This is unsafe only when the signal interrupts that kind of work in the middle, say
+ *   inside malloc(). Here, SIGABRT comes from abort(), called by our own assert() in a single-threaded child: the
+ *   signal never lands in the middle of such work.
+ *
+ * **When it is active.** Only in coverage builds, the only ones that link the coverage runtime: Clang defines
+ * `__LLVM_INSTR_PROFILE_GENERATE` when it instruments the code (`-fprofile-instr-generate`). In the other builds,
+ * dump_coverage_on_abort() does nothing.
  */
 
 #pragma once
@@ -74,23 +77,25 @@
 #include <csignal>
 
 #ifdef __LLVM_INSTR_PROFILE_GENERATE
-// Function of the LLVM coverage runtime that writes the coverage profile of the process. It is declared by
-// <profile/instr_prof_interface.h>, which some LLVM distributions do not install, hence this declaration, under the
-// reserved name that the LLVM runtime gives it.
+// Declares the function of the LLVM coverage runtime that writes the coverage counters of the process to its profile.
+// Its own header, <profile/instr_prof_interface.h>, is missing from some LLVM packages, so this file declares it.
+// Names that start with "__" are reserved for the compiler and its runtime: clang-tidy reports this one, but it is
+// the name the runtime itself defines, so the declaration refers to the runtime and clashes with nothing.
 extern "C" int __llvm_profile_dump();  // NOLINT(bugprone-reserved-identifier,cert-dcl37-c,cert-dcl51-cpp)
 #endif
 
 namespace bitbishop::testing {
 
 /**
- * @brief In coverage builds, makes the process write its coverage profile when abort() is called.
+ * @brief In coverage builds, makes abort() write the coverage counters of the process before it dies.
  *
- * Called in the child process of a death test, before the statement that fails an assert(): see the top of this
- * file for why. Does nothing in the other builds.
+ * Called by EXPECT_ASSERTION_FAILURE() in the child process of the death test, just before the statement that fails
+ * an assert(). See "Coverage of the Child Process" at the top of this file. Does nothing in the other builds.
  */
 inline void dump_coverage_on_abort() {
 #ifdef __LLVM_INSTR_PROFILE_GENERATE
-  // Failures are ignored: without the handler or the profile, only the coverage of this death test is lost
+  // Both results are ignored on purpose: if std::signal() cannot install the handler (SIG_ERR), or if the dump fails
+  // (non-zero), the death test still passes; only the coverage of this child is lost.
   static_cast<void>(std::signal(SIGABRT, [](int /*signal*/) { static_cast<void>(__llvm_profile_dump()); }));
 #endif
 }
@@ -101,26 +106,27 @@ inline void dump_coverage_on_abort() {
  * @brief Expects @p statement to fail an assert() whose message matches @p regex.
  *
  * @param statement Code that must fail an assert(), such as `pos.revert_move()`.
- * @param regex Regular expression the message of the assert() must match (see Usage at the top of this file).
+ * @param regex Regular expression the message of the assert() must match: see Usage at the top of this file.
  *
  * ## When assert() Is Enabled
  *
- * The macro is a death test: EXPECT_DEATH() runs @p statement in a child process and expects that process to die
- * with a matching message. The child first calls dump_coverage_on_abort(), so that its coverage is kept.
+ * The macro expands to EXPECT_DEATH(), which runs a block in a child process. That block first calls
+ * dump_coverage_on_abort(), then @p statement. The test fails if the child survives the statement (the assert() did
+ * not fire) or if its message does not match @p regex. EXPECT_DEATH() rather than ASSERT_DEATH(): a failure is
+ * reported, and the test goes on.
  *
- * ## When assert() Is Compiled Out (NDEBUG, Release Builds)
+ * ## When assert() Is Compiled Out (NDEBUG)
  *
- * No assert() can fail, so the macro skips the test. @p statement is placed in an `if constexpr (false)` block:
- * the compiler checks it, but it never runs.
+ * The macro skips the test with GTEST_SKIP(). @p statement still appears, inside an `if constexpr (false)` block:
+ * - **It never runs.** Without its assert(), the statement is the very misuse the assert() guards against, such as
+ *   reading past the end of a MoveList: running it would be undefined behavior.
+ * - **It is still compiled.** Outside a template, the compiler checks a discarded `if constexpr` branch like any
+ *   code. The statement thus still compiles in Release builds, and the variables the test declares only to pass
+ *   them to it stay used: without it, the compiler would warn that they are unused (-Wunused-variable).
  *
- * - **Why it never runs:** without its assert(), the statement is the very misuse the assert() guards against,
- *   such as reading past the end of a MoveList. Running it would be undefined behavior.
- * - **Why it is still compiled:** a test often declares a variable only to pass it to the statement. If the macro
- *   dropped the statement, that variable would be unused, and the compiler would warn (-Wunused-variable).
- *
- * The block is wrapped in `do { ... } while (false)`. This loop runs exactly once and has no other purpose than
- * turning the macro into a single statement that ends with the caller's semicolon, like a function call. A plain
- * `{ ... }` block would break this code, as the `;` after the block would end the `if` and leave the `else` alone:
+ * `do { ... } while (false)` runs its body once. It turns the two statements of the macro into one, ended by the
+ * caller's semicolon like a function call. With braces alone, `{ ... };` is two statements, which breaks this code:
+ * the `;` closes the `if`, and the `else` no longer has an `if` to attach to.
  *
  * @code
  * if (condition)
@@ -129,10 +135,12 @@ inline void dump_coverage_on_abort() {
  *   ...
  * @endcode
  */
-// A macro, not a function: the statement must reach EXPECT_DEATH unevaluated, to run in the death test child process
+// A macro, not a function: a function would receive the result of the statement, computed in the parent process.
+// The macro pastes the statement itself into EXPECT_DEATH(), which runs it in the child. GTEST_SKIP() also needs a
+// macro: it must return from the test function, not from a helper.
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)
 #ifdef NDEBUG
-// The do-while turns the macro into a single statement, as explained above
+// The do-while makes the macro a single statement: see "When assert() Is Compiled Out" above
 // NOLINTBEGIN(cppcoreguidelines-avoid-do-while)
 #define EXPECT_ASSERTION_FAILURE(statement, regex)   \
   do {                                               \
