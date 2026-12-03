@@ -421,6 +421,7 @@ TEST(MoveEffectTest, RevertRemoveDoesNotAffectOtherPieces) {
 TEST(MoveEffectTest, UnknownEffectTypeLeavesBoardUntouched) {
   Board board = Board::StartingPosition();
   MoveEffect effect = MoveEffect::place(E4, WHITE_PAWN);
+  // The out-of-range value is the point of this test
   const auto unknown_type = static_cast<MoveEffect::Type>(42);  // NOLINT(clang-analyzer-optin.core.EnumCastOutOfRange)
   effect.type = unknown_type;
 

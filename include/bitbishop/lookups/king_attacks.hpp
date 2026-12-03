@@ -28,6 +28,7 @@ CX_FN uint64_t king_attacks_for_square(int square) noexcept {
   // No wrap around for N/S moves because the number falls off 64-bit integer
   // aka. <<8 on rank 8 make the N attack square fall off 64-bit integer
   // Hence it's 0, no horizontal wrap around
+  // The shifts are the square offsets of each direction, named at the end of their line
   // NOLINTBEGIN(readability-magic-numbers)
   attacks |= (bitboard << 8);            // North
   attacks |= (bitboard >> 8);            // South

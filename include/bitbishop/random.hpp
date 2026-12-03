@@ -27,6 +27,7 @@ namespace bitbishop {
  * @endcode
  */
 [[nodiscard]] CX_FN uint64_t splitmix64(uint64_t& seed) noexcept {
+  // The constants and shifts of the reference implementation
   // NOLINTBEGIN(readability-magic-numbers)
   uint64_t res = (seed += 0x9E3779B97F4A7C15ULL);
   res = (res ^ (res >> 30)) * 0xBF58476D1CE4E5B9ULL;

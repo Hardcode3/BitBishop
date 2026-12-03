@@ -24,6 +24,7 @@ CX_FN uint64_t knight_attacks_for_square(int square) noexcept {
 
   using bitmasks::FILE_A, bitmasks::FILE_B, bitmasks::FILE_G, bitmasks::FILE_H;
 
+  // The shifts are the square offsets of each jump, named at the end of their line
   // NOLINTBEGIN(readability-magic-numbers)
   attacks |= (bitboard << 17) & ~FILE_A;             // NNE
   attacks |= (bitboard << 15) & ~FILE_H;             // NNW

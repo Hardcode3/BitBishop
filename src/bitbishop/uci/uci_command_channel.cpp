@@ -14,7 +14,7 @@ UciCommandChannel::UciCommandChannel(std::istream& input_stream) : input_stream(
 
 UciCommandChannel::~UciCommandChannel() { stop(); }
 
-// NOLINTNEXTLINE(performance-unnecessary-value-param)
+// NOLINTNEXTLINE(performance-unnecessary-value-param): the reader thread owns a reference that keeps the state alive
 void UciCommandChannel::reader_loop(std::istream& input_stream, std::shared_ptr<State> state) {
   std::string line;
   while (!state->stop_requested.load() && std::getline(input_stream, line)) {
