@@ -6,6 +6,7 @@
 #include <vector>
 
 namespace bitbishop::testing {
+namespace {
 
 using namespace movegen;
 /**
@@ -140,4 +141,5 @@ TEST(PawnMoveGeneratorTest, BlackCannotCaptureEnPassantWithInvalidCombinations) 
   }
 }
 
+}  // namespace
 }  // namespace bitbishop::testing

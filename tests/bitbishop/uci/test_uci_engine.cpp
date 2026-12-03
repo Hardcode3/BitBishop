@@ -14,6 +14,7 @@
 #include <thread>
 
 namespace bitbishop::testing {
+namespace {
 
 using namespace squares;
 using namespace std::chrono;
@@ -704,4 +705,5 @@ TEST_F(UciEngineTest, GoBtimeBincGoesInfiniteWhenItsWhiteTurn) {
   assert_output_not_contains(output, "bestmove ", milliseconds(*budget * 2));
 }
 
+}  // namespace
 }  // namespace bitbishop::testing

@@ -12,6 +12,7 @@
 #include <vector>
 
 namespace bitbishop::testing {
+namespace {
 
 using namespace moves;
 using namespace squares;
@@ -146,4 +147,5 @@ TEST(FindLegalMoveTest, CastlingSequenceMovesTheRook) {
   EXPECT_EQ(board.get_fen(), "r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQ1RK1 b kq - 5 4");
 }
 
+}  // namespace
 }  // namespace bitbishop::testing

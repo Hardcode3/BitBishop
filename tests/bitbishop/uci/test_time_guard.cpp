@@ -8,6 +8,7 @@
 #include <thread>
 
 namespace bitbishop::testing {
+namespace {
 
 using uci::TimeGuard;
 
@@ -60,4 +61,5 @@ TEST(TimeGuardTest, StopFlagIsNotSetWhenTimeGuardIsDestroyedEarly) {
   EXPECT_FALSE(should_stop.load());
 }
 
+}  // namespace
 }  // namespace bitbishop::testing

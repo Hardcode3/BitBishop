@@ -6,6 +6,7 @@
 #include <vector>
 
 namespace bitbishop::testing {
+namespace {
 
 TEST(SearchLimitsTest, DefaultsAreEmptyAndNotInfinite) {
   const uci::SearchLimits limits;
@@ -245,4 +246,5 @@ INSTANTIATE_TEST_SUITE_P(
 );
 // clang-format on
 
+}  // namespace
 }  // namespace bitbishop::testing

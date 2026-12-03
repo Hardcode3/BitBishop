@@ -4,6 +4,7 @@
 #include <string>
 
 namespace bitbishop::testing {
+namespace {
 
 struct FenTestCase {
   std::string name;
@@ -63,4 +64,5 @@ INSTANTIATE_TEST_SUITE_P(
 );
 // clang-format on
 
+}  // namespace
 }  // namespace bitbishop::testing

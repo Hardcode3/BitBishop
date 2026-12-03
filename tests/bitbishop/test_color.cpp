@@ -8,6 +8,7 @@
 #include <string>
 
 namespace bitbishop::testing {
+namespace {
 
 /**
  * @brief Test fixture for Color enum formatting tests.
@@ -109,4 +110,5 @@ TEST(ColorHelpersTest, ToIndexFollowsAllColorsOrder) {
   }
 }
 
+}  // namespace
 }  // namespace bitbishop::testing

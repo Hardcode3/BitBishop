@@ -10,6 +10,7 @@
 #include <string>
 
 namespace bitbishop::testing {
+namespace {
 
 using namespace engine;
 using namespace uci;
@@ -73,4 +74,5 @@ TEST_F(SearchReporterTest, BenchHandlesZeroTimeGracefully) {
   EXPECT_NE(result.find("nps "), std::string::npos);
 }
 
+}  // namespace
 }  // namespace bitbishop::testing

@@ -10,6 +10,7 @@
 #include <thread>
 
 namespace bitbishop::testing {
+namespace {
 
 using namespace std::chrono_literals;
 
@@ -92,4 +93,5 @@ TEST(SearchSessionTest, StartBenchWithInfiniteLimitCompletesWithoutManualStop) {
   EXPECT_NE(output.str().find("bench nodes "), std::string::npos);
 }
 
+}  // namespace
 }  // namespace bitbishop::testing

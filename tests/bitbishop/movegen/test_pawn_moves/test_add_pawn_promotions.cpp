@@ -11,6 +11,7 @@
 #include <vector>
 
 namespace bitbishop::testing {
+namespace {
 
 using namespace movegen;
 /**
@@ -414,4 +415,5 @@ TEST_F(PawnPromotionTest, AllPromotionMovesHavePromotionPiece) {
   }
 }
 
+}  // namespace
 }  // namespace bitbishop::testing

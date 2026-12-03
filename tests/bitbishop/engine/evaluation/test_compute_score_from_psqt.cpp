@@ -5,6 +5,7 @@
 #include <bitbishop/square.hpp>
 
 namespace bitbishop::testing {
+namespace {
 
 using namespace engine;
 using namespace squares;
@@ -106,4 +107,5 @@ TEST_F(TestComputeScoreFromPSqT, FullFileFlip) {
   EXPECT_EQ(score, expected);
 }
 
+}  // namespace
 }  // namespace bitbishop::testing
