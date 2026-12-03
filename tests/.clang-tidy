@@ -1,20 +1,20 @@
-# Test-specific overrides of the root .clang-tidy configuration.
+# Overrides of the root .clang-tidy for the tests.
 InheritParentConfig: true
 
 Checks:
-  # Forbids using-directives. Nearly every test file starts with "using namespace squares;" (or pieces, or the
-  # namespace of the layer it tests) to write E4 or WHITE_KING in its positions, which a using-declaration per name
-  # would bury under dozens of them. The source files, which name only a few constants each, follow the check.
+  # Forbids "using namespace". Nearly every test opens squares, pieces or the namespace it tests, to write E4 or
+  # WHITE_KING in its positions: one using-declaration per name would mean dozens per file. The source files follow
+  # the check.
   - "-google-build-using-namespace"
 
 CheckOptions:
-  # Each GoogleTest assertion macro expands into branches, which would put a plain list of assertions over the
-  # threshold: the code of the macros is not counted, the loops and conditions written in the test still are.
+  # Do not count the branches that each GoogleTest assertion expands into: they would put a plain list of assertions
+  # over the threshold. The loops and conditions written in the tests still count.
   - key: readability-function-cognitive-complexity.IgnoreMacros
     value: true
 
-  # optional::value() throws when the optional is empty, and GoogleTest reports the exception as a failure: the tests
-  # of every function that returns an optional read it with value(), after asserting the value is there, as the check
-  # does not follow ASSERT_TRUE(optional.has_value()).
+  # Allow optional::value() without a visible check: it throws on an empty optional, which GoogleTest reports as a
+  # failure. The check does not see the ASSERT_TRUE(opt.has_value()) that precedes it. *opt and opt-> are still
+  # reported.
   - key: bugprone-unchecked-optional-access.IgnoreValueCalls
     value: true

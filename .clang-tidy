@@ -1,58 +1,44 @@
 # clang-tidy configuration of BitBishop (tests/.clang-tidy adds the overrides of the tests).
 #
-# Every check is enabled, then the checks below are disabled, each with its reason. A check is disabled here only when
-# it targets another project, or when BitBishop breaks its rule on purpose all over the code (every shift, every table
-# lookup, every header...). A rule broken in a few places stays enabled: each of these places carries a NOLINT comment
-# that gives its reason, next to the code, so that any new case gets reported and thought through. The CheckOptions
-# follow the same rule: they tune a check for the whole code base, never for a few places.
+# Every check is enabled. A check is disabled below only if it targets another project, or if BitBishop breaks its
+# rule on purpose all over the code. A rule broken in a few places stays enabled, and each of these places carries a
+# NOLINT that gives its reason. The CheckOptions follow the same rule.
 Checks:
   - "*"
 
-  # Modules written for another project, platform or library. Their checks either target APIs that BitBishop does
-  # not use, or enforce the coding rules of that project, which contradict ours: the LLVM libc rules want every called
-  # function in the LLVM libc namespace, the Altera ones tune loops and structs for FPGAs...
-  - "-abseil-*"       # Abseil library
-  - "-altera-*"       # OpenCL code for Intel FPGAs
-  - "-android-*"      # Android C library
-  - "-boost-*"        # Boost libraries
+  # Modules of other projects: they check APIs that BitBishop does not use, or impose the conventions of their project.
+  - "-abseil-*"       # Abseil library: recommends its own functions over the standard ones
+  - "-altera-*"       # OpenCL for Intel FPGAs: unrolls loops and packs structs for hardware
+  - "-android-*"      # Android C library: Linux-only file flags
+  - "-boost-*"        # Boost libraries: recommends Boost over the standard library
   - "-darwin-*"       # Apple system APIs
   - "-linuxkernel-*"  # Linux kernel
-  - "-llvm-*"         # LLVM project: header guards instead of #pragma once, its own include order, Twine...
-  - "-llvmlibc-*"     # LLVM C library
+  - "-llvm-*"         # LLVM project: header guards, its own include order, static over anonymous namespaces...
+  - "-llvmlibc-*"     # LLVM C library: every call in its own namespace
   - "-mpi-*"          # MPI library
   - "-objc-*"         # Objective-C
   - "-openmp-*"       # OpenMP
   - "-zircon-*"       # Fuchsia kernel
 
-  # Rules of the Fuchsia operating system that contradict the design of BitBishop. Its general rules still apply: no
-  # inheritance from several classes that are not interfaces, no virtual inheritance, no trailing return type.
-  # - Optional parameters have default values: Move::make(from, to, is_capture = false), the stop flag of the search...
-  - "-fuchsia-default-arguments-calls"
+  # Fuchsia rules that contradict the design of BitBishop (its other rules apply).
+  - "-fuchsia-default-arguments-calls"        # Forbids default arguments: Move::make(from, to, is_capture = false)...
   - "-fuchsia-default-arguments-declarations"
-  # - Bitboard, Square and Move are value types, used through their operators.
-  - "-fuchsia-overloaded-operator"
-  # - The lookup tables are global arrays, computed at compile time or once at startup.
-  - "-fuchsia-statically-constructed-objects"
+  - "-fuchsia-overloaded-operator"            # Forbids operators: Bitboard, Square and Move are used through them.
+  - "-fuchsia-statically-constructed-objects" # Forbids global objects: the lookup tables are global arrays.
 
-  # Wants every operand of a bitwise operator unsigned. In a bitboard engine the shifted value is always a uint64_t,
-  # but the shift count is a square index, an int everywhere: the check reports each shift of Bitboard and of the
-  # lookup tables. The sign of the count makes no difference (only its range, 0 to 63, does), and a cast on each shift
-  # would add noise without making anything safer.
+  # Wants unsigned operands for bitwise operators. Every shift of the engine is a uint64_t shifted by a square index,
+  # an int: the sign of the count changes nothing, and a cast on each shift would only add noise.
   - "-bugprone-signed-bitwise"
 
-  # Want array and container indexes checked: .at() instead of [], or gsl::at() for a non-constant index. The lookup
-  # tables are indexed by squares and colors all over move generation and search, in hot loops where a bounds check on
-  # each of these hundreds of accesses would cost speed, for indexes that are valid by construction (Square and Color
-  # values).
+  # Want bounds-checked indexes (.at(), gsl::at()). The lookup tables are indexed by squares and colors in every hot
+  # loop of move generation and search: indexes that are valid by construction, where a check would cost speed.
   - "-cppcoreguidelines-pro-bounds-avoid-unchecked-container-access"
   - "-cppcoreguidelines-pro-bounds-constant-array-index"
 
-  # Wants "auto f() -> int" for every function: BitBishop writes return types first, as fuchsia-trailing-return
-  # enforces.
+  # Wants "auto f() -> int": BitBishop writes the return type first (fuchsia-trailing-return enforces it).
   - "-modernize-use-trailing-return-type"
 
-  # Wants header guards instead of the #pragma once of every header, which every compiler of BitBishop supports
-  # (Clang, GCC, MSVC).
+  # Wants header guards: every header uses #pragma once, supported by Clang, GCC and MSVC.
   - "-portability-avoid-pragma-once"
 
 SystemHeaders: false
@@ -60,8 +46,8 @@ SystemHeaders: false
 WarningsAsErrors: "*"
 
 CheckOptions:
-  # Short names that are standard in chess programming: sq(uare), bb (bitboard), from/to squares, us (side to move),
-  # the square constants (A1...H8), and r(ank)/f(ile) loop counters.
+  # Short names that are standard in chess programming: sq (square), bb (bitboard), from/to, us (side to move), the
+  # squares A1...H8, and r/f (rank/file) loop counters.
   - key: readability-identifier-length.IgnoredVariableNames
     value: "^(sq|to|from|bb|us|it|A[1-8]|B[1-8]|C[1-8]|D[1-8]|E[1-8]|F[1-8]|G[1-8]|H[1-8])$"
   - key: readability-identifier-length.IgnoredParameterNames
@@ -69,16 +55,18 @@ CheckOptions:
   - key: readability-identifier-length.IgnoredLoopCounterNames
     value: "^(r|f|i)$"
 
-  # The private headers of libstdc++ (bits/...) must never be included, but the check knows some standard symbols only
-  # through them: it asks for <bits/chrono.h> at each chrono literal (10ms...), which <chrono> already provides.
+  # Never suggest a private header of libstdc++ (bits/...). The check wrongly attributes some standard symbols to
+  # them, and asks for <bits/chrono.h> at each chrono literal (10ms) that <chrono> already provides.
   - key: misc-include-cleaner.IgnoreHeaders
     value: "bits/.*"
 
-  # Plain structs whose members are all public (Move, PinRay, SearchStats...) are allowed, as in the C++ Core
-  # Guidelines version of this check: it is meant for classes that mix public data with private state.
+  # Allow plain structs, whose members are all public (Move, BoardState, SearchLimits...): data without an invariant
+  # to protect. Classes that mix public members with private state are still reported. Same default as the
+  # cppcoreguidelines alias of the check.
   - key: misc-non-private-member-variables-in-classes.IgnoreClassesWithAllMemberVariablesBeingPublic
     value: true
 
-  # The default fix makes the declaration static: BitBishop moves it into an anonymous namespace instead, by hand.
+  # Reports everything as before, but --fix no longer adds "static": the convention of BitBishop is an anonymous
+  # namespace, to write by hand.
   - key: misc-use-internal-linkage.FixMode
     value: None
