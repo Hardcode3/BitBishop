@@ -1,11 +1,14 @@
+#include <bitbishop/move.hpp>
 #include <bitbishop/movegen/legal_moves.hpp>
 #include <bitbishop/moves/position.hpp>
 #include <bitbishop/tools/perft.hpp>
-#include <iomanip>
+#include <cstddef>
+#include <cstdint>
 #include <iostream>
 
 namespace bitbishop::tools {
 
+// NOLINTNEXTLINE(misc-no-recursion): one call per ply, down to the given depth
 uint64_t perft(moves::Position& position, std::size_t depth) {
   uint64_t nodes = 0;
 
@@ -32,7 +35,7 @@ void perft_divide(moves::Position& position, std::size_t depth) {
 
   for (const Move& move : legal_moves) {
     position.apply_move(move);
-    uint64_t nodes = (depth == 1) ? 1 : perft(position, depth - 1);
+    const uint64_t nodes = (depth == 1) ? 1 : perft(position, depth - 1);
     position.revert_move();
 
     std::cout << move.to_uci() << ": " << nodes << "\n";

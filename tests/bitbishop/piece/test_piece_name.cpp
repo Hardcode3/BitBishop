@@ -24,7 +24,7 @@ TEST(PieceTest, NameFromTypeHasCorrectName) {
 
 TEST(PieceTest, NameFromTypeHasUnknownType) {
   // The out-of-range value is the point of this test
-  auto invalid_type = static_cast<Piece::Type>(155);  // NOLINT(clang-analyzer-optin.core.EnumCastOutOfRange)
+  const auto invalid_type = static_cast<Piece::Type>(155);  // NOLINT(clang-analyzer-optin.core.EnumCastOutOfRange)
   EXPECT_STREQ(Piece::name(invalid_type), "unknown");
 }
 

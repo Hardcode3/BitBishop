@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 
 #include <bitbishop/bitboard.hpp>
+#include <bitbishop/constants.hpp>
 #include <bitbishop/lookups/between_squares.hpp>
 #include <bitbishop/square.hpp>
 
@@ -69,7 +70,7 @@ TEST(BetweenLookupTest, BetweenTableSymmetry) {
  * @brief Confirms BETWEEN[x][x] is empty for all squares.
  */
 TEST(BetweenLookupTest, BetweenTableDiagonalSameSquare) {
-  for (int i = 0; i < 64; ++i) {
+  for (int i = 0; i < BOARD_SIZE; ++i) {
     EXPECT_EQ(BETWEEN[i][i], Bitboard::Zeros());
   }
 }

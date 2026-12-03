@@ -2,10 +2,12 @@
 
 #include <bitbishop/bitboard.hpp>
 #include <bitbishop/board.hpp>
+#include <bitbishop/color.hpp>
 #include <bitbishop/helpers/moves.hpp>
 #include <bitbishop/move.hpp>
 #include <bitbishop/movegen/knight_moves.hpp>
 #include <bitbishop/movegen/pins.hpp>
+#include <bitbishop/piece.hpp>
 #include <bitbishop/square.hpp>
 
 namespace bitbishop::testing {
@@ -24,8 +26,8 @@ TEST(GenerateKnightLegalMovesTest, CenterKnightEmptyBoard) {
   board.set_piece(E4, WHITE_KNIGHT);
 
   MoveList moves;
-  Bitboard check_mask = Bitboard::Ones();
-  PinResult pins;
+  const Bitboard check_mask = Bitboard::Ones();
+  const PinResult pins;
 
   generate_knight_legal_moves(moves, board, Color::WHITE, check_mask, pins);
 
@@ -52,8 +54,8 @@ TEST(GenerateKnightLegalMovesTest, CornerKnightLimitedMoves) {
   board.set_piece(A1, WHITE_KNIGHT);
 
   MoveList moves;
-  Bitboard check_mask = Bitboard::Ones();
-  PinResult pins;
+  const Bitboard check_mask = Bitboard::Ones();
+  const PinResult pins;
 
   generate_knight_legal_moves(moves, board, Color::WHITE, check_mask, pins);
 
@@ -73,8 +75,8 @@ TEST(GenerateKnightLegalMovesTest, EdgeKnightLimitedMoves) {
   board.set_piece(E1, WHITE_KNIGHT);
 
   MoveList moves;
-  Bitboard check_mask = Bitboard::Ones();
-  PinResult pins;
+  const Bitboard check_mask = Bitboard::Ones();
+  const PinResult pins;
 
   generate_knight_legal_moves(moves, board, Color::WHITE, check_mask, pins);
 
@@ -99,8 +101,8 @@ TEST(GenerateKnightLegalMovesTest, FriendlyPiecesBlocked) {
   board.set_piece(G5, WHITE_ROOK);
 
   MoveList moves;
-  Bitboard check_mask = Bitboard::Ones();
-  PinResult pins;
+  const Bitboard check_mask = Bitboard::Ones();
+  const PinResult pins;
 
   generate_knight_legal_moves(moves, board, Color::WHITE, check_mask, pins);
 
@@ -132,8 +134,8 @@ TEST(GenerateKnightLegalMovesTest, KnightCapturesEnemyPieces) {
   board.set_piece(G5, BLACK_ROOK);
 
   MoveList moves;
-  Bitboard check_mask = Bitboard::Ones();
-  PinResult pins;
+  const Bitboard check_mask = Bitboard::Ones();
+  const PinResult pins;
 
   generate_knight_legal_moves(moves, board, Color::WHITE, check_mask, pins);
 
@@ -166,7 +168,7 @@ TEST(GenerateKnightLegalMovesTest, CheckMaskRestriction) {
   check_mask.set(C3);
 
   MoveList moves;
-  PinResult pins;
+  const PinResult pins;
 
   generate_knight_legal_moves(moves, board, Color::WHITE, check_mask, pins);
 
@@ -186,8 +188,8 @@ TEST(GenerateKnightLegalMovesTest, EmptyCheckMaskNoMoves) {
   board.set_piece(E4, WHITE_KNIGHT);
 
   MoveList moves;
-  Bitboard check_mask = Bitboard::Zeros();
-  PinResult pins;
+  const Bitboard check_mask = Bitboard::Zeros();
+  const PinResult pins;
 
   generate_knight_legal_moves(moves, board, Color::WHITE, check_mask, pins);
 
@@ -206,8 +208,8 @@ TEST(GenerateKnightLegalMovesTest, PinnedKnightNoMoves) {
   board.set_piece(E8, BLACK_ROOK);
 
   MoveList moves;
-  Bitboard check_mask = Bitboard::Ones();
-  PinResult pins = compute_pins(E1, board, Color::WHITE);
+  const Bitboard check_mask = Bitboard::Ones();
+  const PinResult pins = compute_pins(E1, board, Color::WHITE);
 
   generate_knight_legal_moves(moves, board, Color::WHITE, check_mask, pins);
 
@@ -226,8 +228,8 @@ TEST(GenerateKnightLegalMovesTest, MultipleKnights) {
   board.set_piece(G1, WHITE_KNIGHT);
 
   MoveList moves;
-  Bitboard check_mask = Bitboard::Ones();
-  PinResult pins;
+  const Bitboard check_mask = Bitboard::Ones();
+  const PinResult pins;
 
   generate_knight_legal_moves(moves, board, Color::WHITE, check_mask, pins);
 
@@ -259,8 +261,8 @@ TEST(GenerateKnightLegalMovesTest, OnePinnedOneFree) {
   board.set_piece(E8, BLACK_ROOK);
 
   MoveList moves;
-  Bitboard check_mask = Bitboard::Ones();
-  PinResult pins = compute_pins(E1, board, Color::WHITE);
+  const Bitboard check_mask = Bitboard::Ones();
+  const PinResult pins = compute_pins(E1, board, Color::WHITE);
 
   generate_knight_legal_moves(moves, board, Color::WHITE, check_mask, pins);
 
@@ -291,8 +293,8 @@ TEST(GenerateKnightLegalMovesTest, BlackKnightMoves) {
   board.set_piece(C3, WHITE_PAWN);  // Enemy
 
   MoveList moves;
-  Bitboard check_mask = Bitboard::Ones();
-  PinResult pins;
+  const Bitboard check_mask = Bitboard::Ones();
+  const PinResult pins;
 
   generate_knight_legal_moves(moves, board, Color::BLACK, check_mask, pins);
 
@@ -319,7 +321,7 @@ TEST(GenerateKnightLegalMovesTest, CheckMaskWithCapture) {
   check_mask.set(D2);  // Must capture or block checker
 
   MoveList moves;
-  PinResult pins;
+  const PinResult pins;
 
   generate_knight_legal_moves(moves, board, Color::WHITE, check_mask, pins);
 
@@ -338,8 +340,8 @@ TEST(GenerateKnightLegalMovesTest, NoKnightsOnBoard) {
   board.set_piece(E1, WHITE_KING);
 
   MoveList moves;
-  Bitboard check_mask = Bitboard::Ones();
-  PinResult pins;
+  const Bitboard check_mask = Bitboard::Ones();
+  const PinResult pins;
 
   generate_knight_legal_moves(moves, board, Color::WHITE, check_mask, pins);
 
@@ -360,8 +362,8 @@ TEST(GenerateKnightLegalMovesTest, AllKnightsPinned) {
   board.set_piece(A3, BLACK_QUEEN);
 
   MoveList moves;
-  Bitboard check_mask = Bitboard::Ones();
-  PinResult pins = compute_pins(E3, board, Color::WHITE);
+  const Bitboard check_mask = Bitboard::Ones();
+  const PinResult pins = compute_pins(E3, board, Color::WHITE);
 
   generate_knight_legal_moves(moves, board, Color::WHITE, check_mask, pins);
 
@@ -383,8 +385,8 @@ TEST(GenerateKnightLegalMovesTest, MoveListAccumulates) {
   // Add a dummy move first
   moves.emplace_back(Move::make(A1, A2));
 
-  Bitboard check_mask = Bitboard::Ones();
-  PinResult pins;
+  const Bitboard check_mask = Bitboard::Ones();
+  const PinResult pins;
 
   generate_knight_legal_moves(moves, board, Color::WHITE, check_mask, pins);
 
@@ -412,7 +414,7 @@ TEST(GenerateKnightLegalMovesTest, CombinedRestrictions) {
   check_mask.set(E8);
 
   MoveList moves;
-  PinResult pins = compute_pins(E1, board, Color::WHITE);
+  const PinResult pins = compute_pins(E1, board, Color::WHITE);
 
   generate_knight_legal_moves(moves, board, Color::WHITE, check_mask, pins);
 
@@ -433,8 +435,8 @@ TEST(GenerateKnightLegalMovesTest, MovePropertiesCorrect) {
   board.set_piece(D2, BLACK_PAWN);
 
   MoveList moves;
-  Bitboard check_mask = Bitboard::Ones();
-  PinResult pins;
+  const Bitboard check_mask = Bitboard::Ones();
+  const PinResult pins;
 
   generate_knight_legal_moves(moves, board, Color::WHITE, check_mask, pins);
 
@@ -459,8 +461,8 @@ TEST(GenerateKnightLegalMovesTest, KnightNearEdge) {
   board.set_piece(B2, WHITE_KNIGHT);
 
   MoveList moves;
-  Bitboard check_mask = Bitboard::Ones();
-  PinResult pins;
+  const Bitboard check_mask = Bitboard::Ones();
+  const PinResult pins;
 
   generate_knight_legal_moves(moves, board, Color::WHITE, check_mask, pins);
 

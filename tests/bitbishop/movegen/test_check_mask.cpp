@@ -3,7 +3,9 @@
 #include <array>
 #include <bitbishop/bitboard.hpp>
 #include <bitbishop/board.hpp>
+#include <bitbishop/color.hpp>
 #include <bitbishop/movegen/check_mask.hpp>
+#include <bitbishop/piece.hpp>
 #include <bitbishop/square.hpp>
 #include <cstddef>
 
@@ -18,10 +20,10 @@ using namespace pieces;
  * @brief Confirms compute_check_mask() returns all ones when not in check.
  */
 TEST(CheckMaskTest, NoCheckersFullMask) {
-  Board board = Board::Empty();
-  Bitboard no_checkers = Bitboard::Zeros();
+  const Board board = Board::Empty();
+  const Bitboard no_checkers = Bitboard::Zeros();
 
-  Bitboard mask = compute_check_mask(E1, no_checkers, board);
+  const Bitboard mask = compute_check_mask(E1, no_checkers, board);
 
   EXPECT_EQ(mask, Bitboard::Ones());
   EXPECT_EQ(mask.count(), 64);
@@ -32,12 +34,12 @@ TEST(CheckMaskTest, NoCheckersFullMask) {
  * @brief Confirms compute_check_mask() returns zeros for double check.
  */
 TEST(CheckMaskTest, DoubleCheckEmptyMask) {
-  Board board = Board::Empty();
+  const Board board = Board::Empty();
   Bitboard checkers = Bitboard::Zeros();
   checkers.set(D2);
   checkers.set(F2);
 
-  Bitboard mask = compute_check_mask(E1, checkers, board);
+  const Bitboard mask = compute_check_mask(E1, checkers, board);
 
   EXPECT_EQ(mask, Bitboard::Zeros());
   EXPECT_EQ(mask.count(), 0);
@@ -54,7 +56,7 @@ TEST(CheckMaskTest, KnightCheckSingleSquare) {
   Bitboard checkers = Bitboard::Zeros();
   checkers.set(D2);
 
-  Bitboard mask = compute_check_mask(E4, checkers, board);
+  const Bitboard mask = compute_check_mask(E4, checkers, board);
 
   EXPECT_EQ(mask.count(), 1);
   EXPECT_TRUE(mask.test(D2));
@@ -72,7 +74,7 @@ TEST(CheckMaskTest, PawnCheckSingleSquare) {
   Bitboard checkers = Bitboard::Zeros();
   checkers.set(D4);
 
-  Bitboard mask = compute_check_mask(E5, checkers, board);
+  const Bitboard mask = compute_check_mask(E5, checkers, board);
 
   EXPECT_EQ(mask.count(), 1);
   EXPECT_TRUE(mask.test(D4));
@@ -90,7 +92,7 @@ TEST(CheckMaskTest, RookCheckSameRank) {
   Bitboard checkers = Bitboard::Zeros();
   checkers.set(A4);
 
-  Bitboard mask = compute_check_mask(E4, checkers, board);
+  const Bitboard mask = compute_check_mask(E4, checkers, board);
 
   // Should include A4 (checker) and B4, C4, D4 (between)
   EXPECT_TRUE(mask.test(A4));
@@ -112,7 +114,7 @@ TEST(CheckMaskTest, RookCheckSameFile) {
   Bitboard checkers = Bitboard::Zeros();
   checkers.set(E1);
 
-  Bitboard mask = compute_check_mask(E5, checkers, board);
+  const Bitboard mask = compute_check_mask(E5, checkers, board);
 
   // Should include E1 (checker) and E2, E3, E4 (between)
   EXPECT_TRUE(mask.test(E1));
@@ -134,7 +136,7 @@ TEST(CheckMaskTest, BishopCheckDiagonal) {
   Bitboard checkers = Bitboard::Zeros();
   checkers.set(A1);
 
-  Bitboard mask = compute_check_mask(D4, checkers, board);
+  const Bitboard mask = compute_check_mask(D4, checkers, board);
 
   // Should include A1 (checker) and B2, C3 (between)
   EXPECT_TRUE(mask.test(A1));
@@ -155,7 +157,7 @@ TEST(CheckMaskTest, QueenCheckRank) {
   Bitboard checkers = Bitboard::Zeros();
   checkers.set(A4);
 
-  Bitboard mask = compute_check_mask(E4, checkers, board);
+  const Bitboard mask = compute_check_mask(E4, checkers, board);
 
   EXPECT_TRUE(mask.test(A4));
   EXPECT_TRUE(mask.test(B4));
@@ -175,7 +177,7 @@ TEST(CheckMaskTest, QueenCheckDiagonal) {
   Bitboard checkers = Bitboard::Zeros();
   checkers.set(B2);
 
-  Bitboard mask = compute_check_mask(E5, checkers, board);
+  const Bitboard mask = compute_check_mask(E5, checkers, board);
 
   EXPECT_TRUE(mask.test(B2));
   EXPECT_TRUE(mask.test(C3));
@@ -194,7 +196,7 @@ TEST(CheckMaskTest, AdjacentRookCheck) {
   Bitboard checkers = Bitboard::Zeros();
   checkers.set(E3);
 
-  Bitboard mask = compute_check_mask(E4, checkers, board);
+  const Bitboard mask = compute_check_mask(E4, checkers, board);
 
   // Only the checker square, no squares between
   EXPECT_EQ(mask.count(), 1);
@@ -212,7 +214,7 @@ TEST(CheckMaskTest, AdjacentBishopCheck) {
   Bitboard checkers = Bitboard::Zeros();
   checkers.set(D3);
 
-  Bitboard mask = compute_check_mask(E4, checkers, board);
+  const Bitboard mask = compute_check_mask(E4, checkers, board);
 
   // Only the checker square, no squares between
   EXPECT_EQ(mask.count(), 1);
@@ -230,7 +232,7 @@ TEST(CheckMaskTest, LongRangeRookCheck) {
   Bitboard checkers = Bitboard::Zeros();
   checkers.set(A4);
 
-  Bitboard mask = compute_check_mask(H4, checkers, board);
+  const Bitboard mask = compute_check_mask(H4, checkers, board);
 
   // Should have 7 squares: A4 + 6 between
   EXPECT_EQ(mask.count(), 7);
@@ -255,7 +257,7 @@ TEST(CheckMaskTest, LongRangeBishopCheck) {
   Bitboard checkers = Bitboard::Zeros();
   checkers.set(A1);
 
-  Bitboard mask = compute_check_mask(H8, checkers, board);
+  const Bitboard mask = compute_check_mask(H8, checkers, board);
 
   // Should have 7 squares: A1 + 6 between
   EXPECT_EQ(mask.count(), 7);
@@ -280,7 +282,7 @@ TEST(CheckMaskTest, WhiteKnightCheck) {
   Bitboard checkers = Bitboard::Zeros();
   checkers.set(C3);
 
-  Bitboard mask = compute_check_mask(E4, checkers, board);
+  const Bitboard mask = compute_check_mask(E4, checkers, board);
 
   EXPECT_EQ(mask.count(), 1);
   EXPECT_TRUE(mask.test(C3));
@@ -297,7 +299,7 @@ TEST(CheckMaskTest, WhitePawnCheck) {
   Bitboard checkers = Bitboard::Zeros();
   checkers.set(D3);
 
-  Bitboard mask = compute_check_mask(E4, checkers, board);
+  const Bitboard mask = compute_check_mask(E4, checkers, board);
 
   EXPECT_EQ(mask.count(), 1);
   EXPECT_TRUE(mask.test(D3));
@@ -314,7 +316,7 @@ TEST(CheckMaskTest, BlackKnightCheck) {
   Bitboard checkers = Bitboard::Zeros();
   checkers.set(F6);
 
-  Bitboard mask = compute_check_mask(E4, checkers, board);
+  const Bitboard mask = compute_check_mask(E4, checkers, board);
 
   EXPECT_EQ(mask.count(), 1);
   EXPECT_TRUE(mask.test(F6));
@@ -331,7 +333,7 @@ TEST(CheckMaskTest, BlackPawnCheck) {
   Bitboard checkers = Bitboard::Zeros();
   checkers.set(F5);
 
-  Bitboard mask = compute_check_mask(E4, checkers, board);
+  const Bitboard mask = compute_check_mask(E4, checkers, board);
 
   EXPECT_EQ(mask.count(), 1);
   EXPECT_TRUE(mask.test(F5));
@@ -348,7 +350,7 @@ TEST(CheckMaskTest, EmptyBoardRookCheck) {
   Bitboard checkers = Bitboard::Zeros();
   checkers.set(A1);
 
-  Bitboard mask = compute_check_mask(A8, checkers, board);
+  const Bitboard mask = compute_check_mask(A8, checkers, board);
 
   // A1 + 6 squares between
   EXPECT_EQ(mask.count(), 7);
@@ -362,13 +364,13 @@ TEST(CheckMaskTest, EmptyBoardRookCheck) {
  * @brief Confirms multiple checkers (>2) return empty mask.
  */
 TEST(CheckMaskTest, TripleCheckEmptyMask) {
-  Board board = Board::Empty();
+  const Board board = Board::Empty();
   Bitboard checkers = Bitboard::Zeros();
   checkers.set(D2);
   checkers.set(F2);
   checkers.set(E3);
 
-  Bitboard mask = compute_check_mask(E1, checkers, board);
+  const Bitboard mask = compute_check_mask(E1, checkers, board);
 
   EXPECT_EQ(mask, Bitboard::Zeros());
   EXPECT_EQ(mask.count(), 0);
@@ -385,7 +387,7 @@ TEST(CheckMaskTest, CornerKingDistantChecker) {
   Bitboard checkers = Bitboard::Zeros();
   checkers.set(A1);
 
-  Bitboard mask = compute_check_mask(A8, checkers, board);
+  const Bitboard mask = compute_check_mask(A8, checkers, board);
 
   EXPECT_EQ(mask.count(), 7);
   EXPECT_TRUE(mask.test(A1));
@@ -415,7 +417,7 @@ TEST(CheckMaskTest, CheckerSquareAlwaysIncluded) {
     Bitboard checkers = Bitboard::Zeros();
     checkers.set(checker_squares[i]);
 
-    Bitboard mask = compute_check_mask(E4, checkers, test_board);
+    const Bitboard mask = compute_check_mask(E4, checkers, test_board);
 
     EXPECT_TRUE(mask.test(checker_squares[i])) << "Checker square not included for piece type " << i;
   }

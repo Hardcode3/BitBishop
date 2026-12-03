@@ -16,6 +16,7 @@ namespace bitbishop::uci {
  * benchmarking logs, GUI, etc.).
  */
 struct SearchReporter {
+  SearchReporter() = default;
   virtual ~SearchReporter() = default;
 
   /**
@@ -36,6 +37,13 @@ struct SearchReporter {
    * @param stats Final search statistics.
    */
   virtual void on_finish(const engine::BestMove& best, const engine::SearchStats& stats) = 0;
+
+ protected:
+  // Copying or moving through a SearchReporter would slice the reporter: only the derived classes can
+  SearchReporter(const SearchReporter&) = default;
+  SearchReporter& operator=(const SearchReporter&) = default;
+  SearchReporter(SearchReporter&&) = default;
+  SearchReporter& operator=(SearchReporter&&) = default;
 };
 
 /**
@@ -57,6 +65,13 @@ struct UciReporter : SearchReporter {
    * @param out Output stream where UCI messages will be written.
    */
   explicit UciReporter(std::ostream& out);
+  ~UciReporter() override = default;
+
+  // Refers to a stream it does not own
+  UciReporter(const UciReporter&) = delete;
+  UciReporter& operator=(const UciReporter&) = delete;
+  UciReporter(UciReporter&&) = delete;
+  UciReporter& operator=(UciReporter&&) = delete;
 
   /**
    * @brief Outputs the final best move in UCI format.
@@ -80,13 +95,12 @@ struct UciReporter : SearchReporter {
 struct BenchReporter : SearchReporter {
   using Clock = std::chrono::steady_clock;
 
- public:
+ private:
   /** Injectable time source. Mainly for testing.
    * Must be declared *before* start.
    */
   std::function<Clock::time_point()> now;
 
- private:
   /** Output stream used for writing benchmark results. */
   std::ostream& out_stream;
 
@@ -101,6 +115,13 @@ struct BenchReporter : SearchReporter {
    */
   explicit BenchReporter(std::ostream& out);
   BenchReporter(std::ostream& out, std::function<Clock::time_point()> now_fn);
+  ~BenchReporter() override = default;
+
+  // Refers to a stream it does not own
+  BenchReporter(const BenchReporter&) = delete;
+  BenchReporter& operator=(const BenchReporter&) = delete;
+  BenchReporter(BenchReporter&&) = delete;
+  BenchReporter& operator=(BenchReporter&&) = delete;
 
   /**
    * @brief Outputs benchmark statistics upon search completion.

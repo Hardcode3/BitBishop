@@ -1,5 +1,11 @@
+#include <bitbishop/bitboard.hpp>
+#include <bitbishop/board.hpp>
+#include <bitbishop/color.hpp>
 #include <bitbishop/lookups/knight_attacks.hpp>
+#include <bitbishop/move.hpp>
 #include <bitbishop/movegen/knight_moves.hpp>
+#include <bitbishop/movegen/pins.hpp>
+#include <bitbishop/square.hpp>
 
 namespace bitbishop::movegen {
 
@@ -9,13 +15,13 @@ void generate_knight_legal_moves(MoveList& moves, const Board& board, Color us, 
   const Bitboard enemy = board.enemy(us);
   const Bitboard knights = board.knights(us) & ~pins.pinned;
 
-  for (Square from : knights) {
+  for (const Square from : knights) {
     Bitboard candidates = lookups::KNIGHT_ATTACKS[from.value()];
     candidates &= ~own;
     candidates &= check_mask;
     candidates &= allowed_targets;
 
-    for (Square to : candidates) {
+    for (const Square to : candidates) {
       const bool is_capture = enemy.test(to);
       moves.emplace_back(Move::make(from, to, is_capture));
     }

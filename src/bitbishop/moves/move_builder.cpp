@@ -1,5 +1,11 @@
+#include <bitbishop/board.hpp>
+#include <bitbishop/color.hpp>
 #include <bitbishop/constants.hpp>
+#include <bitbishop/move.hpp>
 #include <bitbishop/moves/move_builder.hpp>
+#include <bitbishop/moves/move_effect.hpp>
+#include <bitbishop/moves/move_execution.hpp>
+#include <bitbishop/square.hpp>
 
 namespace bitbishop::moves {
 
@@ -54,8 +60,8 @@ void MoveBuilder::handle_en_passant_capture() {
     return;
   }
 
-  int direction = prev_state.m_is_white_turn ? -BOARD_WIDTH : +BOARD_WIDTH;
-  Square en_passant_sq(move.to.value() + direction);
+  const int direction = prev_state.m_is_white_turn ? -BOARD_WIDTH : +BOARD_WIDTH;
+  const Square en_passant_sq(move.to.value() + direction);
   const Piece en_passant_pawn = board.get_piece(en_passant_sq);
   effects.add(MoveEffect::remove(en_passant_sq, en_passant_pawn));
 }
@@ -75,18 +81,18 @@ void MoveBuilder::handle_rook_castling() {
 
   const bool is_kingside = move.to.value() > move.from.value();
   const int from_rank = move.from.rank();
-  Color color = prev_state.m_is_white_turn ? Color::WHITE : Color::BLACK;
-  Piece rook_piece = Piece(Piece::Type::ROOK, color);
+  const Color color = prev_state.m_is_white_turn ? Color::WHITE : Color::BLACK;
+  const Piece rook_piece = Piece(Piece::Type::ROOK, color);
 
   if (is_kingside) {
-    Square rook_from = Square(FILE_H_IND, from_rank);
-    Square rook_to = Square(FILE_F_IND, from_rank);
+    const Square rook_from = Square(FILE_H_IND, from_rank);
+    const Square rook_to = Square(FILE_F_IND, from_rank);
 
     effects.add(MoveEffect::remove(rook_from, rook_piece));
     effects.add(MoveEffect::place(rook_to, rook_piece));
   } else {
-    Square rook_from = Square(FILE_A_IND, from_rank);
-    Square rook_to = Square(FILE_D_IND, from_rank);
+    const Square rook_from = Square(FILE_A_IND, from_rank);
+    const Square rook_to = Square(FILE_D_IND, from_rank);
 
     effects.add(MoveEffect::remove(rook_from, rook_piece));
     effects.add(MoveEffect::place(rook_to, rook_piece));
@@ -94,7 +100,7 @@ void MoveBuilder::handle_rook_castling() {
 }
 
 void MoveBuilder::revoke_castling_if_rook_at(Square sq) {
-  using namespace squares;
+  using squares::A1, squares::A8, squares::H1, squares::H8;
 
   if (sq == A1) {
     next_state.m_white_castle_queenside = false;
@@ -111,7 +117,7 @@ void MoveBuilder::revoke_castling_if_rook_at(Square sq) {
 }
 
 void MoveBuilder::revoke_castling_if_king_at(Square sq) {
-  using namespace squares;
+  using squares::E1, squares::E8;
 
   if (sq == E1) {
     next_state.m_white_castle_queenside = false;

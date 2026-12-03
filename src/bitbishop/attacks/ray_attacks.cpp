@@ -1,4 +1,6 @@
 #include <bitbishop/attacks/ray_attacks.hpp>
+#include <bitbishop/bitboard.hpp>
+#include <bitbishop/square.hpp>
 
 namespace bitbishop::attacks {
 

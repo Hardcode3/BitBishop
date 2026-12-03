@@ -1,12 +1,22 @@
 #include <gtest/gtest.h>
 
+#include <bitbishop/board.hpp>
+#include <bitbishop/config.hpp>
 #include <bitbishop/moves/position.hpp>
 #include <bitbishop/tools/perft.hpp>
+#include <cstddef>
+#include <cstdint>
+#include <iostream>
 #include <ranges>
 #include <sstream>
+#include <stdexcept>
+#include <string>
 #include <string_view>
+#include <unordered_map>
+#include <vector>
 
 namespace bitbishop::testing {
+namespace {
 
 using PerftDivideMap = std::unordered_map<std::string, std::uint64_t>;
 
@@ -34,7 +44,7 @@ PerftDivideMap convert_perft_divide_to_map(const std::string& input) {
     }
 
     const auto& move = parts[0];
-    auto count = std::stoull(parts[1]);
+    const auto count = std::stoull(parts[1]);
 
     auto [it, inserted] = result.emplace(move, count);
     if (!inserted) {
@@ -67,7 +77,7 @@ void RunPerftDivideTest(const PerftDivideTestCase& param) {
   const Board initial = board;
   moves::Position pos(board);
 
-  std::ostringstream oss;
+  const std::ostringstream oss;
   auto* old = std::cout.rdbuf(oss.rdbuf());
 
   tools::perft_divide(pos, param.depth);
@@ -79,12 +89,12 @@ void RunPerftDivideTest(const PerftDivideTestCase& param) {
   EXPECT_FALSE(pos.can_unmake()) << param.test_name;
 
   auto mine = convert_perft_divide_to_map(oss.str());
-  auto expected = convert_perft_divide_to_map(param.expected_output);
+  const auto expected = convert_perft_divide_to_map(param.expected_output);
 
   EXPECT_EQ(mine.size(), expected.size());
 
   for (const auto& [move, count] : expected) {
-    auto it = mine.find(move);
+    const auto it = mine.find(move);
     ASSERT_NE(it, mine.end()) << param.test_name << ": Missing move: " << move;
     EXPECT_EQ(it->second, count) << param.test_name << ": Wrong count for move " << move << ", got " << it->second
                                  << ", expected " << count;
@@ -93,10 +103,10 @@ void RunPerftDivideTest(const PerftDivideTestCase& param) {
 
 TEST_P(PerftDivideSmokeTest, MatchesExpected) { RunPerftDivideTest<PerftDivideSmokeTest>(GetParam()); }
 
-static CX_VALUE const char* STARTING_POS = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
-static CX_VALUE const char* KIWIPETE_POS = "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1";
+CX_VALUE const char* STARTING_POS = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+CX_VALUE const char* KIWIPETE_POS = "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1";
 
-static CX_VALUE std::string_view starting_pos_depth1 = R"(
+CX_VALUE std::string_view starting_pos_depth1 = R"(
 a2a3: 1
 b2b3: 1
 c2c3: 1
@@ -121,7 +131,7 @@ g1h3: 1
 Nodes searched: 20
 )";
 
-static CX_VALUE std::string_view starting_pos_depth2 = R"(
+CX_VALUE std::string_view starting_pos_depth2 = R"(
 a2a3: 20
 b2b3: 20
 c2c3: 20
@@ -146,7 +156,7 @@ g1h3: 20
 Nodes searched: 400
 )";
 
-static CX_VALUE std::string_view kiwipete_pos_depth2 = R"(
+CX_VALUE std::string_view kiwipete_pos_depth2 = R"(
 a2a3: 44
 b2b3: 42
 g2g3: 42
@@ -211,4 +221,5 @@ INSTANTIATE_TEST_SUITE_P(
 );
 // clang-format on
 
+}  // namespace
 }  // namespace bitbishop::testing

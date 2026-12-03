@@ -1,8 +1,11 @@
 #include <gtest/gtest.h>
 
+#include <bitbishop/constants.hpp>
 #include <bitbishop/engine/evaluation.hpp>
+#include <cstddef>
 
 namespace bitbishop::testing {
+namespace {
 
 using namespace engine;
 
@@ -32,4 +35,5 @@ TEST_F(TestFlipPSqT, UsesFlipIndexMapping) {
   }
 }
 
+}  // namespace
 }  // namespace bitbishop::testing

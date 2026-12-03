@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include <bitbishop/color.hpp>
 #include <bitbishop/piece.hpp>
 
 namespace bitbishop::testing {
@@ -33,8 +34,8 @@ TEST(PieceTest, InequalityOperator) {
  * @test Verifies pieces of same type but different colors are not equal.
  */
 TEST(PieceTest, SameTypeDifferentColorsNotEqual) {
-  Piece white_pawn(Piece::PAWN, Color::WHITE);
-  Piece black_pawn(Piece::PAWN, Color::BLACK);
+  const Piece white_pawn(Piece::PAWN, Color::WHITE);
+  const Piece black_pawn(Piece::PAWN, Color::BLACK);
 
   EXPECT_EQ(white_pawn.type(), black_pawn.type());
   EXPECT_NE(white_pawn.color(), black_pawn.color());

@@ -4,6 +4,7 @@
 #include <bitbishop/bitboard.hpp>
 #include <bitbishop/bitmasks.hpp>
 #include <bitbishop/config.hpp>
+#include <bitbishop/constants.hpp>
 #include <cstdint>
 
 namespace bitbishop::lookups {
@@ -17,22 +18,20 @@ namespace bitbishop::lookups {
  * @param square The square index (0 = a1, 63 = h8).
  * @return Bitboard representing all possible knight attacks from the given square.
  */
-CX_FN uint64_t knight_attacks_for_square(int square) {
+CX_FN uint64_t knight_attacks_for_square(int square) noexcept {
   const uint64_t bitboard = 1ULL << square;
   uint64_t attacks = 0ULL;
 
-  using namespace bitmasks;
+  using bitmasks::FILE_A, bitmasks::FILE_B, bitmasks::FILE_G, bitmasks::FILE_H;
 
-  // NOLINTBEGIN(readability-magic-numbers)
-  attacks |= (bitboard << 17) & ~FILE_A;             // NNE
-  attacks |= (bitboard << 15) & ~FILE_H;             // NNW
-  attacks |= (bitboard << 10) & ~(FILE_A | FILE_B);  // ENN
-  attacks |= (bitboard << 6) & ~(FILE_G | FILE_H);   // WNN
-  attacks |= (bitboard >> 17) & ~FILE_H;             // SSE
-  attacks |= (bitboard >> 15) & ~FILE_A;             // SSW
-  attacks |= (bitboard >> 10) & ~(FILE_G | FILE_H);  // ESS
-  attacks |= (bitboard >> 6) & ~(FILE_A | FILE_B);   // WSS
-  // NOLINTEND(readability-magic-numbers)
+  attacks |= (bitboard << ((2 * BOARD_WIDTH) + 1)) & ~FILE_A;       // NNE
+  attacks |= (bitboard << ((2 * BOARD_WIDTH) - 1)) & ~FILE_H;       // NNW
+  attacks |= (bitboard << (BOARD_WIDTH + 2)) & ~(FILE_A | FILE_B);  // ENN
+  attacks |= (bitboard << (BOARD_WIDTH - 2)) & ~(FILE_G | FILE_H);  // WNN
+  attacks |= (bitboard >> ((2 * BOARD_WIDTH) + 1)) & ~FILE_H;       // SSE
+  attacks |= (bitboard >> ((2 * BOARD_WIDTH) - 1)) & ~FILE_A;       // SSW
+  attacks |= (bitboard >> (BOARD_WIDTH + 2)) & ~(FILE_G | FILE_H);  // ESS
+  attacks |= (bitboard >> (BOARD_WIDTH - 2)) & ~(FILE_A | FILE_B);  // WSS
 
   return attacks;
 }
@@ -43,7 +42,7 @@ CX_FN uint64_t knight_attacks_for_square(int square) {
  * For each square, contains a bitboard with all destination squares a knight can attack from that square.
  * Uses knight_attacks_for_square() to fill the table at compile time.
  */
-CX_INLINE std::array<Bitboard, BOARD_SIZE> KNIGHT_ATTACKS = [] CX_EXEC {
+CX_INLINE std::array<Bitboard, BOARD_SIZE> KNIGHT_ATTACKS = [] CX_EXEC noexcept {
   std::array<Bitboard, BOARD_SIZE> table{};
   for (int sq = 0; sq < BOARD_SIZE; ++sq) {
     table[sq] = Bitboard(knight_attacks_for_square(sq));

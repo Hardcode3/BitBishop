@@ -1,4 +1,7 @@
+#include <atomic>
 #include <bitbishop/uci/time_guard.hpp>
+#include <chrono>
+#include <mutex>
 
 namespace bitbishop::uci {
 
@@ -12,7 +15,7 @@ TimeGuard::~TimeGuard() { cancel(); }
 void TimeGuard::start() {
   std::unique_lock<std::mutex> lock(m_mutex);
 
-  auto stop_predicate = [this] { return m_cancelled; };
+  const auto stop_predicate = [this] { return m_cancelled; };
   // NB: cv.wait_for() unlocks the mutex before going to sleep, letting cancel() use the lock.
   const bool was_interrupted = m_cv.wait_for(lock, m_timeout, stop_predicate);
 
@@ -23,7 +26,7 @@ void TimeGuard::start() {
 
 void TimeGuard::cancel() {
   {
-    std::scoped_lock lock(m_mutex);
+    const std::scoped_lock lock(m_mutex);
     m_cancelled = true;
   }
   m_cv.notify_one();

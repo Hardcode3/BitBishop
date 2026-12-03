@@ -3,6 +3,7 @@
 #include <bitbishop/board.hpp>
 #include <bitbishop/helpers/assertions.hpp>
 #include <bitbishop/helpers/repetition.hpp>
+#include <bitbishop/move.hpp>
 #include <bitbishop/moves/position.hpp>
 #include <bitbishop/piece.hpp>
 #include <bitbishop/square.hpp>
@@ -19,7 +20,7 @@ TEST(PositionTest, ApplyMoveUpdatesBoard) {
 
   Position pos(board);
 
-  Move move = Move::make(E2, E4, false);
+  const Move move = Move::make(E2, E4, false);
 
   pos.apply_move(move);
 
@@ -46,7 +47,7 @@ TEST(PositionTest, ApplyMovesKeepsFenCountersInSync) {
 
 TEST(PositionTest, IsInCheckDetectsAttackedKingOfTheSideToMove) {
   Board board("4k3/8/8/8/8/8/8/4K2r w - - 0 1");
-  Position pos(board);
+  const Position pos(board);
 
   EXPECT_TRUE(pos.is_in_check());
 }
@@ -54,21 +55,21 @@ TEST(PositionTest, IsInCheckDetectsAttackedKingOfTheSideToMove) {
 TEST(PositionTest, IsInCheckIsFalseWhenOnlyTheOpponentIsInCheck) {
   // The black king is attacked by the rook, but it is White's turn.
   Board board("4k3/8/8/8/8/8/8/K3R3 w - - 0 1");
-  Position pos(board);
+  const Position pos(board);
 
   EXPECT_FALSE(pos.is_in_check());
 }
 
 TEST(PositionTest, IsInCheckIsFalseInTheStartingPosition) {
   Board board = Board::StartingPosition();
-  Position pos(board);
+  const Position pos(board);
 
   EXPECT_FALSE(pos.is_in_check());
 }
 
 TEST(PositionTest, IsInCheckIsFalseWithoutKing) {
   Board board("4k3/8/8/8/8/8/8/7r w - - 0 1");
-  Position pos(board);
+  const Position pos(board);
 
   EXPECT_FALSE(pos.is_in_check());
 }
@@ -79,7 +80,7 @@ TEST(PositionTest, RevertMoveRestoresBoard) {
 
   Position pos(board);
 
-  Move move = Move::make(E2, E4, false);
+  const Move move = Move::make(E2, E4, false);
 
   pos.apply_move(move);
 
@@ -114,7 +115,7 @@ TEST(PositionTest, CanUnmakeReflectsMoveHistory) {
   // No moves yet
   EXPECT_FALSE(pos.can_unmake());
 
-  Move move = Move::make(E2, E4, false);
+  const Move move = Move::make(E2, E4, false);
   pos.apply_move(move);
 
   // After one move, can_unmake should be true

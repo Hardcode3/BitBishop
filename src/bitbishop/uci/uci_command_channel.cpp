@@ -1,4 +1,11 @@
 #include <bitbishop/uci/uci_command_channel.hpp>
+#include <chrono>
+#include <functional>
+#include <istream>
+#include <memory>
+#include <mutex>
+#include <string>
+#include <thread>
 #include <utility>
 
 namespace bitbishop::uci {
@@ -7,12 +14,12 @@ UciCommandChannel::UciCommandChannel(std::istream& input_stream) : input_stream(
 
 UciCommandChannel::~UciCommandChannel() { stop(); }
 
-// NOLINTNEXTLINE(performance-unnecessary-value-param)
+// NOLINTNEXTLINE(performance-unnecessary-value-param): the reader thread owns a reference that keeps the state alive
 void UciCommandChannel::reader_loop(std::istream& input_stream, std::shared_ptr<State> state) {
   std::string line;
   while (!state->stop_requested.load() && std::getline(input_stream, line)) {
     {
-      std::scoped_lock lock(state->lines_mutex);
+      const std::scoped_lock lock(state->lines_mutex);
       state->pending_lines.push_back(std::move(line));
     }
     state->lines_cv.notify_one();

@@ -1,6 +1,8 @@
 #include <gtest/gtest.h>
 
 #include <bitbishop/board.hpp>
+#include <bitbishop/color.hpp>
+#include <bitbishop/piece.hpp>
 #include <bitbishop/square.hpp>
 
 namespace bitbishop::testing {
@@ -13,10 +15,10 @@ using namespace pieces;
  * @brief Confirms king_square() returns correct squares for a normal starting board.
  */
 TEST(BoardKingSquareTest, StartingPosition) {
-  Board board = Board::StartingPosition();
+  const Board board = Board::StartingPosition();
 
-  auto white_king_sq = board.king_square(Color::WHITE);
-  auto black_king_sq = board.king_square(Color::BLACK);
+  const auto white_king_sq = board.king_square(Color::WHITE);
+  const auto black_king_sq = board.king_square(Color::BLACK);
 
   ASSERT_TRUE(white_king_sq.is_valid());
   ASSERT_TRUE(black_king_sq.is_valid());
@@ -30,10 +32,10 @@ TEST(BoardKingSquareTest, StartingPosition) {
  * @brief Confirms king_square() returns squares::NO_SQUARE when no kings are present.
  */
 TEST(BoardKingSquareTest, EmptyBoard) {
-  Board board = Board::Empty();
+  const Board board = Board::Empty();
 
-  auto white_king_sq = board.king_square(Color::WHITE);
-  auto black_king_sq = board.king_square(Color::BLACK);
+  const auto white_king_sq = board.king_square(Color::WHITE);
+  const auto black_king_sq = board.king_square(Color::BLACK);
 
   EXPECT_FALSE(white_king_sq.is_valid());
   EXPECT_FALSE(black_king_sq.is_valid());
@@ -47,8 +49,8 @@ TEST(BoardKingSquareTest, OnlyWhiteKing) {
   Board board = Board::Empty();
   board.set_piece(E1, WHITE_KING);
 
-  auto white_king_sq = board.king_square(Color::WHITE);
-  auto black_king_sq = board.king_square(Color::BLACK);
+  const auto white_king_sq = board.king_square(Color::WHITE);
+  const auto black_king_sq = board.king_square(Color::BLACK);
 
   ASSERT_TRUE(white_king_sq.is_valid());
   EXPECT_EQ(white_king_sq, E1);
@@ -63,8 +65,8 @@ TEST(BoardKingSquareTest, OnlyBlackKing) {
   Board board = Board::Empty();
   board.set_piece(E8, BLACK_KING);
 
-  auto white_king_sq = board.king_square(Color::WHITE);
-  auto black_king_sq = board.king_square(Color::BLACK);
+  const auto white_king_sq = board.king_square(Color::WHITE);
+  const auto black_king_sq = board.king_square(Color::BLACK);
 
   EXPECT_FALSE(white_king_sq.is_valid());
   ASSERT_TRUE(black_king_sq.is_valid());
@@ -81,7 +83,7 @@ TEST(BoardKingSquareTest, KingMoved) {
 
   board.move_piece(E1, G1);  // Simulate castling move
 
-  auto white_king_sq = board.king_square(Color::WHITE);
+  const auto white_king_sq = board.king_square(Color::WHITE);
   EXPECT_TRUE(white_king_sq.is_valid());
   EXPECT_EQ(white_king_sq, G1);
 }

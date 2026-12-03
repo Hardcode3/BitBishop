@@ -1,5 +1,7 @@
 #pragma once
 
+#include <bitbishop/board.hpp>
+#include <bitbishop/uci/search_limits.hpp>
 #include <bitbishop/uci/search_reporter.hpp>
 #include <bitbishop/uci/search_worker.hpp>
 #include <memory>
@@ -34,6 +36,8 @@ class SearchSession {
 
   SearchSession(const SearchSession&) = delete;
   SearchSession& operator=(const SearchSession&) = delete;
+  SearchSession(SearchSession&&) = delete;
+  SearchSession& operator=(SearchSession&&) = delete;
 
   /**
    * @brief Starts a regular UCI search.

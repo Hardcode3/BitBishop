@@ -105,6 +105,7 @@
  * shifts to 'EXPECT_TRUE' in Coverage so non-constexpr code can pass.
  * COVERAGE: Becomes 'EXPECT_TRUE(expr)'.
  */
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage): expands to a GoogleTest assertion, which is a macro
 #define VALIDATE_CX(expr) EXPECT_TRUE(expr)
 
 #else
@@ -115,6 +116,7 @@
 #define CX_CONST constexpr
 #define CX_EXEC constexpr
 #define CX_VALUE constexpr
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage): static_assert cannot be wrapped in a function
 #define VALIDATE_CX(expr) static_assert(expr)
 
 #endif

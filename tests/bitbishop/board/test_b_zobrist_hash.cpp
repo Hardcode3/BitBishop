@@ -1,6 +1,9 @@
 #include <gtest/gtest.h>
 
 #include <bitbishop/board.hpp>
+#include <bitbishop/board_state.hpp>
+#include <bitbishop/color.hpp>
+#include <bitbishop/piece.hpp>
 #include <bitbishop/square.hpp>
 #include <bitbishop/zobrist.hpp>
 
@@ -14,13 +17,13 @@ using namespace pieces;
  * @brief Confirms Board keeps its internal hash consistent on construction.
  */
 TEST(BoardZobristTest, StoredHashMatchesFullRecompute) {
-  Board empty = Board::Empty();
+  const Board empty = Board::Empty();
   EXPECT_EQ(empty.get_zobrist_hash(), zobrist::Hash::compute(empty));
 
-  Board start = Board::StartingPosition();
+  const Board start = Board::StartingPosition();
   EXPECT_EQ(start.get_zobrist_hash(), zobrist::Hash::compute(start));
 
-  Board fen("rnbqkbnr/pppp1ppp/8/3Pp3/8/8/PPP1PPPP/RNBQKBNR w KQkq e6 0 1");
+  const Board fen("rnbqkbnr/pppp1ppp/8/3Pp3/8/8/PPP1PPPP/RNBQKBNR w KQkq e6 0 1");
   EXPECT_EQ(fen.get_zobrist_hash(), zobrist::Hash::compute(fen));
 }
 

@@ -1,6 +1,8 @@
 #include <gtest/gtest.h>
 
 #include <bitbishop/board.hpp>
+#include <bitbishop/board_state.hpp>
+#include <bitbishop/piece.hpp>
 #include <bitbishop/square.hpp>
 
 namespace bitbishop::testing {
@@ -13,8 +15,8 @@ using namespace pieces;
  * @brief Confirms two empty boards compare as equal.
  */
 TEST(BoardEqualityTest, EmptyBoardsEqual) {
-  Board board1 = Board::Empty();
-  Board board2 = Board::Empty();
+  const Board board1 = Board::Empty();
+  const Board board2 = Board::Empty();
 
   EXPECT_TRUE(board1 == board2);
   EXPECT_FALSE(board1 != board2);
@@ -25,8 +27,8 @@ TEST(BoardEqualityTest, EmptyBoardsEqual) {
  * @brief Confirms two starting position boards compare as equal.
  */
 TEST(BoardEqualityTest, StartingPositionsEqual) {
-  Board board1 = Board::StartingPosition();
-  Board board2 = Board::StartingPosition();
+  const Board board1 = Board::StartingPosition();
+  const Board board2 = Board::StartingPosition();
 
   EXPECT_TRUE(board1 == board2);
   EXPECT_FALSE(board1 != board2);
@@ -37,7 +39,7 @@ TEST(BoardEqualityTest, StartingPositionsEqual) {
  * @brief Confirms a board compares equal to itself.
  */
 TEST(BoardEqualityTest, BoardEqualsItself) {
-  Board board = Board::StartingPosition();
+  const Board board = Board::StartingPosition();
 
   EXPECT_TRUE(board == board);
   EXPECT_FALSE(board != board);
@@ -182,8 +184,8 @@ TEST(BoardEqualityTest, ComplexPositionEquality) {
  * @brief Confirms that if board1 == board2, then board2 == board1.
  */
 TEST(BoardEqualityTest, EqualityIsSymmetric) {
-  Board board1 = Board::StartingPosition();
-  Board board2 = Board::StartingPosition();
+  const Board board1 = Board::StartingPosition();
+  const Board board2 = Board::StartingPosition();
 
   EXPECT_TRUE(board1 == board2);
   EXPECT_TRUE(board2 == board1);
@@ -195,7 +197,7 @@ TEST(BoardEqualityTest, EqualityIsSymmetric) {
  */
 TEST(BoardEqualityTest, InequalityIsSymmetric) {
   Board board1 = Board::Empty();
-  Board board2 = Board::Empty();
+  const Board board2 = Board::Empty();
 
   board1.set_piece(E4, WHITE_PAWN);
 
@@ -208,9 +210,9 @@ TEST(BoardEqualityTest, InequalityIsSymmetric) {
  * @brief Confirms that if board1 == board2 and board2 == board3, then board1 == board3.
  */
 TEST(BoardEqualityTest, EqualityIsTransitive) {
-  Board board1 = Board::StartingPosition();
-  Board board2 = Board::StartingPosition();
-  Board board3 = Board::StartingPosition();
+  const Board board1 = Board::StartingPosition();
+  const Board board2 = Board::StartingPosition();
+  const Board board3 = Board::StartingPosition();
 
   EXPECT_TRUE(board1 == board2);
   EXPECT_TRUE(board2 == board3);
@@ -222,8 +224,8 @@ TEST(BoardEqualityTest, EqualityIsTransitive) {
  * @brief Confirms empty board is not equal to board with pieces.
  */
 TEST(BoardEqualityTest, EmptyVsNonEmpty) {
-  Board board1 = Board::Empty();
-  Board board2 = Board::StartingPosition();
+  const Board board1 = Board::Empty();
+  const Board board2 = Board::StartingPosition();
 
   EXPECT_FALSE(board1 == board2);
   EXPECT_TRUE(board1 != board2);

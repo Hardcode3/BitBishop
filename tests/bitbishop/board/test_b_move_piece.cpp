@@ -1,6 +1,9 @@
 #include <gtest/gtest.h>
 
+#include <bitbishop/bitboard.hpp>
 #include <bitbishop/board.hpp>
+#include <bitbishop/color.hpp>
+#include <bitbishop/piece.hpp>
 #include <bitbishop/square.hpp>
 
 namespace bitbishop::testing {
@@ -329,8 +332,8 @@ TEST(BoardMovePieceTest, BitboardConsistency) {
 
   board.move_piece(E2, E4);
 
-  Bitboard white_pawns = board.pawns(Color::WHITE);
-  Bitboard black_pawns = board.pawns(Color::BLACK);
+  const Bitboard white_pawns = board.pawns(Color::WHITE);
+  const Bitboard black_pawns = board.pawns(Color::BLACK);
 
   EXPECT_TRUE(white_pawns.test(E4));
   EXPECT_FALSE(white_pawns.test(E2));
@@ -349,7 +352,7 @@ TEST(BoardMovePieceTest, OccupiedSquaresAfterMove) {
 
   board.move_piece(E2, E4);
 
-  Bitboard occupied = board.occupied();
+  const Bitboard occupied = board.occupied();
 
   EXPECT_TRUE(occupied.test(E4));
   EXPECT_FALSE(occupied.test(E2));
@@ -365,12 +368,12 @@ TEST(BoardMovePieceTest, OccupiedSquaresAfterCapture) {
   board.set_piece(E2, WHITE_PAWN);
   board.set_piece(E4, BLACK_PAWN);
 
-  Bitboard occupied_before = board.occupied();
+  const Bitboard occupied_before = board.occupied();
   EXPECT_EQ(occupied_before.count(), 2);
 
   board.move_piece(E2, E4);
 
-  Bitboard occupied_after = board.occupied();
+  const Bitboard occupied_after = board.occupied();
   EXPECT_TRUE(occupied_after.test(E4));
   EXPECT_FALSE(occupied_after.test(E2));
   EXPECT_EQ(occupied_after.count(), 1);
@@ -420,13 +423,13 @@ TEST(BoardMovePieceTest, UpdatesPieceTypeBitboards) {
   Board board = Board::Empty();
   board.set_piece(B1, WHITE_KNIGHT);
 
-  Bitboard knights_before = board.knights(Color::WHITE);
+  const Bitboard knights_before = board.knights(Color::WHITE);
   EXPECT_TRUE(knights_before.test(B1));
   EXPECT_FALSE(knights_before.test(C3));
 
   board.move_piece(B1, C3);
 
-  Bitboard knights_after = board.knights(Color::WHITE);
+  const Bitboard knights_after = board.knights(Color::WHITE);
   EXPECT_FALSE(knights_after.test(B1));
   EXPECT_TRUE(knights_after.test(C3));
   EXPECT_EQ(knights_after.count(), 1);
@@ -442,15 +445,15 @@ TEST(BoardMovePieceTest, CaptureUpdatesBothColors) {
   board.set_piece(E4, WHITE_ROOK);
   board.set_piece(E8, BLACK_ROOK);
 
-  Bitboard white_rooks_before = board.rooks(Color::WHITE);
-  Bitboard black_rooks_before = board.rooks(Color::BLACK);
+  const Bitboard white_rooks_before = board.rooks(Color::WHITE);
+  const Bitboard black_rooks_before = board.rooks(Color::BLACK);
   EXPECT_EQ(white_rooks_before.count(), 1);
   EXPECT_EQ(black_rooks_before.count(), 1);
 
   board.move_piece(E4, E8);
 
-  Bitboard white_rooks_after = board.rooks(Color::WHITE);
-  Bitboard black_rooks_after = board.rooks(Color::BLACK);
+  const Bitboard white_rooks_after = board.rooks(Color::WHITE);
+  const Bitboard black_rooks_after = board.rooks(Color::BLACK);
   EXPECT_TRUE(white_rooks_after.test(E8));
   EXPECT_FALSE(white_rooks_after.test(E4));
   EXPECT_EQ(white_rooks_after.count(), 1);

@@ -3,8 +3,8 @@
 #include <condition_variable>
 #include <cstddef>
 #include <istream>
+#include <iterator>
 #include <mutex>
-#include <sstream>
 #include <streambuf>
 #include <string>
 
@@ -24,7 +24,7 @@ class BlockingStreamBuf : public std::streambuf {
    * @param data Input data to append.
    */
   void push(const std::string& data) {
-    std::scoped_lock lock(m_);
+    const std::scoped_lock lock(m_);
     buffer_ += data;
     cv_.notify_one();
   }
@@ -33,7 +33,7 @@ class BlockingStreamBuf : public std::streambuf {
    * @brief Mark the buffer as closed and wake all waiting readers.
    */
   void close() {
-    std::scoped_lock lock(m_);
+    const std::scoped_lock lock(m_);
     closed_ = true;
     cv_.notify_all();
   }
@@ -63,7 +63,7 @@ class BlockingStreamBuf : public std::streambuf {
     char* base = &buffer_[pos_];
 
     // Set the values of the pointers defining the get area
-    this->setg(base, base, base + 1);
+    this->setg(base, base, std::next(base));
 
     ++pos_;
 

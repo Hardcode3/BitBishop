@@ -42,6 +42,8 @@ class UciCommandChannel {
 
   UciCommandChannel(const UciCommandChannel&) = delete;
   UciCommandChannel& operator=(const UciCommandChannel&) = delete;
+  UciCommandChannel(UciCommandChannel&&) = delete;
+  UciCommandChannel& operator=(UciCommandChannel&&) = delete;
 
   /**
    * @brief Starts the reader thread.

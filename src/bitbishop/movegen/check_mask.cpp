@@ -1,5 +1,9 @@
+#include <bitbishop/bitboard.hpp>
+#include <bitbishop/board.hpp>
+#include <bitbishop/color.hpp>
 #include <bitbishop/lookups/between_squares.hpp>
 #include <bitbishop/movegen/check_mask.hpp>
+#include <bitbishop/square.hpp>
 
 namespace bitbishop::movegen {
 
@@ -12,7 +16,7 @@ Bitboard compute_check_mask(Square king_sq, const Bitboard& checkers, const Boar
     return Bitboard::Zeros();
   }
 
-  Square checker_sq = checkers.lsb();
+  const Square checker_sq = checkers.lsb();
 
   const Bitboard knights_and_pawns =
       board.knights(Color::WHITE) | board.knights(Color::BLACK) | board.pawns(Color::WHITE) | board.pawns(Color::BLACK);

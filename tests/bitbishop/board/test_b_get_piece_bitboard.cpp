@@ -1,7 +1,8 @@
 #include <gtest/gtest.h>
 
+#include <bitbishop/bitboard.hpp>
 #include <bitbishop/board.hpp>
-#include <bitbishop/piece.hpp>
+#include <bitbishop/color.hpp>
 #include <bitbishop/square.hpp>
 
 namespace bitbishop::testing {
@@ -11,10 +12,10 @@ namespace bitbishop::testing {
  * @brief Ensures that pawns() correctly returns the bitboard for each side.
  */
 TEST(BoardTest, PawnsBitboard) {
-  Board board;
+  const Board board;
 
-  Bitboard white_pawns = board.pawns(Color::WHITE);
-  Bitboard black_pawns = board.pawns(Color::BLACK);
+  const Bitboard white_pawns = board.pawns(Color::WHITE);
+  const Bitboard black_pawns = board.pawns(Color::BLACK);
 
   EXPECT_EQ(white_pawns.count(), 8);
   EXPECT_EQ(black_pawns.count(), 8);
@@ -29,10 +30,10 @@ TEST(BoardTest, PawnsBitboard) {
  * @brief Ensures that king() correctly returns the bitboard for each side.
  */
 TEST(BoardTest, KingBitboard) {
-  Board board;
+  const Board board;
 
-  Bitboard white_king = board.king(Color::WHITE);
-  Bitboard black_king = board.king(Color::BLACK);
+  const Bitboard white_king = board.king(Color::WHITE);
+  const Bitboard black_king = board.king(Color::BLACK);
 
   EXPECT_EQ(white_king.count(), 1);
   EXPECT_EQ(black_king.count(), 1);
@@ -45,10 +46,10 @@ TEST(BoardTest, KingBitboard) {
  * @brief Ensures that king() correctly returns the bitboard for each side.
  */
 TEST(BoardTest, RookBitboard) {
-  Board board;
+  const Board board;
 
-  Bitboard white_rooks = board.rooks(Color::WHITE);
-  Bitboard black_rooks = board.rooks(Color::BLACK);
+  const Bitboard white_rooks = board.rooks(Color::WHITE);
+  const Bitboard black_rooks = board.rooks(Color::BLACK);
 
   EXPECT_EQ(white_rooks.count(), 2);
   EXPECT_EQ(black_rooks.count(), 2);
@@ -63,10 +64,10 @@ TEST(BoardTest, RookBitboard) {
  * @brief Ensures that knights() correctly returns the bitboard for each side.
  */
 TEST(BoardTest, KnightsBitboard) {
-  Board board;
+  const Board board;
 
-  Bitboard white_knights = board.knights(Color::WHITE);
-  Bitboard black_knights = board.knights(Color::BLACK);
+  const Bitboard white_knights = board.knights(Color::WHITE);
+  const Bitboard black_knights = board.knights(Color::BLACK);
 
   EXPECT_EQ(white_knights.count(), 2);
   EXPECT_EQ(black_knights.count(), 2);
@@ -81,10 +82,10 @@ TEST(BoardTest, KnightsBitboard) {
  * @brief Ensures that bishops() correctly returns the bitboard for each side.
  */
 TEST(BoardTest, BishopsBitboard) {
-  Board board;
+  const Board board;
 
-  Bitboard white_bishops = board.bishops(Color::WHITE);
-  Bitboard black_bishops = board.bishops(Color::BLACK);
+  const Bitboard white_bishops = board.bishops(Color::WHITE);
+  const Bitboard black_bishops = board.bishops(Color::BLACK);
 
   EXPECT_EQ(white_bishops.count(), 2);
   EXPECT_EQ(black_bishops.count(), 2);
@@ -99,10 +100,10 @@ TEST(BoardTest, BishopsBitboard) {
  * @brief Ensures that queens() correctly returns the bitboard for each side.
  */
 TEST(BoardTest, QueensBitboard) {
-  Board board;
+  const Board board;
 
-  Bitboard white_queens = board.queens(Color::WHITE);
-  Bitboard black_queens = board.queens(Color::BLACK);
+  const Bitboard white_queens = board.queens(Color::WHITE);
+  const Bitboard black_queens = board.queens(Color::BLACK);
 
   EXPECT_EQ(white_queens.count(), 1);
   EXPECT_EQ(black_queens.count(), 1);

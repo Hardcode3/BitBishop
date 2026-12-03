@@ -1,9 +1,15 @@
 #include <gtest/gtest.h>
 
+#include <bitbishop/board.hpp>
+#include <bitbishop/config.hpp>
 #include <bitbishop/moves/position.hpp>
 #include <bitbishop/tools/perft.hpp>
+#include <cstddef>
+#include <cstdint>
+#include <string>
 
 namespace bitbishop::testing {
+namespace {
 
 struct PerftTestCase {
   std::string test_name;
@@ -28,7 +34,7 @@ void RunPerftTest(const PerftTestCase& param) {
   Board board(param.fen);
   moves::Position pos(board);
 
-  uint64_t nodes = tools::perft(pos, param.depth);
+  const uint64_t nodes = tools::perft(pos, param.depth);
   EXPECT_EQ(nodes, param.expected_nodes_count) << "FEN: " << param.fen << "\nDepth: " << param.depth;
 }
 
@@ -45,12 +51,12 @@ TEST_P(PerftValidationTest, MatchesExpected) { RunPerftTest<PerftValidationTest>
 TEST_P(PerftExhaustiveTest, MatchesExpected) { RunPerftTest<PerftExhaustiveTest>(GetParam()); }
 
 // Test cases from: https://www.chessprogramming.org/Perft_Results
-static CX_VALUE const char* STARTING_POS = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
-static CX_VALUE const char* KIWIPETE_POS = "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1";
-static CX_VALUE const char* POSITION_THREE = "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1";
-static CX_VALUE const char* POSITION_FOUR = "r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1";
-static CX_VALUE const char* POSITION_FIVE = "rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NnPP/RNBQK2R w KQ - 1 8";
-static CX_VALUE const char* POSITION_SIX = "r4rk1/1pp1qppp/p1np1n2/2b1p1B1/2B1P1b1/P1NP1N2/1PP1QPPP/R4RK1 w - - 0 10";
+CX_VALUE const char* STARTING_POS = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+CX_VALUE const char* KIWIPETE_POS = "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1";
+CX_VALUE const char* POSITION_THREE = "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1";
+CX_VALUE const char* POSITION_FOUR = "r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1";
+CX_VALUE const char* POSITION_FIVE = "rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NnPP/RNBQK2R w KQ - 1 8";
+CX_VALUE const char* POSITION_SIX = "r4rk1/1pp1qppp/p1np1n2/2b1p1B1/2B1P1b1/P1NP1N2/1PP1QPPP/R4RK1 w - - 0 10";
 
 // clang-format off
 INSTANTIATE_TEST_SUITE_P(
@@ -316,8 +322,8 @@ TEST(PerftTest, SymmetricPositionsEqual) {
   Board black_to_move_board("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 1");
   moves::Position black_pos(black_to_move_board);
 
-  uint64_t white_nodes = tools::perft(white_pos, 1);
-  uint64_t black_nodes = tools::perft(black_pos, 1);
+  const uint64_t white_nodes = tools::perft(white_pos, 1);
+  const uint64_t black_nodes = tools::perft(black_pos, 1);
 
   EXPECT_EQ(white_nodes, black_nodes);
 }
@@ -338,4 +344,5 @@ TEST(PerftTest, RestoresThePosition) {
   EXPECT_FALSE(position.can_unmake());
 }
 
+}  // namespace
 }  // namespace bitbishop::testing

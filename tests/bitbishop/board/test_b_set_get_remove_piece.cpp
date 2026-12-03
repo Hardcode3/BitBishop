@@ -19,21 +19,21 @@ namespace bitbishop::testing {
 TEST(BoardTest, SetAndGetPiece) {
   Board board;
 
-  board.set_piece(Square(0, 0), pieces::WHITE_ROOK);   // White rook
-  board.set_piece(Square(4, 0), pieces::WHITE_KING);   // White king
-  board.set_piece(Square(3, 7), pieces::BLACK_QUEEN);  // Black queen
+  board.set_piece(squares::A1, pieces::WHITE_ROOK);   // White rook
+  board.set_piece(squares::E1, pieces::WHITE_KING);   // White king
+  board.set_piece(squares::D8, pieces::BLACK_QUEEN);  // Black queen
 
-  EXPECT_EQ(board.get_piece(Square(0, 0)), pieces::WHITE_ROOK);
-  EXPECT_EQ(board.get_piece(Square(4, 0)), pieces::WHITE_KING);
-  EXPECT_EQ(board.get_piece(Square(3, 7)), pieces::BLACK_QUEEN);
+  EXPECT_EQ(board.get_piece(squares::A1), pieces::WHITE_ROOK);
+  EXPECT_EQ(board.get_piece(squares::E1), pieces::WHITE_KING);
+  EXPECT_EQ(board.get_piece(squares::D8), pieces::BLACK_QUEEN);
 
-  EXPECT_TRUE(board.white_pieces().test(Square(0, 0)));
-  EXPECT_TRUE(board.white_pieces().test(Square(4, 0)));
-  EXPECT_TRUE(board.black_pieces().test(Square(3, 7)));
+  EXPECT_TRUE(board.white_pieces().test(squares::A1));
+  EXPECT_TRUE(board.white_pieces().test(squares::E1));
+  EXPECT_TRUE(board.black_pieces().test(squares::D8));
 
-  EXPECT_TRUE(board.occupied().test(Square(0, 0)));
-  EXPECT_TRUE(board.occupied().test(Square(4, 0)));
-  EXPECT_TRUE(board.occupied().test(Square(3, 7)));
+  EXPECT_TRUE(board.occupied().test(squares::A1));
+  EXPECT_TRUE(board.occupied().test(squares::E1));
+  EXPECT_TRUE(board.occupied().test(squares::D8));
 }
 
 /**
@@ -42,12 +42,12 @@ TEST(BoardTest, SetAndGetPiece) {
  */
 TEST(BoardTest, RemovePiece) {
   Board board;
-  board.set_piece(Square(0, 0), pieces::WHITE_ROOK);
-  EXPECT_EQ(board.get_piece(Square(0, 0)), pieces::WHITE_ROOK);
+  board.set_piece(squares::A1, pieces::WHITE_ROOK);
+  EXPECT_EQ(board.get_piece(squares::A1), pieces::WHITE_ROOK);
 
-  board.remove_piece(Square(0, 0));
-  EXPECT_FALSE(board.get_piece(Square(0, 0)).is_valid());
-  EXPECT_FALSE(board.occupied().test(Square(0, 0)));
+  board.remove_piece(squares::A1);
+  EXPECT_FALSE(board.get_piece(squares::A1).is_valid());
+  EXPECT_FALSE(board.occupied().test(squares::A1));
 }
 
 /**
@@ -61,11 +61,11 @@ TEST(BoardTest, RemovePiece) {
 TEST(BoardTest, ReplacePiece) {
   Board board;
 
-  board.set_piece(Square(0, 0), pieces::BLACK_KNIGHT);  // replace with black knight
-  EXPECT_EQ(board.get_piece(Square(0, 0)), pieces::BLACK_KNIGHT);
+  board.set_piece(squares::A1, pieces::BLACK_KNIGHT);  // replace with black knight
+  EXPECT_EQ(board.get_piece(squares::A1), pieces::BLACK_KNIGHT);
 
-  EXPECT_TRUE(board.black_pieces().test(Square(0, 0)));
-  EXPECT_FALSE(board.white_pieces().test(Square(0, 0)));
+  EXPECT_TRUE(board.black_pieces().test(squares::A1));
+  EXPECT_FALSE(board.white_pieces().test(squares::A1));
 }
 
 }  // namespace bitbishop::testing

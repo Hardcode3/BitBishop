@@ -1,6 +1,8 @@
 #include <gtest/gtest.h>
 
 #include <bitbishop/board.hpp>
+#include <bitbishop/board_state.hpp>
+#include <bitbishop/constants.hpp>
 #include <bitbishop/piece.hpp>
 #include <bitbishop/square.hpp>
 
@@ -14,7 +16,7 @@ using namespace pieces;
  * @brief Verifies that a newly constructed board has the default FEN starting postion
  */
 TEST(BoardTest, DefaultStartingPosDefaultConstructor) {
-  Board board;
+  const Board board;
 
   // Check major pieces
   EXPECT_EQ(board.get_piece(Square(0, 0)), WHITE_ROOK);
@@ -23,7 +25,7 @@ TEST(BoardTest, DefaultStartingPosDefaultConstructor) {
   EXPECT_EQ(board.get_piece(Square(4, 7)), BLACK_KING);
 
   // Pawns
-  for (int file = 0; file < 8; ++file) {
+  for (int file = 0; file < BOARD_WIDTH; ++file) {
     EXPECT_EQ(board.get_piece(Square(file, 1)), WHITE_PAWN);
     EXPECT_EQ(board.get_piece(Square(file, 6)), BLACK_PAWN);
   }
@@ -37,7 +39,7 @@ TEST(BoardTest, DefaultStartingPosDefaultConstructor) {
  * @brief A FEN without halfmove clock and fullmove number (EPD style) gets the default counters.
  */
 TEST(BoardTest, FENWithoutClocksUsesDefaultCounters) {
-  Board board("4k3/8/8/8/8/8/8/4K3 b - -");
+  const Board board("4k3/8/8/8/8/8/8/4K3 b - -");
 
   const BoardState state = board.get_state();
   EXPECT_FALSE(state.m_is_white_turn);
@@ -53,8 +55,8 @@ TEST(BoardTest, FENWithoutClocksUsesDefaultCounters) {
  * Example FEN: standard starting position.
  */
 TEST(BoardTest, FENConstructor) {
-  std::string start_fen = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
-  Board board(start_fen);
+  const std::string start_fen = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+  const Board board(start_fen);
 
   // Check major pieces
   EXPECT_EQ(board.get_piece(Square(0, 0)), WHITE_ROOK);
@@ -63,7 +65,7 @@ TEST(BoardTest, FENConstructor) {
   EXPECT_EQ(board.get_piece(Square(4, 7)), BLACK_KING);
 
   // Pawns
-  for (int file = 0; file < 8; ++file) {
+  for (int file = 0; file < BOARD_WIDTH; ++file) {
     EXPECT_EQ(board.get_piece(Square(file, 1)), WHITE_PAWN);
     EXPECT_EQ(board.get_piece(Square(file, 6)), BLACK_PAWN);
   }
@@ -89,7 +91,7 @@ TEST(BoardCopyTest, CopyConstructor) {
   // original.set_white_castle_kingside(true);
   // original.set_black_castle_queenside(true);
 
-  Board copy(original);  // Copy constructor
+  const Board copy(original);  // Copy constructor
 
   // Piece positions
   EXPECT_EQ(copy.get_piece(E1), WHITE_KING);

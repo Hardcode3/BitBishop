@@ -1,5 +1,9 @@
 #include <bitbishop/attacks/checkers.hpp>
 #include <bitbishop/attacks/generate_attacks.hpp>
+#include <bitbishop/bitboard.hpp>
+#include <bitbishop/board.hpp>
+#include <bitbishop/color.hpp>
+#include <bitbishop/move.hpp>
 #include <bitbishop/movegen/bishop_moves.hpp>
 #include <bitbishop/movegen/castling_moves.hpp>
 #include <bitbishop/movegen/check_mask.hpp>
@@ -10,6 +14,7 @@
 #include <bitbishop/movegen/pins.hpp>
 #include <bitbishop/movegen/queen_moves.hpp>
 #include <bitbishop/movegen/rook_moves.hpp>
+#include <bitbishop/square.hpp>
 #include <stdexcept>
 
 namespace bitbishop::movegen {

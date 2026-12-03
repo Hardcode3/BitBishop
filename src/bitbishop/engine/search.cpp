@@ -1,11 +1,18 @@
+#include <algorithm>
+#include <atomic>
+#include <bitbishop/board.hpp>
+#include <bitbishop/constants.hpp>
 #include <bitbishop/engine/evaluation.hpp>
 #include <bitbishop/engine/search.hpp>
+#include <bitbishop/move.hpp>
 #include <bitbishop/movegen/legal_moves.hpp>
 #include <bitbishop/moves/position.hpp>
+#include <cstddef>
 
 namespace bitbishop::engine {
 
 // https://www.chessprogramming.org/Quiescence_Search
+// NOLINTNEXTLINE(misc-no-recursion): one call per capture, so the recursion stops when no capture is left
 int quiesce(moves::Position& position, int alpha, int beta, SearchStats& stats, std::atomic<bool>* stop_flag) {
   stats.quiescence_nodes++;
 
@@ -47,7 +54,7 @@ int quiesce(moves::Position& position, int alpha, int beta, SearchStats& stats, 
 
     // Quiescence window flip: child is searched with (-beta, -alpha) and the returned score is negated.
     // This relies on `ALPHA_INIT` not being `INT_MIN` (see `include/bitbishop/engine/search.hpp`).
-    int score = -quiesce(position, -beta, -alpha, stats, stop_flag);
+    const int score = -quiesce(position, -beta, -alpha, stats, stop_flag);
     position.revert_move();
 
     if (stop_flag != nullptr && stop_flag->load()) {
@@ -63,6 +70,7 @@ int quiesce(moves::Position& position, int alpha, int beta, SearchStats& stats, 
   return alpha;
 }
 
+// NOLINTNEXTLINE(misc-no-recursion): one call per ply, down to the search depth
 BestMove negamax(moves::Position& position, std::size_t depth, int alpha, int beta, int ply, SearchStats& stats,
                  std::atomic<bool>* stop_flag) {
   stats.negamax_nodes++;
@@ -117,7 +125,7 @@ BestMove negamax(moves::Position& position, std::size_t depth, int alpha, int be
     position.apply_move(move);
     // Negamax window flip: child is searched with (-beta, -alpha) and the returned score is negated.
     // This relies on `ALPHA_INIT` not being `INT_MIN` (see `include/bitbishop/engine/search.hpp`).
-    int score = -negamax(position, depth - 1, -beta, -alpha, ply + 1, stats, stop_flag).score;
+    const int score = -negamax(position, depth - 1, -beta, -alpha, ply + 1, stats, stop_flag).score;
     position.revert_move();
 
     if (stop_flag != nullptr && stop_flag->load()) {

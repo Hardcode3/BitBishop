@@ -1,10 +1,16 @@
 #include <gtest/gtest.h>
 
+#include <bitbishop/engine/search.hpp>
+#include <bitbishop/move.hpp>
 #include <bitbishop/uci/search_reporter.hpp>
+#include <chrono>
+#include <cstdint>
+#include <optional>
 #include <sstream>
-#include <thread>
+#include <string>
 
 namespace bitbishop::testing {
+namespace {
 
 using namespace engine;
 using namespace uci;
@@ -26,7 +32,7 @@ TEST_F(SearchReporterTest, UciOutputsBestMoveWhenPresent) {
 
   reporter.on_finish(best_move, stats);
 
-  EXPECT_EQ(out.str(), "bestmove " + best_move.move->to_uci() + "\n");
+  EXPECT_EQ(out.str(), "bestmove " + best_move.move.value().to_uci() + "\n");
 }
 
 TEST_F(SearchReporterTest, UciOutputsNullMoveWhenMissing) {
@@ -68,4 +74,5 @@ TEST_F(SearchReporterTest, BenchHandlesZeroTimeGracefully) {
   EXPECT_NE(result.find("nps "), std::string::npos);
 }
 
+}  // namespace
 }  // namespace bitbishop::testing

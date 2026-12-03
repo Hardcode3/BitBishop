@@ -1,9 +1,18 @@
 #include <algorithm>
+#include <atomic>
+#include <bitbishop/board.hpp>
+#include <bitbishop/color.hpp>
+#include <bitbishop/engine/search.hpp>
+#include <bitbishop/move.hpp>
 #include <bitbishop/movegen/legal_moves.hpp>
+#include <bitbishop/uci/search_limits.hpp>
 #include <bitbishop/uci/search_worker.hpp>
 #include <bitbishop/uci/time_guard.hpp>
 #include <chrono>
 #include <cstddef>
+#include <mutex>
+#include <optional>
+#include <vector>
 
 namespace bitbishop::uci {
 
@@ -18,7 +27,7 @@ SearchWorker::SearchWorker(Board board, SearchLimits limits) : board(board), pos
 SearchWorker::~SearchWorker() { stop(); }
 
 void SearchWorker::push_report(SearchReport report) {
-  std::scoped_lock lock(reports_mutex);
+  const std::scoped_lock lock(reports_mutex);
   reports.push_back(report);
 }
 
@@ -28,8 +37,14 @@ void SearchWorker::run() {
   // Replacing it by a struct with custom destructor.
   struct FinishGuard {
     std::atomic<bool>& finished_ref;
+    explicit FinishGuard(std::atomic<bool>& finished_flag) : finished_ref(finished_flag) {}
     ~FinishGuard() { finished_ref.store(true); }
-  } guard{finished};
+    FinishGuard(const FinishGuard&) = delete;
+    FinishGuard& operator=(const FinishGuard&) = delete;
+    FinishGuard(FinishGuard&&) = delete;
+    FinishGuard& operator=(FinishGuard&&) = delete;
+  };
+  const FinishGuard guard{finished};
 
   // Move generation needs the king of the side to move, and the draw rules (Board::has_insufficient_material()) need
   // the king of each side: a position without exactly one king per side is not searched, and gets "bestmove 0000".
@@ -48,7 +63,7 @@ void SearchWorker::run() {
     timeguard.emplace(stop_flag, std::chrono::milliseconds(*think_time));
   }
 
-  auto perform_search_at_depth = [&](int depth) {
+  const auto perform_search_at_depth = [&](int depth) {
     const engine::BestMove result = engine::negamax(position, static_cast<std::size_t>(depth), engine::ALPHA_INIT,
                                                     engine::BETA_INIT, 0, stats, &stop_flag);
 
@@ -105,7 +120,7 @@ void SearchWorker::start() {
   stop_flag.store(false);
   finished.store(false);
   {
-    std::scoped_lock lock(reports_mutex);
+    const std::scoped_lock lock(reports_mutex);
     reports.clear();
   }
   worker = std::thread(&SearchWorker::run, this);
@@ -125,7 +140,7 @@ void SearchWorker::stop() {
 }
 
 std::vector<SearchReport> SearchWorker::drain_reports() {
-  std::scoped_lock lock(reports_mutex);
+  const std::scoped_lock lock(reports_mutex);
   std::vector<SearchReport> drained;
   drained.swap(reports);
   return drained;

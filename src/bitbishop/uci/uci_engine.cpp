@@ -1,11 +1,24 @@
 #include <BitBishop.h>
 
 #include <algorithm>
+#include <bitbishop/board.hpp>
+#include <bitbishop/constants.hpp>
+#include <bitbishop/move.hpp>
 #include <bitbishop/movegen/legal_moves.hpp>
+#include <bitbishop/uci/search_limits.hpp>
 #include <bitbishop/uci/uci_engine.hpp>
 #include <cctype>
+#include <chrono>
+#include <cstddef>
 #include <exception>
+#include <istream>
+#include <optional>
+#include <ostream>
+#include <sstream>
+#include <string>
+#include <string_view>
 #include <tuple>
+#include <vector>
 
 namespace bitbishop::uci {
 
@@ -62,7 +75,7 @@ void UciEngine::loop() {
     std::string raw_line;
     const bool line_was_popped = command_channel.wait_and_pop_line(raw_line, LINE_POLL_INTERVAL_MS);
     if (line_was_popped) {
-      std::vector<std::string> line = split(raw_line);
+      const std::vector<std::string> line = split(raw_line);
       dispatch(line);
       continue;
     }
@@ -181,7 +194,7 @@ void UciEngine::handle_position(const std::vector<std::string>& line) {
 }
 
 void UciEngine::handle_go(const std::vector<std::string>& line) {
-  SearchLimits limits = SearchLimits::from_uci_cmd(line);
+  const SearchLimits limits = SearchLimits::from_uci_cmd(line);
   search_session.start_go(board, limits);
 }
 
@@ -201,15 +214,13 @@ void UciEngine::handle_display() {
 }
 
 void UciEngine::handle_help() {
-  // NOLINTBEGIN(modernize-avoid-c-arrays)
-  static constexpr char HELP_MSG[] = BITBISHOP_PROJECT_NAME
+  static constexpr std::string_view HELP_MSG = BITBISHOP_PROJECT_NAME
       " "
       R"(is a chess engine written in C++23, built as a personal learning project around bitboards, move generation, search, and engine architecture.
 Its source code is published under the MIT license (see https://github.com/Hardcode3/BitBishop/blob/main/LICENSE).
 This chess engine can be used with a graphical user interface (GUI) and implements the Universal Chess Interface (UCI) protocol to communicate with a GUI or any kind of API.
 For any further information, visit its GitHub repository: https://github.com/Hardcode3/BitBishop.
 )";
-  // NOLINTEND(modernize-avoid-c-arrays)
   out_stream << HELP_MSG;
 }
 
@@ -218,7 +229,7 @@ void UciEngine::send_startup_msg() {
 }
 
 void UciEngine::handle_bench(const std::vector<std::string>& line) {
-  SearchLimits limits = SearchLimits::from_uci_cmd(line);
+  const SearchLimits limits = SearchLimits::from_uci_cmd(line);
   search_session.start_bench(board, limits);
 }
 

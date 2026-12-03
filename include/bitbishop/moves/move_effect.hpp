@@ -1,6 +1,7 @@
 #pragma once
 
 #include <bitbishop/board.hpp>
+#include <bitbishop/board_state.hpp>
 #include <bitbishop/piece.hpp>
 #include <bitbishop/square.hpp>
 #include <cstdint>
@@ -23,7 +24,7 @@ struct MoveEffect {
    */
   enum class Type : uint8_t { Place, Remove, BoardState };
 
-  Type type;                           ///< Effect category
+  Type type{};                         ///< Effect category
   Square square = squares::NO_SQUARE;  ///< Target square (for Place/Remove), NO_SQUARE otherwise
   Piece piece = pieces::NO_PIECE;      ///< Piece involved (for Place/Remove), NO_PIECE otherwise
   BoardState prev_state;               ///< State before change (for BoardState effect)

@@ -4,6 +4,7 @@
 #include <bitbishop/bitboard.hpp>
 #include <bitbishop/color.hpp>
 #include <bitbishop/config.hpp>
+#include <bitbishop/constants.hpp>
 #include <bitbishop/lookups/bishop_rays.hpp>
 #include <bitbishop/lookups/king_attacks.hpp>
 #include <bitbishop/lookups/knight_attacks.hpp>
@@ -44,7 +45,7 @@ namespace bitbishop::lookups {
  * @note The returned bitboard may include squares that are blocked in the
  *       current position.
  */
-CX_FN Bitboard attackers_to(Square target, Color color) {
+CX_FN Bitboard attackers_to(Square target, Color color) noexcept {
   const int square_index = target.value();
 
   Bitboard attackers;
@@ -87,10 +88,10 @@ CX_FN Bitboard attackers_to(Square target, Color color) {
  * @note Sliding piece attacks in this table are unblocked rays and must be
  *       masked with board occupancy when determining actual attacks.
  */
-CX_INLINE std::array<std::array<Bitboard, BOARD_SIZE>, COLOR_COUNT> ATTACKERS_TO = [] CX_EXEC {
+CX_INLINE std::array<std::array<Bitboard, BOARD_SIZE>, COLOR_COUNT> ATTACKERS_TO = [] CX_EXEC noexcept {
   std::array<std::array<Bitboard, BOARD_SIZE>, COLOR_COUNT> table{};
 
-  for (Color col : ALL_COLORS) {
+  for (const Color col : ALL_COLORS) {
     const std::size_t coli = to_index(col);
     for (int sq = 0; sq < BOARD_SIZE; ++sq) {
       table[coli][sq] = Bitboard(attackers_to(Square(sq, std::in_place), col));

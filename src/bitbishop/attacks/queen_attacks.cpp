@@ -1,6 +1,8 @@
 #include <bitbishop/attacks/bishop_attacks.hpp>
 #include <bitbishop/attacks/queen_attacks.hpp>
 #include <bitbishop/attacks/rook_attacks.hpp>
+#include <bitbishop/bitboard.hpp>
+#include <bitbishop/square.hpp>
 
 namespace bitbishop::attacks {
 

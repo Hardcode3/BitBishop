@@ -90,7 +90,7 @@ struct std::formatter<bitbishop::Color> {
    * @param ctx The format parse context
    * @return Iterator to the end of the parsed format specification
    */
-  // NOLINTNEXTLINE(readability-convert-member-functions-to-static)
+  // NOLINTNEXTLINE(readability-convert-member-functions-to-static): std::format calls it on a formatter object
   CX_VALUE auto parse(format_parse_context& ctx) { return ctx.begin(); }
 
   /**

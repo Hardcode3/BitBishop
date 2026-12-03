@@ -4,14 +4,13 @@
 #include <bitbishop/bitboard.hpp>
 #include <bitbishop/board_state.hpp>
 #include <bitbishop/color.hpp>
-#include <bitbishop/move.hpp>
+#include <bitbishop/constants.hpp>
 #include <bitbishop/piece.hpp>
 #include <bitbishop/square.hpp>
 #include <bitbishop/zobrist.hpp>
 #include <cstddef>
 #include <ostream>
 #include <string>
-#include <vector>
 
 namespace bitbishop {
 
@@ -71,12 +70,12 @@ class Board {
   /**
    * @brief Returns a board set to the standard chess starting position.
    */
-  [[nodiscard]] static Board StartingPosition() noexcept;
+  [[nodiscard]] static Board StartingPosition();
 
   /**
    * @brief Returns a board without any piece, Black to move.
    */
-  [[nodiscard]] static Board Empty() noexcept;
+  [[nodiscard]] static Board Empty();
 
   /**
    * @brief Returns a bitboard of the pieces of a given color and type.
@@ -345,7 +344,7 @@ class Board {
    * @brief Retrieves Board's FEN.
    * @return FEN built from to the internal board representation.
    */
-  [[nodiscard]] std::string get_fen() const noexcept;
+  [[nodiscard]] std::string get_fen() const;
 
   /**
    * @brief Prints the board to std::cout.
@@ -363,13 +362,13 @@ class Board {
    * R N B Q K B N R
    * @endcode
    */
-  void print() const noexcept;
+  void print() const;
 
-  friend std::ostream& operator<<(std::ostream& out, const Board& board) noexcept;
+  friend std::ostream& operator<<(std::ostream& out, const Board& board);
 };
 
 inline Bitboard Board::get_pieces(Color side, Piece::Type type) const noexcept {
-  return m_pieces[to_index(side)][type];
+  return m_pieces[to_index(side)][to_index(type)];
 }
 
 inline Bitboard Board::get_pieces(Color side) const noexcept { return m_side_occupancy[to_index(side)]; }

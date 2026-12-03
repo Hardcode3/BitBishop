@@ -1,8 +1,12 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <bitbishop/board.hpp>
 #include <bitbishop/engine/evaluation.hpp>
+#include <bitbishop/helpers/async.hpp>
+#include <bitbishop/move.hpp>
 #include <bitbishop/movegen/legal_moves.hpp>
+#include <bitbishop/uci/search_limits.hpp>
 #include <bitbishop/uci/search_worker.hpp>
 #include <chrono>
 #include <string>
@@ -10,8 +14,11 @@
 
 namespace bitbishop::testing {
 
+// Time a search runs before a test stops it
+constexpr std::chrono::milliseconds SEARCH_TIME(200);
+
 TEST(SearchWorkerTest, StartPublishesFinishReportWithDepth1) {
-  Board board = Board::StartingPosition();
+  const Board board = Board::StartingPosition();
   uci::SearchLimits limits;
   limits.depth = 1;
 
@@ -28,13 +35,13 @@ TEST(SearchWorkerTest, StartPublishesFinishReportWithDepth1) {
 }
 
 TEST(SearchWorkerTest, StartPublishesFinishReportWithInfiniteSearch) {
-  Board board = Board::StartingPosition();
+  const Board board = Board::StartingPosition();
   uci::SearchLimits limits;
   limits.infinite = true;
 
   uci::SearchWorker worker(board, limits);
   worker.start();
-  std::this_thread::sleep_for(std::chrono::milliseconds(200));
+  std::this_thread::sleep_for(SEARCH_TIME);
   worker.stop();
 
   const auto reports = worker.drain_reports();
@@ -46,18 +53,16 @@ TEST(SearchWorkerTest, StartPublishesFinishReportWithInfiniteSearch) {
 }
 
 TEST(SearchWorkerTest, DepthLimitIsHonoredWithATimeLimit) {
-  Board board = Board::StartingPosition();
+  const Board board = Board::StartingPosition();
   uci::SearchLimits limits;
   limits.depth = 2;
-  limits.movetime = 60'000;  // way longer than a depth 2 search
+  constexpr int one_minute_ms = 60'000;  // way longer than a depth 2 search
+  limits.movetime = one_minute_ms;
 
   uci::SearchWorker worker(board, limits);
   worker.start();
-  const auto start = std::chrono::steady_clock::now();
-  while (!worker.is_finished() && std::chrono::steady_clock::now() - start < std::chrono::seconds(10)) {
-    std::this_thread::sleep_for(std::chrono::milliseconds(10));
-  }
-  ASSERT_TRUE(worker.is_finished()) << "the search should stop at depth 2 without waiting for the clock";
+  ASSERT_TRUE(wait_for([&] { return worker.is_finished(); }, std::chrono::seconds(10)))
+      << "the search should stop at depth 2 without waiting for the clock";
   worker.wait();
 
   const auto reports = worker.drain_reports();
@@ -68,7 +73,7 @@ TEST(SearchWorkerTest, DepthLimitIsHonoredWithATimeLimit) {
 }
 
 TEST(SearchWorkerTest, NonPositiveDepthStillProducesAMove) {
-  Board board = Board::StartingPosition();
+  const Board board = Board::StartingPosition();
   uci::SearchLimits limits;
   limits.depth = 0;
 
@@ -84,7 +89,7 @@ TEST(SearchWorkerTest, NonPositiveDepthStillProducesAMove) {
 
 TEST(SearchWorkerTest, TinyTimeBudgetStillProducesALegalMove) {
   // Kiwipete: a depth 1 search takes far more than 1 ms, so it is stopped before completing.
-  Board board("r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1");
+  const Board board("r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1");
   uci::SearchLimits limits;
   limits.movetime = 1;
 
@@ -106,18 +111,19 @@ TEST(SearchWorkerTest, TinyTimeBudgetStillProducesALegalMove) {
 TEST(SearchWorkerTest, InterruptedFirstIterationKeepsTheBestRootMoveSearched) {
   // Black mates in one with Ra1#, the first root move searched. The search of the next root move can never complete
   // at this depth, so the first iteration is still running when it is stopped.
-  Board board("r6k/4N1pp/8/8/8/8/5PPP/6K1 b - - 0 1");
+  const Board board("r6k/4N1pp/8/8/8/8/5PPP/6K1 b - - 0 1");
   MoveList legal_moves;
   movegen::generate_legal_moves(legal_moves, board);
   ASSERT_GT(legal_moves.size(), 1U);
   ASSERT_EQ(legal_moves.front().to_uci(), "a8a1") << "the mate must be the first root move searched";
 
   uci::SearchLimits limits;
-  limits.depth = 30;
+  constexpr int search_depth = 30;
+  limits.depth = search_depth;
 
   uci::SearchWorker worker(board, limits);
   worker.start();
-  std::this_thread::sleep_for(std::chrono::milliseconds(200));
+  std::this_thread::sleep_for(SEARCH_TIME);
   worker.stop();
 
   const auto reports = worker.drain_reports();
@@ -125,9 +131,9 @@ TEST(SearchWorkerTest, InterruptedFirstIterationKeepsTheBestRootMoveSearched) {
   const uci::SearchReport& finish = reports.back();
   EXPECT_EQ(finish.kind, uci::SearchReportKind::Finish);
   ASSERT_TRUE(finish.best.move.has_value());
-  EXPECT_EQ(finish.best.move->to_uci(), "a8a1");
+  EXPECT_EQ(finish.best.move.value().to_uci(), "a8a1");
   // The depth and the score of the interrupted iteration (the fallback to the first legal move has neither)
-  EXPECT_EQ(finish.depth, 30);
+  EXPECT_EQ(finish.depth, search_depth);
   EXPECT_EQ(finish.best.score, engine::MATE_SCORE - 1);
 }
 
@@ -135,7 +141,7 @@ TEST(SearchWorkerTest, PositionWithoutOneKingPerSideIsNotSearched) {
   // No white king, no black king, two white kings
   for (const char* fen :
        {"4k3/8/8/8/8/8/8/8 w - - 0 1", "8/8/8/8/8/8/8/4K3 w - - 0 1", "4k3/8/8/8/8/8/8/3KK3 w - - 0 1"}) {
-    Board board(fen);
+    const Board board(fen);
     uci::SearchLimits limits;
     limits.depth = 3;
 
@@ -152,7 +158,7 @@ TEST(SearchWorkerTest, PositionWithoutOneKingPerSideIsNotSearched) {
 
 TEST(SearchWorkerTest, CheckmatedSideReportsNoMove) {
   // Black king h8 is mated by the queen on g7, protected by the king on f7.
-  Board board("7k/5KQ1/8/8/8/8/8/8 b - - 0 1");
+  const Board board("7k/5KQ1/8/8/8/8/8/8 b - - 0 1");
   uci::SearchLimits limits;
   limits.depth = 1;
 
@@ -166,9 +172,10 @@ TEST(SearchWorkerTest, CheckmatedSideReportsNoMove) {
 }
 
 TEST(SearchWorkerTest, MovetimeStopsSearchAutomatically) {
-  Board board = Board::StartingPosition();
+  const Board board = Board::StartingPosition();
   uci::SearchLimits limits;
-  limits.movetime = 50;
+  constexpr int movetime_ms = 50;
+  limits.movetime = movetime_ms;
 
   uci::SearchWorker worker(board, limits);
   const auto start = std::chrono::steady_clock::now();

@@ -1,8 +1,10 @@
 #include <gtest/gtest.h>
 
 #include <bitbishop/board.hpp>
+#include <string>
 
 namespace bitbishop::testing {
+namespace {
 
 struct FenTestCase {
   std::string name;
@@ -13,7 +15,7 @@ class BoardGetFenTest : public ::testing::TestWithParam<FenTestCase> {};
 
 TEST_P(BoardGetFenTest, ReturnsSameFen) {
   const auto& param = GetParam();
-  Board board(param.fen);
+  const Board board(param.fen);
 
   EXPECT_EQ(board.get_fen(), param.fen);
 }
@@ -62,4 +64,5 @@ INSTANTIATE_TEST_SUITE_P(
 );
 // clang-format on
 
+}  // namespace
 }  // namespace bitbishop::testing

@@ -6,7 +6,6 @@
 #include <cctype>
 #include <cstddef>
 #include <cstdint>
-#include <format>
 #include <stdexcept>
 
 namespace bitbishop {
@@ -29,7 +28,17 @@ namespace bitbishop {
 class Piece {
  public:
   /** Enum of all supported piece types, plus NO_TYPE, the type of NO_PIECE. */
-  enum Type : std::uint8_t { PAWN, KNIGHT, BISHOP, ROOK, QUEEN, KING, NO_TYPE };
+  enum class Type : std::uint8_t { PAWN, KNIGHT, BISHOP, ROOK, QUEEN, KING, NO_TYPE };
+  using enum Type;  // The types are named Piece::PAWN, Piece::KNIGHT...
+
+  /**
+   * @brief Converts a piece type to an index, for arrays of TYPE_COUNT entries.
+   *
+   * @pre `type` is not NO_TYPE.
+   * @param type The piece type to convert
+   * @return 0 for PAWN to 5 for KING, in the order of Type
+   */
+  [[nodiscard]] friend CX_FN std::size_t to_index(Type type) noexcept { return static_cast<std::size_t>(type); }
 
   /**
    * @brief Number of distinct piece types discarding color.
@@ -75,10 +84,8 @@ class Piece {
    * @param character Character representing the piece ('P', 'n', etc.)
    * @throw std::invalid_argument If the character does not represent a valid piece
    */
-  explicit CX_FN Piece(char character) {
-    m_type = Piece::type_from_char(character);
-    m_color = Piece::color_from_char(character);
-  }
+  explicit CX_FN Piece(char character)
+      : m_type(Piece::type_from_char(character)), m_color(Piece::color_from_char(character)) {}
 
   /**
    * @brief Returns the type associated with a character representation.
@@ -107,8 +114,9 @@ class Piece {
       case 'K':
       case 'k':
         return KING;
+      default:
+        throw std::invalid_argument("Invalid piece character at compile time");
     }
-    throw std::invalid_argument("Invalid piece character at compile time");
   }
 
   /**
@@ -165,7 +173,7 @@ class Piece {
   [[nodiscard]] static CX_FN char to_char(Type type, Color color) noexcept {
     static CX_CONST std::array<char, TYPE_COUNT> whiteSymbols = {'P', 'N', 'B', 'R', 'Q', 'K'};
     static CX_CONST std::array<char, TYPE_COUNT> blackSymbols = {'p', 'n', 'b', 'r', 'q', 'k'};
-    return (color == Color::WHITE) ? whiteSymbols[type] : blackSymbols[type];
+    return (color == Color::WHITE) ? whiteSymbols[to_index(type)] : blackSymbols[to_index(type)];
   }
 
   /**
@@ -250,25 +258,26 @@ class Piece {
 };
 
 namespace pieces {
-#define DEFINE_PIECE(name, ch)                             \
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage): declares a named constant, which a function cannot do
+#define DEFINE_PIECE(name, type, color)                    \
   /** @brief Predefined piece constant for convenience. */ \
-  CX_INLINE Piece name { ch }
+  CX_INLINE Piece name { Piece::type, Color::color }
 
 // White pieces
-DEFINE_PIECE(WHITE_PAWN, 'P');
-DEFINE_PIECE(WHITE_KNIGHT, 'N');
-DEFINE_PIECE(WHITE_BISHOP, 'B');
-DEFINE_PIECE(WHITE_ROOK, 'R');
-DEFINE_PIECE(WHITE_QUEEN, 'Q');
-DEFINE_PIECE(WHITE_KING, 'K');
+DEFINE_PIECE(WHITE_PAWN, PAWN, WHITE);
+DEFINE_PIECE(WHITE_KNIGHT, KNIGHT, WHITE);
+DEFINE_PIECE(WHITE_BISHOP, BISHOP, WHITE);
+DEFINE_PIECE(WHITE_ROOK, ROOK, WHITE);
+DEFINE_PIECE(WHITE_QUEEN, QUEEN, WHITE);
+DEFINE_PIECE(WHITE_KING, KING, WHITE);
 
 // Black pieces
-DEFINE_PIECE(BLACK_PAWN, 'p');
-DEFINE_PIECE(BLACK_KNIGHT, 'n');
-DEFINE_PIECE(BLACK_BISHOP, 'b');
-DEFINE_PIECE(BLACK_ROOK, 'r');
-DEFINE_PIECE(BLACK_QUEEN, 'q');
-DEFINE_PIECE(BLACK_KING, 'k');
+DEFINE_PIECE(BLACK_PAWN, PAWN, BLACK);
+DEFINE_PIECE(BLACK_KNIGHT, KNIGHT, BLACK);
+DEFINE_PIECE(BLACK_BISHOP, BISHOP, BLACK);
+DEFINE_PIECE(BLACK_ROOK, ROOK, BLACK);
+DEFINE_PIECE(BLACK_QUEEN, QUEEN, BLACK);
+DEFINE_PIECE(BLACK_KING, KING, BLACK);
 
 #undef DEFINE_PIECE
 

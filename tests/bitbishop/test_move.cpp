@@ -1,8 +1,15 @@
 #include <gtest/gtest.h>
 
+#include <array>
+#include <bitbishop/constants.hpp>
 #include <bitbishop/move.hpp>
+#include <bitbishop/piece.hpp>
+#include <bitbishop/square.hpp>
 #include <regex>
 #include <sstream>
+#include <stdexcept>
+#include <string>
+#include <tuple>
 
 namespace bitbishop::testing {
 
@@ -10,8 +17,12 @@ using namespace squares;
 using namespace pieces;
 
 namespace {
-const std::regex uci_move_regex("^[a-z1-8]{4,5}$");
+bool is_uci_move(const std::string& move) {
+  // Function-local static: built on first use, where a std::regex exception could be caught
+  static const std::regex uci_move_regex("^[a-z1-8]{4,5}$");
+  return std::regex_match(move, uci_move_regex);
 }
+}  // namespace
 
 TEST(MoveTest, DefaultConstructedMoveHasNoSquaresAndNoFlags) {
   const Move move{};
@@ -24,11 +35,11 @@ TEST(MoveTest, DefaultConstructedMoveHasNoSquaresAndNoFlags) {
   EXPECT_FALSE(move.is_castling);
 }
 
-TEST(MoveTest, NormalMove_NoCapture) {
-  Square from = E2;
-  Square to = E4;
+TEST(MoveTest, NormalMoveWithoutCapture) {
+  const Square from = E2;
+  const Square to = E4;
 
-  Move move = Move::make(from, to);
+  const Move move = Move::make(from, to);
 
   EXPECT_EQ(move.from, from);
   EXPECT_EQ(move.to, to);
@@ -38,11 +49,11 @@ TEST(MoveTest, NormalMove_NoCapture) {
   EXPECT_FALSE(move.is_castling);
 }
 
-TEST(MoveTest, NormalMove_WithCapture) {
-  Square from = D4;
-  Square to = E5;
+TEST(MoveTest, NormalMoveWithCapture) {
+  const Square from = D4;
+  const Square to = E5;
 
-  Move move = Move::make(from, to, true);
+  const Move move = Move::make(from, to, true);
 
   EXPECT_EQ(move.from, from);
   EXPECT_EQ(move.to, to);
@@ -52,11 +63,11 @@ TEST(MoveTest, NormalMove_WithCapture) {
   EXPECT_FALSE(move.is_castling);
 }
 
-TEST(MoveTest, PromotionMove_NoCapture) {
-  Square from = E7;
-  Square to = E8;
+TEST(MoveTest, PromotionMoveWithoutCapture) {
+  const Square from = E7;
+  const Square to = E8;
 
-  Move move = Move::make_promotion(from, to, WHITE_QUEEN);
+  const Move move = Move::make_promotion(from, to, WHITE_QUEEN);
 
   EXPECT_EQ(move.from, from);
   EXPECT_EQ(move.to, to);
@@ -67,11 +78,11 @@ TEST(MoveTest, PromotionMove_NoCapture) {
   EXPECT_FALSE(move.is_castling);
 }
 
-TEST(MoveTest, PromotionMove_WithCapture) {
-  Square from = D7;
-  Square to = E8;
+TEST(MoveTest, PromotionMoveWithCapture) {
+  const Square from = D7;
+  const Square to = E8;
 
-  Move move = Move::make_promotion(from, to, BLACK_KNIGHT, true);
+  const Move move = Move::make_promotion(from, to, BLACK_KNIGHT, true);
 
   EXPECT_EQ(move.from, from);
   EXPECT_EQ(move.to, to);
@@ -83,10 +94,10 @@ TEST(MoveTest, PromotionMove_WithCapture) {
 }
 
 TEST(MoveTest, EnPassantMove) {
-  Square from = E5;
-  Square to = D6;
+  const Square from = E5;
+  const Square to = D6;
 
-  Move move = Move::make_en_passant(from, to);
+  const Move move = Move::make_en_passant(from, to);
 
   EXPECT_EQ(move.from, from);
   EXPECT_EQ(move.to, to);
@@ -97,10 +108,10 @@ TEST(MoveTest, EnPassantMove) {
 }
 
 TEST(MoveTest, CastlingMove) {
-  Square from = E1;
-  Square to = G1;  // kingside castling
+  const Square from = E1;
+  const Square to = G1;  // kingside castling
 
-  Move move = Move::make_castling(from, to);
+  const Move move = Move::make_castling(from, to);
 
   EXPECT_EQ(move.from, from);
   EXPECT_EQ(move.to, to);
@@ -111,62 +122,62 @@ TEST(MoveTest, CastlingMove) {
 }
 
 TEST(MoveTest, ToUciStringRegularMove) {
-  Move move = Move::make(D4, E5);
+  const Move move = Move::make(D4, E5);
 
   const std::string res = move.to_uci();
 
-  EXPECT_TRUE(std::regex_match(res, uci_move_regex));
+  EXPECT_TRUE(is_uci_move(res));
   EXPECT_EQ(res, "d4e5");
 }
 
 TEST(MoveTest, ToUciStringQueenPromotion) {
-  Move move = Move::make_promotion(E7, E8, WHITE_QUEEN, false);
+  const Move move = Move::make_promotion(E7, E8, WHITE_QUEEN, false);
 
   const std::string res = move.to_uci();
 
-  EXPECT_TRUE(std::regex_match(res, uci_move_regex));
+  EXPECT_TRUE(is_uci_move(res));
   EXPECT_EQ(res, "e7e8q");
 }
 
 TEST(MoveTest, ToUciStringRookPromotion) {
-  Move move = Move::make_promotion(E7, E8, WHITE_ROOK, false);
+  const Move move = Move::make_promotion(E7, E8, WHITE_ROOK, false);
 
   const std::string res = move.to_uci();
 
-  EXPECT_TRUE(std::regex_match(res, uci_move_regex));
+  EXPECT_TRUE(is_uci_move(res));
   EXPECT_EQ(res, "e7e8r");
 }
 
 TEST(MoveTest, ToUciStringBishopPromotion) {
-  Move move = Move::make_promotion(E7, E8, WHITE_BISHOP, false);
+  const Move move = Move::make_promotion(E7, E8, WHITE_BISHOP, false);
 
   const std::string res = move.to_uci();
 
-  EXPECT_TRUE(std::regex_match(res, uci_move_regex));
+  EXPECT_TRUE(is_uci_move(res));
   EXPECT_EQ(res, "e7e8b");
 }
 
 TEST(MoveTest, ToUciStringKnightPromotion) {
-  Move move = Move::make_promotion(E7, E8, WHITE_KNIGHT, false);
+  const Move move = Move::make_promotion(E7, E8, WHITE_KNIGHT, false);
 
   const std::string res = move.to_uci();
 
-  EXPECT_TRUE(std::regex_match(res, uci_move_regex));
+  EXPECT_TRUE(is_uci_move(res));
   EXPECT_EQ(res, "e7e8n");
 }
 
 TEST(MoveTest, ToUciStringInvalidPromotionPieceDiscardsPromotionChar) {
   // Invalid promotion, cannot promote to a pawn
-  Move move = Move::make_promotion(E7, E8, WHITE_PAWN, false);
+  const Move move = Move::make_promotion(E7, E8, WHITE_PAWN, false);
 
   const std::string res = move.to_uci();
 
-  EXPECT_TRUE(std::regex_match(res, uci_move_regex));
+  EXPECT_TRUE(is_uci_move(res));
   EXPECT_EQ(res, "e7e8");
 }
 
 TEST(MoveTest, FromUciRegularMove) {
-  Move move = Move::from_uci("e2e4");
+  const Move move = Move::from_uci("e2e4");
 
   EXPECT_EQ(move.from, E2);
   EXPECT_EQ(move.to, E4);
@@ -177,7 +188,7 @@ TEST(MoveTest, FromUciRegularMove) {
 }
 
 TEST(MoveTest, FromUciWhiteKingsideCastlingMove) {
-  std::array<Move, 4> castling_moves = {
+  const std::array<Move, 4> castling_moves = {
       Move::from_uci("e1g1"),
       Move::from_uci("e1c1"),
       Move::from_uci("e8g8"),
@@ -206,7 +217,7 @@ TEST(MoveTest, FromUciCastlingMoveWithPromotionThrows) {
 }
 
 TEST(MoveTest, FromUciPromotionWhite) {
-  Move move = Move::from_uci("e7e8q");
+  const Move move = Move::from_uci("e7e8q");
 
   EXPECT_EQ(move.from, E7);
   EXPECT_EQ(move.to, E8);
@@ -217,7 +228,7 @@ TEST(MoveTest, FromUciPromotionWhite) {
 }
 
 TEST(MoveTest, FromUciPromotionBlack) {
-  Move move = Move::from_uci("a2a1n");
+  const Move move = Move::from_uci("a2a1n");
 
   EXPECT_EQ(move.from, A2);
   EXPECT_EQ(move.to, A1);

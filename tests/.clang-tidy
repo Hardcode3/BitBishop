@@ -1,11 +1,18 @@
-# Test-specific overrides of the root .clang-tidy configuration.
+# Overrides of the root .clang-tidy for the tests.
 InheritParentConfig: true
 
-Checks: >
-  -readability-magic-numbers,
-  -readability-function-cognitive-complexity
+Checks:
+  # Allow "using namespace" in tests: their positions name many squares and pieces (E4, WHITE_KING...), which would
+  # take dozens of using-declarations per file. The source files still follow the check.
+  - "-google-build-using-namespace"
 
-# - readability-magic-numbers: expected values in assertions are literals by nature
-#   (squares, node counts, scores...), naming each of them would not make tests clearer.
-# - readability-function-cognitive-complexity: GoogleTest assertion macros expand into
-#   branches, so a plain test body exceeds the threshold.
+CheckOptions:
+  # Do not count the branches hidden inside GoogleTest assertion macros: a plain list of EXPECT_EQ would exceed the
+  # threshold. Loops and conditions written in the tests still count.
+  - key: readability-function-cognitive-complexity.IgnoreMacros
+    value: true
+
+  # Allow opt.value() without a has_value() check: on an empty optional it throws, and GoogleTest reports a failure.
+  # *opt and opt-> are still reported: on an empty optional they are undefined behavior.
+  - key: bugprone-unchecked-optional-access.IgnoreValueCalls
+    value: true

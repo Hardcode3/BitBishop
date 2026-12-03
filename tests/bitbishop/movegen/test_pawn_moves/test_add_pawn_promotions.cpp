@@ -1,9 +1,17 @@
 #include <gtest/gtest.h>
 
+#include <bitbishop/color.hpp>
 #include <bitbishop/helpers/moves.hpp>
+#include <bitbishop/move.hpp>
 #include <bitbishop/movegen/pawn_moves.hpp>
+#include <bitbishop/piece.hpp>
+#include <bitbishop/square.hpp>
+#include <cstddef>
+#include <utility>
+#include <vector>
 
 namespace bitbishop::testing {
+namespace {
 
 using namespace movegen;
 /**
@@ -13,6 +21,8 @@ using namespace movegen;
  */
 class PawnPromotionTest : public ::testing::Test {
  protected:
+  // The TEST_F bodies, subclasses of the fixture, use it (misc- and cppcoreguidelines- checks)
+  // NOLINTNEXTLINE(*-non-private-member-variables-in-classes)
   MoveList moves;
 
   void SetUp() override { moves.clear(); }
@@ -24,8 +34,8 @@ class PawnPromotionTest : public ::testing::Test {
  * @test Verifies White promotion generates exactly 4 moves (Q, R, B, N).
  */
 TEST_F(PawnPromotionTest, WhitePromotionAdds4Moves) {
-  Square from = squares::E7;
-  Square to = squares::E8;
+  const Square from = squares::E7;
+  const Square to = squares::E8;
 
   add_pawn_promotions(moves, from, to, Color::WHITE, false);
 
@@ -36,8 +46,8 @@ TEST_F(PawnPromotionTest, WhitePromotionAdds4Moves) {
  * @test Verifies White promotion includes all four piece types.
  */
 TEST_F(PawnPromotionTest, WhitePromotionContainsAllPieces) {
-  Square from = squares::E7;
-  Square to = squares::E8;
+  const Square from = squares::E7;
+  const Square to = squares::E8;
 
   add_pawn_promotions(moves, from, to, Color::WHITE, false);
 
@@ -53,15 +63,15 @@ TEST_F(PawnPromotionTest, WhitePromotionContainsAllPieces) {
  * @test Verifies White promotion generates correct move objects for each piece type.
  */
 TEST_F(PawnPromotionTest, WhitePromotionContainsSpecificMoves) {
-  Square from = squares::E7;
-  Square to = squares::E8;
+  const Square from = squares::E7;
+  const Square to = squares::E8;
 
   add_pawn_promotions(moves, from, to, Color::WHITE, false);
 
-  Move queen_promo = {.from = from, .to = to, .promotion = pieces::WHITE_QUEEN};
-  Move rook_promo = {.from = from, .to = to, .promotion = pieces::WHITE_ROOK};
-  Move bishop_promo = {.from = from, .to = to, .promotion = pieces::WHITE_BISHOP};
-  Move knight_promo = {.from = from, .to = to, .promotion = pieces::WHITE_KNIGHT};
+  const Move queen_promo = {.from = from, .to = to, .promotion = pieces::WHITE_QUEEN};
+  const Move rook_promo = {.from = from, .to = to, .promotion = pieces::WHITE_ROOK};
+  const Move bishop_promo = {.from = from, .to = to, .promotion = pieces::WHITE_BISHOP};
+  const Move knight_promo = {.from = from, .to = to, .promotion = pieces::WHITE_KNIGHT};
 
   EXPECT_TRUE(contains_move(moves, queen_promo));
   EXPECT_TRUE(contains_move(moves, rook_promo));
@@ -73,8 +83,8 @@ TEST_F(PawnPromotionTest, WhitePromotionContainsSpecificMoves) {
  * @test Verifies all White promotion moves have correct source and destination squares.
  */
 TEST_F(PawnPromotionTest, WhitePromotionHasCorrectSquares) {
-  Square from = squares::A7;
-  Square to = squares::A8;
+  const Square from = squares::A7;
+  const Square to = squares::A8;
 
   add_pawn_promotions(moves, from, to, Color::WHITE, false);
 
@@ -90,8 +100,8 @@ TEST_F(PawnPromotionTest, WhitePromotionHasCorrectSquares) {
  * @test Verifies White non-capture promotions have correct flags.
  */
 TEST_F(PawnPromotionTest, WhitePromotionNonCaptureFlags) {
-  Square from = squares::E7;
-  Square to = squares::E8;
+  const Square from = squares::E7;
+  const Square to = squares::E8;
 
   add_pawn_promotions(moves, from, to, Color::WHITE, false);
 
@@ -109,8 +119,8 @@ TEST_F(PawnPromotionTest, WhitePromotionNonCaptureFlags) {
  * @test Verifies White capture promotions have is_capture flag set.
  */
 TEST_F(PawnPromotionTest, WhitePromotionCaptureFlags) {
-  Square from = squares::E7;
-  Square to = squares::F8;
+  const Square from = squares::E7;
+  const Square to = squares::F8;
 
   add_pawn_promotions(moves, from, to, Color::WHITE, true);
 
@@ -128,15 +138,15 @@ TEST_F(PawnPromotionTest, WhitePromotionCaptureFlags) {
  * @test Verifies White capture promotions generate correct move objects.
  */
 TEST_F(PawnPromotionTest, WhitePromotionCaptureContainsSpecificMoves) {
-  Square from = squares::E7;
-  Square to = squares::F8;
+  const Square from = squares::E7;
+  const Square to = squares::F8;
 
   add_pawn_promotions(moves, from, to, Color::WHITE, true);
 
-  Move queen_promo = {.from = from, .to = to, .promotion = pieces::WHITE_QUEEN, .is_capture = true};
-  Move rook_promo = {.from = from, .to = to, .promotion = pieces::WHITE_ROOK, .is_capture = true};
-  Move bishop_promo = {.from = from, .to = to, .promotion = pieces::WHITE_BISHOP, .is_capture = true};
-  Move knight_promo = {.from = from, .to = to, .promotion = pieces::WHITE_KNIGHT, .is_capture = true};
+  const Move queen_promo = {.from = from, .to = to, .promotion = pieces::WHITE_QUEEN, .is_capture = true};
+  const Move rook_promo = {.from = from, .to = to, .promotion = pieces::WHITE_ROOK, .is_capture = true};
+  const Move bishop_promo = {.from = from, .to = to, .promotion = pieces::WHITE_BISHOP, .is_capture = true};
+  const Move knight_promo = {.from = from, .to = to, .promotion = pieces::WHITE_KNIGHT, .is_capture = true};
 
   EXPECT_TRUE(contains_move(moves, queen_promo));
   EXPECT_TRUE(contains_move(moves, rook_promo));
@@ -148,8 +158,8 @@ TEST_F(PawnPromotionTest, WhitePromotionCaptureContainsSpecificMoves) {
  * @test Verifies Black promotion generates exactly 4 moves (q, r, b, n).
  */
 TEST_F(PawnPromotionTest, BlackPromotionAdds4Moves) {
-  Square from = squares::A2;
-  Square to = squares::A1;
+  const Square from = squares::A2;
+  const Square to = squares::A1;
 
   add_pawn_promotions(moves, from, to, Color::BLACK, false);
 
@@ -160,8 +170,8 @@ TEST_F(PawnPromotionTest, BlackPromotionAdds4Moves) {
  * @test Verifies Black promotion includes all four piece types.
  */
 TEST_F(PawnPromotionTest, BlackPromotionContainsAllPieces) {
-  Square from = squares::A2;
-  Square to = squares::A1;
+  const Square from = squares::A2;
+  const Square to = squares::A1;
 
   add_pawn_promotions(moves, from, to, Color::BLACK, false);
 
@@ -177,15 +187,15 @@ TEST_F(PawnPromotionTest, BlackPromotionContainsAllPieces) {
  * @test Verifies Black promotion generates correct move objects for each piece type.
  */
 TEST_F(PawnPromotionTest, BlackPromotionContainsSpecificMoves) {
-  Square from = squares::E2;
-  Square to = squares::E1;
+  const Square from = squares::E2;
+  const Square to = squares::E1;
 
   add_pawn_promotions(moves, from, to, Color::BLACK, false);
 
-  Move queen_promo = {.from = from, .to = to, .promotion = pieces::BLACK_QUEEN};
-  Move rook_promo = {.from = from, .to = to, .promotion = pieces::BLACK_ROOK};
-  Move bishop_promo = {.from = from, .to = to, .promotion = pieces::BLACK_BISHOP};
-  Move knight_promo = {.from = from, .to = to, .promotion = pieces::BLACK_KNIGHT};
+  const Move queen_promo = {.from = from, .to = to, .promotion = pieces::BLACK_QUEEN};
+  const Move rook_promo = {.from = from, .to = to, .promotion = pieces::BLACK_ROOK};
+  const Move bishop_promo = {.from = from, .to = to, .promotion = pieces::BLACK_BISHOP};
+  const Move knight_promo = {.from = from, .to = to, .promotion = pieces::BLACK_KNIGHT};
 
   EXPECT_TRUE(contains_move(moves, queen_promo));
   EXPECT_TRUE(contains_move(moves, rook_promo));
@@ -197,8 +207,8 @@ TEST_F(PawnPromotionTest, BlackPromotionContainsSpecificMoves) {
  * @test Verifies all Black promotion moves have correct source and destination squares.
  */
 TEST_F(PawnPromotionTest, BlackPromotionHasCorrectSquares) {
-  Square from = squares::H2;
-  Square to = squares::H1;
+  const Square from = squares::H2;
+  const Square to = squares::H1;
 
   add_pawn_promotions(moves, from, to, Color::BLACK, false);
 
@@ -214,8 +224,8 @@ TEST_F(PawnPromotionTest, BlackPromotionHasCorrectSquares) {
  * @test Verifies Black non-capture promotions have correct flags.
  */
 TEST_F(PawnPromotionTest, BlackPromotionNonCaptureFlags) {
-  Square from = squares::E2;
-  Square to = squares::E1;
+  const Square from = squares::E2;
+  const Square to = squares::E1;
 
   add_pawn_promotions(moves, from, to, Color::BLACK, false);
 
@@ -233,8 +243,8 @@ TEST_F(PawnPromotionTest, BlackPromotionNonCaptureFlags) {
  * @test Verifies Black capture promotions have is_capture flag set.
  */
 TEST_F(PawnPromotionTest, BlackPromotionCaptureFlags) {
-  Square from = squares::E2;
-  Square to = squares::D1;
+  const Square from = squares::E2;
+  const Square to = squares::D1;
 
   add_pawn_promotions(moves, from, to, Color::BLACK, true);
 
@@ -252,15 +262,15 @@ TEST_F(PawnPromotionTest, BlackPromotionCaptureFlags) {
  * @test Verifies Black capture promotions generate correct move objects.
  */
 TEST_F(PawnPromotionTest, BlackPromotionCaptureContainsSpecificMoves) {
-  Square from = squares::E2;
-  Square to = squares::D1;
+  const Square from = squares::E2;
+  const Square to = squares::D1;
 
   add_pawn_promotions(moves, from, to, Color::BLACK, true);
 
-  Move queen_promo = {.from = from, .to = to, .promotion = pieces::BLACK_QUEEN, .is_capture = true};
-  Move rook_promo = {.from = from, .to = to, .promotion = pieces::BLACK_ROOK, .is_capture = true};
-  Move bishop_promo = {.from = from, .to = to, .promotion = pieces::BLACK_BISHOP, .is_capture = true};
-  Move knight_promo = {.from = from, .to = to, .promotion = pieces::BLACK_KNIGHT, .is_capture = true};
+  const Move queen_promo = {.from = from, .to = to, .promotion = pieces::BLACK_QUEEN, .is_capture = true};
+  const Move rook_promo = {.from = from, .to = to, .promotion = pieces::BLACK_ROOK, .is_capture = true};
+  const Move bishop_promo = {.from = from, .to = to, .promotion = pieces::BLACK_BISHOP, .is_capture = true};
+  const Move knight_promo = {.from = from, .to = to, .promotion = pieces::BLACK_KNIGHT, .is_capture = true};
 
   EXPECT_TRUE(contains_move(moves, queen_promo));
   EXPECT_TRUE(contains_move(moves, rook_promo));
@@ -275,7 +285,7 @@ TEST_F(PawnPromotionTest, PromotionAppendsToExistingMoves) {
   moves.push_back({.from = squares::E2, .to = squares::E4});
   moves.push_back({.from = squares::D2, .to = squares::D4});
 
-  size_t initial_size = moves.size();
+  const size_t initial_size = moves.size();
 
   add_pawn_promotions(moves, squares::E7, squares::E8, Color::WHITE, false);
 
@@ -297,7 +307,7 @@ TEST_F(PawnPromotionTest, MultiplePromotionCalls) {
  * @test Verifies promotions work correctly for various square combinations.
  */
 TEST_F(PawnPromotionTest, PromotionWithDifferentSquareCombinations) {
-  std::vector<std::pair<Square, Square>> white_test_cases = {
+  const std::vector<std::pair<Square, Square>> white_test_cases = {
       {squares::A7, squares::A8},
       {squares::B7, squares::B8},
       {squares::H7, squares::H8},
@@ -310,7 +320,7 @@ TEST_F(PawnPromotionTest, PromotionWithDifferentSquareCombinations) {
     EXPECT_EQ(temp_moves.size(), 4);
   }
 
-  std::vector<std::pair<Square, Square>> black_test_cases = {
+  const std::vector<std::pair<Square, Square>> black_test_cases = {
       {squares::A2, squares::A1},
       {squares::E2, squares::E1},
       {squares::H2, squares::H1},
@@ -328,8 +338,8 @@ TEST_F(PawnPromotionTest, PromotionWithDifferentSquareCombinations) {
  * @test Verifies all four promotion moves share the same source square.
  */
 TEST_F(PawnPromotionTest, AllPromotionMovesHaveSameFromSquare) {
-  Square from = squares::E7;
-  Square to = squares::E8;
+  const Square from = squares::E7;
+  const Square to = squares::E8;
 
   add_pawn_promotions(moves, from, to, Color::WHITE, false);
 
@@ -342,8 +352,8 @@ TEST_F(PawnPromotionTest, AllPromotionMovesHaveSameFromSquare) {
  * @test Verifies all four promotion moves share the same destination square.
  */
 TEST_F(PawnPromotionTest, AllPromotionMovesHaveSameToSquare) {
-  Square from = squares::E7;
-  Square to = squares::E8;
+  const Square from = squares::E7;
+  const Square to = squares::E8;
 
   add_pawn_promotions(moves, from, to, Color::WHITE, false);
 
@@ -356,8 +366,8 @@ TEST_F(PawnPromotionTest, AllPromotionMovesHaveSameToSquare) {
  * @test Verifies all four promotion moves share the same capture flag value.
  */
 TEST_F(PawnPromotionTest, AllPromotionMovesHaveSameCaptureFlag) {
-  Square from = squares::E7;
-  Square to = squares::E8;
+  const Square from = squares::E7;
+  const Square to = squares::E8;
 
   add_pawn_promotions(moves, from, to, Color::WHITE, false);
   for (const auto& move : moves) {
@@ -366,8 +376,8 @@ TEST_F(PawnPromotionTest, AllPromotionMovesHaveSameCaptureFlag) {
 
   moves.clear();
 
-  Square cap_from = squares::E7;
-  Square cap_to = squares::F8;
+  const Square cap_from = squares::E7;
+  const Square cap_to = squares::F8;
   add_pawn_promotions(moves, cap_from, cap_to, Color::WHITE, true);
   for (const auto& move : moves) {
     EXPECT_TRUE(move.is_capture);
@@ -407,4 +417,5 @@ TEST_F(PawnPromotionTest, AllPromotionMovesHavePromotionPiece) {
   }
 }
 
+}  // namespace
 }  // namespace bitbishop::testing

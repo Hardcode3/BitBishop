@@ -1,9 +1,14 @@
 #include <bitbishop/board.hpp>
+#include <bitbishop/color.hpp>
 #include <bitbishop/constants.hpp>
+#include <bitbishop/piece.hpp>
+#include <bitbishop/square.hpp>
 #include <cassert>
 #include <cctype>
+#include <cstddef>
 #include <iostream>
 #include <sstream>
+#include <string>
 #include <tuple>
 
 namespace bitbishop {
@@ -31,12 +36,13 @@ Board::Board(const std::string& fen) {
   iss >> token;
 
   int index = BOARD_SIZE - BOARD_WIDTH;
-  for (unsigned char character : token) {
+  for (const char character : token) {
     if (character == '/') {
       index -= 2 * BOARD_WIDTH;
       continue;
     }
-    if (std::isdigit(character) != 0) {
+    // std::isdigit() takes the character as an unsigned char: a negative char would be undefined behavior
+    if (std::isdigit(static_cast<unsigned char>(character)) != 0) {
       const int skip = character - '0';
       index += skip;
       continue;
@@ -74,14 +80,14 @@ Board::Board(const std::string& fen) {
   m_zobrist_hash = zobrist::Hash::compute(*this);
 }
 
-Board Board::StartingPosition() noexcept { return Board(std::string(STARTING_POSITION_FEN)); }
+Board Board::StartingPosition() { return Board(std::string(STARTING_POSITION_FEN)); }
 
-Board Board::Empty() noexcept { return Board("8/8/8/8/8/8/8/8 b - - 0 1"); }
+Board Board::Empty() { return Board("8/8/8/8/8/8/8/8 b - - 0 1"); }
 
 void Board::set_piece(Square square, Piece piece) noexcept {
   remove_piece(square);
 
-  m_pieces[to_index(piece.color())][piece.type()].set(square);
+  m_pieces[to_index(piece.color())][to_index(piece.type())].set(square);
   m_side_occupancy[to_index(piece.color())].set(square);
   m_mailbox[square.flat_index()] = piece;
   m_zobrist_hash.toggle_piece(square, piece);
@@ -93,7 +99,7 @@ void Board::remove_piece(Square square) noexcept {
     return;
   }
 
-  m_pieces[to_index(piece.color())][piece.type()].clear(square);
+  m_pieces[to_index(piece.color())][to_index(piece.type())].clear(square);
   m_side_occupancy[to_index(piece.color())].clear(square);
   m_mailbox[square.flat_index()] = pieces::NO_PIECE;
   m_zobrist_hash.toggle_piece(square, piece);
@@ -118,10 +124,10 @@ bool Board::can_castle_kingside(Color side) const noexcept {
     return false;
   }
 
-  Square king_sq = (side == Color::WHITE) ? squares::E1 : squares::E8;
-  Square rook_sq = (side == Color::WHITE) ? squares::H1 : squares::H8;
-  Square f_sq = (side == Color::WHITE) ? squares::F1 : squares::F8;
-  Square g_sq = (side == Color::WHITE) ? squares::G1 : squares::G8;
+  const Square king_sq = (side == Color::WHITE) ? squares::E1 : squares::E8;
+  const Square rook_sq = (side == Color::WHITE) ? squares::H1 : squares::H8;
+  const Square f_sq = (side == Color::WHITE) ? squares::F1 : squares::F8;
+  const Square g_sq = (side == Color::WHITE) ? squares::G1 : squares::G8;
 
   // Check if king is on the starting square
   if (!this->king(side).test(king_sq)) {
@@ -143,11 +149,11 @@ bool Board::can_castle_queenside(Color side) const noexcept {
     return false;
   }
 
-  Square king_sq = (side == Color::WHITE) ? squares::E1 : squares::E8;
-  Square rook_sq = (side == Color::WHITE) ? squares::A1 : squares::A8;
-  Square b_sq = (side == Color::WHITE) ? squares::B1 : squares::B8;
-  Square c_sq = (side == Color::WHITE) ? squares::C1 : squares::C8;
-  Square d_sq = (side == Color::WHITE) ? squares::D1 : squares::D8;
+  const Square king_sq = (side == Color::WHITE) ? squares::E1 : squares::E8;
+  const Square rook_sq = (side == Color::WHITE) ? squares::A1 : squares::A8;
+  const Square b_sq = (side == Color::WHITE) ? squares::B1 : squares::B8;
+  const Square c_sq = (side == Color::WHITE) ? squares::C1 : squares::C8;
+  const Square d_sq = (side == Color::WHITE) ? squares::D1 : squares::D8;
 
   // Check that the king is on the starting square
   if (!this->king(side).test(king_sq)) {
@@ -226,7 +232,7 @@ bool Board::operator==(const Board& other) const noexcept {
   return identity(*this) == identity(other);
 }
 
-std::string Board::get_fen() const noexcept {
+std::string Board::get_fen() const {
   std::string fen;
   fen.reserve(FEN_NOTATION_MAX_CHAR_COUNT);
 
@@ -284,9 +290,9 @@ std::string Board::get_fen() const noexcept {
   return fen;
 }
 
-void Board::print() const noexcept { std::cout << *this; }
+void Board::print() const { std::cout << *this; }
 
-std::ostream& operator<<(std::ostream& out, const Board& board) noexcept {
+std::ostream& operator<<(std::ostream& out, const Board& board) {
   const std::string separator = "+---+---+---+---+---+---+---+---+\n";
   const std::string files = "  a   b   c   d   e   f   g   h  \n";
 

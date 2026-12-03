@@ -1,8 +1,12 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <bitbishop/constants.hpp>
 #include <bitbishop/helpers/assertions.hpp>
 #include <bitbishop/move.hpp>
+#include <bitbishop/piece.hpp>
+#include <bitbishop/square.hpp>
+#include <cstddef>
 #include <iterator>
 #include <ranges>
 #include <string>
@@ -22,14 +26,16 @@ namespace {
  */
 void fill_to_capacity(MoveList& list) {
   for (std::size_t i = 0; i < MoveList::MAX_MOVE_COUNT; ++i) {
-    list.push_back(Move::make(Square(static_cast<int>(i % 64)), Square(static_cast<int>((i / 64) * 8))));
+    const int index = static_cast<int>(i);
+    list.push_back(Move::make(Square(index % BOARD_SIZE), Square((index / BOARD_SIZE) * BOARD_WIDTH)));
   }
 }
 
 }  // namespace
 
-// The capacity must hold every legal move of any chess position: 218 at most
-static_assert(MoveList::MAX_MOVE_COUNT >= 218);
+// The capacity must hold every legal move of any chess position
+constexpr std::size_t MAX_LEGAL_MOVE_COUNT = 218;
+static_assert(MoveList::MAX_MOVE_COUNT >= MAX_LEGAL_MOVE_COUNT);
 static_assert(std::random_access_iterator<MoveList::iterator>);
 static_assert(std::random_access_iterator<MoveList::const_iterator>);
 static_assert(std::ranges::random_access_range<MoveList>);

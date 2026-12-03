@@ -62,6 +62,11 @@ class SearchWorker {
   SearchWorker(Board board, SearchLimits limits);
   ~SearchWorker();
 
+  SearchWorker(const SearchWorker&) = delete;
+  SearchWorker& operator=(const SearchWorker&) = delete;
+  SearchWorker(SearchWorker&&) = delete;
+  SearchWorker& operator=(SearchWorker&&) = delete;
+
   /**
    * @brief Starts the search process with given parameters.
    *

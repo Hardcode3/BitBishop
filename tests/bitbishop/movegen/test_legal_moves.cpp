@@ -1,11 +1,14 @@
 #include <gtest/gtest.h>
 
-#include <bitbishop/bitboard.hpp>
 #include <bitbishop/board.hpp>
+#include <bitbishop/board_state.hpp>
+#include <bitbishop/color.hpp>
 #include <bitbishop/helpers/moves.hpp>
 #include <bitbishop/move.hpp>
 #include <bitbishop/movegen/legal_moves.hpp>
+#include <bitbishop/piece.hpp>
 #include <bitbishop/square.hpp>
+#include <cstddef>
 #include <stdexcept>
 
 namespace bitbishop::testing {
@@ -352,7 +355,7 @@ TEST(GenerateLegalMovesTest, MoveListNotCleared) {
   MoveList moves;
   moves.emplace_back(Move::make(A1, A2));
 
-  size_t initial_size = moves.size();
+  const size_t initial_size = moves.size();
   generate_legal_moves(moves, board);
 
   EXPECT_GT(moves.size(), initial_size);

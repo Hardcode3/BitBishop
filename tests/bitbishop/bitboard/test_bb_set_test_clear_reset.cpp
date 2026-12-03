@@ -1,7 +1,9 @@
 #include <gtest/gtest.h>
 
 #include <bitbishop/bitboard.hpp>
+#include <bitbishop/constants.hpp>
 #include <bitbishop/square.hpp>
+#include <cstdint>
 
 namespace bitbishop::testing {
 
@@ -23,8 +25,8 @@ TEST(BitboardTest, SetAndTestSquareFromSquareValue) {
 TEST(BitboardTest, SetAndTestSquareFromSquare) {
   Bitboard bb;
 
-  Square square_e2(Square::E2);
-  Square square_e4(Square::E4);
+  const Square square_e2(Square::E2);
+  const Square square_e4(Square::E4);
 
   bb.set(square_e2);
   EXPECT_TRUE(bb.test(square_e2));
@@ -50,7 +52,7 @@ TEST(BitboardTest, ClearSquareFromSquareValue) {
 TEST(BitboardTest, ClearSquareFromSquare) {
   Bitboard bb;
 
-  Square square_e2(Square::E2);
+  const Square square_e2(Square::E2);
 
   bb.set(square_e2);
   EXPECT_TRUE(bb.test(square_e2));
@@ -61,7 +63,7 @@ TEST(BitboardTest, ClearSquareFromSquare) {
 TEST(BitboardTest, ClearSquareFromSquareUint8t) {
   Bitboard bb;
 
-  Square square_e2(Square::E2);
+  const Square square_e2(Square::E2);
   const auto e2_uint8_t = static_cast<std::uint8_t>(square_e2.value());
 
   bb.set(e2_uint8_t);
@@ -79,8 +81,8 @@ TEST(BitboardTest, ResetClearsAllSquares) {
   bb.set(Square::A1);
   bb.set(Square::H8);
   bb.reset();
-  for (int sq = 0; sq < 64; ++sq) {
-    Square square(sq);
+  for (int sq = 0; sq < BOARD_SIZE; ++sq) {
+    const Square square(sq);
     EXPECT_FALSE(bb.test(square));
   }
   EXPECT_EQ(bb.value(), 0ULL);

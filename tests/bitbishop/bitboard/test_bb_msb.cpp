@@ -10,7 +10,7 @@ namespace bitbishop::testing {
  * @brief Ensures msb() returns squares::NO_SQUARE when called on an empty bitboard.
  */
 TEST(BitboardTest, MsbOnEmptyReturnsNoSquare) {
-  Bitboard bb;
+  const Bitboard bb;
 
   EXPECT_FALSE(bb.msb().is_valid());
 }
@@ -25,7 +25,7 @@ TEST(BitboardTest, MsbReturnsHighestBitWithoutModifying) {
   bb.set(Square::H2);  // 15
   bb.set(Square::C5);  // 34
 
-  auto highest = bb.msb();
+  const auto highest = bb.msb();
   ASSERT_TRUE(highest.is_valid());
   EXPECT_EQ(highest.value(), Square::C5);
 
@@ -34,7 +34,7 @@ TEST(BitboardTest, MsbReturnsHighestBitWithoutModifying) {
   EXPECT_EQ(bb.count(), 3);
 
   // Calling msb() again should return the same result
-  auto again = bb.msb();
+  const auto again = bb.msb();
   ASSERT_TRUE(again.is_valid());
   EXPECT_EQ(again.value(), Square::C5);
 }
@@ -47,7 +47,7 @@ TEST(BitboardTest, MsbOnSingleBit) {
   Bitboard bb;
   bb.set(Square::E4);  // 28
 
-  auto result = bb.msb();
+  const auto result = bb.msb();
   ASSERT_TRUE(result.is_valid());
   EXPECT_EQ(result.value(), Square::E4);
   EXPECT_EQ(bb.count(), 1);
@@ -62,8 +62,8 @@ TEST(BitboardTest, MsbAndLsbReturnDifferentBits) {
   bb.set(Square::A1);  // 0
   bb.set(Square::H8);  // 63
 
-  auto lowest = bb.lsb();
-  auto highest = bb.msb();
+  const auto lowest = bb.lsb();
+  const auto highest = bb.msb();
 
   ASSERT_TRUE(lowest.is_valid());
   ASSERT_TRUE(highest.is_valid());
@@ -80,8 +80,8 @@ TEST(BitboardTest, MsbAndLsbReturnSameOnSingleBit) {
   Bitboard bb;
   bb.set(Square::D4);  // 27
 
-  auto lowest = bb.lsb();
-  auto highest = bb.msb();
+  const auto lowest = bb.lsb();
+  const auto highest = bb.msb();
 
   ASSERT_TRUE(lowest.is_valid());
   ASSERT_TRUE(highest.is_valid());

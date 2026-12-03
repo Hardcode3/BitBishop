@@ -1,10 +1,16 @@
 #include <gtest/gtest.h>
 
 #include <atomic>
+#include <bitbishop/board.hpp>
+#include <bitbishop/color.hpp>
 #include <bitbishop/engine/evaluation.hpp>
 #include <bitbishop/engine/search.hpp>
 #include <bitbishop/helpers/repetition.hpp>
+#include <bitbishop/move.hpp>
 #include <bitbishop/moves/position.hpp>
+#include <bitbishop/piece.hpp>
+#include <bitbishop/square.hpp>
+#include <cstddef>
 #include <stdexcept>
 #include <tuple>
 
@@ -45,7 +51,7 @@ TEST(NegaMaxTest, FindsScolarsMateInOne) {
 
   EXPECT_GT(best.score, engine::MATE_THRESHOLD);
   ASSERT_TRUE(best.move.has_value());
-  EXPECT_EQ(*best.move, Move::make(F3, F7, true));
+  EXPECT_EQ(best.move.value(), Move::make(F3, F7, true));
 }
 
 TEST(NegaMaxTest, FindsCornerMateInOne) {
@@ -57,7 +63,7 @@ TEST(NegaMaxTest, FindsCornerMateInOne) {
 
   EXPECT_GT(best.score, engine::MATE_THRESHOLD);
   ASSERT_TRUE(best.move.has_value());
-  EXPECT_EQ(*best.move, Move::make(G6, H5));
+  EXPECT_EQ(best.move.value(), Move::make(G6, H5));
 }
 
 TEST(NegaMaxTest, FindsStaleMateByWhiteQueenInCorner) {
@@ -65,7 +71,7 @@ TEST(NegaMaxTest, FindsStaleMateByWhiteQueenInCorner) {
   Position pos(board);
   SearchStats stats;
 
-  BestMove best = negamax(pos, 2, ALPHA_INIT, BETA_INIT, 0, stats);
+  const BestMove best = negamax(pos, 2, ALPHA_INIT, BETA_INIT, 0, stats);
 
   EXPECT_EQ(best.score, 0);
   EXPECT_FALSE(best.move.has_value());
@@ -76,7 +82,7 @@ TEST(NegaMaxTest, FindsStaleMateByWhiteAllBlackPiecesBlocked) {
   Position pos(board);
   SearchStats stats;
 
-  BestMove best = negamax(pos, 2, ALPHA_INIT, BETA_INIT, 0, stats);
+  const BestMove best = negamax(pos, 2, ALPHA_INIT, BETA_INIT, 0, stats);
 
   EXPECT_EQ(best.score, 0);
   EXPECT_FALSE(best.move.has_value());
@@ -87,7 +93,7 @@ TEST(NegaMaxTest, KingVsKingIsInsufficientMaterialDraw) {
   Position pos(board);
   SearchStats stats;
 
-  BestMove best = negamax(pos, 2, ALPHA_INIT, BETA_INIT, 0, stats);
+  const BestMove best = negamax(pos, 2, ALPHA_INIT, BETA_INIT, 0, stats);
 
   EXPECT_EQ(best.score, 0);
   EXPECT_FALSE(best.move.has_value());
@@ -98,7 +104,7 @@ TEST(NegaMaxTest, KingVsKingAndBishopIsInsufficientMaterialDraw) {
   Position pos(board);
   SearchStats stats;
 
-  BestMove best = negamax(pos, 2, ALPHA_INIT, BETA_INIT, 0, stats);
+  const BestMove best = negamax(pos, 2, ALPHA_INIT, BETA_INIT, 0, stats);
 
   EXPECT_EQ(best.score, 0);
   EXPECT_FALSE(best.move.has_value());
@@ -109,7 +115,7 @@ TEST(NegaMaxTest, KingVsKingAndKnightIsInsufficientMaterialDraw) {
   Position pos(board);
   SearchStats stats;
 
-  BestMove best = negamax(pos, 2, ALPHA_INIT, BETA_INIT, 0, stats);
+  const BestMove best = negamax(pos, 2, ALPHA_INIT, BETA_INIT, 0, stats);
 
   EXPECT_EQ(best.score, 0);
   EXPECT_FALSE(best.move.has_value());
@@ -120,7 +126,7 @@ TEST(NegaMaxTest, KingAndBishopVsKingAndSameColorBishopIsInsufficientMaterialDra
   Position pos(board);
   SearchStats stats;
 
-  BestMove best = negamax(pos, 2, ALPHA_INIT, BETA_INIT, 0, stats);
+  const BestMove best = negamax(pos, 2, ALPHA_INIT, BETA_INIT, 0, stats);
 
   EXPECT_EQ(best.score, 0);
   EXPECT_FALSE(best.move.has_value());
@@ -154,7 +160,7 @@ TEST(NegaMaxTest, WhiteCapturesHangingQueenAtEveryDepth) {
     BestMove best = negamax(pos, depth, ALPHA_INIT, BETA_INIT, 0, stats);
 
     ASSERT_TRUE(best.move.has_value()) << "depth " << depth;
-    EXPECT_EQ(*best.move, Move::make(E4, D5, true)) << "depth " << depth;
+    EXPECT_EQ(best.move.value(), Move::make(E4, D5, true)) << "depth " << depth;
     EXPECT_GT(best.score, 0) << "depth " << depth;
   }
 }
@@ -168,7 +174,7 @@ TEST(NegaMaxTest, BlackCapturesHangingQueenAtEveryDepth) {
     BestMove best = negamax(pos, depth, ALPHA_INIT, BETA_INIT, 0, stats);
 
     ASSERT_TRUE(best.move.has_value()) << "depth " << depth;
-    EXPECT_EQ(*best.move, Move::make(E5, D4, true)) << "depth " << depth;
+    EXPECT_EQ(best.move.value(), Move::make(E5, D4, true)) << "depth " << depth;
     EXPECT_GT(best.score, 0) << "depth " << depth;
   }
 }
@@ -190,7 +196,7 @@ TEST(NegaMaxTest, ThreefoldRepetitionIsDraw) {
   apply_knight_repetition_cycle(pos);
   EXPECT_TRUE(pos.is_threefold_repetition());
 
-  BestMove best = negamax(pos, 2, ALPHA_INIT, BETA_INIT, 0, stats);
+  const BestMove best = negamax(pos, 2, ALPHA_INIT, BETA_INIT, 0, stats);
   EXPECT_EQ(best.score, 0);
   EXPECT_FALSE(best.move.has_value());
 
@@ -209,7 +215,7 @@ TEST(NegaMaxTest, TwofoldRepetitionDoesNotAutoDraw) {
   apply_knight_repetition_cycle(pos);
   EXPECT_FALSE(pos.is_threefold_repetition());
 
-  BestMove best = negamax(pos, 1, ALPHA_INIT, BETA_INIT, 0, stats);
+  const BestMove best = negamax(pos, 1, ALPHA_INIT, BETA_INIT, 0, stats);
   EXPECT_TRUE(best.move.has_value());
 }
 
@@ -222,7 +228,7 @@ TEST(NegaMaxTest, FiftyMoveRuleIsDraw) {
   Position pos(board);
   SearchStats stats;
 
-  BestMove best = negamax(pos, 2, ALPHA_INIT, BETA_INIT, 0, stats);
+  const BestMove best = negamax(pos, 2, ALPHA_INIT, BETA_INIT, 0, stats);
   EXPECT_EQ(best.score, 0);
   EXPECT_FALSE(best.move.has_value());
 

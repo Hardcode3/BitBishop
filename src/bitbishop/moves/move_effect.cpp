@@ -1,5 +1,8 @@
+#include <bitbishop/board.hpp>
+#include <bitbishop/board_state.hpp>
 #include <bitbishop/moves/move_effect.hpp>
-#include <utility>
+#include <bitbishop/piece.hpp>
+#include <bitbishop/square.hpp>
 
 namespace bitbishop::moves {
 

@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
 
+#include <bitbishop/bitboard.hpp>
 #include <bitbishop/board.hpp>
-#include <bitbishop/piece.hpp>
 #include <bitbishop/square.hpp>
 
 namespace bitbishop::testing {
@@ -11,9 +11,9 @@ namespace bitbishop::testing {
  * @brief Validates that occupied() returns all populated squares.
  */
 TEST(BoardTest, OccupiedBoardSquares) {
-  Board board;  // default opening position
+  const Board board;  // default opening position
 
-  Bitboard populated = board.occupied();
+  const Bitboard populated = board.occupied();
 
   // Occupied squares for the default starting position correspond to ranks 1, 2, 7, 8
   for (int sq_index = Square::A1; sq_index <= Square::H2; sq_index++) {

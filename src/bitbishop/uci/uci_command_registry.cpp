@@ -1,4 +1,7 @@
 #include <bitbishop/uci/uci_command_registry.hpp>
+#include <string>
+#include <utility>
+#include <vector>
 
 namespace bitbishop::uci {
 

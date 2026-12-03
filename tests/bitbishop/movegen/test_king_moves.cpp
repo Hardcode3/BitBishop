@@ -2,9 +2,11 @@
 
 #include <bitbishop/bitboard.hpp>
 #include <bitbishop/board.hpp>
+#include <bitbishop/color.hpp>
 #include <bitbishop/helpers/moves.hpp>
 #include <bitbishop/move.hpp>
 #include <bitbishop/movegen/king_moves.hpp>
+#include <bitbishop/piece.hpp>
 #include <bitbishop/square.hpp>
 
 namespace bitbishop::testing {
@@ -23,7 +25,7 @@ TEST(GenerateLegalKingMovesTest, CenterKingEmptyBoard) {
   board.set_piece(E4, WHITE_KING);
 
   MoveList moves;
-  Bitboard enemy_attacks = Bitboard::Zeros();
+  const Bitboard enemy_attacks = Bitboard::Zeros();
 
   generate_king_legal_moves(moves, board, Color::WHITE, E4, enemy_attacks);
 
@@ -50,7 +52,7 @@ TEST(GenerateLegalKingMovesTest, CornerKingLimitedMoves) {
   board.set_piece(A1, WHITE_KING);
 
   MoveList moves;
-  Bitboard enemy_attacks = Bitboard::Zeros();
+  const Bitboard enemy_attacks = Bitboard::Zeros();
 
   generate_king_legal_moves(moves, board, Color::WHITE, A1, enemy_attacks);
 
@@ -72,7 +74,7 @@ TEST(GenerateLegalKingMovesTest, EdgeKingLimitedMoves) {
   board.set_piece(E1, WHITE_KING);
 
   MoveList moves;
-  Bitboard enemy_attacks = Bitboard::Zeros();
+  const Bitboard enemy_attacks = Bitboard::Zeros();
 
   generate_king_legal_moves(moves, board, Color::WHITE, E1, enemy_attacks);
 
@@ -99,7 +101,7 @@ TEST(GenerateLegalKingMovesTest, FriendlyPiecesBlocked) {
   board.set_piece(F4, WHITE_BISHOP);
 
   MoveList moves;
-  Bitboard enemy_attacks = Bitboard::Zeros();
+  const Bitboard enemy_attacks = Bitboard::Zeros();
 
   generate_king_legal_moves(moves, board, Color::WHITE, E4, enemy_attacks);
 
@@ -163,7 +165,7 @@ TEST(GenerateLegalKingMovesTest, KingCapturesEnemyPieces) {
   board.set_piece(E5, BLACK_KNIGHT);
 
   MoveList moves;
-  Bitboard enemy_attacks = Bitboard::Zeros();
+  const Bitboard enemy_attacks = Bitboard::Zeros();
 
   generate_king_legal_moves(moves, board, Color::WHITE, E4, enemy_attacks);
 
@@ -247,7 +249,7 @@ TEST(GenerateLegalKingMovesTest, MovePropertiesCorrect) {
   board.set_piece(D3, BLACK_PAWN);
 
   MoveList moves;
-  Bitboard enemy_attacks = Bitboard::Zeros();
+  const Bitboard enemy_attacks = Bitboard::Zeros();
 
   generate_king_legal_moves(moves, board, Color::WHITE, E4, enemy_attacks);
 
@@ -274,7 +276,7 @@ TEST(GenerateLegalKingMovesTest, BlackKingMoves) {
   board.set_piece(E7, WHITE_PAWN);  // Enemy
 
   MoveList moves;
-  Bitboard enemy_attacks = Bitboard::Zeros();
+  const Bitboard enemy_attacks = Bitboard::Zeros();
 
   generate_king_legal_moves(moves, board, Color::BLACK, E8, enemy_attacks);
 
@@ -311,7 +313,7 @@ TEST(GenerateLegalKingMovesTest, KingSurroundedNoMoves) {
   board.set_piece(F5, WHITE_PAWN);
 
   MoveList moves;
-  Bitboard enemy_attacks = Bitboard::Zeros();
+  const Bitboard enemy_attacks = Bitboard::Zeros();
 
   generate_king_legal_moves(moves, board, Color::WHITE, E4, enemy_attacks);
 
@@ -357,7 +359,7 @@ TEST(GenerateLegalKingMovesTest, MoveListAccumulates) {
   // Add a dummy move first
   moves.emplace_back(Move::make(A1, A2));
 
-  Bitboard enemy_attacks = Bitboard::Zeros();
+  const Bitboard enemy_attacks = Bitboard::Zeros();
 
   generate_king_legal_moves(moves, board, Color::WHITE, E4, enemy_attacks);
 

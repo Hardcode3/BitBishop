@@ -1,5 +1,11 @@
 #include <bitbishop/attacks/rook_attacks.hpp>
+#include <bitbishop/bitboard.hpp>
+#include <bitbishop/board.hpp>
+#include <bitbishop/color.hpp>
+#include <bitbishop/move.hpp>
+#include <bitbishop/movegen/pins.hpp>
 #include <bitbishop/movegen/rook_moves.hpp>
+#include <bitbishop/square.hpp>
 
 namespace bitbishop::movegen {
 
@@ -9,7 +15,7 @@ void generate_rook_legal_moves(MoveList& moves, const Board& board, Color us, co
   const Bitboard enemy = board.enemy(us);
   const Bitboard occupied = board.occupied();
 
-  for (Square from : board.rooks(us)) {
+  for (const Square from : board.rooks(us)) {
     Bitboard candidates = attacks::rook_attacks(from, occupied);
     candidates &= ~own;
     candidates &= check_mask;
@@ -18,7 +24,7 @@ void generate_rook_legal_moves(MoveList& moves, const Board& board, Color us, co
       candidates &= pins.pin_ray[from.value()];
     }
 
-    for (Square to : candidates) {
+    for (const Square to : candidates) {
       const bool is_capture = enemy.test(to);
       moves.emplace_back(Move::make(from, to, is_capture));
     }

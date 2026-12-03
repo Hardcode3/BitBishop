@@ -1,18 +1,72 @@
-Checks: >
-  clang-analyzer-*,
-  modernize-*,
-  -modernize-use-trailing-return-type,
-  performance-*,
-  readability-*
+# clang-tidy configuration of BitBishop (tests/.clang-tidy adds the overrides of the tests).
+#
+# Every check is enabled. A check is disabled below only if it targets another project, or if BitBishop breaks its
+# rule on purpose all over the code. A rule broken in a few places stays enabled, and each of these places carries a
+# NOLINT that gives its reason. The CheckOptions follow the same rule.
+Checks:
+  - "*"
+
+  # Modules of other projects: they check APIs that BitBishop does not use, or impose the conventions of their project.
+  - "-abseil-*"       # Abseil library: recommends its own functions over the standard ones
+  - "-altera-*"       # OpenCL for Intel FPGAs: unrolls loops and packs structs for hardware
+  - "-android-*"      # Android C library: Linux-only file flags
+  - "-boost-*"        # Boost libraries: recommends Boost over the standard library
+  - "-darwin-*"       # Apple system APIs
+  - "-linuxkernel-*"  # Linux kernel
+  - "-llvm-*"         # LLVM project: header guards, its own include order, static over anonymous namespaces...
+  - "-llvmlibc-*"     # LLVM C library: every call in its own namespace
+  - "-mpi-*"          # MPI library
+  - "-objc-*"         # Objective-C
+  - "-openmp-*"       # OpenMP
+  - "-zircon-*"       # Fuchsia kernel
+
+  # Fuchsia rules that contradict the design of BitBishop (its other rules apply).
+  - "-fuchsia-default-arguments-calls"        # Forbids default arguments: Move::make(from, to, is_capture = false)...
+  - "-fuchsia-default-arguments-declarations"
+  - "-fuchsia-overloaded-operator"            # Forbids operators: Bitboard, Square and Move are used through them.
+  - "-fuchsia-statically-constructed-objects" # Forbids global objects: the lookup tables are global arrays.
+
+  # Wants unsigned operands for bitwise operators. Every shift of the engine is a uint64_t shifted by a square index,
+  # an int: the sign of the count changes nothing, and a cast on each shift would only add noise.
+  - "-bugprone-signed-bitwise"
+
+  # Want bounds-checked indexes (.at(), gsl::at()). The lookup tables are indexed by squares and colors in every hot
+  # loop of move generation and search: indexes that are valid by construction, where a check would cost speed.
+  - "-cppcoreguidelines-pro-bounds-avoid-unchecked-container-access"
+  - "-cppcoreguidelines-pro-bounds-constant-array-index"
+
+  # Wants "auto f() -> int": BitBishop writes the return type first (fuchsia-trailing-return enforces it).
+  - "-modernize-use-trailing-return-type"
+
+  # Wants header guards: every header uses #pragma once, supported by Clang, GCC and MSVC.
+  - "-portability-avoid-pragma-once"
 
 SystemHeaders: false
 
 WarningsAsErrors: "*"
 
 CheckOptions:
+  # Short names that are standard in chess programming: sq (square), bb (bitboard), from/to, us (side to move), the
+  # squares A1...H8, and r/f (rank/file) loop counters.
   - key: readability-identifier-length.IgnoredVariableNames
     value: "^(sq|to|from|bb|us|it|A[1-8]|B[1-8]|C[1-8]|D[1-8]|E[1-8]|F[1-8]|G[1-8]|H[1-8])$"
   - key: readability-identifier-length.IgnoredParameterNames
     value: "^(sq|to|from|bb|us|it)$"
   - key: readability-identifier-length.IgnoredLoopCounterNames
     value: "^(r|f|i)$"
+
+  # Never suggest a private header of libstdc++ (bits/...). The check wrongly attributes some standard symbols to
+  # them, and asks for <bits/chrono.h> at each chrono literal (10ms) that <chrono> already provides.
+  - key: misc-include-cleaner.IgnoreHeaders
+    value: "bits/.*"
+
+  # Allow plain structs, whose members are all public (Move, BoardState, SearchLimits...): data without an invariant
+  # to protect. Classes that mix public members with private state are still reported. Same default as the
+  # cppcoreguidelines alias of the check.
+  - key: misc-non-private-member-variables-in-classes.IgnoreClassesWithAllMemberVariablesBeingPublic
+    value: true
+
+  # Keep the warning, drop its automatic fix: --fix would add "static", but BitBishop gives internal linkage with an
+  # anonymous namespace.
+  - key: misc-use-internal-linkage.FixMode
+    value: None

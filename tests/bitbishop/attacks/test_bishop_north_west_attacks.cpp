@@ -1,8 +1,8 @@
 #include <gtest/gtest.h>
 
 #include <bitbishop/attacks/bishop_attacks.hpp>
-#include <bitbishop/helpers/moves.hpp>
-#include <bitbishop/move.hpp>
+#include <bitbishop/bitboard.hpp>
+#include <bitbishop/square.hpp>
 
 namespace bitbishop::testing {
 
@@ -12,10 +12,10 @@ using namespace attacks;
  * @brief Verifies that bishop_north_west_attacks returns all squares in the NW diagonal when unobstructed.
  */
 TEST(BishopMoveGeneratorTest, NorthWestRayNoBlockers) {
-  Bitboard occupied;
-  Square from = squares::H1;  // Bottom-right corner
+  const Bitboard occupied;
+  const Square from = squares::H1;  // Bottom-right corner
 
-  Bitboard result = bishop_north_west_attacks(from, occupied);
+  const Bitboard result = bishop_north_west_attacks(from, occupied);
 
   // Should include: G2, F3, E4, D5, C6, B7, A8
   EXPECT_TRUE(result.test(Square::G2));
@@ -35,9 +35,9 @@ TEST(BishopMoveGeneratorTest, NorthWestRayNoBlockers) {
 TEST(BishopMoveGeneratorTest, NorthWestRayWithBlocker) {
   Bitboard occupied;
   occupied.set(Square::E4);  // Blocker at E4
-  Square from = squares::H1;
+  const Square from = squares::H1;
 
-  Bitboard result = bishop_north_west_attacks(from, occupied);
+  const Bitboard result = bishop_north_west_attacks(from, occupied);
 
   // Should include: G2, F3, E4 (blocker), but not D5, C6, B7, A8
   EXPECT_TRUE(result.test(Square::G2));
@@ -57,9 +57,9 @@ TEST(BishopMoveGeneratorTest, NorthWestRayWithBlocker) {
 TEST(BishopMoveGeneratorTest, NorthWestRayWithImmediateBlocker) {
   Bitboard occupied;
   occupied.set(Square::G2);  // Immediate blocker
-  Square from = squares::H1;
+  const Square from = squares::H1;
 
-  Bitboard result = bishop_north_west_attacks(from, occupied);
+  const Bitboard result = bishop_north_west_attacks(from, occupied);
 
   // Should only include G2
   EXPECT_TRUE(result.test(Square::G2));
@@ -75,9 +75,9 @@ TEST(BishopMoveGeneratorTest, NorthWestRayStopAtFirstBlockerOnly) {
   Bitboard occupied;
   occupied.set(Square::F3);  // First blocker
   occupied.set(Square::D5);  // Second blocker (should be ignored)
-  Square from = squares::H1;
+  const Square from = squares::H1;
 
-  Bitboard result = bishop_north_west_attacks(from, occupied);
+  const Bitboard result = bishop_north_west_attacks(from, occupied);
 
   // Should include: G2, F3 (first blocker), but not E4, D5, C6, B7, A8
   EXPECT_TRUE(result.test(Square::G2));
@@ -93,10 +93,10 @@ TEST(BishopMoveGeneratorTest, NorthWestRayStopAtFirstBlockerOnly) {
  *        where no moves are possible in that direction.
  */
 TEST(BishopMoveGeneratorTest, NorthWestRayFromEdgeSquares) {
-  Bitboard occupied;
+  const Bitboard occupied;
 
   // NW from A8 (top-left corner) - no squares available
-  Bitboard nw_result = bishop_north_west_attacks(squares::A8, occupied);
+  const Bitboard nw_result = bishop_north_west_attacks(squares::A8, occupied);
   EXPECT_EQ(nw_result.count(), 0);
 }
 

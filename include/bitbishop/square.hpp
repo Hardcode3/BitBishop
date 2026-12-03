@@ -35,6 +35,7 @@ class Square {
    * - Scoped enums (`enum class`) forbid implicit conversions
    */
   // clang-format off
+  // NOLINTNEXTLINE(cppcoreguidelines-use-enum-class): converts to int on purpose, see the note above
   enum Value : std::uint8_t {
       A1, B1, C1, D1, E1, F1, G1, H1,
       A2, B2, C2, D2, E2, F2, G2, H2,
@@ -283,6 +284,7 @@ class Square {
 static_assert(Square::NO_SQUARE == BOARD_SIZE);
 
 namespace squares {
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage): declares a named constant, which a function cannot do
 #define DEFINE_SQUARE(name) CX_INLINE Square name(Square::name)
 
 // clang-format off

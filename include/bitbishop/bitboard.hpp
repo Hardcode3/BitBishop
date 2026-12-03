@@ -5,7 +5,6 @@
 #include <bitbishop/constants.hpp>
 #include <bitbishop/square.hpp>
 #include <cstdint>
-#include <iostream>
 #include <utility>
 
 namespace bitbishop {
@@ -131,7 +130,7 @@ class Bitboard {
    *
    * The output starts from rank 8 down to rank 1.
    */
-  void print() const noexcept;
+  void print() const;
 
   /**
    * @brief Counts the number of set bits in the bitboard.

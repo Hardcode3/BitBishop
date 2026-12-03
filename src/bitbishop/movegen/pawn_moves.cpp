@@ -1,6 +1,14 @@
 #include <bitbishop/attacks/generate_attacks.hpp>
+#include <bitbishop/bitboard.hpp>
+#include <bitbishop/board.hpp>
+#include <bitbishop/color.hpp>
+#include <bitbishop/constants.hpp>
 #include <bitbishop/lookups/pawn_attacks.hpp>
+#include <bitbishop/move.hpp>
 #include <bitbishop/movegen/pawn_moves.hpp>
+#include <bitbishop/movegen/pins.hpp>
+#include <bitbishop/piece.hpp>
+#include <bitbishop/square.hpp>
 
 namespace bitbishop::movegen {
 
@@ -12,6 +20,7 @@ void add_pawn_promotions(MoveList& moves, Square from, Square to, Color side, bo
   }
 }
 
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters): masks with distinct roles, a swap fails the perft tests
 void generate_pawn_single_push(MoveList& moves, Square from, Color us, const Bitboard& occupied,
                                const Bitboard& check_mask, const Bitboard& pin_mask) {
   const auto& single_push = lookups::PAWN_SINGLE_PUSH[to_index(us)];
@@ -22,7 +31,7 @@ void generate_pawn_single_push(MoveList& moves, Square from, Color us, const Bit
   bb &= pin_mask;
 
   if (bb) {
-    Square to = bb.pop_lsb();
+    const Square to = bb.pop_lsb();
     if (is_promotion_rank(to, us)) {
       add_pawn_promotions(moves, from, to, us, false);
     } else {
@@ -31,6 +40,7 @@ void generate_pawn_single_push(MoveList& moves, Square from, Color us, const Bit
   }
 }
 
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters): masks with distinct roles, a swap fails the perft tests
 void generate_pawn_double_push(MoveList& moves, Square from, Color us, const Bitboard& occupied,
                                const Bitboard& check_mask, const Bitboard& pin_mask) {
   const auto& single_push = lookups::PAWN_SINGLE_PUSH[to_index(us)];
@@ -45,9 +55,9 @@ void generate_pawn_double_push(MoveList& moves, Square from, Color us, const Bit
   bb &= check_mask;
   bb &= pin_mask;
 
-  Bitboard single_bb = single_push[from.flat_index()] & occupied;
+  const Bitboard single_bb = single_push[from.flat_index()] & occupied;
   if (single_bb.empty() && bb) {
-    Square to = bb.pop_lsb();
+    const Square to = bb.pop_lsb();
     moves.emplace_back(Move::make(from, to));
   }
 }
@@ -61,8 +71,8 @@ void generate_pawn_captures(MoveList& moves, Square from, Color us, const Bitboa
   bb &= check_mask;
   bb &= pin_mask;
 
-  bool is_capture = true;
-  for (Square to : bb) {
+  const bool is_capture = true;
+  for (const Square to : bb) {
     if (is_promotion_rank(to, us)) {
       add_pawn_promotions(moves, from, to, us, is_capture);
     } else {
@@ -79,14 +89,14 @@ void generate_pawn_en_passant(MoveList& moves, Square from, Color us, const Boar
   }
 
   const Color them = opposite(us);
-  Square cap_sq =
+  const Square cap_sq =
       (us == Color::WHITE) ? Square(epsq.flat_index() - BOARD_WIDTH) : Square(epsq.flat_index() + BOARD_WIDTH);
 
   Board tmp(board);
   tmp.remove_piece(cap_sq);
   tmp.move_piece(from, epsq);
 
-  Bitboard attackers = attacks::generate_attacks(tmp, them);
+  const Bitboard attackers = attacks::generate_attacks(tmp, them);
 
   if (!attackers.test(king_sq)) {
     moves.emplace_back(Move::make_en_passant(from, epsq));
@@ -98,7 +108,7 @@ void generate_pawn_legal_moves(MoveList& moves, const Board& board, Color us, Sq
   const Bitboard enemy = board.enemy(us);
   const Bitboard occupied = board.occupied();
 
-  for (Square from : board.pawns(us)) {
+  for (const Square from : board.pawns(us)) {
     const bool is_pinned = pins.pinned.test(from);
     const Bitboard pin_mask = is_pinned ? pins.pin_ray[from.flat_index()] : Bitboard::Ones();
 

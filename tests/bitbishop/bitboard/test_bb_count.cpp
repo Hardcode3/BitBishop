@@ -10,7 +10,7 @@ namespace bitbishop::testing {
  * @brief Confirms count works as intended on an empty bitboard.
  */
 TEST(BitboardTest, CountEmptyBitboardIsZero) {
-  Bitboard bb;
+  const Bitboard bb;
 
   EXPECT_EQ(bb.count(), 0);
 }

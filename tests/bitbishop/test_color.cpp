@@ -1,10 +1,14 @@
 #include <gtest/gtest.h>
 
 #include <bitbishop/color.hpp>
+#include <bitbishop/config.hpp>
+#include <cstddef>
 #include <format>
+#include <iterator>
 #include <string>
 
 namespace bitbishop::testing {
+namespace {
 
 /**
  * @brief Test fixture for Color enum formatting tests.
@@ -70,6 +74,7 @@ TEST_F(ColorFormatterTest, FormatNoColor) {
  * @brief Tests that a value out of the Color enumerators formats to "unknown".
  */
 TEST_F(ColorFormatterTest, FormatUnknownColor) {
+  // The out-of-range value is the point of this test
   const auto color = static_cast<Color>(42);  // NOLINT(clang-analyzer-optin.core.EnumCastOutOfRange)
   const std::string msg = std::format("{}", color);
   EXPECT_EQ(msg, "unknown");
@@ -106,4 +111,5 @@ TEST(ColorHelpersTest, ToIndexFollowsAllColorsOrder) {
   }
 }
 
+}  // namespace
 }  // namespace bitbishop::testing

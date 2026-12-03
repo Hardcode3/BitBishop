@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include <array>
 #include <bitbishop/piece.hpp>
 
 namespace bitbishop::testing {
@@ -33,9 +34,9 @@ TEST(PieceTest, AllPieceTypesAreDistinct) {
 }
 
 TEST(PieceTest, GetAllPieceTypes) {
-  std::array<Piece::Type, Piece::TYPE_COUNT> types = Piece::ALL_TYPES;
+  const std::array<Piece::Type, Piece::TYPE_COUNT> types = Piece::ALL_TYPES;
 
-  std::array<Piece::Type, Piece::TYPE_COUNT> expected = {
+  const std::array<Piece::Type, Piece::TYPE_COUNT> expected = {
       Piece::PAWN, Piece::KNIGHT, Piece::BISHOP, Piece::ROOK, Piece::QUEEN, Piece::KING,
   };
 

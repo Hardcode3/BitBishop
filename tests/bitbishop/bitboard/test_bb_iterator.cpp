@@ -1,7 +1,9 @@
 #include <gtest/gtest.h>
 
 #include <bitbishop/bitboard.hpp>
+#include <bitbishop/config.hpp>
 #include <bitbishop/square.hpp>
+#include <vector>
 
 namespace bitbishop::testing {
 
@@ -17,7 +19,7 @@ TEST(BitboardIteratorTest, IteratesOverAllSetBitsInOrder) {
   bb.set(Square::C5);  // bit 34
 
   std::vector<Square::Value> squares;
-  for (Square sq : bb) {
+  for (const Square sq : bb) {
     squares.push_back(sq.value());
   }
 
@@ -35,7 +37,7 @@ TEST(BitboardIteratorTest, IteratesOverAllSetBitsInOrder) {
 TEST(BitboardIteratorTest, EmptyBitboardYieldsNoIteration) {
   Bitboard bb;
   std::vector<Square::Value> squares;
-  for (Square sq : bb) {
+  for (const Square sq : bb) {
     squares.push_back(sq.value());
   }
   EXPECT_TRUE(squares.empty());
@@ -51,7 +53,7 @@ TEST(BitboardIteratorTest, SingleBitIteration) {
   bb.set(Square::D4);
 
   auto it = bb.begin();
-  auto end = bitbishop::Bitboard::end();
+  const auto end = bitbishop::Bitboard::end();
 
   ASSERT_NE(it, end);
   EXPECT_EQ(*it, squares::D4);
@@ -74,7 +76,7 @@ TEST(BitboardIteratorTest, IteratorDereferenceIsConstexprCompatible) {
   }();
 
   std::vector<int> indices;
-  for (Square sq : bb_constexpr) {
+  for (const Square sq : bb_constexpr) {
     indices.push_back(sq.value());
   }
 

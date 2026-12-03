@@ -1,4 +1,12 @@
+#include <bitbishop/color.hpp>
+#include <bitbishop/constants.hpp>
 #include <bitbishop/move.hpp>
+#include <bitbishop/piece.hpp>
+#include <bitbishop/square.hpp>
+#include <format>
+#include <ostream>
+#include <stdexcept>
+#include <string>
 
 namespace bitbishop {
 
@@ -10,9 +18,8 @@ std::string Move::to_uci() const {
   uci += to.to_string();
 
   if (promotion.is_promotion()) {  // false for NO_PIECE
-    // Turn to lowercase by ORing the char with 0010 0000 = 0x20 = 32
-    static const char CHAR_TO_LOWER_OR_VALUE = 0x20;
-    uci += (promotion.to_char() | CHAR_TO_LOWER_OR_VALUE);
+    // UCI writes the promotion piece in lowercase, as the character of a black piece
+    uci += Piece::to_char(promotion.type(), Color::BLACK);
   }
 
   return uci;
@@ -31,7 +38,7 @@ Move Move::from_uci(const std::string& str) {
 
   Move move = Move::make(from, to);
 
-  using namespace squares;
+  using squares::C1, squares::C8, squares::E1, squares::E8, squares::G1, squares::G8;
   if ((from == E1 && (to == G1 || to == C1)) || (from == E8 && (to == G8 || to == C8))) {
     move.is_castling = true;
   }

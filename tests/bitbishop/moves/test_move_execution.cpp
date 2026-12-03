@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 
 #include <bitbishop/board.hpp>
+#include <bitbishop/board_state.hpp>
 #include <bitbishop/moves/move_effect.hpp>
 #include <bitbishop/moves/move_execution.hpp>
 #include <bitbishop/piece.hpp>
@@ -19,7 +20,7 @@ TEST(MoveExecutionTest, ApplyPlaceEffect) {
   exec.add(MoveEffect::place(E4, WHITE_PAWN));
   exec.apply(board);
 
-  auto piece = board.get_piece(E4);
+  const auto piece = board.get_piece(E4);
   ASSERT_TRUE(piece.is_valid());
   EXPECT_EQ(piece, WHITE_PAWN);
 
@@ -43,7 +44,7 @@ TEST(MoveExecutionTest, ApplyRemoveEffect) {
   exec.revert(board);
 
   // Board should restore pawn
-  auto piece = board.get_piece(E4);
+  const auto piece = board.get_piece(E4);
   ASSERT_TRUE(piece.is_valid());
   EXPECT_EQ(piece, WHITE_PAWN);
 }
@@ -73,7 +74,7 @@ TEST(MoveExecutionTest, ApplyAndRevertBoardState) {
   Board board;
   MoveExecution exec;
 
-  BoardState prev = board.get_state();
+  const BoardState prev = board.get_state();
   BoardState next = prev;
   next.m_is_white_turn = !prev.m_is_white_turn;
 
@@ -89,9 +90,9 @@ TEST(MoveExecutionTest, ApplyAndRevertBoardState) {
 
 TEST(MoveExecutionTest, ApplyAndRevertZeroEffects) {
   Board board;
-  MoveExecution exec;
+  const MoveExecution exec{};
 
-  Board copy = board;
+  const Board copy = board;
 
   exec.apply(board);
   exec.revert(board);
@@ -101,7 +102,7 @@ TEST(MoveExecutionTest, ApplyAndRevertZeroEffects) {
 
 TEST(MoveExecutionTest, DoubleApplyDoubleRevertRestoresBoard) {
   Board board;
-  Board original = board;
+  const Board original = board;
 
   MoveExecution exec;
   exec.add(MoveEffect::place(C3, WHITE_BISHOP));
