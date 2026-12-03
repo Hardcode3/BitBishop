@@ -65,6 +65,13 @@ struct UciReporter : SearchReporter {
    * @param out Output stream where UCI messages will be written.
    */
   explicit UciReporter(std::ostream& out);
+  ~UciReporter() override = default;
+
+  // Refers to a stream it does not own
+  UciReporter(const UciReporter&) = delete;
+  UciReporter& operator=(const UciReporter&) = delete;
+  UciReporter(UciReporter&&) = delete;
+  UciReporter& operator=(UciReporter&&) = delete;
 
   /**
    * @brief Outputs the final best move in UCI format.
@@ -109,6 +116,13 @@ struct BenchReporter : SearchReporter {
    */
   explicit BenchReporter(std::ostream& out);
   BenchReporter(std::ostream& out, std::function<Clock::time_point()> now_fn);
+  ~BenchReporter() override = default;
+
+  // Refers to a stream it does not own
+  BenchReporter(const BenchReporter&) = delete;
+  BenchReporter& operator=(const BenchReporter&) = delete;
+  BenchReporter(BenchReporter&&) = delete;
+  BenchReporter& operator=(BenchReporter&&) = delete;
 
   /**
    * @brief Outputs benchmark statistics upon search completion.

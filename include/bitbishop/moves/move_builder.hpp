@@ -41,6 +41,13 @@ class MoveBuilder {
    * @param move Move to build
    */
   MoveBuilder(const Board& board, const Move& move);
+  ~MoveBuilder() = default;
+
+  // Refers to a board and a move it does not own
+  MoveBuilder(const MoveBuilder&) = delete;
+  MoveBuilder& operator=(const MoveBuilder&) = delete;
+  MoveBuilder(MoveBuilder&&) = delete;
+  MoveBuilder& operator=(MoveBuilder&&) = delete;
 
   /**
    * @brief Generates and returns the MoveExecution.

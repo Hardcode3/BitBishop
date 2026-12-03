@@ -35,6 +35,13 @@ class Position {
  public:
   Position() = delete;  ///< Default construction not allowed
   explicit Position(Board& board) : board(board) { zobrist_hashes_history.push_back(board.get_zobrist_hash()); }
+  ~Position() = default;
+
+  // A copy would apply its moves to the same board, out of sync with the history of the original
+  Position(const Position&) = delete;
+  Position& operator=(const Position&) = delete;
+  Position(Position&&) = delete;
+  Position& operator=(Position&&) = delete;
 
   /**
    * @brief Applies a move to the board and records it for undo.
