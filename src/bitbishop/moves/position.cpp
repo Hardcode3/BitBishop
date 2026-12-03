@@ -36,7 +36,7 @@ void Position::reset() {
 }
 
 int Position::repetition_count() const noexcept {
-  const zobrist::Key key = zobrist_hashes_history.back();
+  const zobrist::Hash hash = zobrist_hashes_history.back();
 
   int count = 1;
 
@@ -62,7 +62,7 @@ int Position::repetition_count() const noexcept {
   // - Index N-1: Previous (Black) -> size() - 2 was the opponent's turn (impossible to be the same position).
   // - Index N-2: Previous (White) -> size() - 3 was the last time it was our turn.
   for (int i = static_cast<int>(zobrist_hashes_history.size()) - 3; i >= stop_index; i -= 2) {
-    if (zobrist_hashes_history[static_cast<std::size_t>(i)] == key) {
+    if (zobrist_hashes_history[static_cast<std::size_t>(i)] == hash) {
       ++count;
       if (count >= FIVEFOLD_REPETITION_COUNT) {
         break;

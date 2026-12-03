@@ -15,6 +15,7 @@ blocks of the chess engine.
 ### Core board model
 
 - [`board.hpp`](board.hpp)
+- [`board_state.hpp`](board_state.hpp)
 - [`bitboard.hpp`](bitboard.hpp)
 - [`move.hpp`](move.hpp)
 - [`square.hpp`](square.hpp)
@@ -63,7 +64,7 @@ Conventions:
   constants `UPPER_CASE`.
 - **A few top-level headers group families of values or helpers in a nested namespace** named after them:
   `bitbishop::squares` (`squares::E4`), `bitbishop::pieces` (`pieces::WHITE_KING`), `bitbishop::bitmasks`
-  (`bitmasks::FILE_A`) and `bitbishop::zobrist` (`zobrist::compute_hash()`). Self-explanatory constants such as
+  (`bitmasks::FILE_A`) and `bitbishop::zobrist` (`zobrist::Hash`). Self-explanatory constants such as
   `BOARD_SIZE` or `RANK_1_IND`, and helpers of a core type such as `opposite(Color)`, stay in `bitbishop`.
 - **Inside a layer, refer to other layers through their namespace** (`attacks::generate_attacks(...)` in
   `movegen/`): the call site shows which layer it depends on.

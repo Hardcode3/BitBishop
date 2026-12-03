@@ -2,6 +2,7 @@
 
 #include <array>
 #include <bitbishop/bitboard.hpp>
+#include <bitbishop/board_state.hpp>
 #include <bitbishop/color.hpp>
 #include <bitbishop/move.hpp>
 #include <bitbishop/piece.hpp>
@@ -14,32 +15,6 @@
 #include <vector>
 
 namespace bitbishop {
-
-/**
- * @brief Game state that is not encoded by piece placement (FEN fields 2 to 6).
- *
- * Every field has a default value so that a state is always fully initialized, even when it is built from
- * a partial FEN (e.g. an EPD-like FEN without the two clocks).
- */
-struct BoardState {
-  bool m_is_white_turn = true;                           ///< True if it is White's turn
-  std::optional<Square> m_en_passant_sq = std::nullopt;  ///< En passant target square, or nullopt if none
-
-  // Castling abilities
-  // TODO: Use a 4-bits mask instead: same meaning but there is no conversion from booleans
-  // to int to compute Zobrist hash.
-  bool m_white_castle_kingside = false;   ///< White may castle kingside
-  bool m_white_castle_queenside = false;  ///< White may castle queenside
-  bool m_black_castle_kingside = false;   ///< Black may castle kingside
-  bool m_black_castle_queenside = false;  ///< Black may castle queenside
-
-  // 50-move rule state
-  int m_halfmove_clock = 0;   ///< Counts halfmoves since last pawn move or capture
-  int m_fullmove_number = 1;  ///< Move number (starts at 1, incremented after Black’s move)
-
-  /// Two states are equal when all their fields are equal (operator!= is generated from it).
-  [[nodiscard]] bool operator==(const BoardState& other) const noexcept = default;
-};
 
 /**
  * @class Board
@@ -76,7 +51,7 @@ class Board {
 
   // Game state
   BoardState m_state;
-  zobrist::Key m_zobrist_hash = zobrist::NULL_HASH;
+  zobrist::Hash m_zobrist_hash;
 
  public:
   /**
@@ -354,7 +329,7 @@ class Board {
   /**
    * @brief Returns the Zobrist hash of the position, maintained incrementally.
    */
-  [[nodiscard]] zobrist::Key get_zobrist_hash() const noexcept;
+  [[nodiscard]] zobrist::Hash get_zobrist_hash() const noexcept;
 
   /**
    * @brief Checks if two boards represent the same chess position.
@@ -434,7 +409,7 @@ inline std::size_t Board::pieces_count() const noexcept { return occupied().coun
 inline BoardState Board::get_state() const noexcept { return m_state; }
 
 inline void Board::set_state(BoardState state) noexcept {
-  zobrist::mutate_board_state_diff(m_state, state, m_zobrist_hash);
+  m_zobrist_hash.apply_state_change(m_state, state);
   m_state = state;
 }
 
@@ -446,7 +421,7 @@ inline void Board::set_side_to_move(Color us) noexcept {
     return;
   }
   m_state.m_is_white_turn = next_is_white_turn;
-  zobrist::mutate_side_to_move(m_zobrist_hash);
+  m_zobrist_hash.toggle_side_to_move();
 }
 
 inline std::optional<Square> Board::en_passant_square() const noexcept { return m_state.m_en_passant_sq; }
@@ -459,6 +434,6 @@ inline bool Board::has_queenside_castling_rights(Color side) const noexcept {
   return (side == Color::WHITE) ? m_state.m_white_castle_queenside : m_state.m_black_castle_queenside;
 }
 
-inline zobrist::Key Board::get_zobrist_hash() const noexcept { return m_zobrist_hash; }
+inline zobrist::Hash Board::get_zobrist_hash() const noexcept { return m_zobrist_hash; }
 
 }  // namespace bitbishop
