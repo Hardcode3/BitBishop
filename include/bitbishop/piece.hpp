@@ -104,8 +104,9 @@ class Piece {
       case 'K':
       case 'k':
         return KING;
+      default:
+        throw std::invalid_argument("Invalid piece character at compile time");
     }
-    throw std::invalid_argument("Invalid piece character at compile time");
   }
 
   /**
