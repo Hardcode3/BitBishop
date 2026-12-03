@@ -1,18 +1,103 @@
-Checks: >
-  clang-analyzer-*,
-  modernize-*,
-  -modernize-use-trailing-return-type,
-  performance-*,
-  readability-*
+# clang-tidy configuration of BitBishop (tests/.clang-tidy adds the overrides of the tests).
+#
+# Every check is enabled, then the checks below are disabled, each with its reason. A check is only disabled when it
+# does not apply to BitBishop or contradicts a deliberate choice of its design: any other diagnostic is fixed in the
+# code. A single justified exception is a NOLINT comment that gives its reason, next to the code.
+Checks:
+  - "*"
+
+  # Modules written for another project, platform or library. Their checks either target APIs that BitBishop does
+  # not use, or enforce the coding rules of that project, which contradict ours: the Fuchsia rules forbid default
+  # arguments and operator overloading (Bitboard, Move...), the LLVM libc rules want every called function in the
+  # LLVM libc namespace, the Altera ones tune loops and structs for FPGAs...
+  - "-abseil-*"       # Abseil library
+  - "-altera-*"       # OpenCL code for Intel FPGAs
+  - "-android-*"      # Android C library
+  - "-boost-*"        # Boost libraries
+  - "-darwin-*"       # Apple system APIs
+  - "-fuchsia-*"      # Fuchsia operating system
+  - "-linuxkernel-*"  # Linux kernel
+  - "-llvm-*"         # LLVM project: header guards instead of #pragma once, its own include order, Twine...
+  - "-llvmlibc-*"     # LLVM C library
+  - "-mpi-*"          # MPI library
+  - "-objc-*"         # Objective-C
+  - "-openmp-*"       # OpenMP
+  - "-zircon-*"       # Fuchsia kernel
+
+  # Aliases: the same check under a second name, which reports every diagnostic twice and makes a NOLINT name both.
+  # Only the original check, named in the comment, is kept; its options apply.
+  - "-cert-dcl37-c"                                              # bugprone-reserved-identifier
+  - "-cert-dcl51-cpp"                                            # bugprone-reserved-identifier
+  - "-cert-err58-cpp"                                            # bugprone-throwing-static-initialization
+  - "-cppcoreguidelines-avoid-magic-numbers"                     # readability-magic-numbers
+  - "-cppcoreguidelines-narrowing-conversions"                   # bugprone-narrowing-conversions
+  - "-cppcoreguidelines-non-private-member-variables-in-classes" # misc-non-private-member-variables-in-classes
+
+  # Wants every operand of a bitwise operator unsigned. In a bitboard engine the shifted value is always a uint64_t,
+  # but the shift count is a square index, an int everywhere: its sign makes no difference (only its range, 0 to 63,
+  # does), and a cast on each shift would add noise without making anything safer.
+  - "-bugprone-signed-bitwise"
+
+  # Want array and container indexes checked: .at() instead of [], or gsl::at() for a non-constant index. The lookup
+  # tables are indexed by squares and colors in the hot loops of move generation and search, where a bounds check on
+  # each access would cost speed, for indexes that are valid by construction (Square and Color values).
+  - "-cppcoreguidelines-pro-bounds-avoid-unchecked-container-access"
+  - "-cppcoreguidelines-pro-bounds-constant-array-index"
+
+  # Forbids using-directives. BitBishop uses them in function and test scopes to name its own constants
+  # ("using namespace squares;" then E4, "using namespace pieces;" then WHITE_KING): a using-declaration for each of
+  # the 64 squares and 12 pieces would not be clearer.
+  - "-google-build-using-namespace"
+
+  # Forbids recursion. Search (negamax, quiescence) and perft explore the game tree recursively, by nature; their
+  # depth is bounded by the search depth.
+  - "-misc-no-recursion"
+
+  # Wants "auto f() -> int" for every function: BitBishop writes return types first.
+  - "-modernize-use-trailing-return-type"
+
+  # Wants header guards instead of #pragma once, which every compiler of BitBishop supports (Clang, GCC, MSVC).
+  - "-portability-avoid-pragma-once"
 
 SystemHeaders: false
 
 WarningsAsErrors: "*"
 
 CheckOptions:
+  # Short names that are standard in chess programming: sq(uare), bb (bitboard), from/to squares, us (side to move),
+  # the square constants (A1...H8), and r(ank)/f(ile) loop counters.
   - key: readability-identifier-length.IgnoredVariableNames
     value: "^(sq|to|from|bb|us|it|A[1-8]|B[1-8]|C[1-8]|D[1-8]|E[1-8]|F[1-8]|G[1-8]|H[1-8])$"
   - key: readability-identifier-length.IgnoredParameterNames
     value: "^(sq|to|from|bb|us|it)$"
   - key: readability-identifier-length.IgnoredLoopCounterNames
     value: "^(r|f|i)$"
+
+  # Bitboard is the type of every set of squares: move generation takes several of them (occupancy, enemy attacks,
+  # check mask...), and a type for each role would be a redesign. Bitboard (by value) and Bitboard& (by reference) are
+  # added to the default list; the check still applies to every other type (squares, depths, durations...).
+  - key: bugprone-easily-swappable-parameters.IgnoredParameterTypeSuffixes
+    value: "bool;Bool;_Bool;it;It;iterator;Iterator;inputit;InputIt;forwardit;ForwardIt;bidirit;BidirIt;constiterator;const_iterator;Const_Iterator;Constiterator;ConstIterator;RandomIt;randomit;random_iterator;ReverseIt;reverse_iterator;reverse_const_iterator;ConstReverseIterator;Const_Reverse_Iterator;const_reverse_iterator;Constreverseiterator;constreverseiterator;Bitboard;Bitboard&"
+
+  # "do { ... } while (false)" is the standard way to make a macro behave as one statement: it is only allowed there.
+  - key: cppcoreguidelines-avoid-do-while.IgnoreMacros
+    value: true
+
+  # Piece::Type and Square::Value are unscoped enums nested in their class: the class scopes their names already
+  # (Piece::PAWN), and their implicit conversion to an integer indexes the lookup tables.
+  - key: cppcoreguidelines-use-enum-class.IgnoreUnscopedEnumsInClasses
+    value: true
+
+  # The private headers of libstdc++ (bits/...) must never be included: the check sometimes suggests them, for the
+  # chrono literals for instance, instead of the standard header.
+  - key: misc-include-cleaner.IgnoreHeaders
+    value: "bits/.*"
+
+  # Plain structs whose members are all public (Move, PinRay, SearchStats...) are allowed, as in the C++ Core
+  # Guidelines version of this check: it is meant for classes that mix public data with private state.
+  - key: misc-non-private-member-variables-in-classes.IgnoreClassesWithAllMemberVariablesBeingPublic
+    value: true
+
+  # The default fix makes the declaration static: BitBishop moves it into an anonymous namespace instead, by hand.
+  - key: misc-use-internal-linkage.FixMode
+    value: None

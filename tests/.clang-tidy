@@ -2,10 +2,19 @@
 InheritParentConfig: true
 
 Checks: >
-  -readability-magic-numbers,
-  -readability-function-cognitive-complexity
+  -misc-non-private-member-variables-in-classes,
+  -readability-function-cognitive-complexity,
+  -readability-magic-numbers
 
-# - readability-magic-numbers: expected values in assertions are literals by nature
-#   (squares, node counts, scores...), naming each of them would not make tests clearer.
+# - misc-non-private-member-variables-in-classes: TEST_F bodies are subclasses of their fixture, so GoogleTest
+#   fixtures share their members with them as protected members.
 # - readability-function-cognitive-complexity: GoogleTest assertion macros expand into
 #   branches, so a plain test body exceeds the threshold.
+# - readability-magic-numbers: expected values in assertions are literals by nature
+#   (squares, node counts, scores...), naming each of them would not make tests clearer.
+
+CheckOptions:
+  # optional::value() throws when the optional is empty, and GoogleTest reports the exception as a failure: tests use
+  # it after asserting the value is there, as the check does not follow ASSERT_TRUE(optional.has_value()).
+  - key: bugprone-unchecked-optional-access.IgnoreValueCalls
+    value: true
