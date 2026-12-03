@@ -8,6 +8,13 @@
 
 namespace bitbishop::uci {
 
+namespace {
+
+// Depth of a benchmark run without a depth limit, which would never end otherwise
+constexpr int DEFAULT_BENCH_DEPTH = 10;
+
+}  // namespace
+
 SearchSession::SearchSession(std::ostream& out_stream) : out_stream(out_stream), worker(nullptr), reporter(nullptr) {}
 
 SearchSession::~SearchSession() { stop_and_join(); }
@@ -24,7 +31,7 @@ void SearchSession::start_bench(Board board, SearchLimits limits) {
   stop_and_join();
 
   if (limits.infinite) {
-    limits.depth = 10;  // NOLINT(readability-magic-numbers)
+    limits.depth = DEFAULT_BENCH_DEPTH;
     limits.infinite = false;
   }
 

@@ -2,6 +2,7 @@
 
 #include <array>
 #include <bitbishop/board_state.hpp>
+#include <bitbishop/color.hpp>
 #include <bitbishop/config.hpp>
 #include <bitbishop/constants.hpp>
 #include <bitbishop/piece.hpp>
@@ -99,7 +100,7 @@ CX_INLINE Tables tables = generate();
  * @return Row of the piece, from 0 to 11.
  */
 [[nodiscard]] CX_FN int piece_index(Piece piece) noexcept {
-  const int base = (piece.color() == Color::WHITE) ? 0 : 6;  // NOLINT: (readability-magic-numbers)
+  const int base = (piece.color() == Color::WHITE) ? 0 : static_cast<int>(Piece::TYPE_COUNT);
   const int piece_type_index = static_cast<int>(piece.type());
   return base + piece_type_index;
 }
