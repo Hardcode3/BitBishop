@@ -19,7 +19,7 @@ namespace bitbishop::lookups {
  * @param square The starting square index (0–63).
  * @return Bitboard containing all squares reachable by queen rays.
  */
-CX_FN uint64_t queen_rays_for_square(int square) {
+CX_FN uint64_t queen_rays_for_square(int square) noexcept {
   return rook_rays_for_square(square) | bishop_rays_for_square(square);
 }
 
@@ -31,7 +31,7 @@ CX_FN uint64_t queen_rays_for_square(int square) {
  *
  * Indexed by square (0–63).
  */
-CX_INLINE std::array<Bitboard, BOARD_SIZE> QUEEN_RAYS = [] CX_EXEC {
+CX_INLINE std::array<Bitboard, BOARD_SIZE> QUEEN_RAYS = [] CX_EXEC noexcept {
   std::array<Bitboard, BOARD_SIZE> table{};
   for (int sq = 0; sq < BOARD_SIZE; ++sq) {
     table[sq] = Bitboard(queen_rays_for_square(sq));

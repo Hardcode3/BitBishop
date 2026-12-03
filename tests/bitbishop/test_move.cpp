@@ -8,6 +8,7 @@
 #include <regex>
 #include <sstream>
 #include <stdexcept>
+#include <string>
 #include <tuple>
 
 namespace bitbishop::testing {
@@ -16,8 +17,12 @@ using namespace squares;
 using namespace pieces;
 
 namespace {
-const std::regex uci_move_regex("^[a-z1-8]{4,5}$");
+bool is_uci_move(const std::string& move) {
+  // Function-local static: built on first use, where a std::regex exception could be caught
+  static const std::regex uci_move_regex("^[a-z1-8]{4,5}$");
+  return std::regex_match(move, uci_move_regex);
 }
+}  // namespace
 
 TEST(MoveTest, DefaultConstructedMoveHasNoSquaresAndNoFlags) {
   const Move move{};
@@ -121,7 +126,7 @@ TEST(MoveTest, ToUciStringRegularMove) {
 
   const std::string res = move.to_uci();
 
-  EXPECT_TRUE(std::regex_match(res, uci_move_regex));
+  EXPECT_TRUE(is_uci_move(res));
   EXPECT_EQ(res, "d4e5");
 }
 
@@ -130,7 +135,7 @@ TEST(MoveTest, ToUciStringQueenPromotion) {
 
   const std::string res = move.to_uci();
 
-  EXPECT_TRUE(std::regex_match(res, uci_move_regex));
+  EXPECT_TRUE(is_uci_move(res));
   EXPECT_EQ(res, "e7e8q");
 }
 
@@ -139,7 +144,7 @@ TEST(MoveTest, ToUciStringRookPromotion) {
 
   const std::string res = move.to_uci();
 
-  EXPECT_TRUE(std::regex_match(res, uci_move_regex));
+  EXPECT_TRUE(is_uci_move(res));
   EXPECT_EQ(res, "e7e8r");
 }
 
@@ -148,7 +153,7 @@ TEST(MoveTest, ToUciStringBishopPromotion) {
 
   const std::string res = move.to_uci();
 
-  EXPECT_TRUE(std::regex_match(res, uci_move_regex));
+  EXPECT_TRUE(is_uci_move(res));
   EXPECT_EQ(res, "e7e8b");
 }
 
@@ -157,7 +162,7 @@ TEST(MoveTest, ToUciStringKnightPromotion) {
 
   const std::string res = move.to_uci();
 
-  EXPECT_TRUE(std::regex_match(res, uci_move_regex));
+  EXPECT_TRUE(is_uci_move(res));
   EXPECT_EQ(res, "e7e8n");
 }
 
@@ -167,7 +172,7 @@ TEST(MoveTest, ToUciStringInvalidPromotionPieceDiscardsPromotionChar) {
 
   const std::string res = move.to_uci();
 
-  EXPECT_TRUE(std::regex_match(res, uci_move_regex));
+  EXPECT_TRUE(is_uci_move(res));
   EXPECT_EQ(res, "e7e8");
 }
 

@@ -45,7 +45,7 @@ namespace bitbishop::lookups {
  * @note The returned bitboard may include squares that are blocked in the
  *       current position.
  */
-CX_FN Bitboard attackers_to(Square target, Color color) {
+CX_FN Bitboard attackers_to(Square target, Color color) noexcept {
   const int square_index = target.value();
 
   Bitboard attackers;
@@ -88,7 +88,7 @@ CX_FN Bitboard attackers_to(Square target, Color color) {
  * @note Sliding piece attacks in this table are unblocked rays and must be
  *       masked with board occupancy when determining actual attacks.
  */
-CX_INLINE std::array<std::array<Bitboard, BOARD_SIZE>, COLOR_COUNT> ATTACKERS_TO = [] CX_EXEC {
+CX_INLINE std::array<std::array<Bitboard, BOARD_SIZE>, COLOR_COUNT> ATTACKERS_TO = [] CX_EXEC noexcept {
   std::array<std::array<Bitboard, BOARD_SIZE>, COLOR_COUNT> table{};
 
   for (const Color col : ALL_COLORS) {

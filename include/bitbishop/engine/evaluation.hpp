@@ -29,7 +29,7 @@ CX_FN std::size_t flip_index_vertically(std::size_t index) {
  * @param psqt piece square table to flip.
  * @return Horizontally symmetric piece square table.
  */
-CX_FN PieceSquareTable flip_psqt(const PieceSquareTable& psqt) {
+CX_FN PieceSquareTable flip_psqt(const PieceSquareTable& psqt) noexcept {
   PieceSquareTable result;
   for (std::size_t i = 0; i < BOARD_SIZE; ++i) {
     result[flip_index_vertically(i)] = psqt[i];

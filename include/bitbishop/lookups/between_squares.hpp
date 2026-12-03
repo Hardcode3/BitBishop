@@ -32,7 +32,7 @@ namespace bitbishop::lookups {
  * @param to   The target square.
  * @return The signed step value to advance one square toward @p to.
  */
-CX_FN int direction(Square from, Square to) {
+CX_FN int direction(Square from, Square to) noexcept {
   if (from == to) {
     return 0;
   }
@@ -69,7 +69,7 @@ CX_FN int direction(Square from, Square to) {
  * @param to   The target square.
  * @return A bitboard of squares strictly between @p from and @p to.
  */
-CX_FN Bitboard ray_between(Square from, Square to) {
+CX_FN Bitboard ray_between(Square from, Square to) noexcept {
   if (from == to) {
     return Bitboard::Zeros();
   }
@@ -104,7 +104,7 @@ CX_FN Bitboard ray_between(Square from, Square to) {
  *
  * The table is indexed as BETWEEN[from][to].
  */
-CX_INLINE std::array<std::array<Bitboard, BOARD_SIZE>, BOARD_SIZE> BETWEEN = [] CX_EXEC {
+CX_INLINE std::array<std::array<Bitboard, BOARD_SIZE>, BOARD_SIZE> BETWEEN = [] CX_EXEC noexcept {
   std::array<std::array<Bitboard, BOARD_SIZE>, BOARD_SIZE> table{};
 
   for (int from = 0; from < BOARD_SIZE; ++from) {

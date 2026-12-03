@@ -18,7 +18,7 @@ namespace bitbishop::lookups {
  * @param square The square index (0 = a1, 63 = h8).
  * @return Bitboard representing all possible king attacks from the given square.
  */
-CX_FN uint64_t king_attacks_for_square(int square) {
+CX_FN uint64_t king_attacks_for_square(int square) noexcept {
   const uint64_t bitboard = 1ULL << square;
   uint64_t attacks = 0ULL;
 
@@ -50,7 +50,7 @@ CX_FN uint64_t king_attacks_for_square(int square) {
  * For each square, contains a bitboard with all destination squares a king can attack from that square.
  * Uses king_attacks_for_square() to fill the table at compile time.
  */
-CX_INLINE std::array<Bitboard, BOARD_SIZE> KING_ATTACKS = [] CX_EXEC {
+CX_INLINE std::array<Bitboard, BOARD_SIZE> KING_ATTACKS = [] CX_EXEC noexcept {
   std::array<Bitboard, BOARD_SIZE> table{};
   for (int sq = 0; sq < BOARD_SIZE; ++sq) {
     table[sq] = Bitboard(king_attacks_for_square(sq));
