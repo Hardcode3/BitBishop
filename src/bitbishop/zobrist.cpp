@@ -4,8 +4,7 @@
 
 namespace bitbishop::zobrist {
 
-// Defined here rather than inline in bitbishop/zobrist.hpp: it needs the full Board definition, and
-// bitbishop/board.hpp includes bitbishop/zobrist.hpp.
+// Not inline, unlike the other Hash methods: it needs the full Board definition (see bitbishop/zobrist.hpp).
 Hash Hash::compute(const Board& board) noexcept {
   Hash hash;
 

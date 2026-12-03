@@ -14,42 +14,40 @@
 
 namespace bitbishop {
 
-// bitbishop/board.hpp includes this header, so Board can only be forward declared here. Hash::compute() is the only
-// function needing the full Board definition: it is defined in bitbishop/zobrist.cpp, every other function is inline.
+// Forward declared, because bitbishop/board.hpp includes this header. Hash::compute() is the only function that needs
+// the full Board definition, so it is the only one defined in bitbishop/zobrist.cpp; all the others are inline.
 class Board;
 
 /**
- * @brief Zobrist hashing: summarizes a chess position in a single 64-bit number.
+ * @brief Zobrist hashing: a 64-bit hash of a chess position, updated move by move.
  *
- * The same position always gets the same hash, and two different positions almost always get different hashes.
- * Comparing two hashes is therefore a cheap way to compare two positions: the engine uses hashes to detect repeated
- * positions, and Board::operator== compares them before comparing the boards.
+ * Each feature a position can have (a white knight on e4, Black to move, a given set of castling rights...) is given a
+ * fixed random 64-bit number, stored in Tables. The hash of a position is the XOR of the numbers of its features.
  *
- * - Tables holds one random number for each element a position can contain (a white knight on e4, Black to move...).
- * - Hash combines the random numbers of the elements present in a position.
+ * XOR-ing the same number twice cancels it out, so XOR-ing the number of a feature *toggles* that feature: it is added
+ * to the hash if absent, and removed if present. After a move, the hash is updated by toggling only the features that
+ * changed, instead of being recomputed from the whole board.
+ *
+ * Equal positions always have equal hashes, and different positions have different hashes with very high probability.
+ * The engine uses hashes to detect repeated positions, and Board::operator== compares them before the boards.
  */
 namespace zobrist {
 
-/**
- * @brief Seed from which generate() draws the random numbers of the tables.
- *
- * Fixed, so that every run, build and platform gets the same tables, hence the same hash for the same position.
- * Changing it changes every hash.
- */
+/// Seed of the random numbers of the tables. Fixed, so that a position has the same hash on every run and platform.
 CX_INLINE uint64_t SEED = 0x994c3ac5e71fafcbULL;
 
 /**
- * @brief The random 64-bit numbers that hashes are made of: one per element a position can contain.
+ * @brief The random number of every feature a position can have.
  *
- * | Member       | One random number for...                   | Count   | Part of a position's hash...     |
+ * | Member       | One number for...                          | Count   | In the hash of a position...     |
  * |--------------|--------------------------------------------|---------|----------------------------------|
- * | `pieces`     | each piece (type and color) on each square | 12 × 64 | for each piece on the board      |
- * | `castling`   | each combination of castling rights        | 16      | always, exactly one              |
+ * | `pieces`     | each piece (type and color) on each square | 12 × 64 | once per piece on the board      |
+ * | `castling`   | each combination of castling rights        | 16      | always, exactly once             |
  * | `en_passant` | each file (a–h) of the en-passant square   | 8       | if there is an en-passant square |
  * | `side`       | Black to move                              | 1       | if Black is to move              |
  *
- * piece_index() and castling_rights_index() give the index of a piece and of castling rights in these arrays. Even
- * when no castling right is left, a hash contains a castling number: the one of combination 0.
+ * The castling number is present even when no right is left (combination 0). piece_index() gives the row of a piece
+ * in `pieces`, castling_rights_index() the entry of a combination in `castling`.
  */
 struct Tables {
   std::array<std::array<uint64_t, BOARD_SIZE>, Piece::DISTINCT_PIECES_COUNT> pieces{};
@@ -59,10 +57,9 @@ struct Tables {
 };
 
 /**
- * @brief Fills the tables with random numbers.
+ * @brief Fills the tables with numbers drawn from splitmix64(), starting from SEED.
  *
- * The numbers come from the splitmix64 pseudo-random generator, started from SEED: each call to splitmix64() returns
- * a new number and advances the seed. The tables are always filled in the same order, so they are always the same.
+ * The numbers are always drawn in the same order, so the tables are the same on every run.
  *
  * @return The filled tables.
  */
@@ -89,22 +86,14 @@ CX_FN Tables generate() noexcept {
   return zobrist_tbl;
 }
 
-/**
- * @brief The tables used by every Hash.
- *
- * Generated once: at compile time in normal builds, at program start-up in coverage builds (see config.hpp).
- */
+/// The tables used by Hash. Built at compile time, or at program start-up in coverage builds (see config.hpp).
 CX_INLINE Tables tables = generate();
 
 /**
  * @brief Returns the row of a piece in Tables::pieces.
  *
- * White pieces take rows 0 to 5 and black pieces rows 6 to 11, both in Piece::Type order:
- *
- *   | Type   | Pawn | Knight | Bishop | Rook | Queen | King |
- *   |--------|------|--------|--------|------|-------|------|
- *   | White  | 0    | 1      | 2      | 3    | 4     | 5    |
- *   | Black  | 6    | 7      | 8      | 9    | 10    | 11   |
+ * White pieces take rows 0 to 5 and black pieces rows 6 to 11, in Piece::Type order (pawn, knight, bishop, rook,
+ * queen, king).
  *
  * @param piece Piece to look up.
  * @return Row of the piece, from 0 to 11.
@@ -116,15 +105,12 @@ CX_INLINE Tables tables = generate();
 }
 
 /**
- * @brief Returns the index of the castling rights of a state in Tables::castling.
+ * @brief Returns the entry of the castling rights of a state in Tables::castling.
  *
- * Each of the four rights sets one bit of the index:
- *
- *   bit:    3    2    1    0
- *         [ bq | bk | wq | wk ]     (b/w: Black/White, k/q: kingside/queenside)
+ * Each right sets one bit: White kingside 1, White queenside 2, Black kingside 4, Black queenside 8.
  *
  * @param state Board state holding the castling rights.
- * @return Index from 0 (no right left) to 15 (all four rights).
+ * @return Entry from 0 (no right left) to 15 (all four rights).
  */
 [[nodiscard]] CX_FN std::size_t castling_rights_index(const BoardState& state) noexcept {
   std::size_t index = 0;
@@ -145,69 +131,45 @@ CX_INLINE Tables tables = generate();
 
 /**
  * @class Hash
- * @brief Zobrist hash of a chess position: a 64-bit number summarizing it.
+ * @brief Zobrist hash of a chess position (see the zobrist namespace for how it is built).
  *
- * A hash is the XOR of the random numbers (see Tables) of the elements present in the position:
- * - every piece, on its square;
- * - the current castling rights;
- * - the file of the en-passant square, if there is one;
- * - the side to move, if it is Black.
+ * - `Hash{}` is 0, the hash with no feature. compute() hashes a whole board.
+ * - Each `toggle_*()` method toggles one feature and returns the hash, so calls can be chained. For example, the move
+ *   e2-e4 removes the white pawn from e2, then adds it on e4:
+ *   @code
+ *   hash.toggle_piece(squares::E2, pieces::WHITE_PAWN).toggle_piece(squares::E4, pieces::WHITE_PAWN);
+ *   @endcode
+ * - apply_state_change() toggles the features that differ between two BoardState.
  *
- * ## Getting a Hash
+ * A hash does not know the position: it trusts the caller. Toggling a piece that is not on the board adds it to the
+ * hash, which then no longer matches the board.
  *
- * - compute() builds the hash of a board from scratch, by going through all of its squares.
- * - `Hash{}` is 0: the hash of nothing, to which elements can then be added one by one.
- *
- * There is no constructor from an integer: every hash is made of numbers from the tables.
- *
- * ## Updating a Hash
- *
- * Recomputing the hash after every move would be slow, so it is updated with only the elements that change. XOR-ing
- * the same number twice cancels it out, so each `toggle_*()` method adds an element to the hash, and calling it again
- * removes it. For example, moving the white pawn from e2 to e4 removes it from e2, then adds it on e4:
- *
- * @code
- * hash.toggle_piece(squares::E2, pieces::WHITE_PAWN).toggle_piece(squares::E4, pieces::WHITE_PAWN);
- * @endcode
- *
- * Each `toggle_*()` method returns the hash itself, so calls can be chained as above. apply_state_change() updates
- * the side to move, castling rights and en-passant file from one BoardState to another in one call.
- *
- * The hash does not know the position: it trusts the caller. Toggling a piece that is not on the board adds it to the
- * hash, and the hash no longer matches the position.
- *
- * ## Cost
- *
- * Hash holds a single uint64_t and all its methods but compute() are inline: storing, copying and comparing a Hash
- * costs the same as with the raw integer (checked by the static_assert below the class).
+ * There is no constructor from an integer, so no other uint64_t can be mistaken for a hash. A Hash costs no more
+ * than the uint64_t it holds (see the static_assert below the class).
  */
 class Hash {
  public:
-  /// Builds the hash of nothing: 0.
+  /// Builds the hash with no feature: 0.
   CX_FN Hash() = default;
 
   /**
-   * @brief Computes the hash of a board from scratch.
+   * @brief Computes the hash of a board from scratch, going through its 64 squares.
    *
-   * Starts from 0 and adds every element of the position: each piece, the side to move if it is Black, the castling
-   * rights and the en-passant file if there is one.
+   * Use it to initialize a hash. To follow the moves of a game, update the hash with the `toggle_*()` methods.
    *
-   * Goes through all 64 squares: use it to initialize a hash, or in tests to check a hash updated with the `toggle_*()`
-   * methods.
-   *
-   * @param board Board to compute the hash of.
+   * @param board Board to hash.
    * @return Hash of the board.
    */
   [[nodiscard]] static Hash compute(const Board& board) noexcept;
 
   /**
-   * @brief Adds a piece on a square to the hash, or removes it if it is already in.
+   * @brief Toggles a piece on a square.
    *
-   * Call it when the piece is placed on the square, and again when it leaves it. A move calls it on the source
-   * square, then on the target square; a capture also calls it for the captured piece.
+   * A move toggles the piece on its source square, then on its target square. A capture also toggles the captured
+   * piece.
    *
    * @param square Square of the piece.
-   * @param piece Piece to add or remove.
+   * @param piece Piece to toggle.
    * @return This hash.
    */
   CX_FN Hash& toggle_piece(Square square, Piece piece) noexcept {
@@ -216,10 +178,9 @@ class Hash {
   }
 
   /**
-   * @brief Switches the side to move.
+   * @brief Toggles the side to move: call it every time the side to move changes.
    *
-   * The hash contains the side number when Black is to move, and not when White is: call it every time the side to
-   * move changes.
+   * The feature is present when Black is to move.
    *
    * @return This hash.
    */
@@ -229,10 +190,10 @@ class Hash {
   }
 
   /**
-   * @brief Adds the castling rights of a state to the hash, or removes them if they are already in.
+   * @brief Toggles the castling rights of a state.
    *
-   * A hash always contains exactly one combination of castling rights. To change them, call it with the old state to
-   * remove the old rights, then with the new state to add the new ones.
+   * A hash always contains exactly one combination of castling rights: to change them, toggle the old state, then the
+   * new one.
    *
    * @param state Board state holding the castling rights.
    * @return This hash.
@@ -243,9 +204,9 @@ class Hash {
   }
 
   /**
-   * @brief Adds an en-passant square to the hash, or removes it if it is already in.
+   * @brief Toggles an en-passant square.
    *
-   * Only its file (a–h) is used: its rank is always the 3rd or the 6th, depending on the side that pushed the pawn.
+   * Only its file (a–h) is hashed: its rank, 3rd or 6th, follows from the side that pushed the pawn.
    *
    * @param epsq En-passant square.
    * @return This hash.
@@ -256,11 +217,10 @@ class Hash {
   }
 
   /**
-   * @brief Updates the hash from one board state to another.
+   * @brief Updates the hash from state `prev` to state `next`.
    *
-   * Removes from the hash the side to move, castling rights and en-passant file of `prev`, and adds those of `next`,
-   * skipping the fields that did not change. The halfmove clock and the fullmove number are not part of the hash.
-   * Calling it again with `prev` and `next` swapped undoes it.
+   * Toggles the side to move, the castling rights and the en-passant file, each only if it differs between the two
+   * states. The move counters are not hashed. Swapping `prev` and `next` undoes the update.
    *
    * @param prev State the hash currently contains.
    * @param next New state.
@@ -287,20 +247,20 @@ class Hash {
     return *this;
   }
 
-  /// Returns the hash as a raw 64-bit number, e.g. to index a transposition table.
+  /// Returns the raw 64-bit value, e.g. to index a transposition table.
   [[nodiscard]] CX_FN uint64_t value() const noexcept { return m_value; }
 
-  /// Two hashes are equal when their values are equal (operator!= is generated from it).
+  /// Two hashes are equal when their values are equal.
   [[nodiscard]] CX_FN bool operator==(const Hash& other) const noexcept = default;
 
-  /// Writes the value of the hash, in decimal.
+  /// Writes the value in decimal.
   friend std::ostream& operator<<(std::ostream& out, Hash hash);
 
  private:
   uint64_t m_value = 0ULL;
 };
 
-// Hash must stay as cheap as the uint64_t it holds: same size, and copied as plain bytes (passed in registers).
+// A Hash must stay as cheap as a uint64_t: same size, and copied as plain bytes.
 static_assert(sizeof(Hash) == sizeof(uint64_t));
 static_assert(std::is_trivially_copyable_v<Hash>);
 
