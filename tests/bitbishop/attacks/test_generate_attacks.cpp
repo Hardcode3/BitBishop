@@ -19,9 +19,9 @@ using namespace pieces;
  *        has no pieces.
  */
 TEST(GenerateAttacksTest, EmptyBoardNoAttacks) {
-  Board board = Board::Empty();
+  const Board board = Board::Empty();
 
-  Bitboard attacks = generate_attacks(board, Color::BLACK);
+  const Bitboard attacks = generate_attacks(board, Color::BLACK);
 
   EXPECT_EQ(attacks, Bitboard::Zeros());
   EXPECT_EQ(attacks.count(), 0);
@@ -36,7 +36,7 @@ TEST(GenerateAttacksTest, SingleKingAttacks) {
   Board board = Board::Empty();
   board.set_piece(E4, BLACK_KING);
 
-  Bitboard attacks = generate_attacks(board, Color::BLACK);
+  const Bitboard attacks = generate_attacks(board, Color::BLACK);
 
   // King on E4 attacks 8 squares around it
   EXPECT_EQ(attacks.count(), 8);
@@ -60,7 +60,7 @@ TEST(GenerateAttacksTest, KingOnCornerAttacks) {
   Board board = Board::Empty();
   board.set_piece(A1, BLACK_KING);
 
-  Bitboard attacks = generate_attacks(board, Color::BLACK);
+  const Bitboard attacks = generate_attacks(board, Color::BLACK);
 
   EXPECT_EQ(attacks.count(), 3);
   EXPECT_TRUE(attacks.test(A2));
@@ -76,7 +76,7 @@ TEST(GenerateAttacksTest, SingleKnightAttacks) {
   Board board = Board::Empty();
   board.set_piece(E4, BLACK_KNIGHT);
 
-  Bitboard attacks = generate_attacks(board, Color::BLACK);
+  const Bitboard attacks = generate_attacks(board, Color::BLACK);
 
   // Knight on E4 attacks 8 squares
   EXPECT_EQ(attacks.count(), 8);
@@ -100,7 +100,7 @@ TEST(GenerateAttacksTest, MultipleKnightsAttacks) {
   board.set_piece(B1, BLACK_KNIGHT);
   board.set_piece(G1, BLACK_KNIGHT);
 
-  Bitboard attacks = generate_attacks(board, Color::BLACK);
+  const Bitboard attacks = generate_attacks(board, Color::BLACK);
 
   // Should include attacks from both knights
   EXPECT_TRUE(attacks.test(A3));  // From B1
@@ -120,7 +120,7 @@ TEST(GenerateAttacksTest, WhitePawnAttacks) {
   Board board = Board::Empty();
   board.set_piece(E4, WHITE_PAWN);
 
-  Bitboard attacks = generate_attacks(board, Color::WHITE);
+  const Bitboard attacks = generate_attacks(board, Color::WHITE);
 
   EXPECT_EQ(attacks.count(), 2);
   EXPECT_TRUE(attacks.test(D5));
@@ -137,7 +137,7 @@ TEST(GenerateAttacksTest, BlackPawnAttacks) {
   Board board = Board::Empty();
   board.set_piece(E4, BLACK_PAWN);
 
-  Bitboard attacks = generate_attacks(board, Color::BLACK);
+  const Bitboard attacks = generate_attacks(board, Color::BLACK);
 
   EXPECT_EQ(attacks.count(), 2);
   EXPECT_TRUE(attacks.test(D3));
@@ -156,7 +156,7 @@ TEST(GenerateAttacksTest, MultiplePawnsAttacks) {
   board.set_piece(E4, BLACK_PAWN);
   board.set_piece(F4, BLACK_PAWN);
 
-  Bitboard attacks = generate_attacks(board, Color::BLACK);
+  const Bitboard attacks = generate_attacks(board, Color::BLACK);
 
   // Pawns attack diagonally down
   EXPECT_TRUE(attacks.test(C3));
@@ -175,7 +175,7 @@ TEST(GenerateAttacksTest, PawnOnEdgeAttacks) {
   Board board = Board::Empty();
   board.set_piece(A4, BLACK_PAWN);
 
-  Bitboard attacks = generate_attacks(board, Color::BLACK);
+  const Bitboard attacks = generate_attacks(board, Color::BLACK);
 
   EXPECT_EQ(attacks.count(), 1);
   EXPECT_TRUE(attacks.test(B3));
@@ -191,7 +191,7 @@ TEST(GenerateAttacksTest, SingleRookEmptyBoard) {
   Board board = Board::Empty();
   board.set_piece(E4, BLACK_ROOK);
 
-  Bitboard attacks = generate_attacks(board, Color::BLACK);
+  const Bitboard attacks = generate_attacks(board, Color::BLACK);
 
   // Rook attacks entire rank and file (14 squares, excluding E4 itself)
   EXPECT_EQ(attacks.count(), 14);
@@ -217,7 +217,7 @@ TEST(GenerateAttacksTest, RookAttacksBlocked) {
   board.set_piece(G4, WHITE_PAWN);  // Blocks east
   board.set_piece(C4, WHITE_PAWN);  // Blocks west
 
-  Bitboard attacks = generate_attacks(board, Color::BLACK);
+  const Bitboard attacks = generate_attacks(board, Color::BLACK);
 
   // Rook attacks up to and including blockers
   EXPECT_TRUE(attacks.test(E5));
@@ -243,7 +243,7 @@ TEST(GenerateAttacksTest, SingleBishopEmptyBoard) {
   Board board = Board::Empty();
   board.set_piece(E4, BLACK_BISHOP);
 
-  Bitboard attacks = generate_attacks(board, Color::BLACK);
+  const Bitboard attacks = generate_attacks(board, Color::BLACK);
 
   // Bishop attacks both diagonals (13 squares)
   EXPECT_EQ(attacks.count(), 13);
@@ -266,7 +266,7 @@ TEST(GenerateAttacksTest, BishopAttacksBlocked) {
   board.set_piece(G2, WHITE_PAWN);  // Blocks SE
   board.set_piece(C2, WHITE_PAWN);  // Blocks SW
 
-  Bitboard attacks = generate_attacks(board, Color::BLACK);
+  const Bitboard attacks = generate_attacks(board, Color::BLACK);
 
   // Bishop attacks up to and including blockers
   EXPECT_TRUE(attacks.test(F5));
@@ -286,7 +286,7 @@ TEST(GenerateAttacksTest, SingleQueenEmptyBoard) {
   Board board = Board::Empty();
   board.set_piece(E4, BLACK_QUEEN);
 
-  Bitboard attacks = generate_attacks(board, Color::BLACK);
+  const Bitboard attacks = generate_attacks(board, Color::BLACK);
 
   // Queen attacks in all 8 directions (27 squares)
   EXPECT_EQ(attacks.count(), 27);
@@ -313,7 +313,7 @@ TEST(GenerateAttacksTest, QueenAttacksBlocked) {
   board.set_piece(E6, WHITE_PAWN);  // Blocks north
   board.set_piece(G6, WHITE_PAWN);  // Blocks NE diagonal
 
-  Bitboard attacks = generate_attacks(board, Color::BLACK);
+  const Bitboard attacks = generate_attacks(board, Color::BLACK);
 
   EXPECT_TRUE(attacks.test(E5));
   EXPECT_TRUE(attacks.test(E6));
@@ -334,7 +334,7 @@ TEST(GenerateAttacksTest, MultipleSlidingPieces) {
   board.set_piece(H8, BLACK_BISHOP);
   board.set_piece(D4, BLACK_QUEEN);
 
-  Bitboard attacks = generate_attacks(board, Color::BLACK);
+  const Bitboard attacks = generate_attacks(board, Color::BLACK);
 
   // Should include attacks from all three pieces
   EXPECT_TRUE(attacks.test(A8));  // Rook on file
@@ -360,7 +360,7 @@ TEST(GenerateAttacksTest, AllPieceTypesCombined) {
   board.set_piece(H1, BLACK_BISHOP);
   board.set_piece(D4, BLACK_QUEEN);
 
-  Bitboard attacks = generate_attacks(board, Color::BLACK);
+  const Bitboard attacks = generate_attacks(board, Color::BLACK);
 
   // Verify attacks from each piece type are included
   EXPECT_TRUE(attacks.test(D1));  // King
@@ -383,7 +383,7 @@ TEST(GenerateAttacksTest, WhiteAsEnemy) {
   board.set_piece(D4, WHITE_PAWN);
   board.set_piece(E2, WHITE_ROOK);
 
-  Bitboard attacks = generate_attacks(board, Color::WHITE);
+  const Bitboard attacks = generate_attacks(board, Color::WHITE);
 
   // King attacks
   EXPECT_TRUE(attacks.test(D3));
@@ -402,9 +402,9 @@ TEST(GenerateAttacksTest, WhiteAsEnemy) {
  *        white pieces in starting position.
  */
 TEST(GenerateAttacksTest, StartingPositionWhiteAttacks) {
-  Board board = Board::StartingPosition();
+  const Board board = Board::StartingPosition();
 
-  Bitboard attacks = generate_attacks(board, Color::WHITE);
+  const Bitboard attacks = generate_attacks(board, Color::WHITE);
 
   // White attacks entire third rank with pawns and some knight squares
   EXPECT_TRUE(attacks.test(A3));  // Pawn
@@ -421,9 +421,9 @@ TEST(GenerateAttacksTest, StartingPositionWhiteAttacks) {
  *        black pieces in starting position.
  */
 TEST(GenerateAttacksTest, StartingPositionBlackAttacks) {
-  Board board = Board::StartingPosition();
+  const Board board = Board::StartingPosition();
 
-  Bitboard attacks = generate_attacks(board, Color::BLACK);
+  const Bitboard attacks = generate_attacks(board, Color::BLACK);
 
   // Black attacks entire sixth rank with pawns and some knight squares
   EXPECT_TRUE(attacks.test(A6));  // Pawn
@@ -444,7 +444,7 @@ TEST(GenerateAttacksTest, AttacksIncludeFriendlySquares) {
   board.set_piece(E4, BLACK_ROOK);
   board.set_piece(E6, BLACK_PAWN);  // Friendly piece
 
-  Bitboard attacks = generate_attacks(board, Color::BLACK);
+  const Bitboard attacks = generate_attacks(board, Color::BLACK);
 
   // Rook attacks should include the friendly pawn square
   EXPECT_TRUE(attacks.test(E5));
@@ -463,7 +463,7 @@ TEST(GenerateAttacksTest, NoXRayAttacksThroughAnyPieceThatIsNotKing) {
   board.set_piece(E5, WHITE_KNIGHT);  // Blocker
   board.set_piece(E6, WHITE_PAWN);    // Beyond blocker
 
-  Bitboard attacks = generate_attacks(board, Color::BLACK);
+  const Bitboard attacks = generate_attacks(board, Color::BLACK);
 
   EXPECT_TRUE(attacks.test(E5));   // Up to blocker
   EXPECT_FALSE(attacks.test(E6));  // Beyond blocker (no x-ray)
@@ -481,7 +481,7 @@ TEST(GenerateAttacksTest, XRayAttacksThroughKing) {
   board.set_piece(E5, WHITE_KING);  // Blocker
   board.set_piece(E7, WHITE_PAWN);  // Beyond blocker
 
-  Bitboard attacks = generate_attacks(board, Color::BLACK);
+  const Bitboard attacks = generate_attacks(board, Color::BLACK);
 
   EXPECT_TRUE(attacks.test(E5));   // Up to blocker
   EXPECT_TRUE(attacks.test(E6));   // Beyond blocker (x-ray)
@@ -499,7 +499,7 @@ TEST(GenerateAttacksTest, NoKingOnBoard) {
   board.set_piece(E4, BLACK_ROOK);
   // No king placed
 
-  Bitboard attacks = generate_attacks(board, Color::BLACK);
+  const Bitboard attacks = generate_attacks(board, Color::BLACK);
 
   // Should still generate rook attacks without crashing
   EXPECT_TRUE(attacks.test(E1));

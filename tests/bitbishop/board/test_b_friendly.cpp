@@ -12,10 +12,10 @@ namespace bitbishop::testing {
  * @brief Confirms that friendly() returns the current side’s occupied squares.
  */
 TEST(BoardTest, FriendlyBitboard) {
-  Board board;  // default opening position
+  const Board board;  // default opening position
 
-  Bitboard white_friends = board.friendly(Color::WHITE);
-  Bitboard black_friends = board.friendly(Color::BLACK);
+  const Bitboard white_friends = board.friendly(Color::WHITE);
+  const Bitboard black_friends = board.friendly(Color::BLACK);
 
   // In the default opening position, white pieces are on rank 1 and 2
   for (int sq_index = Square::A1; sq_index <= Square::H2; sq_index++) {

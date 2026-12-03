@@ -15,7 +15,7 @@ void generate_rook_legal_moves(MoveList& moves, const Board& board, Color us, co
   const Bitboard enemy = board.enemy(us);
   const Bitboard occupied = board.occupied();
 
-  for (Square from : board.rooks(us)) {
+  for (const Square from : board.rooks(us)) {
     Bitboard candidates = attacks::rook_attacks(from, occupied);
     candidates &= ~own;
     candidates &= check_mask;
@@ -24,7 +24,7 @@ void generate_rook_legal_moves(MoveList& moves, const Board& board, Color us, co
       candidates &= pins.pin_ray[from.value()];
     }
 
-    for (Square to : candidates) {
+    for (const Square to : candidates) {
       const bool is_capture = enemy.test(to);
       moves.emplace_back(Move::make(from, to, is_capture));
     }

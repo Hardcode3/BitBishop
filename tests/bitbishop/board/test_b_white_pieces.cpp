@@ -11,9 +11,9 @@ namespace bitbishop::testing {
  * @brief Confirms that white_pieces() returns the right squares using the standard fen opening.
  */
 TEST(BoardTest, GetWhitePieces) {
-  Board board;  // default opening position
+  const Board board;  // default opening position
 
-  Bitboard white_pieces = board.white_pieces();
+  const Bitboard white_pieces = board.white_pieces();
 
   // In the default opening position, white pieces are on rank 1 and 2
   for (int sq_index = Square::A1; sq_index <= Square::H2; sq_index++) {

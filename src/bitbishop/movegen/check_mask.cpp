@@ -16,7 +16,7 @@ Bitboard compute_check_mask(Square king_sq, const Bitboard& checkers, const Boar
     return Bitboard::Zeros();
   }
 
-  Square checker_sq = checkers.lsb();
+  const Square checker_sq = checkers.lsb();
 
   const Bitboard knights_and_pawns =
       board.knights(Color::WHITE) | board.knights(Color::BLACK) | board.pawns(Color::WHITE) | board.pawns(Color::BLACK);

@@ -62,7 +62,7 @@ TEST(PieceTest, BlackPieceConstantsAreCorrect) {
 TEST(PieceTest, ConstantsCanBeUsedInComparisons) {
   using namespace pieces;
 
-  Piece piece('P');
+  const Piece piece('P');
   EXPECT_EQ(piece, WHITE_PAWN);
   EXPECT_NE(piece, BLACK_PAWN);
   EXPECT_NE(piece, WHITE_KNIGHT);

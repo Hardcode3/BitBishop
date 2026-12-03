@@ -11,7 +11,7 @@ namespace bitbishop::testing {
  * @brief Ensures lsb() returns squares::NO_SQUARE when called on an empty bitboard.
  */
 TEST(BitboardTest, LsbOnEmptyReturnsNoSquare) {
-  Bitboard bb;
+  const Bitboard bb;
 
   EXPECT_FALSE(bb.lsb().is_valid());
 }
@@ -26,7 +26,7 @@ TEST(BitboardTest, LsbReturnsLowestBitIndex) {
   bb.set(Square::H2);  // 15
   bb.set(Square::A1);  // 0
 
-  auto result = bb.lsb();
+  const auto result = bb.lsb();
   ASSERT_TRUE(result.is_valid());
   EXPECT_EQ(result.value(), Square::A1);
 }
@@ -41,7 +41,7 @@ TEST(BitboardTest, LsbDoesNotModifyBitboard) {
   bb.set(Square::H2);  // 15
   bb.set(Square::A1);  // 0
 
-  auto before = bb.count();
+  const auto before = bb.count();
   std::ignore = bb.lsb();
   EXPECT_EQ(bb.count(), before);
 }

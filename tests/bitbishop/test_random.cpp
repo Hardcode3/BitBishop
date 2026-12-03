@@ -23,15 +23,15 @@ TEST(SplitMix64Test, SameSeedProducesSameFirstValue) {
   uint64_t seed1 = INITIAL_SEED;
   uint64_t seed2 = INITIAL_SEED;
 
-  auto first_value = splitmix64(seed1);
-  auto second_value = splitmix64(seed2);
+  const auto first_value = splitmix64(seed1);
+  const auto second_value = splitmix64(seed2);
 
   EXPECT_EQ(first_value, second_value);
 }
 
 TEST(SplitMix64Test, SeedIsModifiedAfterCall) {
   uint64_t seed = INITIAL_SEED;
-  uint64_t original = seed;
+  const uint64_t original = seed;
 
   std::ignore = splitmix64(seed);
 
@@ -41,9 +41,9 @@ TEST(SplitMix64Test, SeedIsModifiedAfterCall) {
 TEST(SplitMix64Test, SuccessiveCallsProduceDifferentValues) {
   uint64_t seed = INITIAL_SEED;
 
-  uint64_t first_value = splitmix64(seed);
-  uint64_t second_value = splitmix64(seed);
-  uint64_t third_value = splitmix64(seed);
+  const uint64_t first_value = splitmix64(seed);
+  const uint64_t second_value = splitmix64(seed);
+  const uint64_t third_value = splitmix64(seed);
 
   EXPECT_NE(first_value, second_value);
   EXPECT_NE(second_value, third_value);
@@ -64,7 +64,7 @@ TEST(SplitMix64Test, SameSeedProducesSameSequence) {
 TEST(SplitMix64Test, MatchesReferenceSequence) {
   uint64_t seed = INITIAL_SEED;
 
-  for (uint64_t expected : KNOWN_SEED_SEQUENCE) {
+  for (const uint64_t expected : KNOWN_SEED_SEQUENCE) {
     EXPECT_EQ(splitmix64(seed), expected);
   }
 }

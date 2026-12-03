@@ -22,7 +22,7 @@ TEST(ComputePinsTest, EmptyBoardNoPins) {
   Board board = Board::Empty();
   board.set_piece(E4, WHITE_KING);
 
-  PinResult result = compute_pins(E4, board, Color::WHITE);
+  const PinResult result = compute_pins(E4, board, Color::WHITE);
 
   EXPECT_EQ(result.pinned, Bitboard::Zeros());
   EXPECT_EQ(result.pinned.count(), 0);
@@ -41,7 +41,7 @@ TEST(ComputePinsTest, NoEnemySlidersNoPins) {
   board.set_piece(D4, WHITE_KNIGHT);
   board.set_piece(C4, BLACK_PAWN);
 
-  PinResult result = compute_pins(E4, board, Color::WHITE);
+  const PinResult result = compute_pins(E4, board, Color::WHITE);
 
   EXPECT_EQ(result.pinned, Bitboard::Zeros());
 }
@@ -63,7 +63,7 @@ TEST(ComputePinsTest, MultipleOrthogonalPins) {
   board.set_piece(C4, WHITE_ROOK);  // Pinned west
   board.set_piece(A4, BLACK_ROOK);
 
-  PinResult result = compute_pins(E4, board, Color::WHITE);
+  const PinResult result = compute_pins(E4, board, Color::WHITE);
 
   EXPECT_EQ(result.pinned.count(), 4);
   EXPECT_TRUE(result.pinned.test(E6));
@@ -89,7 +89,7 @@ TEST(ComputePinsTest, MultipleDiagonalPins) {
   board.set_piece(D3, WHITE_ROOK);  // Pinned SW
   board.set_piece(B1, BLACK_BISHOP);
 
-  PinResult result = compute_pins(E4, board, Color::WHITE);
+  const PinResult result = compute_pins(E4, board, Color::WHITE);
 
   EXPECT_EQ(result.pinned.count(), 4);
   EXPECT_TRUE(result.pinned.test(F5));
@@ -113,7 +113,7 @@ TEST(ComputePinsTest, MixedOrthogonalAndDiagonalPins) {
   board.set_piece(C4, WHITE_BISHOP);  // Pinned west by queen
   board.set_piece(A4, BLACK_QUEEN);
 
-  PinResult result = compute_pins(D4, board, Color::WHITE);
+  const PinResult result = compute_pins(D4, board, Color::WHITE);
 
   EXPECT_EQ(result.pinned.count(), 3);
   EXPECT_TRUE(result.pinned.test(D6));
@@ -134,7 +134,7 @@ TEST(ComputePinsTest, QueensPinOnAllDirections) {
   board.set_piece(G6, WHITE_KNIGHT);  // Pinned by queen NE
   board.set_piece(H7, BLACK_QUEEN);
 
-  PinResult result = compute_pins(E4, board, Color::WHITE);
+  const PinResult result = compute_pins(E4, board, Color::WHITE);
 
   EXPECT_EQ(result.pinned.count(), 2);
   EXPECT_TRUE(result.pinned.test(E6));
@@ -156,7 +156,7 @@ TEST(ComputePinsTest, KingOnCorner) {
   board.set_piece(C3, WHITE_BISHOP);  // Pinned NE
   board.set_piece(E5, BLACK_BISHOP);
 
-  PinResult result = compute_pins(A1, board, Color::WHITE);
+  const PinResult result = compute_pins(A1, board, Color::WHITE);
 
   EXPECT_EQ(result.pinned.count(), 3);
   EXPECT_TRUE(result.pinned.test(A3));
@@ -178,7 +178,7 @@ TEST(ComputePinsTest, KingOnEdge) {
   board.set_piece(C3, WHITE_BISHOP);  // Pinned NW
   board.set_piece(A5, BLACK_BISHOP);
 
-  PinResult result = compute_pins(E1, board, Color::WHITE);
+  const PinResult result = compute_pins(E1, board, Color::WHITE);
 
   EXPECT_EQ(result.pinned.count(), 3);
   EXPECT_TRUE(result.pinned.test(E3));
@@ -199,7 +199,7 @@ TEST(ComputePinsTest, BlackKingPins) {
   board.set_piece(G6, BLACK_KNIGHT);  // Pinned SE
   board.set_piece(H5, WHITE_BISHOP);
 
-  PinResult result = compute_pins(E8, board, Color::BLACK);
+  const PinResult result = compute_pins(E8, board, Color::BLACK);
 
   EXPECT_EQ(result.pinned.count(), 2);
   EXPECT_TRUE(result.pinned.test(E6));
@@ -244,7 +244,7 @@ TEST(ComputePinsTest, PartialPinsWithClearRays) {
   board.set_piece(E8, BLACK_ROOK);
   // Other directions are clear
 
-  PinResult result = compute_pins(E4, board, Color::WHITE);
+  const PinResult result = compute_pins(E4, board, Color::WHITE);
 
   EXPECT_EQ(result.pinned.count(), 1);
   EXPECT_TRUE(result.pinned.test(E6));
@@ -262,7 +262,7 @@ TEST(ComputePinsTest, BlockedRaysNoFalsePins) {
   board.set_piece(E6, WHITE_KNIGHT);  // Second friendly piece blocks pin
   board.set_piece(E8, BLACK_ROOK);
 
-  PinResult result = compute_pins(E4, board, Color::WHITE);
+  const PinResult result = compute_pins(E4, board, Color::WHITE);
 
   EXPECT_EQ(result.pinned, Bitboard::Zeros());
   EXPECT_FALSE(result.pinned.test(E5));
@@ -303,7 +303,7 @@ TEST(ComputePinsTest, MaximumPinsAllDirections) {
   board.set_piece(D3, WHITE_PAWN);
   board.set_piece(B1, BLACK_BISHOP);
 
-  PinResult result = compute_pins(E4, board, Color::WHITE);
+  const PinResult result = compute_pins(E4, board, Color::WHITE);
 
   EXPECT_EQ(result.pinned.count(), 8);
   EXPECT_TRUE(result.pinned.test(E5));
@@ -329,7 +329,7 @@ TEST(ComputePinsTest, NoPieceCountedTwice) {
   // Add a second rook that doesn't create an additional pin
   board.set_piece(E7, BLACK_ROOK);  // This blocks the first rook's ray
 
-  PinResult result = compute_pins(E4, board, Color::WHITE);
+  const PinResult result = compute_pins(E4, board, Color::WHITE);
 
   // E6 should be pinned by E7, not E8
   EXPECT_EQ(result.pinned.count(), 1);
@@ -348,7 +348,7 @@ TEST(ComputePinsTest, OnlyClosestPieceMarkedPinned) {
   board.set_piece(E5, WHITE_KNIGHT);
   board.set_piece(E7, BLACK_ROOK);
 
-  PinResult result = compute_pins(E1, board, Color::WHITE);
+  const PinResult result = compute_pins(E1, board, Color::WHITE);
 
   // Only E3 should be pinned, not E5
   EXPECT_EQ(result.pinned.count(), 0);
@@ -362,10 +362,10 @@ TEST(ComputePinsTest, OnlyClosestPieceMarkedPinned) {
  *        chess starting position.
  */
 TEST(ComputePinsTest, StandardOpeningNoPins) {
-  Board board = Board();
+  const Board board = Board();
 
-  PinResult white_result = compute_pins(E1, board, Color::WHITE);
-  PinResult black_result = compute_pins(E8, board, Color::BLACK);
+  const PinResult white_result = compute_pins(E1, board, Color::WHITE);
+  const PinResult black_result = compute_pins(E8, board, Color::BLACK);
 
   EXPECT_EQ(white_result.pinned, Bitboard::Zeros());
   EXPECT_EQ(black_result.pinned, Bitboard::Zeros());
@@ -381,7 +381,7 @@ TEST(ComputePinsTest, AdjacentSliderNotPinned) {
   board.set_piece(E4, WHITE_KING);
   board.set_piece(E5, BLACK_ROOK);  // Adjacent, gives check but no pin
 
-  PinResult result = compute_pins(E4, board, Color::WHITE);
+  const PinResult result = compute_pins(E4, board, Color::WHITE);
 
   EXPECT_EQ(result.pinned, Bitboard::Zeros());
 }

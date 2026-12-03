@@ -15,7 +15,7 @@ TEST(BitboardTest, OrOperatorCombinesBitboards) {
   lhs.set(Square::A1);
   rhs.set(Square::H8);
 
-  Bitboard result = lhs | rhs;
+  const Bitboard result = lhs | rhs;
   EXPECT_TRUE(result.test(Square::A1));
   EXPECT_TRUE(result.test(Square::H8));
   EXPECT_FALSE(result.test(Square::E4));
@@ -33,7 +33,7 @@ TEST(BitboardTest, AndOperatorFindsIntersection) {
   rhs.set(Square::E2);
   rhs.set(Square::D2);
 
-  Bitboard result = lhs & rhs;
+  const Bitboard result = lhs & rhs;
   EXPECT_TRUE(result.test(Square::E2));
   EXPECT_FALSE(result.test(Square::E4));
   EXPECT_FALSE(result.test(Square::D2));
@@ -51,7 +51,7 @@ TEST(BitboardTest, ExlusiveOrOperatorDeletesCommonBits) {
   rhs.set(Square::E2);
   rhs.set(Square::D2);
 
-  Bitboard result = lhs ^ rhs;
+  const Bitboard result = lhs ^ rhs;
 
   EXPECT_FALSE(result.test(Square::E2));
   EXPECT_TRUE(result.test(Square::E4));
@@ -113,7 +113,7 @@ TEST(BitboardTest, CompoundXOr) {
 TEST(BitboardTest, NotOperatorInvertsBits) {
   Bitboard lhs;
   lhs.set(Square::A1);
-  Bitboard rhs = ~lhs;
+  const Bitboard rhs = ~lhs;
   EXPECT_FALSE(rhs.test(Square::A1));
   EXPECT_TRUE(rhs.test(Square::B1));  // square that wasn’t set
 }

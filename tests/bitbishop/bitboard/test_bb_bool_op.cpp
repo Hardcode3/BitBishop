@@ -10,7 +10,7 @@ namespace bitbishop::testing {
  * @brief Confirms boolean works as intended when no square is populated.
  */
 TEST(BitboardTest, BoolOperatorFalseWhenEmpty) {
-  Bitboard bb;
+  const Bitboard bb;
 
   EXPECT_FALSE(static_cast<bool>(bb));
 }

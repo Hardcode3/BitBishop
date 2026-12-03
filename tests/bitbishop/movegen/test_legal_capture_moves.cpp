@@ -28,7 +28,7 @@ TEST(GenerateLegalCaptureMovesTest, StartingPositionHasNoCaptures) {
 }
 
 TEST(GenerateLegalCaptureMovesTest, ExcludesQuietMovesAndCastling) {
-  Board board("r3k2r/8/8/8/r7/8/8/R3K2R w KQkq - 0 1");
+  const Board board("r3k2r/8/8/8/r7/8/8/R3K2R w KQkq - 0 1");
 
   MoveList moves;
   generate_legal_capture_moves(moves, board);
@@ -47,7 +47,7 @@ TEST(GenerateLegalCaptureMovesTest, ExcludesQuietMovesAndCastling) {
 }
 
 TEST(GenerateLegalCaptureMovesTest, IncludesEnPassantCapture) {
-  Board board("rnbqkbnr/pppp1ppp/8/3Pp3/8/8/PPP1PPPP/RNBQKBNR w KQkq e6 0 1");
+  const Board board("rnbqkbnr/pppp1ppp/8/3Pp3/8/8/PPP1PPPP/RNBQKBNR w KQkq e6 0 1");
 
   MoveList moves;
   generate_legal_capture_moves(moves, board);
@@ -106,7 +106,7 @@ TEST(GenerateLegalCaptureMovesTest, InCheckOnlyLegalCaptureResponses) {
 }
 
 TEST(GenerateLegalCaptureMovesTest, MoveListIsAppendedNotCleared) {
-  Board board = Board::StartingPosition();
+  const Board board = Board::StartingPosition();
   MoveList moves;
   moves.emplace_back(Move::make(A1, A2));
 

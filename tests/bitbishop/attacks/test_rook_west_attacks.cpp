@@ -12,9 +12,9 @@ using namespace attacks;
  * @brief Verifies that rook_west_attacks returns all squares to the west when unobstructed.
  */
 TEST(RookMoveGeneratorTest, WestRayNoBlockers) {
-  Bitboard occupied;
-  Square from = squares::H4;  // Right side of board, rank 4
-  Bitboard result = rook_west_attacks(from, occupied);
+  const Bitboard occupied;
+  const Square from = squares::H4;  // Right side of board, rank 4
+  const Bitboard result = rook_west_attacks(from, occupied);
 
   // Should include: G4, F4, E4, D4, C4, B4, A4
   EXPECT_TRUE(result.test(Square::G4));
@@ -34,8 +34,8 @@ TEST(RookMoveGeneratorTest, WestRayNoBlockers) {
 TEST(RookMoveGeneratorTest, WestRayWithBlocker) {
   Bitboard occupied;
   occupied.set(Square::D4);  // Blocker at D4
-  Square from = squares::H4;
-  Bitboard result = rook_west_attacks(from, occupied);
+  const Square from = squares::H4;
+  const Bitboard result = rook_west_attacks(from, occupied);
 
   // Should include: G4, F4, E4, D4 (blocker), but not C4, B4, A4
   EXPECT_TRUE(result.test(Square::G4));
@@ -55,8 +55,8 @@ TEST(RookMoveGeneratorTest, WestRayWithBlocker) {
 TEST(RookMoveGeneratorTest, WestRayWithImmediateBlocker) {
   Bitboard occupied;
   occupied.set(Square::G4);  // Immediate blocker
-  Square from = squares::H4;
-  Bitboard result = rook_west_attacks(from, occupied);
+  const Square from = squares::H4;
+  const Bitboard result = rook_west_attacks(from, occupied);
 
   // Should only include G4
   EXPECT_TRUE(result.test(Square::G4));
@@ -72,8 +72,8 @@ TEST(RookMoveGeneratorTest, WestRayStopAtFirstBlockerOnly) {
   Bitboard occupied;
   occupied.set(Square::E4);  // First blocker
   occupied.set(Square::B4);  // Second blocker (should be ignored)
-  Square from = squares::H4;
-  Bitboard result = rook_west_attacks(from, occupied);
+  const Square from = squares::H4;
+  const Bitboard result = rook_west_attacks(from, occupied);
 
   // Should include: G4, F4, E4 (first blocker), but not D4, C4, B4, A4
   EXPECT_TRUE(result.test(Square::G4));
@@ -91,7 +91,7 @@ TEST(RookMoveGeneratorTest, WestRayStopAtFirstBlockerOnly) {
  *        where no moves are possible in that direction.
  */
 TEST(RookMoveGeneratorTest, WestRayFromAFileEdgeSquares) {
-  Bitboard occupied;
+  const Bitboard occupied;
 
   // West from A1 (leftmost column, rank 1) - no squares available
   Bitboard west_result = rook_west_attacks(squares::A1, occupied);
@@ -107,7 +107,7 @@ TEST(RookMoveGeneratorTest, WestRayFromAFileEdgeSquares) {
  * @brief Verifies that rook_west_attacks returns empty bitboard from any A-file square.
  */
 TEST(RookMoveGeneratorTest, WestRayFromAFileDifferentRanks) {
-  Bitboard occupied;
+  const Bitboard occupied;
 
   // West from A4 (leftmost column, rank 4) - no squares available
   Bitboard west_result = rook_west_attacks(squares::A4, occupied);
@@ -123,7 +123,7 @@ TEST(RookMoveGeneratorTest, WestRayFromAFileDifferentRanks) {
  * @brief Verifies that rook_west_attacks correctly handles starting positions in the middle of the board.
  */
 TEST(RookMoveGeneratorTest, WestRayFromCenterPositions) {
-  Bitboard occupied;
+  const Bitboard occupied;
 
   // From D4 (middle of board)
   Bitboard result = rook_west_attacks(squares::D4, occupied);
@@ -146,7 +146,7 @@ TEST(RookMoveGeneratorTest, WestRayFromCenterPositions) {
  * @brief Verifies that rook_west_attacks correctly handles starting positions near the western edge.
  */
 TEST(RookMoveGeneratorTest, WestRayFromNearEdgePositions) {
-  Bitboard occupied;
+  const Bitboard occupied;
 
   // From B1 (one square from edge)
   Bitboard result = rook_west_attacks(squares::B1, occupied);

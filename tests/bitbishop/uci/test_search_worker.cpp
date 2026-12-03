@@ -14,7 +14,7 @@
 namespace bitbishop::testing {
 
 TEST(SearchWorkerTest, StartPublishesFinishReportWithDepth1) {
-  Board board = Board::StartingPosition();
+  const Board board = Board::StartingPosition();
   uci::SearchLimits limits;
   limits.depth = 1;
 
@@ -31,7 +31,7 @@ TEST(SearchWorkerTest, StartPublishesFinishReportWithDepth1) {
 }
 
 TEST(SearchWorkerTest, StartPublishesFinishReportWithInfiniteSearch) {
-  Board board = Board::StartingPosition();
+  const Board board = Board::StartingPosition();
   uci::SearchLimits limits;
   limits.infinite = true;
 
@@ -49,7 +49,7 @@ TEST(SearchWorkerTest, StartPublishesFinishReportWithInfiniteSearch) {
 }
 
 TEST(SearchWorkerTest, DepthLimitIsHonoredWithATimeLimit) {
-  Board board = Board::StartingPosition();
+  const Board board = Board::StartingPosition();
   uci::SearchLimits limits;
   limits.depth = 2;
   limits.movetime = 60'000;  // way longer than a depth 2 search
@@ -71,7 +71,7 @@ TEST(SearchWorkerTest, DepthLimitIsHonoredWithATimeLimit) {
 }
 
 TEST(SearchWorkerTest, NonPositiveDepthStillProducesAMove) {
-  Board board = Board::StartingPosition();
+  const Board board = Board::StartingPosition();
   uci::SearchLimits limits;
   limits.depth = 0;
 
@@ -87,7 +87,7 @@ TEST(SearchWorkerTest, NonPositiveDepthStillProducesAMove) {
 
 TEST(SearchWorkerTest, TinyTimeBudgetStillProducesALegalMove) {
   // Kiwipete: a depth 1 search takes far more than 1 ms, so it is stopped before completing.
-  Board board("r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1");
+  const Board board("r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1");
   uci::SearchLimits limits;
   limits.movetime = 1;
 
@@ -109,7 +109,7 @@ TEST(SearchWorkerTest, TinyTimeBudgetStillProducesALegalMove) {
 TEST(SearchWorkerTest, InterruptedFirstIterationKeepsTheBestRootMoveSearched) {
   // Black mates in one with Ra1#, the first root move searched. The search of the next root move can never complete
   // at this depth, so the first iteration is still running when it is stopped.
-  Board board("r6k/4N1pp/8/8/8/8/5PPP/6K1 b - - 0 1");
+  const Board board("r6k/4N1pp/8/8/8/8/5PPP/6K1 b - - 0 1");
   MoveList legal_moves;
   movegen::generate_legal_moves(legal_moves, board);
   ASSERT_GT(legal_moves.size(), 1U);
@@ -138,7 +138,7 @@ TEST(SearchWorkerTest, PositionWithoutOneKingPerSideIsNotSearched) {
   // No white king, no black king, two white kings
   for (const char* fen :
        {"4k3/8/8/8/8/8/8/8 w - - 0 1", "8/8/8/8/8/8/8/4K3 w - - 0 1", "4k3/8/8/8/8/8/8/3KK3 w - - 0 1"}) {
-    Board board(fen);
+    const Board board(fen);
     uci::SearchLimits limits;
     limits.depth = 3;
 
@@ -155,7 +155,7 @@ TEST(SearchWorkerTest, PositionWithoutOneKingPerSideIsNotSearched) {
 
 TEST(SearchWorkerTest, CheckmatedSideReportsNoMove) {
   // Black king h8 is mated by the queen on g7, protected by the king on f7.
-  Board board("7k/5KQ1/8/8/8/8/8/8 b - - 0 1");
+  const Board board("7k/5KQ1/8/8/8/8/8/8 b - - 0 1");
   uci::SearchLimits limits;
   limits.depth = 1;
 
@@ -169,7 +169,7 @@ TEST(SearchWorkerTest, CheckmatedSideReportsNoMove) {
 }
 
 TEST(SearchWorkerTest, MovetimeStopsSearchAutomatically) {
-  Board board = Board::StartingPosition();
+  const Board board = Board::StartingPosition();
   uci::SearchLimits limits;
   limits.movetime = 50;
 

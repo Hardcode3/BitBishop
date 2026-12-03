@@ -12,9 +12,9 @@ using namespace attacks;
  * @brief Verifies that rook_east_attacks returns all squares to the east when unobstructed.
  */
 TEST(RookMoveGeneratorTest, EastRayNoBlockers) {
-  Bitboard occupied;
-  Square from = squares::A4;  // Left side of board, rank 4
-  Bitboard result = rook_east_attacks(from, occupied);
+  const Bitboard occupied;
+  const Square from = squares::A4;  // Left side of board, rank 4
+  const Bitboard result = rook_east_attacks(from, occupied);
 
   // Should include: B4, C4, D4, E4, F4, G4, H4
   EXPECT_TRUE(result.test(Square::B4));
@@ -34,8 +34,8 @@ TEST(RookMoveGeneratorTest, EastRayNoBlockers) {
 TEST(RookMoveGeneratorTest, EastRayWithBlocker) {
   Bitboard occupied;
   occupied.set(Square::E4);  // Blocker at E4
-  Square from = squares::A4;
-  Bitboard result = rook_east_attacks(from, occupied);
+  const Square from = squares::A4;
+  const Bitboard result = rook_east_attacks(from, occupied);
 
   // Should include: B4, C4, D4, E4 (blocker), but not F4, G4, H4
   EXPECT_TRUE(result.test(Square::B4));
@@ -55,8 +55,8 @@ TEST(RookMoveGeneratorTest, EastRayWithBlocker) {
 TEST(RookMoveGeneratorTest, EastRayWithImmediateBlocker) {
   Bitboard occupied;
   occupied.set(Square::B4);  // Immediate blocker
-  Square from = squares::A4;
-  Bitboard result = rook_east_attacks(from, occupied);
+  const Square from = squares::A4;
+  const Bitboard result = rook_east_attacks(from, occupied);
 
   // Should only include B4
   EXPECT_TRUE(result.test(Square::B4));
@@ -72,8 +72,8 @@ TEST(RookMoveGeneratorTest, EastRayStopAtFirstBlockerOnly) {
   Bitboard occupied;
   occupied.set(Square::D4);  // First blocker
   occupied.set(Square::G4);  // Second blocker (should be ignored)
-  Square from = squares::A4;
-  Bitboard result = rook_east_attacks(from, occupied);
+  const Square from = squares::A4;
+  const Bitboard result = rook_east_attacks(from, occupied);
 
   // Should include: B4, C4, D4 (first blocker), but not E4, F4, G4, H4
   EXPECT_TRUE(result.test(Square::B4));
@@ -91,7 +91,7 @@ TEST(RookMoveGeneratorTest, EastRayStopAtFirstBlockerOnly) {
  *        where no moves are possible in that direction.
  */
 TEST(RookMoveGeneratorTest, EastRayFromHFileEdgeSquares) {
-  Bitboard occupied;
+  const Bitboard occupied;
 
   // East from H1 (rightmost column, rank 1) - no squares available
   Bitboard east_result = rook_east_attacks(squares::H1, occupied);
@@ -107,7 +107,7 @@ TEST(RookMoveGeneratorTest, EastRayFromHFileEdgeSquares) {
  * @brief Verifies that rook_east_attacks returns empty bitboard from any H-file square.
  */
 TEST(RookMoveGeneratorTest, EastRayFromHFileDifferentRanks) {
-  Bitboard occupied;
+  const Bitboard occupied;
 
   // East from H4 (rightmost column, rank 4) - no squares available
   Bitboard east_result = rook_east_attacks(squares::H4, occupied);
@@ -123,7 +123,7 @@ TEST(RookMoveGeneratorTest, EastRayFromHFileDifferentRanks) {
  * @brief Verifies that rook_east_attacks correctly handles starting positions in the middle of the board.
  */
 TEST(RookMoveGeneratorTest, EastRayFromCenterPositions) {
-  Bitboard occupied;
+  const Bitboard occupied;
 
   // From D4 (middle of board)
   Bitboard result = rook_east_attacks(squares::D4, occupied);
@@ -148,7 +148,7 @@ TEST(RookMoveGeneratorTest, EastRayFromCenterPositions) {
  * @brief Verifies that rook_east_attacks correctly handles starting positions near the eastern edge.
  */
 TEST(RookMoveGeneratorTest, EastRayFromNearEdgePositions) {
-  Bitboard occupied;
+  const Bitboard occupied;
 
   // From G1 (one square from edge)
   Bitboard result = rook_east_attacks(squares::G1, occupied);

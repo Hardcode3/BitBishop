@@ -23,7 +23,7 @@ TEST(ScanPinRayTest, NoBlockersNoPins) {
   Board board = Board::Empty();
   board.set_piece(E1, WHITE_KING);
 
-  PinRay ray{.ray = lookups::ROOK_NORTH_RAYS[E1.value()], .type = RayType::ROOK, .dir = RayDir::N};
+  const PinRay ray{.ray = lookups::ROOK_NORTH_RAYS[E1.value()], .type = RayType::ROOK, .dir = RayDir::N};
   PinResult result;
 
   scan_pin_ray(E1, ray, board, Color::WHITE, result);
@@ -42,7 +42,7 @@ TEST(ScanPinRayTest, SingleEnemyBlockerNoPins) {
   board.set_piece(E1, WHITE_KING);
   board.set_piece(E5, BLACK_ROOK);
 
-  PinRay ray{.ray = lookups::ROOK_NORTH_RAYS[E1.value()], .type = RayType::ROOK, .dir = RayDir::N};
+  const PinRay ray{.ray = lookups::ROOK_NORTH_RAYS[E1.value()], .type = RayType::ROOK, .dir = RayDir::N};
   PinResult result;
 
   scan_pin_ray(E1, ray, board, Color::WHITE, result);
@@ -61,7 +61,7 @@ TEST(ScanPinRayTest, SingleFriendlyBlockerNoPins) {
   board.set_piece(E1, WHITE_KING);
   board.set_piece(E3, WHITE_PAWN);
 
-  PinRay ray{.ray = lookups::ROOK_NORTH_RAYS[E1.value()], .type = RayType::ROOK, .dir = RayDir::N};
+  const PinRay ray{.ray = lookups::ROOK_NORTH_RAYS[E1.value()], .type = RayType::ROOK, .dir = RayDir::N};
   PinResult result;
 
   scan_pin_ray(E1, ray, board, Color::WHITE, result);
@@ -81,7 +81,7 @@ TEST(ScanPinRayTest, ClassicRookPinDetected) {
   board.set_piece(E3, WHITE_PAWN);
   board.set_piece(E5, BLACK_ROOK);
 
-  PinRay ray{.ray = lookups::ROOK_NORTH_RAYS[E1.value()], .type = RayType::ROOK, .dir = RayDir::N};
+  const PinRay ray{.ray = lookups::ROOK_NORTH_RAYS[E1.value()], .type = RayType::ROOK, .dir = RayDir::N};
   PinResult result;
 
   scan_pin_ray(E1, ray, board, Color::WHITE, result);
@@ -102,7 +102,7 @@ TEST(ScanPinRayTest, ClassicQueenPinOnRookRay) {
   board.set_piece(E3, WHITE_KNIGHT);
   board.set_piece(E7, BLACK_QUEEN);
 
-  PinRay ray{.ray = lookups::ROOK_NORTH_RAYS[E1.value()], .type = RayType::ROOK, .dir = RayDir::N};
+  const PinRay ray{.ray = lookups::ROOK_NORTH_RAYS[E1.value()], .type = RayType::ROOK, .dir = RayDir::N};
   PinResult result;
 
   scan_pin_ray(E1, ray, board, Color::WHITE, result);
@@ -122,7 +122,7 @@ TEST(ScanPinRayTest, ClassicBishopPinDetected) {
   board.set_piece(C3, WHITE_PAWN);
   board.set_piece(E5, BLACK_BISHOP);
 
-  PinRay ray{.ray = lookups::BISHOP_NORTHEAST_RAYS[A1.value()], .type = RayType::BISHOP, .dir = RayDir::NE};
+  const PinRay ray{.ray = lookups::BISHOP_NORTHEAST_RAYS[A1.value()], .type = RayType::BISHOP, .dir = RayDir::NE};
   PinResult result;
 
   scan_pin_ray(A1, ray, board, Color::WHITE, result);
@@ -142,7 +142,7 @@ TEST(ScanPinRayTest, ClassicQueenPinOnBishopRay) {
   board.set_piece(D4, WHITE_ROOK);
   board.set_piece(G7, BLACK_QUEEN);
 
-  PinRay ray{.ray = lookups::BISHOP_NORTHEAST_RAYS[A1.value()], .type = RayType::BISHOP, .dir = RayDir::NE};
+  const PinRay ray{.ray = lookups::BISHOP_NORTHEAST_RAYS[A1.value()], .type = RayType::BISHOP, .dir = RayDir::NE};
   PinResult result;
 
   scan_pin_ray(A1, ray, board, Color::WHITE, result);
@@ -162,7 +162,7 @@ TEST(ScanPinRayTest, WrongSliderTypeNoPinBishopOnRookRay) {
   board.set_piece(E3, WHITE_PAWN);
   board.set_piece(E5, BLACK_BISHOP);
 
-  PinRay ray{.ray = lookups::ROOK_NORTH_RAYS[E1.value()], .type = RayType::ROOK, .dir = RayDir::N};
+  const PinRay ray{.ray = lookups::ROOK_NORTH_RAYS[E1.value()], .type = RayType::ROOK, .dir = RayDir::N};
   PinResult result;
 
   scan_pin_ray(E1, ray, board, Color::WHITE, result);
@@ -181,7 +181,7 @@ TEST(ScanPinRayTest, WrongSliderTypeNoPinRookOnBishopRay) {
   board.set_piece(C3, WHITE_PAWN);
   board.set_piece(E5, BLACK_ROOK);
 
-  PinRay ray{.ray = lookups::BISHOP_NORTHEAST_RAYS[A1.value()], .type = RayType::BISHOP, .dir = RayDir::NE};
+  const PinRay ray{.ray = lookups::BISHOP_NORTHEAST_RAYS[A1.value()], .type = RayType::BISHOP, .dir = RayDir::NE};
   PinResult result;
 
   scan_pin_ray(A1, ray, board, Color::WHITE, result);
@@ -200,7 +200,7 @@ TEST(ScanPinRayTest, NonSlidingEnemyNoPinKnight) {
   board.set_piece(E3, WHITE_PAWN);
   board.set_piece(E5, BLACK_KNIGHT);
 
-  PinRay ray{.ray = lookups::ROOK_NORTH_RAYS[E1.value()], .type = RayType::ROOK, .dir = RayDir::N};
+  const PinRay ray{.ray = lookups::ROOK_NORTH_RAYS[E1.value()], .type = RayType::ROOK, .dir = RayDir::N};
   PinResult result;
 
   scan_pin_ray(E1, ray, board, Color::WHITE, result);
@@ -220,7 +220,7 @@ TEST(ScanPinRayTest, TwoFriendlyPiecesNoPins) {
   board.set_piece(E3, WHITE_KNIGHT);
   board.set_piece(E5, BLACK_ROOK);
 
-  PinRay ray{.ray = lookups::ROOK_NORTH_RAYS[E1.value()], .type = RayType::ROOK, .dir = RayDir::N};
+  const PinRay ray{.ray = lookups::ROOK_NORTH_RAYS[E1.value()], .type = RayType::ROOK, .dir = RayDir::N};
   PinResult result;
 
   scan_pin_ray(E1, ray, board, Color::WHITE, result);
@@ -239,7 +239,7 @@ TEST(ScanPinRayTest, PinRayIncludesAttackerSquare) {
   board.set_piece(E3, WHITE_PAWN);
   board.set_piece(E6, BLACK_ROOK);
 
-  PinRay ray{.ray = lookups::ROOK_NORTH_RAYS[E1.value()], .type = RayType::ROOK, .dir = RayDir::N};
+  const PinRay ray{.ray = lookups::ROOK_NORTH_RAYS[E1.value()], .type = RayType::ROOK, .dir = RayDir::N};
   PinResult result;
 
   scan_pin_ray(E1, ray, board, Color::WHITE, result);
@@ -264,7 +264,7 @@ TEST(ScanPinRayTest, PinRayExcludesKingSquare) {
   board.set_piece(E3, WHITE_PAWN);
   board.set_piece(E5, BLACK_ROOK);
 
-  PinRay ray{.ray = lookups::ROOK_NORTH_RAYS[E1.value()], .type = RayType::ROOK, .dir = RayDir::N};
+  const PinRay ray{.ray = lookups::ROOK_NORTH_RAYS[E1.value()], .type = RayType::ROOK, .dir = RayDir::N};
   PinResult result;
 
   scan_pin_ray(E1, ray, board, Color::WHITE, result);
@@ -283,7 +283,7 @@ TEST(ScanPinRayTest, SouthwardPinDetected) {
   board.set_piece(E6, WHITE_PAWN);
   board.set_piece(E3, BLACK_ROOK);
 
-  PinRay ray{.ray = lookups::ROOK_SOUTH_RAYS[E8.value()], .type = RayType::ROOK, .dir = RayDir::S};
+  const PinRay ray{.ray = lookups::ROOK_SOUTH_RAYS[E8.value()], .type = RayType::ROOK, .dir = RayDir::S};
   PinResult result;
 
   scan_pin_ray(E8, ray, board, Color::WHITE, result);
@@ -303,7 +303,7 @@ TEST(ScanPinRayTest, WestwardPinDetected) {
   board.set_piece(F4, WHITE_PAWN);
   board.set_piece(C4, BLACK_ROOK);
 
-  PinRay ray{.ray = lookups::ROOK_WEST_RAYS[H4.value()], .type = RayType::ROOK, .dir = RayDir::W};
+  const PinRay ray{.ray = lookups::ROOK_WEST_RAYS[H4.value()], .type = RayType::ROOK, .dir = RayDir::W};
   PinResult result;
 
   scan_pin_ray(H4, ray, board, Color::WHITE, result);
@@ -323,7 +323,7 @@ TEST(ScanPinRayTest, EastwardPinDetected) {
   board.set_piece(C4, WHITE_PAWN);
   board.set_piece(F4, BLACK_ROOK);
 
-  PinRay ray{.ray = lookups::ROOK_EAST_RAYS[A4.value()], .type = RayType::ROOK, .dir = RayDir::E};
+  const PinRay ray{.ray = lookups::ROOK_EAST_RAYS[A4.value()], .type = RayType::ROOK, .dir = RayDir::E};
   PinResult result;
 
   scan_pin_ray(A4, ray, board, Color::WHITE, result);
@@ -343,7 +343,7 @@ TEST(ScanPinRayTest, SouthwestPinDetected) {
   board.set_piece(F6, WHITE_PAWN);
   board.set_piece(C3, BLACK_BISHOP);
 
-  PinRay ray{.ray = lookups::BISHOP_SOUTHWEST_RAYS[H8.value()], .type = RayType::BISHOP, .dir = RayDir::SW};
+  const PinRay ray{.ray = lookups::BISHOP_SOUTHWEST_RAYS[H8.value()], .type = RayType::BISHOP, .dir = RayDir::SW};
   PinResult result;
 
   scan_pin_ray(H8, ray, board, Color::WHITE, result);
@@ -363,7 +363,7 @@ TEST(ScanPinRayTest, SoutheastPinDetected) {
   board.set_piece(C6, WHITE_PAWN);
   board.set_piece(F3, BLACK_BISHOP);
 
-  PinRay ray{.ray = lookups::BISHOP_SOUTHEAST_RAYS[A8.value()], .type = RayType::BISHOP, .dir = RayDir::SE};
+  const PinRay ray{.ray = lookups::BISHOP_SOUTHEAST_RAYS[A8.value()], .type = RayType::BISHOP, .dir = RayDir::SE};
   PinResult result;
 
   scan_pin_ray(A8, ray, board, Color::WHITE, result);
@@ -383,7 +383,7 @@ TEST(ScanPinRayTest, NorthwestPinDetected) {
   board.set_piece(F3, WHITE_PAWN);
   board.set_piece(C6, BLACK_BISHOP);
 
-  PinRay ray{.ray = lookups::BISHOP_NORTHWEST_RAYS[H1.value()], .type = RayType::BISHOP, .dir = RayDir::NW};
+  const PinRay ray{.ray = lookups::BISHOP_NORTHWEST_RAYS[H1.value()], .type = RayType::BISHOP, .dir = RayDir::NW};
   PinResult result;
 
   scan_pin_ray(H1, ray, board, Color::WHITE, result);
@@ -403,7 +403,7 @@ TEST(ScanPinRayTest, BlackPiecesPinDetected) {
   board.set_piece(E6, BLACK_PAWN);
   board.set_piece(E3, WHITE_ROOK);
 
-  PinRay ray{.ray = lookups::ROOK_SOUTH_RAYS[E8.value()], .type = RayType::ROOK, .dir = RayDir::S};
+  const PinRay ray{.ray = lookups::ROOK_SOUTH_RAYS[E8.value()], .type = RayType::ROOK, .dir = RayDir::S};
   PinResult result;
 
   scan_pin_ray(E8, ray, board, Color::BLACK, result);
@@ -423,7 +423,7 @@ TEST(ScanPinRayTest, EdgePieceCanBePinned) {
   board.set_piece(A7, WHITE_ROOK);
   board.set_piece(A8, BLACK_ROOK);
 
-  PinRay ray{.ray = lookups::ROOK_NORTH_RAYS[A1.value()], .type = RayType::ROOK, .dir = RayDir::N};
+  const PinRay ray{.ray = lookups::ROOK_NORTH_RAYS[A1.value()], .type = RayType::ROOK, .dir = RayDir::N};
   PinResult result;
 
   scan_pin_ray(A1, ray, board, Color::WHITE, result);
@@ -447,10 +447,10 @@ TEST(ScanPinRayTest, MultipleScansAccumulate) {
 
   PinResult result;
 
-  PinRay ray_north{.ray = lookups::ROOK_NORTH_RAYS[E4.value()], .type = RayType::ROOK, .dir = RayDir::N};
+  const PinRay ray_north{.ray = lookups::ROOK_NORTH_RAYS[E4.value()], .type = RayType::ROOK, .dir = RayDir::N};
   scan_pin_ray(E4, ray_north, board, Color::WHITE, result);
 
-  PinRay ray_east{.ray = lookups::ROOK_EAST_RAYS[E4.value()], .type = RayType::ROOK, .dir = RayDir::E};
+  const PinRay ray_east{.ray = lookups::ROOK_EAST_RAYS[E4.value()], .type = RayType::ROOK, .dir = RayDir::E};
   scan_pin_ray(E4, ray_east, board, Color::WHITE, result);
 
   EXPECT_EQ(result.pinned.count(), 2);

@@ -10,7 +10,7 @@ namespace bitbishop::testing {
  * @brief Confirms any() returns false for an empty bitboard.
  */
 TEST(BitboardTest, AnyReturnsFalseWhenEmpty) {
-  Bitboard bb;
+  const Bitboard bb;
   EXPECT_FALSE(bb.any());
 }
 
@@ -54,7 +54,7 @@ TEST(BitboardTest, AnyReturnsFalseAfterClear) {
  * @brief Confirms any() is equivalent to bool operator.
  */
 TEST(BitboardTest, AnyEquivalentToBoolOperator) {
-  Bitboard bb_empty;
+  const Bitboard bb_empty;
   EXPECT_EQ(bb_empty.any(), static_cast<bool>(bb_empty));
 
   Bitboard bb_set;
@@ -67,7 +67,7 @@ TEST(BitboardTest, AnyEquivalentToBoolOperator) {
  * @brief Confirms any() is equivalent to count() > 0.
  */
 TEST(BitboardTest, AnyEquivalentToCountGtZero) {
-  Bitboard bb_empty;
+  const Bitboard bb_empty;
   EXPECT_EQ(bb_empty.count() > 0, static_cast<bool>(bb_empty));
 
   Bitboard bb_set;

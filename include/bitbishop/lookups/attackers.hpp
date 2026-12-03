@@ -91,7 +91,7 @@ CX_FN Bitboard attackers_to(Square target, Color color) {
 CX_INLINE std::array<std::array<Bitboard, BOARD_SIZE>, COLOR_COUNT> ATTACKERS_TO = [] CX_EXEC {
   std::array<std::array<Bitboard, BOARD_SIZE>, COLOR_COUNT> table{};
 
-  for (Color col : ALL_COLORS) {
+  for (const Color col : ALL_COLORS) {
     const std::size_t coli = to_index(col);
     for (int sq = 0; sq < BOARD_SIZE; ++sq) {
       table[coli][sq] = Bitboard(attackers_to(Square(sq, std::in_place), col));

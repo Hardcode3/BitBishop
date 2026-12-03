@@ -43,7 +43,7 @@ PerftDivideMap convert_perft_divide_to_map(const std::string& input) {
     }
 
     const auto& move = parts[0];
-    auto count = std::stoull(parts[1]);
+    const auto count = std::stoull(parts[1]);
 
     auto [it, inserted] = result.emplace(move, count);
     if (!inserted) {
@@ -76,7 +76,7 @@ void RunPerftDivideTest(const PerftDivideTestCase& param) {
   const Board initial = board;
   moves::Position pos(board);
 
-  std::ostringstream oss;
+  const std::ostringstream oss;
   auto* old = std::cout.rdbuf(oss.rdbuf());
 
   tools::perft_divide(pos, param.depth);
@@ -88,12 +88,12 @@ void RunPerftDivideTest(const PerftDivideTestCase& param) {
   EXPECT_FALSE(pos.can_unmake()) << param.test_name;
 
   auto mine = convert_perft_divide_to_map(oss.str());
-  auto expected = convert_perft_divide_to_map(param.expected_output);
+  const auto expected = convert_perft_divide_to_map(param.expected_output);
 
   EXPECT_EQ(mine.size(), expected.size());
 
   for (const auto& [move, count] : expected) {
-    auto it = mine.find(move);
+    const auto it = mine.find(move);
     ASSERT_NE(it, mine.end()) << param.test_name << ": Missing move: " << move;
     EXPECT_EQ(it->second, count) << param.test_name << ": Wrong count for move " << move << ", got " << it->second
                                  << ", expected " << count;

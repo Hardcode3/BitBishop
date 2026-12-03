@@ -26,8 +26,8 @@ TEST(GenerateRookLegalMovesTest, CenterRookEmptyBoard) {
   board.set_piece(E4, WHITE_ROOK);
 
   MoveList moves;
-  Bitboard check_mask = Bitboard::Ones();
-  PinResult pins;
+  const Bitboard check_mask = Bitboard::Ones();
+  const PinResult pins;
 
   generate_rook_legal_moves(moves, board, Color::WHITE, check_mask, pins);
 
@@ -62,8 +62,8 @@ TEST(GenerateRookLegalMovesTest, CornerRookMoves) {
   board.set_piece(A1, WHITE_ROOK);
 
   MoveList moves;
-  Bitboard check_mask = Bitboard::Ones();
-  PinResult pins;
+  const Bitboard check_mask = Bitboard::Ones();
+  const PinResult pins;
 
   generate_rook_legal_moves(moves, board, Color::WHITE, check_mask, pins);
 
@@ -90,8 +90,8 @@ TEST(GenerateRookLegalMovesTest, FriendlyPiecesBlock) {
   board.set_piece(C4, WHITE_BISHOP);  // Blocks west
 
   MoveList moves;
-  Bitboard check_mask = Bitboard::Ones();
-  PinResult pins;
+  const Bitboard check_mask = Bitboard::Ones();
+  const PinResult pins;
 
   generate_rook_legal_moves(moves, board, Color::WHITE, check_mask, pins);
 
@@ -123,8 +123,8 @@ TEST(GenerateRookLegalMovesTest, RookCapturesEnemyPieces) {
   board.set_piece(G4, BLACK_BISHOP);
 
   MoveList moves;
-  Bitboard check_mask = Bitboard::Ones();
-  PinResult pins;
+  const Bitboard check_mask = Bitboard::Ones();
+  const PinResult pins;
 
   generate_rook_legal_moves(moves, board, Color::WHITE, check_mask, pins);
 
@@ -157,7 +157,7 @@ TEST(GenerateRookLegalMovesTest, CheckMaskRestriction) {
   check_mask.set(E7);
 
   MoveList moves;
-  PinResult pins;
+  const PinResult pins;
 
   generate_rook_legal_moves(moves, board, Color::WHITE, check_mask, pins);
 
@@ -178,8 +178,8 @@ TEST(GenerateRookLegalMovesTest, EmptyCheckMaskNoMoves) {
   board.set_piece(E4, WHITE_ROOK);
 
   MoveList moves;
-  Bitboard check_mask = Bitboard::Zeros();
-  PinResult pins;
+  const Bitboard check_mask = Bitboard::Zeros();
+  const PinResult pins;
 
   generate_rook_legal_moves(moves, board, Color::WHITE, check_mask, pins);
 
@@ -198,8 +198,8 @@ TEST(GenerateRookLegalMovesTest, PinnedRookAlongRay) {
   board.set_piece(E8, BLACK_ROOK);
 
   MoveList moves;
-  Bitboard check_mask = Bitboard::Ones();
-  PinResult pins = compute_pins(E1, board, Color::WHITE);
+  const Bitboard check_mask = Bitboard::Ones();
+  const PinResult pins = compute_pins(E1, board, Color::WHITE);
 
   generate_rook_legal_moves(moves, board, Color::WHITE, check_mask, pins);
 
@@ -230,8 +230,8 @@ TEST(GenerateRookLegalMovesTest, PinnedRookCapturesAttacker) {
   board.set_piece(E8, BLACK_ROOK);
 
   MoveList moves;
-  Bitboard check_mask = Bitboard::Ones();
-  PinResult pins = compute_pins(E1, board, Color::WHITE);
+  const Bitboard check_mask = Bitboard::Ones();
+  const PinResult pins = compute_pins(E1, board, Color::WHITE);
 
   generate_rook_legal_moves(moves, board, Color::WHITE, check_mask, pins);
 
@@ -251,8 +251,8 @@ TEST(GenerateRookLegalMovesTest, DiagonallyPinnedRookNoMoves) {
   board.set_piece(H4, BLACK_BISHOP);
 
   MoveList moves;
-  Bitboard check_mask = Bitboard::Ones();
-  PinResult pins = compute_pins(E1, board, Color::WHITE);
+  const Bitboard check_mask = Bitboard::Ones();
+  const PinResult pins = compute_pins(E1, board, Color::WHITE);
 
   generate_rook_legal_moves(moves, board, Color::WHITE, check_mask, pins);
 
@@ -272,8 +272,8 @@ TEST(GenerateRookLegalMovesTest, MultipleRooks) {
   board.set_piece(H8, WHITE_ROOK);
 
   MoveList moves;
-  Bitboard check_mask = Bitboard::Ones();
-  PinResult pins;
+  const Bitboard check_mask = Bitboard::Ones();
+  const PinResult pins;
 
   generate_rook_legal_moves(moves, board, Color::WHITE, check_mask, pins);
 
@@ -302,8 +302,8 @@ TEST(GenerateRookLegalMovesTest, OnePinnedOneFree) {
   board.set_piece(E8, BLACK_ROOK);
 
   MoveList moves;
-  Bitboard check_mask = Bitboard::Ones();
-  PinResult pins = compute_pins(E1, board, Color::WHITE);
+  const Bitboard check_mask = Bitboard::Ones();
+  const PinResult pins = compute_pins(E1, board, Color::WHITE);
 
   generate_rook_legal_moves(moves, board, Color::WHITE, check_mask, pins);
 
@@ -339,8 +339,8 @@ TEST(GenerateRookLegalMovesTest, BlackRookMoves) {
   board.set_piece(E6, WHITE_PAWN);  // Enemy
 
   MoveList moves;
-  Bitboard check_mask = Bitboard::Ones();
-  PinResult pins;
+  const Bitboard check_mask = Bitboard::Ones();
+  const PinResult pins;
 
   generate_rook_legal_moves(moves, board, Color::BLACK, check_mask, pins);
 
@@ -371,7 +371,7 @@ TEST(GenerateRookLegalMovesTest, CaptureChecker) {
   check_mask.set(E8);  // Can capture checker
 
   MoveList moves;
-  PinResult pins;
+  const PinResult pins;
 
   generate_rook_legal_moves(moves, board, Color::WHITE, check_mask, pins);
 
@@ -390,8 +390,8 @@ TEST(GenerateRookLegalMovesTest, NoRooksOnBoard) {
   board.set_piece(E1, WHITE_KING);
 
   MoveList moves;
-  Bitboard check_mask = Bitboard::Ones();
-  PinResult pins;
+  const Bitboard check_mask = Bitboard::Ones();
+  const PinResult pins;
 
   generate_rook_legal_moves(moves, board, Color::WHITE, check_mask, pins);
 
@@ -411,8 +411,8 @@ TEST(GenerateRookLegalMovesTest, MoveListAccumulates) {
   // Add a dummy move first
   moves.emplace_back(Move::make(A1, A2));
 
-  Bitboard check_mask = Bitboard::Ones();
-  PinResult pins;
+  const Bitboard check_mask = Bitboard::Ones();
+  const PinResult pins;
 
   generate_rook_legal_moves(moves, board, Color::WHITE, check_mask, pins);
 
@@ -440,7 +440,7 @@ TEST(GenerateRookLegalMovesTest, CombinedRestrictions) {
   check_mask.set(E8);
 
   MoveList moves;
-  PinResult pins = compute_pins(E1, board, Color::WHITE);
+  const PinResult pins = compute_pins(E1, board, Color::WHITE);
 
   generate_rook_legal_moves(moves, board, Color::WHITE, check_mask, pins);
 
@@ -464,8 +464,8 @@ TEST(GenerateRookLegalMovesTest, MovePropertiesCorrect) {
   board.set_piece(E6, BLACK_PAWN);
 
   MoveList moves;
-  Bitboard check_mask = Bitboard::Ones();
-  PinResult pins;
+  const Bitboard check_mask = Bitboard::Ones();
+  const PinResult pins;
 
   generate_rook_legal_moves(moves, board, Color::WHITE, check_mask, pins);
 
@@ -494,8 +494,8 @@ TEST(GenerateRookLegalMovesTest, RookCompletelyBlocked) {
   board.set_piece(D4, WHITE_PAWN);
 
   MoveList moves;
-  Bitboard check_mask = Bitboard::Ones();
-  PinResult pins;
+  const Bitboard check_mask = Bitboard::Ones();
+  const PinResult pins;
 
   generate_rook_legal_moves(moves, board, Color::WHITE, check_mask, pins);
 

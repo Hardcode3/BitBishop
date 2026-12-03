@@ -32,7 +32,7 @@ TEST_F(TestComputeScoreFromPSqT, SingleSquareA1) {
   Bitboard bb;
   bb.set(A1);
 
-  int score = compute_score_from_psqt(psqt, bb);
+  const int score = compute_score_from_psqt(psqt, bb);
   EXPECT_EQ(score, static_cast<int>(A1.flat_index()));
 }
 
@@ -40,7 +40,7 @@ TEST_F(TestComputeScoreFromPSqT, SingleSquareD4) {
   Bitboard bb;
   bb.set(D4);
 
-  int score = compute_score_from_psqt(psqt, bb);
+  const int score = compute_score_from_psqt(psqt, bb);
 
   EXPECT_EQ(score, static_cast<int>(D4.flat_index()));
 }
@@ -52,8 +52,8 @@ TEST_F(TestComputeScoreFromPSqT, MultipleSquaresAccumulate) {
   bb.set(D4);
 
   // The uint8_t indices are promoted to int by the addition
-  int expected = A1.flat_index() + H1.flat_index() + D4.flat_index();
-  int score = compute_score_from_psqt(psqt, bb);
+  const int expected = A1.flat_index() + H1.flat_index() + D4.flat_index();
+  const int score = compute_score_from_psqt(psqt, bb);
 
   EXPECT_EQ(score, expected);
 }
@@ -72,9 +72,9 @@ TEST_F(TestComputeScoreFromPSqT, OrderIndependence) {
 }
 
 TEST_F(TestComputeScoreFromPSqT, EmptyBitboardReturnsZero) {
-  Bitboard bb;
+  const Bitboard bb;
 
-  int score = compute_score_from_psqt(psqt, bb);
+  const int score = compute_score_from_psqt(psqt, bb);
   EXPECT_EQ(score, 0);
 }
 
@@ -82,12 +82,12 @@ TEST_F(TestComputeScoreFromPSqT, FullRankFlip) {
   Bitboard bb;
   int expected = 0;
 
-  for (Square sq : {A1, B1, C1, D1, E1, F1, G1, H1}) {
+  for (const Square sq : {A1, B1, C1, D1, E1, F1, G1, H1}) {
     bb.set(sq);
     expected += static_cast<int>(sq.flat_index());
   }
 
-  int score = compute_score_from_psqt(psqt, bb);
+  const int score = compute_score_from_psqt(psqt, bb);
 
   EXPECT_EQ(score, expected);
 }
@@ -96,12 +96,12 @@ TEST_F(TestComputeScoreFromPSqT, FullFileFlip) {
   Bitboard bb;
   int expected = 0;
 
-  for (Square sq : {E1, E2, E3, E4, E5, E6, E7, E8}) {
+  for (const Square sq : {E1, E2, E3, E4, E5, E6, E7, E8}) {
     bb.set(sq);
     expected += static_cast<int>(sq.flat_index());
   }
 
-  int score = compute_score_from_psqt(psqt, bb);
+  const int score = compute_score_from_psqt(psqt, bb);
 
   EXPECT_EQ(score, expected);
 }

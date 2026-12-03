@@ -33,7 +33,7 @@ void RunPerftTest(const PerftTestCase& param) {
   Board board(param.fen);
   moves::Position pos(board);
 
-  uint64_t nodes = tools::perft(pos, param.depth);
+  const uint64_t nodes = tools::perft(pos, param.depth);
   EXPECT_EQ(nodes, param.expected_nodes_count) << "FEN: " << param.fen << "\nDepth: " << param.depth;
 }
 
@@ -321,8 +321,8 @@ TEST(PerftTest, SymmetricPositionsEqual) {
   Board black_to_move_board("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 1");
   moves::Position black_pos(black_to_move_board);
 
-  uint64_t white_nodes = tools::perft(white_pos, 1);
-  uint64_t black_nodes = tools::perft(black_pos, 1);
+  const uint64_t white_nodes = tools::perft(white_pos, 1);
+  const uint64_t black_nodes = tools::perft(black_pos, 1);
 
   EXPECT_EQ(white_nodes, black_nodes);
 }

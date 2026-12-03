@@ -12,9 +12,9 @@ using namespace attacks;
  * @brief Verifies that rook_north_attacks returns all squares to the north when unobstructed.
  */
 TEST(RookMoveGeneratorTest, NorthRayNoBlockers) {
-  Bitboard occupied;
-  Square from = squares::D1;  // Bottom of board, file D
-  Bitboard result = rook_north_attacks(from, occupied);
+  const Bitboard occupied;
+  const Square from = squares::D1;  // Bottom of board, file D
+  const Bitboard result = rook_north_attacks(from, occupied);
 
   // Should include: D2, D3, D4, D5, D6, D7, D8
   EXPECT_TRUE(result.test(Square::D2));
@@ -34,8 +34,8 @@ TEST(RookMoveGeneratorTest, NorthRayNoBlockers) {
 TEST(RookMoveGeneratorTest, NorthRayWithBlocker) {
   Bitboard occupied;
   occupied.set(Square::D5);  // Blocker at D5
-  Square from = squares::D1;
-  Bitboard result = rook_north_attacks(from, occupied);
+  const Square from = squares::D1;
+  const Bitboard result = rook_north_attacks(from, occupied);
 
   // Should include: D2, D3, D4, D5 (blocker), but not D6, D7, D8
   EXPECT_TRUE(result.test(Square::D2));
@@ -55,8 +55,8 @@ TEST(RookMoveGeneratorTest, NorthRayWithBlocker) {
 TEST(RookMoveGeneratorTest, NorthRayWithImmediateBlocker) {
   Bitboard occupied;
   occupied.set(Square::D2);  // Immediate blocker
-  Square from = squares::D1;
-  Bitboard result = rook_north_attacks(from, occupied);
+  const Square from = squares::D1;
+  const Bitboard result = rook_north_attacks(from, occupied);
 
   // Should only include D2
   EXPECT_TRUE(result.test(Square::D2));
@@ -72,8 +72,8 @@ TEST(RookMoveGeneratorTest, NorthRayStopAtFirstBlockerOnly) {
   Bitboard occupied;
   occupied.set(Square::D4);  // First blocker
   occupied.set(Square::D7);  // Second blocker (should be ignored)
-  Square from = squares::D1;
-  Bitboard result = rook_north_attacks(from, occupied);
+  const Square from = squares::D1;
+  const Bitboard result = rook_north_attacks(from, occupied);
 
   // Should include: D2, D3, D4 (first blocker), but not D5, D6, D7, D8
   EXPECT_TRUE(result.test(Square::D2));
@@ -91,7 +91,7 @@ TEST(RookMoveGeneratorTest, NorthRayStopAtFirstBlockerOnly) {
  *        where no moves are possible in that direction.
  */
 TEST(RookMoveGeneratorTest, NorthRayFromRank8EdgeSquares) {
-  Bitboard occupied;
+  const Bitboard occupied;
 
   // North from A8 (top rank, file A) - no squares available
   Bitboard north_result = rook_north_attacks(squares::A8, occupied);
@@ -107,7 +107,7 @@ TEST(RookMoveGeneratorTest, NorthRayFromRank8EdgeSquares) {
  * @brief Verifies that rook_north_attacks returns empty bitboard from any rank 8 square.
  */
 TEST(RookMoveGeneratorTest, NorthRayFromRank8DifferentFiles) {
-  Bitboard occupied;
+  const Bitboard occupied;
 
   // North from D8 (top rank, file D) - no squares available
   Bitboard north_result = rook_north_attacks(squares::D8, occupied);
@@ -123,7 +123,7 @@ TEST(RookMoveGeneratorTest, NorthRayFromRank8DifferentFiles) {
  * @brief Verifies that rook_north_attacks correctly handles starting positions in the middle of the board.
  */
 TEST(RookMoveGeneratorTest, NorthRayFromCenterPositions) {
-  Bitboard occupied;
+  const Bitboard occupied;
 
   // From D4 (middle of board)
   Bitboard result = rook_north_attacks(squares::D4, occupied);
@@ -148,7 +148,7 @@ TEST(RookMoveGeneratorTest, NorthRayFromCenterPositions) {
  * @brief Verifies that rook_north_attacks correctly handles starting positions near the northern edge.
  */
 TEST(RookMoveGeneratorTest, NorthRayFromNearEdgePositions) {
-  Bitboard occupied;
+  const Bitboard occupied;
 
   // From D7 (one square from edge)
   Bitboard result = rook_north_attacks(squares::D7, occupied);

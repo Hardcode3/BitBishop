@@ -38,7 +38,7 @@ SearchLimits SearchLimits::from_uci_cmd(const std::vector<std::string>& line) {
   for (std::size_t i = 1; i < line.size(); ++i) {
     const auto& tok = line[i];
 
-    auto read = [&](std::optional<int>& target) {
+    const auto read = [&](std::optional<int>& target) {
       if (i + 1 < line.size()) {
         target = std::stoi(line[++i]);
       }

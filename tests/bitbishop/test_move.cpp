@@ -31,10 +31,10 @@ TEST(MoveTest, DefaultConstructedMoveHasNoSquaresAndNoFlags) {
 }
 
 TEST(MoveTest, NormalMove_NoCapture) {
-  Square from = E2;
-  Square to = E4;
+  const Square from = E2;
+  const Square to = E4;
 
-  Move move = Move::make(from, to);
+  const Move move = Move::make(from, to);
 
   EXPECT_EQ(move.from, from);
   EXPECT_EQ(move.to, to);
@@ -45,10 +45,10 @@ TEST(MoveTest, NormalMove_NoCapture) {
 }
 
 TEST(MoveTest, NormalMove_WithCapture) {
-  Square from = D4;
-  Square to = E5;
+  const Square from = D4;
+  const Square to = E5;
 
-  Move move = Move::make(from, to, true);
+  const Move move = Move::make(from, to, true);
 
   EXPECT_EQ(move.from, from);
   EXPECT_EQ(move.to, to);
@@ -59,10 +59,10 @@ TEST(MoveTest, NormalMove_WithCapture) {
 }
 
 TEST(MoveTest, PromotionMove_NoCapture) {
-  Square from = E7;
-  Square to = E8;
+  const Square from = E7;
+  const Square to = E8;
 
-  Move move = Move::make_promotion(from, to, WHITE_QUEEN);
+  const Move move = Move::make_promotion(from, to, WHITE_QUEEN);
 
   EXPECT_EQ(move.from, from);
   EXPECT_EQ(move.to, to);
@@ -74,10 +74,10 @@ TEST(MoveTest, PromotionMove_NoCapture) {
 }
 
 TEST(MoveTest, PromotionMove_WithCapture) {
-  Square from = D7;
-  Square to = E8;
+  const Square from = D7;
+  const Square to = E8;
 
-  Move move = Move::make_promotion(from, to, BLACK_KNIGHT, true);
+  const Move move = Move::make_promotion(from, to, BLACK_KNIGHT, true);
 
   EXPECT_EQ(move.from, from);
   EXPECT_EQ(move.to, to);
@@ -89,10 +89,10 @@ TEST(MoveTest, PromotionMove_WithCapture) {
 }
 
 TEST(MoveTest, EnPassantMove) {
-  Square from = E5;
-  Square to = D6;
+  const Square from = E5;
+  const Square to = D6;
 
-  Move move = Move::make_en_passant(from, to);
+  const Move move = Move::make_en_passant(from, to);
 
   EXPECT_EQ(move.from, from);
   EXPECT_EQ(move.to, to);
@@ -103,10 +103,10 @@ TEST(MoveTest, EnPassantMove) {
 }
 
 TEST(MoveTest, CastlingMove) {
-  Square from = E1;
-  Square to = G1;  // kingside castling
+  const Square from = E1;
+  const Square to = G1;  // kingside castling
 
-  Move move = Move::make_castling(from, to);
+  const Move move = Move::make_castling(from, to);
 
   EXPECT_EQ(move.from, from);
   EXPECT_EQ(move.to, to);
@@ -117,7 +117,7 @@ TEST(MoveTest, CastlingMove) {
 }
 
 TEST(MoveTest, ToUciStringRegularMove) {
-  Move move = Move::make(D4, E5);
+  const Move move = Move::make(D4, E5);
 
   const std::string res = move.to_uci();
 
@@ -126,7 +126,7 @@ TEST(MoveTest, ToUciStringRegularMove) {
 }
 
 TEST(MoveTest, ToUciStringQueenPromotion) {
-  Move move = Move::make_promotion(E7, E8, WHITE_QUEEN, false);
+  const Move move = Move::make_promotion(E7, E8, WHITE_QUEEN, false);
 
   const std::string res = move.to_uci();
 
@@ -135,7 +135,7 @@ TEST(MoveTest, ToUciStringQueenPromotion) {
 }
 
 TEST(MoveTest, ToUciStringRookPromotion) {
-  Move move = Move::make_promotion(E7, E8, WHITE_ROOK, false);
+  const Move move = Move::make_promotion(E7, E8, WHITE_ROOK, false);
 
   const std::string res = move.to_uci();
 
@@ -144,7 +144,7 @@ TEST(MoveTest, ToUciStringRookPromotion) {
 }
 
 TEST(MoveTest, ToUciStringBishopPromotion) {
-  Move move = Move::make_promotion(E7, E8, WHITE_BISHOP, false);
+  const Move move = Move::make_promotion(E7, E8, WHITE_BISHOP, false);
 
   const std::string res = move.to_uci();
 
@@ -153,7 +153,7 @@ TEST(MoveTest, ToUciStringBishopPromotion) {
 }
 
 TEST(MoveTest, ToUciStringKnightPromotion) {
-  Move move = Move::make_promotion(E7, E8, WHITE_KNIGHT, false);
+  const Move move = Move::make_promotion(E7, E8, WHITE_KNIGHT, false);
 
   const std::string res = move.to_uci();
 
@@ -163,7 +163,7 @@ TEST(MoveTest, ToUciStringKnightPromotion) {
 
 TEST(MoveTest, ToUciStringInvalidPromotionPieceDiscardsPromotionChar) {
   // Invalid promotion, cannot promote to a pawn
-  Move move = Move::make_promotion(E7, E8, WHITE_PAWN, false);
+  const Move move = Move::make_promotion(E7, E8, WHITE_PAWN, false);
 
   const std::string res = move.to_uci();
 
@@ -172,7 +172,7 @@ TEST(MoveTest, ToUciStringInvalidPromotionPieceDiscardsPromotionChar) {
 }
 
 TEST(MoveTest, FromUciRegularMove) {
-  Move move = Move::from_uci("e2e4");
+  const Move move = Move::from_uci("e2e4");
 
   EXPECT_EQ(move.from, E2);
   EXPECT_EQ(move.to, E4);
@@ -183,7 +183,7 @@ TEST(MoveTest, FromUciRegularMove) {
 }
 
 TEST(MoveTest, FromUciWhiteKingsideCastlingMove) {
-  std::array<Move, 4> castling_moves = {
+  const std::array<Move, 4> castling_moves = {
       Move::from_uci("e1g1"),
       Move::from_uci("e1c1"),
       Move::from_uci("e8g8"),
@@ -212,7 +212,7 @@ TEST(MoveTest, FromUciCastlingMoveWithPromotionThrows) {
 }
 
 TEST(MoveTest, FromUciPromotionWhite) {
-  Move move = Move::from_uci("e7e8q");
+  const Move move = Move::from_uci("e7e8q");
 
   EXPECT_EQ(move.from, E7);
   EXPECT_EQ(move.to, E8);
@@ -223,7 +223,7 @@ TEST(MoveTest, FromUciPromotionWhite) {
 }
 
 TEST(MoveTest, FromUciPromotionBlack) {
-  Move move = Move::from_uci("a2a1n");
+  const Move move = Move::from_uci("a2a1n");
 
   EXPECT_EQ(move.from, A2);
   EXPECT_EQ(move.to, A1);

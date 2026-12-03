@@ -28,13 +28,13 @@ TEST(BitboardTest, PopMsbReturnsAndClearsHighestBit) {
   bb.set(Square::C5);  // 34
 
   EXPECT_TRUE(bb.test(Square::C5));
-  auto first = bb.pop_msb();
+  const auto first = bb.pop_msb();
   ASSERT_TRUE(first.is_valid());
   EXPECT_EQ(first.value(), Square::C5);
   EXPECT_FALSE(bb.test(Square::C5));
 
   // Check that the most significant bit has now changed to H2
-  auto second = bb.msb();
+  const auto second = bb.msb();
   ASSERT_TRUE(second.is_valid());
   EXPECT_EQ(second.value(), Square::H2);
 }
@@ -48,7 +48,7 @@ TEST(BitboardTest, PopMsbDecreasesCount) {
   bb.set(Square::A1);  // 0
   bb.set(Square::C5);  // 34
 
-  int before = bb.count();
+  const int before = bb.count();
   std::ignore = bb.pop_msb();
   EXPECT_EQ(bb.count(), before - 1);
 }
@@ -64,9 +64,9 @@ TEST(BitboardTest, PopMsbEventuallyEmptiesBoard) {
   bb.set(Square::A1);  // 0
   bb.set(Square::H2);  // 15
 
-  auto first = bb.pop_msb();
-  auto second = bb.pop_msb();
-  auto third = bb.pop_msb();
+  const auto first = bb.pop_msb();
+  const auto second = bb.pop_msb();
+  const auto third = bb.pop_msb();
 
   EXPECT_TRUE(first.is_valid());
   EXPECT_TRUE(second.is_valid());
@@ -87,9 +87,9 @@ TEST(BitboardTest, PopMsbAndPopLsbWorkInOppositeOrder) {
   Bitboard bb2 = bb1;
 
   // pop_lsb should return: A1 (0), D4 (27), H8 (63)
-  auto lsb1 = bb1.pop_lsb();
-  auto lsb2 = bb1.pop_lsb();
-  auto lsb3 = bb1.pop_lsb();
+  const auto lsb1 = bb1.pop_lsb();
+  const auto lsb2 = bb1.pop_lsb();
+  const auto lsb3 = bb1.pop_lsb();
 
   ASSERT_TRUE(lsb1.is_valid());
   ASSERT_TRUE(lsb2.is_valid());
@@ -99,9 +99,9 @@ TEST(BitboardTest, PopMsbAndPopLsbWorkInOppositeOrder) {
   EXPECT_EQ(lsb3.value(), Square::H8);
 
   // pop_msb should return: H8 (63), D4 (27), A1 (0)
-  auto msb1 = bb2.pop_msb();
-  auto msb2 = bb2.pop_msb();
-  auto msb3 = bb2.pop_msb();
+  const auto msb1 = bb2.pop_msb();
+  const auto msb2 = bb2.pop_msb();
+  const auto msb3 = bb2.pop_msb();
 
   ASSERT_TRUE(msb1.is_valid());
   ASSERT_TRUE(msb2.is_valid());

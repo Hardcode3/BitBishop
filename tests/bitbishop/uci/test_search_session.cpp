@@ -36,7 +36,7 @@ TEST(SearchSessionTest, StartGoDepthOneProducesBestMoveAndBecomesIdle) {
   std::stringstream output;
   uci::SearchSession session(output);
 
-  uci::SearchLimits limits{.depth = 1};
+  const uci::SearchLimits limits{.depth = 1};
 
   session.start_go(Board::StartingPosition(), limits);
 
@@ -50,7 +50,7 @@ TEST(SearchSessionTest, StartBenchDepthOneProducesBenchSummaryAndBecomesIdle) {
   std::stringstream output;
   uci::SearchSession session(output);
 
-  uci::SearchLimits limits{.depth = 1};
+  const uci::SearchLimits limits{.depth = 1};
 
   session.start_bench(Board::StartingPosition(), limits);
 
@@ -67,7 +67,7 @@ TEST(SearchSessionTest, RequestStopInterruptsInfiniteSearchAndStillFinalizes) {
   std::stringstream output;
   uci::SearchSession session(output);
 
-  uci::SearchLimits limits{.infinite = true};
+  const uci::SearchLimits limits{.infinite = true};
 
   session.start_go(Board::StartingPosition(), limits);
   std::this_thread::sleep_for(20ms);
@@ -82,9 +82,9 @@ TEST(SearchSessionTest, StartBenchWithInfiniteLimitCompletesWithoutManualStop) {
   uci::SearchSession session(output);
 
   // Stalemate position keeps the converted fixed-depth bench path very fast.
-  Board board("K7/8/8/8/8/8/5Q2/7k b - - 0 1");
+  const Board board("K7/8/8/8/8/8/5Q2/7k b - - 0 1");
 
-  uci::SearchLimits limits{.infinite = true};
+  const uci::SearchLimits limits{.infinite = true};
 
   session.start_bench(board, limits);
 

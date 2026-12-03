@@ -8,7 +8,7 @@
 namespace bitbishop::testing {
 
 TEST(QueenAttacksTest, CornerA1) {
-  Bitboard bb = lookups::QUEEN_RAYS[Square::A1];
+  const Bitboard bb = lookups::QUEEN_RAYS[Square::A1];
 
   auto expected = Bitboard(bitmasks::FILE_A | bitmasks::RANK_1);
   expected.clear(Square::A1);
@@ -25,7 +25,7 @@ TEST(QueenAttacksTest, CornerA1) {
 }
 
 TEST(QueenAttacksTest, CornerA8) {
-  Bitboard bb = lookups::QUEEN_RAYS[Square::A8];
+  const Bitboard bb = lookups::QUEEN_RAYS[Square::A8];
 
   auto expected = Bitboard(bitmasks::FILE_A | bitmasks::RANK_8);
   expected.clear(Square::A8);
@@ -42,7 +42,7 @@ TEST(QueenAttacksTest, CornerA8) {
 }
 
 TEST(QueenAttacksTest, CornerH1) {
-  Bitboard bb = lookups::QUEEN_RAYS[Square::H1];
+  const Bitboard bb = lookups::QUEEN_RAYS[Square::H1];
 
   auto expected = Bitboard(bitmasks::FILE_H | bitmasks::RANK_1);
   expected.clear(Square::H1);
@@ -59,7 +59,7 @@ TEST(QueenAttacksTest, CornerH1) {
 }
 
 TEST(QueenAttacksTest, CornerH8) {
-  Bitboard bb = lookups::QUEEN_RAYS[Square::H8];
+  const Bitboard bb = lookups::QUEEN_RAYS[Square::H8];
 
   auto expected = Bitboard(bitmasks::FILE_H | bitmasks::RANK_8);
   expected.clear(Square::H8);
@@ -76,7 +76,7 @@ TEST(QueenAttacksTest, CornerH8) {
 }
 
 TEST(QueenAttacksTest, CenterD4) {
-  Bitboard bb = lookups::QUEEN_RAYS[Square::D4];
+  const Bitboard bb = lookups::QUEEN_RAYS[Square::D4];
 
   auto expected = Bitboard(bitmasks::FILE_D | bitmasks::RANK_4);
   expected.clear(Square::D4);

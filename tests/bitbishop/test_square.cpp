@@ -18,8 +18,8 @@ using namespace squares;
  * @brief Verifies correct mapping to "a1" and "h8".
  */
 TEST(SquareTest, ConstructFromIntValid) {
-  Square square1(0);
-  Square square2(63);
+  const Square square1(0);
+  const Square square2(63);
 
   EXPECT_EQ(square1.to_string(), "a1");
   EXPECT_EQ(square2.to_string(), "h8");
@@ -68,7 +68,7 @@ TEST(SquareTest, BoolConversionIsIsValid) {
  * @brief Confirms mapping of (4,3) → "e4".
  */
 TEST(SquareTest, ConstructFromFileRankValid) {
-  Square sq(4, 3);  // e4
+  const Square sq(4, 3);  // e4
   EXPECT_EQ(sq.file(), 4);
   EXPECT_EQ(sq.rank(), 3);
   EXPECT_EQ(sq.to_string(), "e4");
@@ -90,7 +90,7 @@ TEST(SquareTest, ConstructFromFileRankInvalid) {
  * @brief Confirms "e4" maps to (file=4, rank=3).
  */
 TEST(SquareTest, ConstructFromStringValid) {
-  Square sq("e4");
+  const Square sq("e4");
   EXPECT_EQ(sq.file(), 4);
   EXPECT_EQ(sq.rank(), 3);
   EXPECT_EQ(sq.to_string(), "e4");
@@ -124,9 +124,9 @@ TEST(SquareTest, ConstructFromStringOutOfRangeFileOrRank) {
 TEST(SquareTest, RoundtripConsistency) {
   for (int f = 0; f < 8; ++f) {
     for (int r = 0; r < 8; ++r) {
-      Square sq(f, r);
-      std::string text = sq.to_string();
-      Square sq2(text);
+      const Square sq(f, r);
+      const std::string text = sq.to_string();
+      const Square sq2(text);
       EXPECT_EQ(sq, sq2) << "Mismatch at " << text;
     }
   }
@@ -137,8 +137,8 @@ TEST(SquareTest, RoundtripConsistency) {
  * @brief Ensures "E4" and "e4" produce the same Square.
  */
 TEST(SquareTest, ConstructFromStringCaseInsensitive) {
-  Square square1("E4");
-  Square square2("e4");
+  const Square square1("E4");
+  const Square square2("e4");
   EXPECT_EQ(square1, square2);
 }
 
@@ -147,8 +147,8 @@ TEST(SquareTest, ConstructFromStringCaseInsensitive) {
  * @brief Confirms "a1" → (0,0) and "h8" → (7,7).
  */
 TEST(SquareTest, ConstructFromStringBounds) {
-  Square square1("a1");
-  Square square2("h8");
+  const Square square1("a1");
+  const Square square2("h8");
   EXPECT_EQ(square1.file(), 0);
   EXPECT_EQ(square1.rank(), 0);
   EXPECT_EQ(square2.file(), 7);
@@ -161,7 +161,7 @@ TEST(SquareTest, ConstructFromStringBounds) {
  */
 TEST(SquareTest, FileAndRankCoverage) {
   for (int i = 0; i < 64; ++i) {
-    Square sq(i);
+    const Square sq(i);
     EXPECT_EQ(sq.value(), static_cast<Square::Value>(i));
     EXPECT_EQ(sq.file() + (8 * sq.rank()), i);
   }
@@ -174,9 +174,9 @@ TEST(SquareTest, FileAndRankCoverage) {
  * @brief Confirms correct comparison behavior for Squares.
  */
 TEST(SquareTest, EqualityOperators) {
-  Square square1("e4");
-  Square square2(4, 3);
-  Square square3("d5");
+  const Square square1("e4");
+  const Square square2(4, 3);
+  const Square square3("d5");
 
   EXPECT_TRUE(square1 == square2);
   EXPECT_FALSE(square1 == square3);
@@ -188,7 +188,7 @@ TEST(SquareTest, EqualityOperators) {
  * @brief Ensures a Square always equals itself.
  */
 TEST(SquareTest, EqualitySelf) {
-  Square sq("c6");
+  const Square sq("c6");
   EXPECT_TRUE(sq == sq);
   EXPECT_FALSE(sq != sq);
 }
@@ -200,8 +200,8 @@ TEST(SquareTest, EqualitySelf) {
  * @brief Confirms Square::A1 → "a1" and Square::H8 → "h8".
  */
 TEST(SquareTest, EnumValueMapping) {
-  Square square1(Square::A1);
-  Square square2(Square::H8);
+  const Square square1(Square::A1);
+  const Square square2(Square::H8);
 
   EXPECT_EQ(square1.to_string(), "a1");
   EXPECT_EQ(square2.to_string(), "h8");
@@ -349,8 +349,8 @@ TEST(SquareTest, SameFileRankEdgeCases) {
 
 TEST(SquareTest, SquareColorMatchesBoardLogic) {
   for (int i = 0; i < BOARD_SIZE; ++i) {
-    Square sq(i);
-    Color expected = ((sq.file() + sq.rank()) % 2 == 0) ? Color::WHITE : Color::BLACK;
+    const Square sq(i);
+    const Color expected = ((sq.file() + sq.rank()) % 2 == 0) ? Color::WHITE : Color::BLACK;
 
     EXPECT_EQ(sq.color(), expected) << "Square " << sq.to_string() << " has wrong color";
   }
@@ -358,8 +358,8 @@ TEST(SquareTest, SquareColorMatchesBoardLogic) {
 
 TEST(SquareTest, VerticalSquaresHaveDifferentColors) {
   for (int i = 0; i < BOARD_SIZE - 8; ++i) {
-    Square bottom(i);
-    Square top(i + 8);
+    const Square bottom(i);
+    const Square top(i + 8);
 
     EXPECT_FALSE(bottom.same_color(top));
   }
@@ -371,8 +371,8 @@ TEST(SquareTest, DiagonalSquaresHaveSameColors) {
       continue;
     }
 
-    Square square(i);
-    Square diagonal_neighbour(i + 9);
+    const Square square(i);
+    const Square diagonal_neighbour(i + 9);
 
     EXPECT_TRUE(square.same_color(diagonal_neighbour));
   }

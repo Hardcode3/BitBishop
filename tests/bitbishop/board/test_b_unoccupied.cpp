@@ -11,9 +11,9 @@ namespace bitbishop::testing {
  * @brief Validates that unoccupied() returns all unoccupied squares.
  */
 TEST(BoardTest, UnoccupiedBoardSquares) {
-  Board board;  // default opening position
+  const Board board;  // default opening position
 
-  Bitboard empty = board.unoccupied();
+  const Bitboard empty = board.unoccupied();
 
   // Empty squares for the default starting position
   // corresponds to ranks 3, 4, 5, 6

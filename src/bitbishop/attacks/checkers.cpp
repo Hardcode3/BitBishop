@@ -16,7 +16,7 @@ Bitboard compute_checkers(const Board& board, Square king_sq, Color attacker) {
   using namespace lookups;
 
   Bitboard checkers;
-  Bitboard occupied = board.occupied();
+  const Bitboard occupied = board.occupied();
 
   checkers |= KNIGHT_ATTACKERS[king_sq.value()] & board.knights(attacker);
 
@@ -30,7 +30,7 @@ Bitboard compute_checkers(const Board& board, Square king_sq, Color attacker) {
 
   Bitboard diag_sliders = BISHOP_ATTACKER_RAYS[king_sq.value()] & (board.bishops(attacker) | board.queens(attacker));
   while (diag_sliders) {
-    Square sq = diag_sliders.pop_lsb();
+    const Square sq = diag_sliders.pop_lsb();
     if (bishop_attacks(sq, occupied).test(king_sq)) {
       checkers.set(sq);
     }
@@ -38,7 +38,7 @@ Bitboard compute_checkers(const Board& board, Square king_sq, Color attacker) {
 
   Bitboard ortho_sliders = ROOK_ATTACKER_RAYS[king_sq.value()] & (board.rooks(attacker) | board.queens(attacker));
   while (ortho_sliders) {
-    Square sq = ortho_sliders.pop_lsb();
+    const Square sq = ortho_sliders.pop_lsb();
     if (rook_attacks(sq, occupied).test(king_sq)) {
       checkers.set(sq);
     }

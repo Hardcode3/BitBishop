@@ -11,7 +11,7 @@ namespace bitbishop::testing {
  * @brief Ensures a new Bitboard starts empty (all bits = 0).
  */
 TEST(BitboardTest, DefaultConstructorInitializesToZero) {
-  Bitboard bb;
+  const Bitboard bb;
   EXPECT_EQ(bb.value(), 0ULL);
 }
 
@@ -20,7 +20,7 @@ TEST(BitboardTest, DefaultConstructorInitializesToZero) {
  * @brief Confirms the stored value matches the given constant.
  */
 TEST(BitboardTest, ConstructorFromValue) {
-  Bitboard bb(0xF0F0F0F0F0F0F0F0ULL);
+  const Bitboard bb(0xF0F0F0F0F0F0F0F0ULL);
   EXPECT_EQ(bb.value(), 0xF0F0F0F0F0F0F0F0ULL);
 }
 
@@ -46,8 +46,8 @@ TEST(BitboardTest, CopyConstructor) {
  * @brief Confirms the copy matches the original empty state.
  */
 TEST(BitboardTest, CopyConstructorEmptyBitboard) {
-  Bitboard bb;
-  Bitboard copy(bb);
+  const Bitboard bb;
+  const Bitboard copy(bb);
   EXPECT_EQ(bb, copy);
 }
 
@@ -60,7 +60,7 @@ TEST(BitboardTest, CopyConstructorFullBitboard) {
   for (int i = 0; i < 64; ++i) {
     bb.set(static_cast<Square>(i));
   }
-  Bitboard copy(bb);
+  const Bitboard copy(bb);
   EXPECT_EQ(bb, copy);
 }
 

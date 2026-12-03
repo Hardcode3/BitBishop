@@ -22,7 +22,7 @@ TEST(ComputeCheckersTest, NoCheckersEmptyBoard) {
   Board board = Board::Empty();
   board.set_piece(E4, WHITE_KING);
 
-  Bitboard checkers = compute_checkers(board, E4, Color::BLACK);
+  const Bitboard checkers = compute_checkers(board, E4, Color::BLACK);
 
   EXPECT_EQ(checkers, Bitboard::Zeros());
   EXPECT_EQ(checkers.count(), 0);
@@ -39,7 +39,7 @@ TEST(ComputeCheckersTest, NoCheckersWhenTooFar) {
   board.set_piece(A8, BLACK_ROOK);
   board.set_piece(H2, BLACK_BISHOP);
 
-  Bitboard checkers = compute_checkers(board, E4, Color::BLACK);
+  const Bitboard checkers = compute_checkers(board, E4, Color::BLACK);
 
   EXPECT_EQ(checkers, Bitboard::Zeros());
 }
@@ -53,7 +53,7 @@ TEST(ComputeCheckersTest, KnightCheck) {
   board.set_piece(E4, WHITE_KING);
   board.set_piece(D2, BLACK_KNIGHT);
 
-  Bitboard checkers = compute_checkers(board, E4, Color::BLACK);
+  const Bitboard checkers = compute_checkers(board, E4, Color::BLACK);
 
   EXPECT_EQ(checkers.count(), 1);
   EXPECT_TRUE(checkers.test(D2));
@@ -69,7 +69,7 @@ TEST(ComputeCheckersTest, MultipleKnightChecks) {
   board.set_piece(D2, BLACK_KNIGHT);
   board.set_piece(F2, BLACK_KNIGHT);
 
-  Bitboard checkers = compute_checkers(board, E4, Color::BLACK);
+  const Bitboard checkers = compute_checkers(board, E4, Color::BLACK);
 
   EXPECT_EQ(checkers.count(), 2);
   EXPECT_TRUE(checkers.test(D2));
@@ -85,7 +85,7 @@ TEST(ComputeCheckersTest, WhitePawnCheck) {
   board.set_piece(E5, BLACK_KING);
   board.set_piece(D4, WHITE_PAWN);
 
-  Bitboard checkers = compute_checkers(board, E5, Color::WHITE);
+  const Bitboard checkers = compute_checkers(board, E5, Color::WHITE);
 
   EXPECT_EQ(checkers.count(), 1);
   EXPECT_TRUE(checkers.test(D4));
@@ -100,7 +100,7 @@ TEST(ComputeCheckersTest, BlackPawnCheck) {
   board.set_piece(E4, WHITE_KING);
   board.set_piece(D5, BLACK_PAWN);
 
-  Bitboard checkers = compute_checkers(board, E4, Color::BLACK);
+  const Bitboard checkers = compute_checkers(board, E4, Color::BLACK);
 
   EXPECT_EQ(checkers.count(), 1);
   EXPECT_TRUE(checkers.test(D5));
@@ -116,7 +116,7 @@ TEST(ComputeCheckersTest, MultiplePawnChecks) {
   board.set_piece(D5, BLACK_PAWN);
   board.set_piece(F5, BLACK_PAWN);
 
-  Bitboard checkers = compute_checkers(board, E4, Color::BLACK);
+  const Bitboard checkers = compute_checkers(board, E4, Color::BLACK);
 
   EXPECT_EQ(checkers.count(), 2);
   EXPECT_TRUE(checkers.test(D5));
@@ -133,7 +133,7 @@ TEST(ComputeCheckersTest, PawnNotCheckingWrongDirection) {
   board.set_piece(E4, WHITE_KING);
   board.set_piece(E5, BLACK_PAWN);  // Pawns don't attack forward
 
-  Bitboard checkers = compute_checkers(board, E4, Color::BLACK);
+  const Bitboard checkers = compute_checkers(board, E4, Color::BLACK);
 
   EXPECT_EQ(checkers, Bitboard::Zeros());
 }
@@ -147,7 +147,7 @@ TEST(ComputeCheckersTest, KingCheckingKing) {
   board.set_piece(E4, WHITE_KING);
   board.set_piece(E5, BLACK_KING);
 
-  Bitboard checkers = compute_checkers(board, E4, Color::BLACK);
+  const Bitboard checkers = compute_checkers(board, E4, Color::BLACK);
 
   EXPECT_EQ(checkers.count(), 1);
   EXPECT_TRUE(checkers.test(E5));
@@ -162,7 +162,7 @@ TEST(ComputeCheckersTest, RookCheckAlongFile) {
   board.set_piece(E1, WHITE_KING);
   board.set_piece(E8, BLACK_ROOK);
 
-  Bitboard checkers = compute_checkers(board, E1, Color::BLACK);
+  const Bitboard checkers = compute_checkers(board, E1, Color::BLACK);
 
   EXPECT_EQ(checkers.count(), 1);
   EXPECT_TRUE(checkers.test(E8));
@@ -177,7 +177,7 @@ TEST(ComputeCheckersTest, RookCheckAlongRank) {
   board.set_piece(E4, WHITE_KING);
   board.set_piece(A4, BLACK_ROOK);
 
-  Bitboard checkers = compute_checkers(board, E4, Color::BLACK);
+  const Bitboard checkers = compute_checkers(board, E4, Color::BLACK);
 
   EXPECT_EQ(checkers.count(), 1);
   EXPECT_TRUE(checkers.test(A4));
@@ -194,7 +194,7 @@ TEST(ComputeCheckersTest, RookBlockedNoCheck) {
   board.set_piece(E4, BLACK_PAWN);
   board.set_piece(E8, BLACK_ROOK);
 
-  Bitboard checkers = compute_checkers(board, E1, Color::BLACK);
+  const Bitboard checkers = compute_checkers(board, E1, Color::BLACK);
 
   EXPECT_EQ(checkers, Bitboard::Zeros());
 }
@@ -208,7 +208,7 @@ TEST(ComputeCheckersTest, BishopCheckAlongDiagonal) {
   board.set_piece(E1, WHITE_KING);
   board.set_piece(A5, BLACK_BISHOP);
 
-  Bitboard checkers = compute_checkers(board, E1, Color::BLACK);
+  const Bitboard checkers = compute_checkers(board, E1, Color::BLACK);
 
   EXPECT_EQ(checkers.count(), 1);
   EXPECT_TRUE(checkers.test(A5));
@@ -225,7 +225,7 @@ TEST(ComputeCheckersTest, BishopBlockedNoCheck) {
   board.set_piece(C3, BLACK_PAWN);
   board.set_piece(A5, BLACK_BISHOP);
 
-  Bitboard checkers = compute_checkers(board, E1, Color::BLACK);
+  const Bitboard checkers = compute_checkers(board, E1, Color::BLACK);
 
   EXPECT_EQ(checkers, Bitboard::Zeros());
 }
@@ -239,7 +239,7 @@ TEST(ComputeCheckersTest, QueenCheckOrthogonally) {
   board.set_piece(E1, WHITE_KING);
   board.set_piece(E8, BLACK_QUEEN);
 
-  Bitboard checkers = compute_checkers(board, E1, Color::BLACK);
+  const Bitboard checkers = compute_checkers(board, E1, Color::BLACK);
 
   EXPECT_EQ(checkers.count(), 1);
   EXPECT_TRUE(checkers.test(E8));
@@ -254,7 +254,7 @@ TEST(ComputeCheckersTest, QueenCheckDiagonally) {
   board.set_piece(E1, WHITE_KING);
   board.set_piece(H4, BLACK_QUEEN);
 
-  Bitboard checkers = compute_checkers(board, E1, Color::BLACK);
+  const Bitboard checkers = compute_checkers(board, E1, Color::BLACK);
 
   EXPECT_EQ(checkers.count(), 1);
   EXPECT_TRUE(checkers.test(H4));
@@ -271,7 +271,7 @@ TEST(ComputeCheckersTest, QueenBlockedNoCheck) {
   board.set_piece(E4, WHITE_PAWN);
   board.set_piece(E8, BLACK_QUEEN);
 
-  Bitboard checkers = compute_checkers(board, E1, Color::BLACK);
+  const Bitboard checkers = compute_checkers(board, E1, Color::BLACK);
 
   EXPECT_EQ(checkers, Bitboard::Zeros());
 }
@@ -286,7 +286,7 @@ TEST(ComputeCheckersTest, DoubleCheck) {
   board.set_piece(E8, BLACK_ROOK);
   board.set_piece(D3, BLACK_KNIGHT);
 
-  Bitboard checkers = compute_checkers(board, E1, Color::BLACK);
+  const Bitboard checkers = compute_checkers(board, E1, Color::BLACK);
 
   EXPECT_EQ(checkers.count(), 2);
   EXPECT_TRUE(checkers.test(E8));
@@ -304,7 +304,7 @@ TEST(ComputeCheckersTest, TripleCheck) {
   board.set_piece(A4, BLACK_ROOK);
   board.set_piece(D2, BLACK_KNIGHT);
 
-  Bitboard checkers = compute_checkers(board, E4, Color::BLACK);
+  const Bitboard checkers = compute_checkers(board, E4, Color::BLACK);
 
   EXPECT_EQ(checkers.count(), 3);
   EXPECT_TRUE(checkers.test(E8));
@@ -323,7 +323,7 @@ TEST(ComputeCheckersTest, DiscoveredCheckNotMarked) {
   board.set_piece(D2, BLACK_KNIGHT);  // Moved, discovered check
   board.set_piece(E8, BLACK_ROOK);    // Actual checker
 
-  Bitboard checkers = compute_checkers(board, E1, Color::BLACK);
+  const Bitboard checkers = compute_checkers(board, E1, Color::BLACK);
 
   // Should only detect the rook as checker
   EXPECT_TRUE(checkers.test(E8));
@@ -338,7 +338,7 @@ TEST(ComputeCheckersTest, WhiteAttackingBlack) {
   board.set_piece(E8, BLACK_KING);
   board.set_piece(E1, WHITE_ROOK);
 
-  Bitboard checkers = compute_checkers(board, E8, Color::WHITE);
+  const Bitboard checkers = compute_checkers(board, E8, Color::WHITE);
 
   EXPECT_EQ(checkers.count(), 1);
   EXPECT_TRUE(checkers.test(E1));
@@ -353,7 +353,7 @@ TEST(ComputeCheckersTest, BlackAttackingWhite) {
   board.set_piece(E1, WHITE_KING);
   board.set_piece(E8, BLACK_ROOK);
 
-  Bitboard checkers = compute_checkers(board, E1, Color::BLACK);
+  const Bitboard checkers = compute_checkers(board, E1, Color::BLACK);
 
   EXPECT_EQ(checkers.count(), 1);
   EXPECT_TRUE(checkers.test(E8));
@@ -369,7 +369,7 @@ TEST(ComputeCheckersTest, FriendlyPiecesNotCheckers) {
   board.set_piece(E8, WHITE_ROOK);  // White rook, not checking white king
 
   // Asking for black attackers, but only white rook exists
-  Bitboard checkers = compute_checkers(board, E1, Color::BLACK);
+  const Bitboard checkers = compute_checkers(board, E1, Color::BLACK);
 
   EXPECT_EQ(checkers, Bitboard::Zeros());
 }
@@ -383,7 +383,7 @@ TEST(ComputeCheckersTest, KingOnCornerWithChecker) {
   board.set_piece(A1, WHITE_KING);
   board.set_piece(A8, BLACK_ROOK);
 
-  Bitboard checkers = compute_checkers(board, A1, Color::BLACK);
+  const Bitboard checkers = compute_checkers(board, A1, Color::BLACK);
 
   EXPECT_EQ(checkers.count(), 1);
   EXPECT_TRUE(checkers.test(A8));
@@ -398,7 +398,7 @@ TEST(ComputeCheckersTest, KingOnEdgeWithChecker) {
   board.set_piece(E1, WHITE_KING);
   board.set_piece(E8, BLACK_ROOK);
 
-  Bitboard checkers = compute_checkers(board, E1, Color::BLACK);
+  const Bitboard checkers = compute_checkers(board, E1, Color::BLACK);
 
   EXPECT_EQ(checkers.count(), 1);
   EXPECT_TRUE(checkers.test(E8));
@@ -415,7 +415,7 @@ TEST(ComputeCheckersTest, MultipleSlidersSameLine) {
   board.set_piece(E4, BLACK_ROOK);
   board.set_piece(E8, BLACK_ROOK);
 
-  Bitboard checkers = compute_checkers(board, E1, Color::BLACK);
+  const Bitboard checkers = compute_checkers(board, E1, Color::BLACK);
 
   // Only E4 rook is checking (E8 is blocked by E4)
   EXPECT_EQ(checkers.count(), 1);
@@ -436,7 +436,7 @@ TEST(ComputeCheckersTest, ComplexPositionMultipleCheckers) {
   board.set_piece(A8, BLACK_BISHOP);  // Not checking (blocked)
   board.set_piece(C6, BLACK_PAWN);    // Blocker
 
-  Bitboard checkers = compute_checkers(board, E4, Color::BLACK);
+  const Bitboard checkers = compute_checkers(board, E4, Color::BLACK);
 
   EXPECT_EQ(checkers.count(), 3);
   EXPECT_TRUE(checkers.test(D2));
@@ -450,10 +450,10 @@ TEST(ComputeCheckersTest, ComplexPositionMultipleCheckers) {
  * @brief Confirms compute_checkers() returns empty for starting position.
  */
 TEST(ComputeCheckersTest, StartingPositionNoCheckers) {
-  Board board = Board::StartingPosition();
+  const Board board = Board::StartingPosition();
 
-  Bitboard checkers_white = compute_checkers(board, E1, Color::BLACK);
-  Bitboard checkers_black = compute_checkers(board, E8, Color::WHITE);
+  const Bitboard checkers_white = compute_checkers(board, E1, Color::BLACK);
+  const Bitboard checkers_black = compute_checkers(board, E8, Color::WHITE);
 
   EXPECT_EQ(checkers_white, Bitboard::Zeros());
   EXPECT_EQ(checkers_black, Bitboard::Zeros());
@@ -470,7 +470,7 @@ TEST(ComputeCheckersTest, SliderBlockedByFriendlyPiece) {
   board.set_piece(E4, BLACK_PAWN);
   board.set_piece(E8, BLACK_ROOK);
 
-  Bitboard checkers = compute_checkers(board, E1, Color::BLACK);
+  const Bitboard checkers = compute_checkers(board, E1, Color::BLACK);
 
   EXPECT_EQ(checkers, Bitboard::Zeros());
 }
@@ -486,7 +486,7 @@ TEST(ComputeCheckersTest, SliderBlockedByEnemyPiece) {
   board.set_piece(E4, WHITE_PAWN);
   board.set_piece(E8, BLACK_ROOK);
 
-  Bitboard checkers = compute_checkers(board, E1, Color::BLACK);
+  const Bitboard checkers = compute_checkers(board, E1, Color::BLACK);
 
   EXPECT_EQ(checkers, Bitboard::Zeros());
 }
@@ -504,7 +504,7 @@ TEST(ComputeCheckersTest, AllPieceTypesAsCheckers) {
   board.set_piece(H7, BLACK_BISHOP);  // Bishop check
   board.set_piece(H4, BLACK_QUEEN);   // Queen check
 
-  Bitboard checkers = compute_checkers(board, E4, Color::BLACK);
+  const Bitboard checkers = compute_checkers(board, E4, Color::BLACK);
 
   EXPECT_EQ(checkers.count(), 5);
   EXPECT_TRUE(checkers.test(D2));

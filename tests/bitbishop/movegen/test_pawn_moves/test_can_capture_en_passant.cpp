@@ -25,7 +25,7 @@ struct EnPassantCase {
  * diagonally adjacent (one file away).
  */
 TEST(PawnMoveGeneratorTest, WhiteCanCaptureEnPassant) {
-  std::vector<EnPassantCase> cases{
+  const std::vector<EnPassantCase> cases{
       {.from = squares::A5, .en_passant = squares::B6, .color = Color::WHITE, .expected = true},
       {.from = squares::B5, .en_passant = squares::A6, .color = Color::WHITE, .expected = true},
       {.from = squares::B5, .en_passant = squares::C6, .color = Color::WHITE, .expected = true},
@@ -56,7 +56,7 @@ TEST(PawnMoveGeneratorTest, WhiteCanCaptureEnPassant) {
  * diagonally adjacent (one file away).
  */
 TEST(PawnMoveGeneratorTest, BlackCanCaptureEnPassant) {
-  std::vector<EnPassantCase> cases{
+  const std::vector<EnPassantCase> cases{
       {.from = squares::A4, .en_passant = squares::B3, .color = Color::BLACK, .expected = true},
       {.from = squares::B4, .en_passant = squares::A3, .color = Color::BLACK, .expected = true},
       {.from = squares::B4, .en_passant = squares::C3, .color = Color::BLACK, .expected = true},
@@ -84,7 +84,7 @@ TEST(PawnMoveGeneratorTest, BlackCanCaptureEnPassant) {
  * @test Verifies can_capture_en_passant returns false when a White pawn on rank 5 targets a square out of rank 6.
  */
 TEST(PawnMoveGeneratorTest, WhiteCannotCaptureEnPassant_TargetOutOfRank6) {
-  std::vector<EnPassantCase> cases{
+  const std::vector<EnPassantCase> cases{
       {.from = squares::E5, .en_passant = squares::D4, .color = Color::WHITE, .expected = false},
       {.from = squares::E5, .en_passant = squares::F3, .color = Color::WHITE, .expected = false},
       {.from = squares::E5, .en_passant = squares::D7, .color = Color::WHITE, .expected = false},
@@ -104,7 +104,7 @@ TEST(PawnMoveGeneratorTest, WhiteCannotCaptureEnPassant_TargetOutOfRank6) {
  * wrong direction, and board edges.
  */
 TEST(PawnMoveGeneratorTest, BlackCannotCaptureEnPassant_InvalidCombinations) {
-  std::vector<EnPassantCase> cases{
+  const std::vector<EnPassantCase> cases{
       // Wrong rank (must be rank 4 for Black)
       {.from = squares::E5, .en_passant = squares::D4, .color = Color::BLACK, .expected = false},
       {.from = squares::E3, .en_passant = squares::D2, .color = Color::BLACK, .expected = false},

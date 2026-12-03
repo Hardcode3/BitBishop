@@ -14,17 +14,17 @@ namespace bitbishop::testing {
  * @note Uses operator<< that already test for formatting correctness.
  */
 TEST(BoardTest, PrintBoardStartingPos) {
-  Board board = Board::StartingPosition();
+  const Board board = Board::StartingPosition();
 
-  std::ostringstream oss;
+  const std::ostringstream oss;
   // Redirect std::cout to oss
   std::streambuf* old_buf = std::cout.rdbuf(oss.rdbuf());
   board.print();
   // Restore original buffer
   std::cout.rdbuf(old_buf);
-  std::string output = oss.str();
+  const std::string output = oss.str();
 
-  std::string expected =
+  const std::string expected =
       "     a   b   c   d   e   f   g   h  \n"
       "   +---+---+---+---+---+---+---+---+\n"
       " 8 | r | n | b | q | k | b | n | r | 8\n"

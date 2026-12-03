@@ -221,7 +221,7 @@ TEST(ZobristTest, StateChangeEnPassant) {
 }
 
 TEST(ZobristTest, StateChangeIgnoresHistoryCounters) {
-  BoardState prev{};
+  const BoardState prev{};
   BoardState next{};
   next.m_halfmove_clock = 12;   // NOLINT(readability-magic-numbers)
   next.m_fullmove_number = 34;  // NOLINT(readability-magic-numbers)

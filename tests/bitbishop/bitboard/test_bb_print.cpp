@@ -29,14 +29,14 @@ TEST(BitboardTest, PrintOutputsCorrectBoard) {
   1 . . . . . . . \n" A1
   */
 
-  std::ostringstream oss;
+  const std::ostringstream oss;
   // Redirect std::cout to oss
   std::streambuf* old_buf = std::cout.rdbuf(oss.rdbuf());
   bb.print();
   // Restore original buffer
   std::cout.rdbuf(old_buf);
 
-  std::string output = oss.str();
+  const std::string output = oss.str();
 
   // Check key positions:
   // - H8 (top right corner) should be "1"
@@ -50,7 +50,7 @@ TEST(BitboardTest, PrintOutputsCorrectBoard) {
 
   // Sanity check: must contain 8 lines (ranks 8 → 1)
   int line_count = 0;
-  for (char character : output) {
+  for (const char character : output) {
     if (character == '\n') {
       ++line_count;
     }

@@ -355,7 +355,7 @@ TEST(GenerateLegalMovesTest, MoveListNotCleared) {
   MoveList moves;
   moves.emplace_back(Move::make(A1, A2));
 
-  size_t initial_size = moves.size();
+  const size_t initial_size = moves.size();
   generate_legal_moves(moves, board);
 
   EXPECT_GT(moves.size(), initial_size);

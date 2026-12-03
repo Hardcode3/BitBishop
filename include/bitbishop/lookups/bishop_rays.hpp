@@ -22,8 +22,8 @@ namespace bitbishop::lookups {
  */
 CX_FN uint64_t bishop_northeast_ray(int square) {
   uint64_t ray = 0ULL;
-  int rank = square / BOARD_WIDTH;
-  int file = square % BOARD_WIDTH;
+  const int rank = square / BOARD_WIDTH;
+  const int file = square % BOARD_WIDTH;
   int index = 1;
 
   while ((rank + index <= RANK_8_IND) && (file + index <= FILE_H_IND)) {
@@ -45,8 +45,8 @@ CX_FN uint64_t bishop_northeast_ray(int square) {
  */
 CX_FN uint64_t bishop_northwest_ray(int square) {
   uint64_t ray = 0ULL;
-  int rank = square / BOARD_WIDTH;
-  int file = square % BOARD_WIDTH;
+  const int rank = square / BOARD_WIDTH;
+  const int file = square % BOARD_WIDTH;
   int index = 1;
 
   while ((rank + index <= RANK_8_IND) && (file - index >= FILE_A_IND)) {
@@ -68,8 +68,8 @@ CX_FN uint64_t bishop_northwest_ray(int square) {
  */
 CX_FN uint64_t bishop_southeast_ray(int square) {
   uint64_t ray = 0ULL;
-  int rank = square / BOARD_WIDTH;
-  int file = square % BOARD_WIDTH;
+  const int rank = square / BOARD_WIDTH;
+  const int file = square % BOARD_WIDTH;
   int index = 1;
 
   while ((rank - index >= RANK_1_IND) && (file + index <= FILE_H_IND)) {
@@ -91,8 +91,8 @@ CX_FN uint64_t bishop_southeast_ray(int square) {
  */
 CX_FN uint64_t bishop_southwest_ray(int square) {
   uint64_t ray = 0ULL;
-  int rank = square / BOARD_WIDTH;
-  int file = square % BOARD_WIDTH;
+  const int rank = square / BOARD_WIDTH;
+  const int file = square % BOARD_WIDTH;
   int index = 1;
 
   while ((rank - index >= RANK_1_IND) && (file - index >= FILE_A_IND)) {

@@ -28,13 +28,13 @@ TEST(BitboardTest, PopLsbReturnsAndClearsLowestBit) {
   bb.set(Square::A1);  // 0
 
   EXPECT_TRUE(bb.test(Square::A1));
-  auto first = bb.pop_lsb();
+  const auto first = bb.pop_lsb();
   ASSERT_TRUE(first.is_valid());
   EXPECT_EQ(first.value(), Square::A1);
   EXPECT_FALSE(bb.test(Square::A1));
 
   // Check that the least significant bit has now changed to H2
-  auto second = bb.lsb();
+  const auto second = bb.lsb();
   ASSERT_TRUE(second.is_valid());
   EXPECT_EQ(second.value(), Square::H2);
 }
@@ -48,7 +48,7 @@ TEST(BitboardTest, PopLsbDecreasesCount) {
   bb.set(Square::A1);  // 0
   bb.set(Square::C5);  // 34
 
-  int before = bb.count();
+  const int before = bb.count();
   std::ignore = bb.pop_lsb();
   EXPECT_EQ(bb.count(), before - 1);
 }
@@ -64,9 +64,9 @@ TEST(BitboardTest, PopLsbEventuallyEmptiesBoard) {
   bb.set(Square::H2);  // 15
   bb.set(Square::A1);  // 0
 
-  auto first = bb.pop_lsb();
-  auto second = bb.pop_lsb();
-  auto third = bb.pop_lsb();
+  const auto first = bb.pop_lsb();
+  const auto second = bb.pop_lsb();
+  const auto third = bb.pop_lsb();
 
   EXPECT_TRUE(first.is_valid());
   EXPECT_TRUE(second.is_valid());

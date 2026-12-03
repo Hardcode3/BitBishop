@@ -17,7 +17,7 @@ using namespace squares;
  * @brief Confirms attackers_to() includes all 8 king attack squares from E4.
  */
 TEST(AttackersTest, KingAttackersCenter) {
-  Bitboard attackers = attackers_to(E4, Color::WHITE);
+  const Bitboard attackers = attackers_to(E4, Color::WHITE);
 
   // King can attack from all 8 surrounding squares
   EXPECT_TRUE(attackers.test(D3));
@@ -35,7 +35,7 @@ TEST(AttackersTest, KingAttackersCenter) {
  * @brief Confirms attackers_to() includes only 3 king attack squares from A1.
  */
 TEST(AttackersTest, KingAttackersCorner) {
-  Bitboard attackers = attackers_to(A1, Color::WHITE);
+  const Bitboard attackers = attackers_to(A1, Color::WHITE);
 
   // King can attack from only 3 squares in corner
   EXPECT_TRUE(attackers.test(A2));
@@ -48,7 +48,7 @@ TEST(AttackersTest, KingAttackersCorner) {
  * @brief Confirms attackers_to() includes all 8 knight attack squares from E4.
  */
 TEST(AttackersTest, KnightAttackersCenter) {
-  Bitboard attackers = attackers_to(E4, Color::WHITE);
+  const Bitboard attackers = attackers_to(E4, Color::WHITE);
 
   // Knight can attack from all 8 L-shaped squares
   EXPECT_TRUE(attackers.test(D2));
@@ -66,7 +66,7 @@ TEST(AttackersTest, KnightAttackersCenter) {
  * @brief Confirms attackers_to() includes only 2 knight attack squares from A1.
  */
 TEST(AttackersTest, KnightAttackersCorner) {
-  Bitboard attackers = attackers_to(A1, Color::WHITE);
+  const Bitboard attackers = attackers_to(A1, Color::WHITE);
 
   // Knight can attack from only 2 squares in corner
   EXPECT_TRUE(attackers.test(B3));
@@ -78,7 +78,7 @@ TEST(AttackersTest, KnightAttackersCorner) {
  * @brief Confirms attackers_to() includes diagonal squares below for white pawns.
  */
 TEST(AttackersTest, WhitePawnAttackersCenter) {
-  Bitboard attackers = attackers_to(E4, Color::WHITE);
+  const Bitboard attackers = attackers_to(E4, Color::WHITE);
 
   // White pawns attack from diagonally below (from E3's perspective)
   EXPECT_TRUE(attackers.test(D3));
@@ -94,7 +94,7 @@ TEST(AttackersTest, WhitePawnAttackersCenter) {
  * @brief Confirms attackers_to() includes diagonal squares above for black pawns.
  */
 TEST(AttackersTest, BlackPawnAttackersCenter) {
-  Bitboard attackers = attackers_to(E4, Color::BLACK);
+  const Bitboard attackers = attackers_to(E4, Color::BLACK);
 
   // Black pawns attack from diagonally above (from E5's perspective)
   EXPECT_TRUE(attackers.test(D5));
@@ -110,7 +110,7 @@ TEST(AttackersTest, BlackPawnAttackersCenter) {
  * @brief Confirms attackers_to() includes only one diagonal for edge files.
  */
 TEST(AttackersTest, WhitePawnAttackersEdge) {
-  Bitboard attackers = attackers_to(A4, Color::WHITE);
+  const Bitboard attackers = attackers_to(A4, Color::WHITE);
 
   // White pawn on edge can only attack from one diagonal
   EXPECT_TRUE(attackers.test(B3));
@@ -124,7 +124,7 @@ TEST(AttackersTest, WhitePawnAttackersEdge) {
  * @brief Confirms attackers_to() includes all rank and file rays.
  */
 TEST(AttackersTest, RookAttackersRaysCenter) {
-  Bitboard attackers = attackers_to(E4, Color::WHITE);
+  const Bitboard attackers = attackers_to(E4, Color::WHITE);
 
   // Rook can attack from entire rank and file (as rays, no blockers)
   EXPECT_TRUE(attackers.test(A4));
@@ -146,7 +146,7 @@ TEST(AttackersTest, RookAttackersRaysCenter) {
  * @brief Confirms attackers_to() includes all diagonal rays.
  */
 TEST(AttackersTest, BishopAttackersRaysCenter) {
-  Bitboard attackers = attackers_to(E4, Color::WHITE);
+  const Bitboard attackers = attackers_to(E4, Color::WHITE);
 
   // Bishop can attack from both diagonals (as rays, no blockers)
   // NE-SW diagonal
@@ -167,7 +167,7 @@ TEST(AttackersTest, BishopAttackersRaysCenter) {
  * @brief Confirms attackers_to() includes all rank, file, and diagonal rays.
  */
 TEST(AttackersTest, QueenAttackersRaysCenter) {
-  Bitboard attackers = attackers_to(E4, Color::WHITE);
+  const Bitboard attackers = attackers_to(E4, Color::WHITE);
 
   // Queen combines rook and bishop rays
   // Check rank/file (rook-like)
@@ -184,8 +184,8 @@ TEST(AttackersTest, QueenAttackersRaysCenter) {
  * @brief Confirms king, knight, rook, bishop, queen attackers are color-independent.
  */
 TEST(AttackersTest, ColorIndependenceNonPawns) {
-  Bitboard white_attackers = attackers_to(E4, Color::WHITE);
-  Bitboard black_attackers = attackers_to(E4, Color::BLACK);
+  const Bitboard white_attackers = attackers_to(E4, Color::WHITE);
+  const Bitboard black_attackers = attackers_to(E4, Color::BLACK);
 
   // Remove pawn attackers for comparison
   // This test assumes we can identify and mask out pawn squares
@@ -201,12 +201,12 @@ TEST(AttackersTest, ColorIndependenceNonPawns) {
  * @brief Confirms precomputed table entries match runtime computation.
  */
 TEST(AttackersTest, AttackersToTableMatchesFunction) {
-  for (Color col : ALL_COLORS) {
+  for (const Color col : ALL_COLORS) {
     const std::size_t coli = to_index(col);
     for (int sq = 0; sq < 64; ++sq) {
-      Square square(sq, std::in_place);
-      Bitboard expected = attackers_to(square, col);
-      Bitboard actual = ATTACKERS_TO[coli][sq];
+      const Square square(sq, std::in_place);
+      const Bitboard expected = attackers_to(square, col);
+      const Bitboard actual = ATTACKERS_TO[coli][sq];
       EXPECT_EQ(actual, expected) << "Mismatch at square " << square.to_string() << " for color "
                                   << (col == Color::WHITE ? "white" : "black");
     }
@@ -258,7 +258,7 @@ TEST(AttackersTest, AttackersToTableBlackSpecific) {
  * @brief Confirms every square has at least some potential attackers.
  */
 TEST(AttackersTest, AllSquaresHaveAttackers) {
-  for (Color col : ALL_COLORS) {
+  for (const Color col : ALL_COLORS) {
     const std::size_t coli = to_index(col);
     for (int sq = 0; sq < 64; ++sq) {
       const Bitboard& attackers = ATTACKERS_TO[coli][sq];
@@ -274,8 +274,8 @@ TEST(AttackersTest, AllSquaresHaveAttackers) {
  */
 TEST(AttackersTest, CornerSquareMinimalAttackers) {
   // Corner squares should have fewer attackers than center squares
-  Bitboard corner_white = attackers_to(A1, Color::WHITE);
-  Bitboard center_white = attackers_to(E4, Color::WHITE);
+  const Bitboard corner_white = attackers_to(A1, Color::WHITE);
+  const Bitboard center_white = attackers_to(E4, Color::WHITE);
 
   EXPECT_LT(corner_white.count(), center_white.count());
 }
@@ -286,8 +286,8 @@ TEST(AttackersTest, CornerSquareMinimalAttackers) {
  */
 TEST(AttackersTest, CenterSquareMaximalAttackers) {
   // Center squares should have more attackers
-  Bitboard e4_attackers = attackers_to(E4, Color::WHITE);
-  Bitboard d4_attackers = attackers_to(D4, Color::WHITE);
+  const Bitboard e4_attackers = attackers_to(E4, Color::WHITE);
+  const Bitboard d4_attackers = attackers_to(D4, Color::WHITE);
 
   // Both should be substantial
   EXPECT_GT(e4_attackers.count(), 20);
@@ -300,9 +300,9 @@ TEST(AttackersTest, CenterSquareMaximalAttackers) {
  */
 TEST(AttackersTest, GeometricIgnoresBoardState) {
   // Multiple calls should return identical results (pure function)
-  Bitboard call1 = attackers_to(E4, Color::WHITE);
-  Bitboard call2 = attackers_to(E4, Color::WHITE);
-  Bitboard call3 = attackers_to(E4, Color::WHITE);
+  const Bitboard call1 = attackers_to(E4, Color::WHITE);
+  const Bitboard call2 = attackers_to(E4, Color::WHITE);
+  const Bitboard call3 = attackers_to(E4, Color::WHITE);
 
   EXPECT_EQ(call1, call2);
   EXPECT_EQ(call2, call3);

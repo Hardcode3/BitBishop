@@ -36,7 +36,7 @@ Board::Board(const std::string& fen) {
   iss >> token;
 
   int index = BOARD_SIZE - BOARD_WIDTH;
-  for (unsigned char character : token) {
+  for (const unsigned char character : token) {
     if (character == '/') {
       index -= 2 * BOARD_WIDTH;
       continue;
@@ -123,10 +123,10 @@ bool Board::can_castle_kingside(Color side) const noexcept {
     return false;
   }
 
-  Square king_sq = (side == Color::WHITE) ? squares::E1 : squares::E8;
-  Square rook_sq = (side == Color::WHITE) ? squares::H1 : squares::H8;
-  Square f_sq = (side == Color::WHITE) ? squares::F1 : squares::F8;
-  Square g_sq = (side == Color::WHITE) ? squares::G1 : squares::G8;
+  const Square king_sq = (side == Color::WHITE) ? squares::E1 : squares::E8;
+  const Square rook_sq = (side == Color::WHITE) ? squares::H1 : squares::H8;
+  const Square f_sq = (side == Color::WHITE) ? squares::F1 : squares::F8;
+  const Square g_sq = (side == Color::WHITE) ? squares::G1 : squares::G8;
 
   // Check if king is on the starting square
   if (!this->king(side).test(king_sq)) {
@@ -148,11 +148,11 @@ bool Board::can_castle_queenside(Color side) const noexcept {
     return false;
   }
 
-  Square king_sq = (side == Color::WHITE) ? squares::E1 : squares::E8;
-  Square rook_sq = (side == Color::WHITE) ? squares::A1 : squares::A8;
-  Square b_sq = (side == Color::WHITE) ? squares::B1 : squares::B8;
-  Square c_sq = (side == Color::WHITE) ? squares::C1 : squares::C8;
-  Square d_sq = (side == Color::WHITE) ? squares::D1 : squares::D8;
+  const Square king_sq = (side == Color::WHITE) ? squares::E1 : squares::E8;
+  const Square rook_sq = (side == Color::WHITE) ? squares::A1 : squares::A8;
+  const Square b_sq = (side == Color::WHITE) ? squares::B1 : squares::B8;
+  const Square c_sq = (side == Color::WHITE) ? squares::C1 : squares::C8;
+  const Square d_sq = (side == Color::WHITE) ? squares::D1 : squares::D8;
 
   // Check that the king is on the starting square
   if (!this->king(side).test(king_sq)) {

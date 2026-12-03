@@ -10,8 +10,8 @@ namespace bitbishop::testing {
  * @test Verifies construction from Type and Color.
  */
 TEST(PieceTest, ConstructFromTypeAndColor) {
-  Piece white_pawn(Piece::PAWN, Color::WHITE);
-  Piece black_knight(Piece::KNIGHT, Color::BLACK);
+  const Piece white_pawn(Piece::PAWN, Color::WHITE);
+  const Piece black_knight(Piece::KNIGHT, Color::BLACK);
 
   EXPECT_EQ(white_pawn.type(), Piece::PAWN);
   EXPECT_TRUE(white_pawn.is_white());
@@ -24,7 +24,7 @@ TEST(PieceTest, ConstructFromTypeAndColor) {
  * @test Verifies White pawn constructed from 'P'.
  */
 TEST(PieceTest, ConstructWhitePawnFromChar) {
-  Piece piece('P');
+  const Piece piece('P');
 
   EXPECT_EQ(piece.type(), Piece::PAWN);
   EXPECT_TRUE(piece.is_pawn());
@@ -38,7 +38,7 @@ TEST(PieceTest, ConstructWhitePawnFromChar) {
  * @test Verifies White knight constructed from 'N'.
  */
 TEST(PieceTest, ConstructWhiteKnightFromChar) {
-  Piece piece('N');
+  const Piece piece('N');
 
   EXPECT_EQ(piece.type(), Piece::KNIGHT);
   EXPECT_TRUE(piece.is_knight());
@@ -51,7 +51,7 @@ TEST(PieceTest, ConstructWhiteKnightFromChar) {
  * @test Verifies White bishop constructed from 'B'.
  */
 TEST(PieceTest, ConstructWhiteBishopFromChar) {
-  Piece piece('B');
+  const Piece piece('B');
 
   EXPECT_EQ(piece.type(), Piece::BISHOP);
   EXPECT_TRUE(piece.is_bishop());
@@ -64,7 +64,7 @@ TEST(PieceTest, ConstructWhiteBishopFromChar) {
  * @test Verifies White rook constructed from 'R'.
  */
 TEST(PieceTest, ConstructWhiteRookFromChar) {
-  Piece piece('R');
+  const Piece piece('R');
 
   EXPECT_EQ(piece.type(), Piece::ROOK);
   EXPECT_TRUE(piece.is_rook());
@@ -77,7 +77,7 @@ TEST(PieceTest, ConstructWhiteRookFromChar) {
  * @test Verifies White queen constructed from 'Q'.
  */
 TEST(PieceTest, ConstructWhiteQueenFromChar) {
-  Piece piece('Q');
+  const Piece piece('Q');
 
   EXPECT_EQ(piece.type(), Piece::QUEEN);
   EXPECT_TRUE(piece.is_queen());
@@ -90,7 +90,7 @@ TEST(PieceTest, ConstructWhiteQueenFromChar) {
  * @test Verifies White king constructed from 'K'.
  */
 TEST(PieceTest, ConstructWhiteKingFromChar) {
-  Piece piece('K');
+  const Piece piece('K');
 
   EXPECT_EQ(piece.type(), Piece::KING);
   EXPECT_TRUE(piece.is_king());
@@ -103,7 +103,7 @@ TEST(PieceTest, ConstructWhiteKingFromChar) {
  * @test Verifies Black pawn constructed from 'p'.
  */
 TEST(PieceTest, ConstructBlackPawnFromChar) {
-  Piece piece('p');
+  const Piece piece('p');
 
   EXPECT_EQ(piece.type(), Piece::PAWN);
   EXPECT_TRUE(piece.is_pawn());
@@ -117,7 +117,7 @@ TEST(PieceTest, ConstructBlackPawnFromChar) {
  * @test Verifies Black knight constructed from 'n'.
  */
 TEST(PieceTest, ConstructBlackKnightFromChar) {
-  Piece piece('n');
+  const Piece piece('n');
 
   EXPECT_EQ(piece.type(), Piece::KNIGHT);
   EXPECT_TRUE(piece.is_knight());
@@ -130,7 +130,7 @@ TEST(PieceTest, ConstructBlackKnightFromChar) {
  * @test Verifies Black bishop constructed from 'b'.
  */
 TEST(PieceTest, ConstructBlackBishopFromChar) {
-  Piece piece('b');
+  const Piece piece('b');
 
   EXPECT_EQ(piece.type(), Piece::BISHOP);
   EXPECT_TRUE(piece.is_bishop());
@@ -143,7 +143,7 @@ TEST(PieceTest, ConstructBlackBishopFromChar) {
  * @test Verifies Black rook constructed from 'r'.
  */
 TEST(PieceTest, ConstructBlackRookFromChar) {
-  Piece piece('r');
+  const Piece piece('r');
 
   EXPECT_EQ(piece.type(), Piece::ROOK);
   EXPECT_TRUE(piece.is_rook());
@@ -156,7 +156,7 @@ TEST(PieceTest, ConstructBlackRookFromChar) {
  * @test Verifies Black queen constructed from 'q'.
  */
 TEST(PieceTest, ConstructBlackQueenFromChar) {
-  Piece piece('q');
+  const Piece piece('q');
 
   EXPECT_EQ(piece.type(), Piece::QUEEN);
   EXPECT_TRUE(piece.is_queen());
@@ -169,7 +169,7 @@ TEST(PieceTest, ConstructBlackQueenFromChar) {
  * @test Verifies Black king constructed from 'k'.
  */
 TEST(PieceTest, ConstructBlackKingFromChar) {
-  Piece piece('k');
+  const Piece piece('k');
 
   EXPECT_EQ(piece.type(), Piece::KING);
   EXPECT_TRUE(piece.is_king());
@@ -192,7 +192,7 @@ TEST(PieceTest, InvalidCharThrowsException) {
  * @test Verifies constructing from Type and Color sets correct properties.
  */
 TEST(PieceTest, TypeColorConstructorSetsCorrectProperties) {
-  Piece white_queen(Piece::QUEEN, Color::WHITE);
+  const Piece white_queen(Piece::QUEEN, Color::WHITE);
 
   EXPECT_EQ(white_queen.type(), Piece::QUEEN);
   EXPECT_EQ(white_queen.color(), Color::WHITE);

@@ -25,11 +25,11 @@ BenchReporter::BenchReporter(std::ostream& out, std::function<Clock::time_point(
 void BenchReporter::on_finish(const engine::BestMove& /*best*/, const engine::SearchStats& stats) {
   using Duration = std::chrono::duration<double>;
 
-  auto end = now();
-  double seconds = Duration(end - start).count();
+  const auto end = now();
+  const double seconds = Duration(end - start).count();
 
-  uint64_t total = stats.negamax_nodes + stats.quiescence_nodes;
-  uint64_t nps = (seconds > 0.0) ? static_cast<uint64_t>(static_cast<double>(total) / seconds) : 0;
+  const uint64_t total = stats.negamax_nodes + stats.quiescence_nodes;
+  const uint64_t nps = (seconds > 0.0) ? static_cast<uint64_t>(static_cast<double>(total) / seconds) : 0;
 
   out_stream << "bench nodes " << total << " negamax_nodes " << stats.negamax_nodes << " quiescence_nodes "
              << stats.quiescence_nodes << " time(s) " << seconds << "s" << " nps " << nps << "\n"

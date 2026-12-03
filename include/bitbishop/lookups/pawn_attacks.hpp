@@ -87,7 +87,7 @@ CX_INLINE std::array<Bitboard, BOARD_SIZE> WHITE_PAWN_ATTACKS = [] CX_EXEC {
   std::array<Bitboard, BOARD_SIZE> table{};
 
   for (int sq = 0; sq < BOARD_SIZE; ++sq) {
-    uint64_t bitboard = 1ULL << sq;
+    const uint64_t bitboard = 1ULL << sq;
     uint64_t attacks = 0;
 
     const int rank = sq / BOARD_WIDTH;
@@ -117,7 +117,7 @@ CX_INLINE std::array<Bitboard, BOARD_SIZE> BLACK_PAWN_ATTACKS = [] CX_EXEC {
   std::array<Bitboard, BOARD_SIZE> table{};
 
   for (int sq = 0; sq < BOARD_SIZE; ++sq) {
-    uint64_t bb = 1ULL << sq;
+    const uint64_t bb = 1ULL << sq;
     uint64_t attacks = 0;
 
     const int rank = sq / BOARD_WIDTH;

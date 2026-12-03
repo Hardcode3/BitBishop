@@ -27,7 +27,7 @@ SearchWorker::SearchWorker(Board board, SearchLimits limits) : board(board), pos
 SearchWorker::~SearchWorker() { stop(); }
 
 void SearchWorker::push_report(SearchReport report) {
-  std::scoped_lock lock(reports_mutex);
+  const std::scoped_lock lock(reports_mutex);
   reports.push_back(report);
 }
 
@@ -57,7 +57,7 @@ void SearchWorker::run() {
     timeguard.emplace(stop_flag, std::chrono::milliseconds(*think_time));
   }
 
-  auto perform_search_at_depth = [&](int depth) {
+  const auto perform_search_at_depth = [&](int depth) {
     const engine::BestMove result = engine::negamax(position, static_cast<std::size_t>(depth), engine::ALPHA_INIT,
                                                     engine::BETA_INIT, 0, stats, &stop_flag);
 
@@ -114,7 +114,7 @@ void SearchWorker::start() {
   stop_flag.store(false);
   finished.store(false);
   {
-    std::scoped_lock lock(reports_mutex);
+    const std::scoped_lock lock(reports_mutex);
     reports.clear();
   }
   worker = std::thread(&SearchWorker::run, this);
@@ -134,7 +134,7 @@ void SearchWorker::stop() {
 }
 
 std::vector<SearchReport> SearchWorker::drain_reports() {
-  std::scoped_lock lock(reports_mutex);
+  const std::scoped_lock lock(reports_mutex);
   std::vector<SearchReport> drained;
   drained.swap(reports);
   return drained;

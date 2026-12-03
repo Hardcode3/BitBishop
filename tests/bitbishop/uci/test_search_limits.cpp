@@ -8,7 +8,7 @@
 namespace bitbishop::testing {
 
 TEST(SearchLimitsTest, DefaultsAreEmptyAndNotInfinite) {
-  uci::SearchLimits limits;
+  const uci::SearchLimits limits;
 
   EXPECT_FALSE(limits.depth.has_value());
   EXPECT_FALSE(limits.movetime.has_value());
@@ -39,7 +39,7 @@ TEST(SearchLimitsTest, HasTimeLimitDetectsEachClockFieldAlone) {
 }
 
 TEST(SearchLimitsTest, ThinkTimeUsesMovetimeWhenProvided) {
-  uci::SearchLimits limits{
+  const uci::SearchLimits limits{
       .movetime = 750,
       .wtime = 10'000,
       .btime = 8'000,
@@ -52,7 +52,7 @@ TEST(SearchLimitsTest, ThinkTimeUsesMovetimeWhenProvided) {
 }
 
 TEST(SearchLimitsTest, ThinkTimeUsesSideSpecificClockAndIncrement) {
-  uci::SearchLimits limits{
+  const uci::SearchLimits limits{
       .wtime = 10'000,
       .btime = 8'000,
       .winc = 100,
@@ -64,7 +64,7 @@ TEST(SearchLimitsTest, ThinkTimeUsesSideSpecificClockAndIncrement) {
 }
 
 TEST(SearchLimitsTest, ThinkTimeUsesDefaultRemainingTimeIfInvalidLowerEqZero) {
-  uci::SearchLimits limits{
+  const uci::SearchLimits limits{
       .wtime = -10'000,
       .btime = 0,
   };
@@ -90,7 +90,7 @@ class SearchLimitsFromUciTest : public ::testing::TestWithParam<SearchLimitsFrom
 
 TEST_P(SearchLimitsFromUciTest, ParsesCorrectly) {
   const auto& param = GetParam();
-  auto result = uci::SearchLimits::from_uci_cmd(param.command_line);
+  const auto result = uci::SearchLimits::from_uci_cmd(param.command_line);
 
   EXPECT_EQ(result.depth, param.expected.depth);
   EXPECT_EQ(result.movetime, param.expected.movetime);

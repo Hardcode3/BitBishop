@@ -21,11 +21,11 @@ using namespace pieces;
  *        for white when all conditions are met.
  */
 TEST(GenerateCastlingMovesTest, WhiteKingsideCastling) {
-  Board board("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
+  const Board board("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
 
   MoveList moves;
-  Bitboard checkers = Bitboard::Zeros();
-  Bitboard enemy_attacks = Bitboard::Zeros();
+  const Bitboard checkers = Bitboard::Zeros();
+  const Bitboard enemy_attacks = Bitboard::Zeros();
 
   generate_castling_moves(moves, board, Color::WHITE, checkers, enemy_attacks);
 
@@ -38,11 +38,11 @@ TEST(GenerateCastlingMovesTest, WhiteKingsideCastling) {
  *        for white when all conditions are met.
  */
 TEST(GenerateCastlingMovesTest, WhiteQueensideCastling) {
-  Board board("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
+  const Board board("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
 
   MoveList moves;
-  Bitboard checkers = Bitboard::Zeros();
-  Bitboard enemy_attacks = Bitboard::Zeros();
+  const Bitboard checkers = Bitboard::Zeros();
+  const Bitboard enemy_attacks = Bitboard::Zeros();
 
   generate_castling_moves(moves, board, Color::WHITE, checkers, enemy_attacks);
 
@@ -55,11 +55,11 @@ TEST(GenerateCastlingMovesTest, WhiteQueensideCastling) {
  *        when both are legal.
  */
 TEST(GenerateCastlingMovesTest, WhiteBothCastling) {
-  Board board("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
+  const Board board("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
 
   MoveList moves;
-  Bitboard checkers = Bitboard::Zeros();
-  Bitboard enemy_attacks = Bitboard::Zeros();
+  const Bitboard checkers = Bitboard::Zeros();
+  const Bitboard enemy_attacks = Bitboard::Zeros();
 
   generate_castling_moves(moves, board, Color::WHITE, checkers, enemy_attacks);
 
@@ -74,11 +74,11 @@ TEST(GenerateCastlingMovesTest, WhiteBothCastling) {
  *        for black when all conditions are met.
  */
 TEST(GenerateCastlingMovesTest, BlackKingsideCastling) {
-  Board board("r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1");
+  const Board board("r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1");
 
   MoveList moves;
-  Bitboard checkers = Bitboard::Zeros();
-  Bitboard enemy_attacks = Bitboard::Zeros();
+  const Bitboard checkers = Bitboard::Zeros();
+  const Bitboard enemy_attacks = Bitboard::Zeros();
 
   generate_castling_moves(moves, board, Color::BLACK, checkers, enemy_attacks);
 
@@ -91,11 +91,11 @@ TEST(GenerateCastlingMovesTest, BlackKingsideCastling) {
  *        for black when all conditions are met.
  */
 TEST(GenerateCastlingMovesTest, BlackQueensideCastling) {
-  Board board("r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1");
+  const Board board("r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1");
 
   MoveList moves;
-  Bitboard checkers = Bitboard::Zeros();
-  Bitboard enemy_attacks = Bitboard::Zeros();
+  const Bitboard checkers = Bitboard::Zeros();
+  const Bitboard enemy_attacks = Bitboard::Zeros();
 
   generate_castling_moves(moves, board, Color::BLACK, checkers, enemy_attacks);
 
@@ -108,11 +108,11 @@ TEST(GenerateCastlingMovesTest, BlackQueensideCastling) {
  *        for black when both are legal.
  */
 TEST(GenerateCastlingMovesTest, BlackBothCastling) {
-  Board board("r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1");
+  const Board board("r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1");
 
   MoveList moves;
-  Bitboard checkers = Bitboard::Zeros();
-  Bitboard enemy_attacks = Bitboard::Zeros();
+  const Bitboard checkers = Bitboard::Zeros();
+  const Bitboard enemy_attacks = Bitboard::Zeros();
 
   generate_castling_moves(moves, board, Color::BLACK, checkers, enemy_attacks);
 
@@ -127,12 +127,12 @@ TEST(GenerateCastlingMovesTest, BlackBothCastling) {
  *        when king is in check.
  */
 TEST(GenerateCastlingMovesTest, NoCastlingWhenInCheck) {
-  Board board("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
+  const Board board("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
 
   MoveList moves;
   Bitboard checkers = Bitboard::Zeros();
   checkers.set(E8);  // Some checker
-  Bitboard enemy_attacks = Bitboard::Zeros();
+  const Bitboard enemy_attacks = Bitboard::Zeros();
 
   generate_castling_moves(moves, board, Color::WHITE, checkers, enemy_attacks);
 
@@ -145,11 +145,11 @@ TEST(GenerateCastlingMovesTest, NoCastlingWhenInCheck) {
  *        when castling rights are not available.
  */
 TEST(GenerateCastlingMovesTest, NoCastlingWithoutRights) {
-  Board board("r3k2r/8/8/8/8/8/8/R3K2R w - - 0 1");
+  const Board board("r3k2r/8/8/8/8/8/8/R3K2R w - - 0 1");
 
   MoveList moves;
-  Bitboard checkers = Bitboard::Zeros();
-  Bitboard enemy_attacks = Bitboard::Zeros();
+  const Bitboard checkers = Bitboard::Zeros();
+  const Bitboard enemy_attacks = Bitboard::Zeros();
 
   generate_castling_moves(moves, board, Color::WHITE, checkers, enemy_attacks);
 
@@ -162,11 +162,11 @@ TEST(GenerateCastlingMovesTest, NoCastlingWithoutRights) {
  *        castle when right is not available.
  */
 TEST(GenerateCastlingMovesTest, NoKingsideCastlingWithoutRight) {
-  Board board("r3k2r/8/8/8/8/8/8/R3K2R w Qq - 0 1");
+  const Board board("r3k2r/8/8/8/8/8/8/R3K2R w Qq - 0 1");
 
   MoveList moves;
-  Bitboard checkers = Bitboard::Zeros();
-  Bitboard enemy_attacks = Bitboard::Zeros();
+  const Bitboard checkers = Bitboard::Zeros();
+  const Bitboard enemy_attacks = Bitboard::Zeros();
 
   generate_castling_moves(moves, board, Color::WHITE, checkers, enemy_attacks);
 
@@ -181,11 +181,11 @@ TEST(GenerateCastlingMovesTest, NoKingsideCastlingWithoutRight) {
  *        castle when right is not available.
  */
 TEST(GenerateCastlingMovesTest, NoQueensideCastlingWithoutRight) {
-  Board board("r3k2r/8/8/8/8/8/8/R3K2R w Kk - 0 1");
+  const Board board("r3k2r/8/8/8/8/8/8/R3K2R w Kk - 0 1");
 
   MoveList moves;
-  Bitboard checkers = Bitboard::Zeros();
-  Bitboard enemy_attacks = Bitboard::Zeros();
+  const Bitboard checkers = Bitboard::Zeros();
+  const Bitboard enemy_attacks = Bitboard::Zeros();
 
   generate_castling_moves(moves, board, Color::WHITE, checkers, enemy_attacks);
 
@@ -200,10 +200,10 @@ TEST(GenerateCastlingMovesTest, NoQueensideCastlingWithoutRight) {
  *        castle when F square is under attack.
  */
 TEST(GenerateCastlingMovesTest, NoKingsideCastlingFSquareAttacked) {
-  Board board("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
+  const Board board("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
 
   MoveList moves;
-  Bitboard checkers = Bitboard::Zeros();
+  const Bitboard checkers = Bitboard::Zeros();
   Bitboard enemy_attacks = Bitboard::Zeros();
   enemy_attacks.set(F1);
 
@@ -220,10 +220,10 @@ TEST(GenerateCastlingMovesTest, NoKingsideCastlingFSquareAttacked) {
  *        castle when G square is under attack.
  */
 TEST(GenerateCastlingMovesTest, NoKingsideCastlingGSquareAttacked) {
-  Board board("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
+  const Board board("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
 
   MoveList moves;
-  Bitboard checkers = Bitboard::Zeros();
+  const Bitboard checkers = Bitboard::Zeros();
   Bitboard enemy_attacks = Bitboard::Zeros();
   enemy_attacks.set(G1);
 
@@ -240,10 +240,10 @@ TEST(GenerateCastlingMovesTest, NoKingsideCastlingGSquareAttacked) {
  *        castle when D square is under attack.
  */
 TEST(GenerateCastlingMovesTest, NoQueensideCastlingDSquareAttacked) {
-  Board board("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
+  const Board board("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
 
   MoveList moves;
-  Bitboard checkers = Bitboard::Zeros();
+  const Bitboard checkers = Bitboard::Zeros();
   Bitboard enemy_attacks = Bitboard::Zeros();
   enemy_attacks.set(D1);
 
@@ -260,10 +260,10 @@ TEST(GenerateCastlingMovesTest, NoQueensideCastlingDSquareAttacked) {
  *        castle when C square is under attack.
  */
 TEST(GenerateCastlingMovesTest, NoQueensideCastlingCSquareAttacked) {
-  Board board("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
+  const Board board("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
 
   MoveList moves;
-  Bitboard checkers = Bitboard::Zeros();
+  const Bitboard checkers = Bitboard::Zeros();
   Bitboard enemy_attacks = Bitboard::Zeros();
   enemy_attacks.set(C1);
 
@@ -280,10 +280,10 @@ TEST(GenerateCastlingMovesTest, NoQueensideCastlingCSquareAttacked) {
  *        even when B square is attacked (king doesn't pass through it).
  */
 TEST(GenerateCastlingMovesTest, QueensideCastlingBSquareAttackedAllowed) {
-  Board board("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
+  const Board board("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
 
   MoveList moves;
-  Bitboard checkers = Bitboard::Zeros();
+  const Bitboard checkers = Bitboard::Zeros();
   Bitboard enemy_attacks = Bitboard::Zeros();
   enemy_attacks.set(B1);  // B square attacked but king doesn't pass through
 
@@ -300,10 +300,10 @@ TEST(GenerateCastlingMovesTest, QueensideCastlingBSquareAttackedAllowed) {
  *        castle when both F and G are attacked.
  */
 TEST(GenerateCastlingMovesTest, NoCastlingBothKingsideSquaresAttacked) {
-  Board board("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
+  const Board board("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
 
   MoveList moves;
-  Bitboard checkers = Bitboard::Zeros();
+  const Bitboard checkers = Bitboard::Zeros();
   Bitboard enemy_attacks = Bitboard::Zeros();
   enemy_attacks.set(F1);
   enemy_attacks.set(G1);
@@ -320,10 +320,10 @@ TEST(GenerateCastlingMovesTest, NoCastlingBothKingsideSquaresAttacked) {
  *        castle when both D and C are attacked.
  */
 TEST(GenerateCastlingMovesTest, NoCastlingBothQueensideSquaresAttacked) {
-  Board board("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
+  const Board board("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
 
   MoveList moves;
-  Bitboard checkers = Bitboard::Zeros();
+  const Bitboard checkers = Bitboard::Zeros();
   Bitboard enemy_attacks = Bitboard::Zeros();
   enemy_attacks.set(D1);
   enemy_attacks.set(C1);
@@ -340,10 +340,10 @@ TEST(GenerateCastlingMovesTest, NoCastlingBothQueensideSquaresAttacked) {
  *        when all relevant squares are attacked.
  */
 TEST(GenerateCastlingMovesTest, NoCastlingAllSquaresAttacked) {
-  Board board("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
+  const Board board("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
 
   MoveList moves;
-  Bitboard checkers = Bitboard::Zeros();
+  const Bitboard checkers = Bitboard::Zeros();
   Bitboard enemy_attacks = Bitboard::Zeros();
   enemy_attacks.set(F1);
   enemy_attacks.set(G1);
@@ -361,10 +361,10 @@ TEST(GenerateCastlingMovesTest, NoCastlingAllSquaresAttacked) {
  *        castle for black when F8 is attacked.
  */
 TEST(GenerateCastlingMovesTest, BlackKingsideCastlingFSquareAttacked) {
-  Board board("r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1");
+  const Board board("r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1");
 
   MoveList moves;
-  Bitboard checkers = Bitboard::Zeros();
+  const Bitboard checkers = Bitboard::Zeros();
   Bitboard enemy_attacks = Bitboard::Zeros();
   enemy_attacks.set(F8);
 
@@ -381,10 +381,10 @@ TEST(GenerateCastlingMovesTest, BlackKingsideCastlingFSquareAttacked) {
  *        castle for black when D8 is attacked.
  */
 TEST(GenerateCastlingMovesTest, BlackQueensideCastlingDSquareAttacked) {
-  Board board("r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1");
+  const Board board("r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1");
 
   MoveList moves;
-  Bitboard checkers = Bitboard::Zeros();
+  const Bitboard checkers = Bitboard::Zeros();
   Bitboard enemy_attacks = Bitboard::Zeros();
   enemy_attacks.set(D8);
 
@@ -400,13 +400,13 @@ TEST(GenerateCastlingMovesTest, BlackQueensideCastlingDSquareAttacked) {
  * @brief Confirms generate_castling_moves() appends to existing moves.
  */
 TEST(GenerateCastlingMovesTest, MoveListAccumulates) {
-  Board board("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
+  const Board board("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
 
   MoveList moves;
   moves.emplace_back(Move::make(A1, A2));
 
-  Bitboard checkers = Bitboard::Zeros();
-  Bitboard enemy_attacks = Bitboard::Zeros();
+  const Bitboard checkers = Bitboard::Zeros();
+  const Bitboard enemy_attacks = Bitboard::Zeros();
 
   generate_castling_moves(moves, board, Color::WHITE, checkers, enemy_attacks);
 
@@ -419,11 +419,11 @@ TEST(GenerateCastlingMovesTest, MoveListAccumulates) {
  * @brief Confirms castling moves have correct flags set.
  */
 TEST(GenerateCastlingMovesTest, CastlingMovePropertiesCorrect) {
-  Board board("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
+  const Board board("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
 
   MoveList moves;
-  Bitboard checkers = Bitboard::Zeros();
-  Bitboard enemy_attacks = Bitboard::Zeros();
+  const Bitboard checkers = Bitboard::Zeros();
+  const Bitboard enemy_attacks = Bitboard::Zeros();
 
   generate_castling_moves(moves, board, Color::WHITE, checkers, enemy_attacks);
 
@@ -442,11 +442,11 @@ TEST(GenerateCastlingMovesTest, CastlingMovePropertiesCorrect) {
  *        starting position when squares are clear.
  */
 TEST(GenerateCastlingMovesTest, StartingPositionWithClearSquares) {
-  Board board("r3k2r/pppppppp/8/8/8/8/PPPPPPPP/R3K2R w KQkq - 0 1");
+  const Board board("r3k2r/pppppppp/8/8/8/8/PPPPPPPP/R3K2R w KQkq - 0 1");
 
   MoveList moves;
-  Bitboard checkers = Bitboard::Zeros();
-  Bitboard enemy_attacks = Bitboard::Zeros();
+  const Bitboard checkers = Bitboard::Zeros();
+  const Bitboard enemy_attacks = Bitboard::Zeros();
 
   generate_castling_moves(moves, board, Color::WHITE, checkers, enemy_attacks);
 
@@ -459,13 +459,13 @@ TEST(GenerateCastlingMovesTest, StartingPositionWithClearSquares) {
  *        when multiple checkers are present.
  */
 TEST(GenerateCastlingMovesTest, MultipleChecksPreventCastling) {
-  Board board("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
+  const Board board("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
 
   MoveList moves;
   Bitboard checkers = Bitboard::Zeros();
   checkers.set(D8);
   checkers.set(F8);
-  Bitboard enemy_attacks = Bitboard::Zeros();
+  const Bitboard enemy_attacks = Bitboard::Zeros();
 
   generate_castling_moves(moves, board, Color::WHITE, checkers, enemy_attacks);
 
@@ -478,11 +478,11 @@ TEST(GenerateCastlingMovesTest, MultipleChecksPreventCastling) {
  *        to verify piece positions (not directly tested here).
  */
 TEST(GenerateCastlingMovesTest, CastlingRightsButEmptyBoard) {
-  Board board("8/8/8/8/8/8/8/8 w KQkq - 0 1");
+  const Board board("8/8/8/8/8/8/8/8 w KQkq - 0 1");
 
   MoveList moves;
-  Bitboard checkers = Bitboard::Zeros();
-  Bitboard enemy_attacks = Bitboard::Zeros();
+  const Bitboard checkers = Bitboard::Zeros();
+  const Bitboard enemy_attacks = Bitboard::Zeros();
 
   generate_castling_moves(moves, board, Color::WHITE, checkers, enemy_attacks);
 

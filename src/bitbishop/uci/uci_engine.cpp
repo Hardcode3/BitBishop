@@ -74,7 +74,7 @@ void UciEngine::loop() {
     std::string raw_line;
     const bool line_was_popped = command_channel.wait_and_pop_line(raw_line, LINE_POLL_INTERVAL_MS);
     if (line_was_popped) {
-      std::vector<std::string> line = split(raw_line);
+      const std::vector<std::string> line = split(raw_line);
       dispatch(line);
       continue;
     }
@@ -193,7 +193,7 @@ void UciEngine::handle_position(const std::vector<std::string>& line) {
 }
 
 void UciEngine::handle_go(const std::vector<std::string>& line) {
-  SearchLimits limits = SearchLimits::from_uci_cmd(line);
+  const SearchLimits limits = SearchLimits::from_uci_cmd(line);
   search_session.start_go(board, limits);
 }
 
@@ -230,7 +230,7 @@ void UciEngine::send_startup_msg() {
 }
 
 void UciEngine::handle_bench(const std::vector<std::string>& line) {
-  SearchLimits limits = SearchLimits::from_uci_cmd(line);
+  const SearchLimits limits = SearchLimits::from_uci_cmd(line);
   search_session.start_bench(board, limits);
 }
 

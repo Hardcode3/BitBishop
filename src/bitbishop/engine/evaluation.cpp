@@ -17,7 +17,7 @@ int evaluate_material(const Board& board, Color side) noexcept {
 
 int compute_score_from_psqt(const PieceSquareTable& psqt, const Bitboard& bitboard) noexcept {
   int score = 0;
-  for (Square sq : bitboard) {
+  for (const Square sq : bitboard) {
     // flip the index so that vector ordering is compatible with bitboard msb ordering
     score += psqt[flip_index_vertically(sq.flat_index())];
   }

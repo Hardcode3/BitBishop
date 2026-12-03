@@ -19,7 +19,7 @@ void UciCommandChannel::reader_loop(std::istream& input_stream, std::shared_ptr<
   std::string line;
   while (!state->stop_requested.load() && std::getline(input_stream, line)) {
     {
-      std::scoped_lock lock(state->lines_mutex);
+      const std::scoped_lock lock(state->lines_mutex);
       state->pending_lines.push_back(std::move(line));
     }
     state->lines_cv.notify_one();

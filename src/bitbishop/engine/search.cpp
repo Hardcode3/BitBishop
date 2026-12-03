@@ -53,7 +53,7 @@ int quiesce(moves::Position& position, int alpha, int beta, SearchStats& stats, 
 
     // Quiescence window flip: child is searched with (-beta, -alpha) and the returned score is negated.
     // This relies on `ALPHA_INIT` not being `INT_MIN` (see `include/bitbishop/engine/search.hpp`).
-    int score = -quiesce(position, -beta, -alpha, stats, stop_flag);
+    const int score = -quiesce(position, -beta, -alpha, stats, stop_flag);
     position.revert_move();
 
     if (stop_flag != nullptr && stop_flag->load()) {
@@ -123,7 +123,7 @@ BestMove negamax(moves::Position& position, std::size_t depth, int alpha, int be
     position.apply_move(move);
     // Negamax window flip: child is searched with (-beta, -alpha) and the returned score is negated.
     // This relies on `ALPHA_INIT` not being `INT_MIN` (see `include/bitbishop/engine/search.hpp`).
-    int score = -negamax(position, depth - 1, -beta, -alpha, ply + 1, stats, stop_flag).score;
+    const int score = -negamax(position, depth - 1, -beta, -alpha, ply + 1, stats, stop_flag).score;
     position.revert_move();
 
     if (stop_flag != nullptr && stop_flag->load()) {

@@ -202,8 +202,8 @@ TEST_F(UciEngineTest, PositionStartposMovesAppliesMoves) {
   }));
 
   const Board& board = engine->get_board();
-  auto moved = board.get_piece(E4);
-  auto origin = board.get_piece(E2);
+  const auto moved = board.get_piece(E4);
+  const auto origin = board.get_piece(E2);
 
   ASSERT_TRUE(moved.is_valid());
   EXPECT_TRUE(moved.is_white());
@@ -220,8 +220,8 @@ TEST_F(UciEngineTest, PositionStartposMovesWithSpacesAppliesMoves) {
   }));
 
   const Board& board = engine->get_board();
-  auto moved = board.get_piece(E4);
-  auto origin = board.get_piece(E2);
+  const auto moved = board.get_piece(E4);
+  const auto origin = board.get_piece(E2);
 
   ASSERT_TRUE(moved.is_valid());
   EXPECT_TRUE(moved.is_white());
@@ -266,8 +266,8 @@ TEST_F(UciEngineTest, PositionFenMovesAppliesMoves) {
   }));
 
   const Board& board = engine->get_board();
-  auto moved = board.get_piece(B4);
-  auto origin = board.get_piece(E1);
+  const auto moved = board.get_piece(B4);
+  const auto origin = board.get_piece(E1);
 
   ASSERT_TRUE(moved.is_valid());
   EXPECT_TRUE(moved.is_white());
@@ -291,8 +291,8 @@ TEST_F(UciEngineTest, UciNewGameResetsBoard) {
   }));
 
   const Board& board = engine->get_board();
-  auto start_pawn = board.get_piece(E2);
-  auto moved = board.get_piece(E4);
+  const auto start_pawn = board.get_piece(E2);
+  const auto moved = board.get_piece(E4);
 
   ASSERT_TRUE(start_pawn.is_valid());
   EXPECT_TRUE(start_pawn.is_white());
@@ -346,10 +346,10 @@ TEST_F(UciEngineTest, InvalidMoveStopsFurtherProcessing) {
   }));
 
   const Board& board = engine->get_board();
-  auto piece_on_e4 = board.get_piece(E4);
-  auto piece_on_e2 = board.get_piece(E2);
-  auto piece_on_e5 = board.get_piece(E5);
-  auto piece_on_e7 = board.get_piece(E7);
+  const auto piece_on_e4 = board.get_piece(E4);
+  const auto piece_on_e2 = board.get_piece(E2);
+  const auto piece_on_e5 = board.get_piece(E5);
+  const auto piece_on_e7 = board.get_piece(E7);
 
   ASSERT_TRUE(piece_on_e4.is_valid());
   EXPECT_TRUE(piece_on_e4.is_white());
@@ -576,13 +576,13 @@ TEST_F(UciEngineTest, InvalidNegativeMoveTimeUsesDefaultMinThinkTimeInstead) {
 }
 
 TEST_F(UciEngineTest, GoMoveTimeRespectsLimit) {
-  auto start = steady_clock::now();
+  const auto start = steady_clock::now();
   input.write("go movetime 200\n");
 
   assert_output_contains(output, "bestmove ");
-  auto end = steady_clock::now();
+  const auto end = steady_clock::now();
 
-  auto duration = duration_cast<milliseconds>(end - start);
+  const auto duration = duration_cast<milliseconds>(end - start);
 
   EXPECT_GE(duration.count(), 190);
   EXPECT_LE(duration.count(), 600);  // very permissive for slow ci builds and tests
@@ -638,15 +638,15 @@ TEST_F(UciEngineTest, GoWtimeWincUsesCorrectBudgetForWhites) {
   auto budget = limits.think_time_ms(Color::WHITE);
   EXPECT_TRUE(budget.has_value());
 
-  auto start = steady_clock::now();
+  const auto start = steady_clock::now();
   input.write(
       "position startpos\n"
       "go wtime 10000 winc 100\n");
 
   assert_output_contains(output, "bestmove ", milliseconds(*budget * 2));
-  auto end = steady_clock::now();
+  const auto end = steady_clock::now();
 
-  auto duration = duration_cast<milliseconds>(end - start);
+  const auto duration = duration_cast<milliseconds>(end - start);
 
   EXPECT_GE(duration.count(), *budget * 0.5);
   EXPECT_LE(duration.count(), *budget * 1.5);
@@ -660,15 +660,15 @@ TEST_F(UciEngineTest, GoBtimeBincUsesCorrectBudgetForBlacks) {
   auto budget = limits.think_time_ms(Color::BLACK);
   EXPECT_TRUE(budget.has_value());
 
-  auto start = steady_clock::now();
+  const auto start = steady_clock::now();
   input.write(
       "position startpos moves e2e4\n"
       "go btime 10000 binc 100\n");
 
   assert_output_contains(output, "bestmove ", milliseconds(*budget * 2));
-  auto end = steady_clock::now();
+  const auto end = steady_clock::now();
 
-  auto duration = duration_cast<milliseconds>(end - start);
+  const auto duration = duration_cast<milliseconds>(end - start);
 
   EXPECT_GE(duration.count(), *budget * 0.5);
   EXPECT_LE(duration.count(), *budget * 1.5);

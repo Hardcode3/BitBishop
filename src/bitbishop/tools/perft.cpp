@@ -34,7 +34,7 @@ void perft_divide(moves::Position& position, std::size_t depth) {
 
   for (const Move& move : legal_moves) {
     position.apply_move(move);
-    uint64_t nodes = (depth == 1) ? 1 : perft(position, depth - 1);
+    const uint64_t nodes = (depth == 1) ? 1 : perft(position, depth - 1);
     position.revert_move();
 
     std::cout << move.to_uci() << ": " << nodes << "\n";

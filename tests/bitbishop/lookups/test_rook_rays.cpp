@@ -8,7 +8,7 @@
 namespace bitbishop::testing {
 
 TEST(RookAttacksTest, CornerA1) {
-  Bitboard bb = lookups::ROOK_RAYS[Square::A1];
+  const Bitboard bb = lookups::ROOK_RAYS[Square::A1];
 
   // A1 attacks consit in A file + rank 1 without A1
   auto expected = Bitboard(bitmasks::FILE_A | bitmasks::RANK_1);
@@ -18,7 +18,7 @@ TEST(RookAttacksTest, CornerA1) {
 }
 
 TEST(RookAttacksTest, CornerA8) {
-  Bitboard bb = lookups::ROOK_RAYS[Square::A8];
+  const Bitboard bb = lookups::ROOK_RAYS[Square::A8];
 
   // A8 attacks consit in A file + rank 8 without A8
   auto expected = Bitboard(bitmasks::FILE_A | bitmasks::RANK_8);
@@ -28,7 +28,7 @@ TEST(RookAttacksTest, CornerA8) {
 }
 
 TEST(RookAttacksTest, CornerH1) {
-  Bitboard bb = lookups::ROOK_RAYS[Square::H1];
+  const Bitboard bb = lookups::ROOK_RAYS[Square::H1];
 
   // H1 attacks consit in H file + rank 1 without H1
   auto expected = Bitboard(bitmasks::FILE_H | bitmasks::RANK_1);
@@ -38,7 +38,7 @@ TEST(RookAttacksTest, CornerH1) {
 }
 
 TEST(RookAttacksTest, CornerH8) {
-  Bitboard bb = lookups::ROOK_RAYS[Square::H8];
+  const Bitboard bb = lookups::ROOK_RAYS[Square::H8];
 
   // H8 attacks consit in H file + rank 8 without H8
   auto expected = Bitboard(bitmasks::FILE_H | bitmasks::RANK_8);
@@ -48,7 +48,7 @@ TEST(RookAttacksTest, CornerH8) {
 }
 
 TEST(RookAttacksTest, CenterD4) {
-  Bitboard bb = lookups::ROOK_RAYS[Square::D4];
+  const Bitboard bb = lookups::ROOK_RAYS[Square::D4];
 
   // D4 attacks consit in D file + rank 4 without D4
   auto expected = Bitboard(bitmasks::FILE_D | bitmasks::RANK_4);

@@ -16,25 +16,26 @@ void scan_pin_ray(Square king_sq, const PinRay& ray_info, const Board& board, Co
   const Bitboard own = board.friendly(us);
   const Color them = opposite(us);
 
-  Bitboard blockers = ray_info.ray & occupied;
+  const Bitboard blockers = ray_info.ray & occupied;
   if (!blockers) {
     return;
   }
 
-  Square first_blocker_sq = ray_info.first_blocker(blockers);
-  Bitboard first_blocker_bb(first_blocker_sq);
+  const Square first_blocker_sq = ray_info.first_blocker(blockers);
+  const Bitboard first_blocker_bb(first_blocker_sq);
   if (!(first_blocker_bb & own)) {
     return;
   }
 
-  Bitboard beyond = ray_info.ray & ~(lookups::BETWEEN[king_sq.value()][first_blocker_sq.value()] | first_blocker_bb);
-  Bitboard second_blockers_bb = beyond & occupied;
+  const Bitboard beyond =
+      ray_info.ray & ~(lookups::BETWEEN[king_sq.value()][first_blocker_sq.value()] | first_blocker_bb);
+  const Bitboard second_blockers_bb = beyond & occupied;
   if (!second_blockers_bb) {
     return;
   }
 
-  Square second_blocker_sq = ray_info.first_blocker(second_blockers_bb);
-  Bitboard second_blocker_bb(second_blocker_sq);
+  const Square second_blocker_sq = ray_info.first_blocker(second_blockers_bb);
+  const Bitboard second_blocker_bb(second_blocker_sq);
   if (!ray_info.matches_slider(second_blocker_bb, board, them)) {
     return;
   }
