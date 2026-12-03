@@ -122,8 +122,8 @@ TEST(SquareTest, ConstructFromStringOutOfRangeFileOrRank) {
  * @brief (file, rank) → string → Square must yield the same Square.
  */
 TEST(SquareTest, RoundtripConsistency) {
-  for (int f = 0; f < 8; ++f) {
-    for (int r = 0; r < 8; ++r) {
+  for (int f = 0; f < BOARD_WIDTH; ++f) {
+    for (int r = 0; r < BOARD_WIDTH; ++r) {
       const Square sq(f, r);
       const std::string text = sq.to_string();
       const Square sq2(text);
@@ -160,10 +160,10 @@ TEST(SquareTest, ConstructFromStringBounds) {
  * @brief Ensures file() and rank() are consistent with raw enum values.
  */
 TEST(SquareTest, FileAndRankCoverage) {
-  for (int i = 0; i < 64; ++i) {
+  for (int i = 0; i < BOARD_SIZE; ++i) {
     const Square sq(i);
     EXPECT_EQ(sq.value(), static_cast<Square::Value>(i));
-    EXPECT_EQ(sq.file() + (8 * sq.rank()), i);
+    EXPECT_EQ(sq.file() + (BOARD_WIDTH * sq.rank()), i);
   }
 }
 
@@ -357,22 +357,22 @@ TEST(SquareTest, SquareColorMatchesBoardLogic) {
 }
 
 TEST(SquareTest, VerticalSquaresHaveDifferentColors) {
-  for (int i = 0; i < BOARD_SIZE - 8; ++i) {
+  for (int i = 0; i < BOARD_SIZE - BOARD_WIDTH; ++i) {
     const Square bottom(i);
-    const Square top(i + 8);
+    const Square top(i + BOARD_WIDTH);
 
     EXPECT_FALSE(bottom.same_color(top));
   }
 }
 
 TEST(SquareTest, DiagonalSquaresHaveSameColors) {
-  for (int i = 0; i < BOARD_SIZE - 9; ++i) {
-    if ((i + 1) % 8 == 0) {
+  for (int i = 0; i < BOARD_SIZE - (BOARD_WIDTH + 1); ++i) {
+    if ((i + 1) % BOARD_WIDTH == 0) {
       continue;
     }
 
     const Square square(i);
-    const Square diagonal_neighbour(i + 9);
+    const Square diagonal_neighbour(i + BOARD_WIDTH + 1);
 
     EXPECT_TRUE(square.same_color(diagonal_neighbour));
   }

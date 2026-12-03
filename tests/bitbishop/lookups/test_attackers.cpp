@@ -2,6 +2,7 @@
 
 #include <bitbishop/bitboard.hpp>
 #include <bitbishop/color.hpp>
+#include <bitbishop/constants.hpp>
 #include <bitbishop/lookups/attackers.hpp>
 #include <bitbishop/square.hpp>
 #include <cstddef>
@@ -203,7 +204,7 @@ TEST(AttackersTest, ColorIndependenceNonPawns) {
 TEST(AttackersTest, AttackersToTableMatchesFunction) {
   for (const Color col : ALL_COLORS) {
     const std::size_t coli = to_index(col);
-    for (int sq = 0; sq < 64; ++sq) {
+    for (int sq = 0; sq < BOARD_SIZE; ++sq) {
       const Square square(sq, std::in_place);
       const Bitboard expected = attackers_to(square, col);
       const Bitboard actual = ATTACKERS_TO[coli][sq];
@@ -260,7 +261,7 @@ TEST(AttackersTest, AttackersToTableBlackSpecific) {
 TEST(AttackersTest, AllSquaresHaveAttackers) {
   for (const Color col : ALL_COLORS) {
     const std::size_t coli = to_index(col);
-    for (int sq = 0; sq < 64; ++sq) {
+    for (int sq = 0; sq < BOARD_SIZE; ++sq) {
       const Bitboard& attackers = ATTACKERS_TO[coli][sq];
       EXPECT_GT(attackers.count(), 0) << "Square " << Square(sq, std::in_place).to_string()
                                       << " has no attackers for color " << (col == Color::WHITE ? "white" : "black");

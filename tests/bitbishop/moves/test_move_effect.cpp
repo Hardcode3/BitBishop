@@ -421,7 +421,8 @@ TEST(MoveEffectTest, RevertRemoveDoesNotAffectOtherPieces) {
 TEST(MoveEffectTest, UnknownEffectTypeLeavesBoardUntouched) {
   Board board = Board::StartingPosition();
   MoveEffect effect = MoveEffect::place(E4, WHITE_PAWN);
-  effect.type = static_cast<MoveEffect::Type>(42);  // NOLINT(clang-analyzer-optin.core.EnumCastOutOfRange)
+  const auto unknown_type = static_cast<MoveEffect::Type>(42);  // NOLINT(clang-analyzer-optin.core.EnumCastOutOfRange)
+  effect.type = unknown_type;
 
   effect.apply(board);
   EXPECT_EQ(board, Board::StartingPosition());

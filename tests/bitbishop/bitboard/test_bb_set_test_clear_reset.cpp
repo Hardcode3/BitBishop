@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 
 #include <bitbishop/bitboard.hpp>
+#include <bitbishop/constants.hpp>
 #include <bitbishop/square.hpp>
 #include <cstdint>
 
@@ -80,7 +81,7 @@ TEST(BitboardTest, ResetClearsAllSquares) {
   bb.set(Square::A1);
   bb.set(Square::H8);
   bb.reset();
-  for (int sq = 0; sq < 64; ++sq) {
+  for (int sq = 0; sq < BOARD_SIZE; ++sq) {
     const Square square(sq);
     EXPECT_FALSE(bb.test(square));
   }

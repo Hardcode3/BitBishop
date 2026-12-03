@@ -9,6 +9,7 @@
 #include <bitbishop/uci/search_limits.hpp>
 #include <bitbishop/uci/uci_engine.hpp>
 #include <chrono>
+#include <format>
 #include <memory>
 #include <sstream>
 #include <thread>
@@ -18,6 +19,14 @@ namespace {
 
 using namespace squares;
 using namespace std::chrono;
+
+// Time given to the engine before a test checks that a command had no effect: no output, no board change, no end of
+// search
+constexpr milliseconds NO_EFFECT_WAIT(50);
+
+// Clock time and increment of the side to move in the "go wtime" and "go btime" tests
+constexpr int CLOCK_TIME_MS = 10'000;
+constexpr int CLOCK_INCREMENT_MS = 100;
 
 /**
  * @brief GoogleTest fixture for exercising UciEngine in a realistic threaded setup.
@@ -171,7 +180,7 @@ TEST_F(UciEngineTest, IsReadyBeforeUciStillWorks) {
 TEST_F(UciEngineTest, PositionCommandWithOneArgDoesNothing) {
   input.write("position\n");
 
-  std::this_thread::sleep_for(milliseconds(20));
+  std::this_thread::sleep_for(NO_EFFECT_WAIT);
 
   ASSERT_EQ(engine->get_board(), Board::StartingPosition());
 }
@@ -180,7 +189,7 @@ TEST_F(UciEngineTest, PositionCommandWithMissingFenArgDoesNothing) {
   // Invalid fen: missing color to play (FEN has 5 components instead of 6)
   input.write("position fen rnkqnbbr/pppppppp/8/8/8/8/PPPPPPPP/RNKQNBBR - - 0 1\n");
 
-  std::this_thread::sleep_for(milliseconds(20));
+  std::this_thread::sleep_for(NO_EFFECT_WAIT);
 
   ASSERT_EQ(engine->get_board(), Board::StartingPosition());
 }
@@ -189,7 +198,7 @@ TEST_F(UciEngineTest, PositionCommandWithInvalidSecondaryKeyworkDoesNothing) {
   // Invalid command: fren instead of fen
   input.write("position fren ...\n");
 
-  std::this_thread::sleep_for(milliseconds(20));
+  std::this_thread::sleep_for(NO_EFFECT_WAIT);
 
   ASSERT_EQ(engine->get_board(), Board::StartingPosition());
 }
@@ -233,7 +242,7 @@ TEST_F(UciEngineTest, PositionStartposMovesWithSpacesAppliesMoves) {
 TEST_F(UciEngineTest, PositionStartposWithEmptyMovesDoesNothing) {
   input.write("position startpos moves\n");
 
-  std::this_thread::sleep_for(milliseconds(20));
+  std::this_thread::sleep_for(NO_EFFECT_WAIT);
 
   ASSERT_EQ(engine->get_board(), Board::StartingPosition());
 }
@@ -253,7 +262,7 @@ TEST_F(UciEngineTest, PositionWithoutMovesKeywordIgnoresTrailingTokens) {
 TEST_F(UciEngineTest, CommandWithoutNewlineDoesNotApply) {
   input.write("position startpos moves e2e4");  // no '\n'
 
-  std::this_thread::sleep_for(milliseconds(50));
+  std::this_thread::sleep_for(NO_EFFECT_WAIT);
 
   ASSERT_EQ(engine->get_board(), Board::StartingPosition());
 }
@@ -315,7 +324,7 @@ TEST_F(UciEngineTest, UnknownCommandProducesNoOutput) {
 
   input.write("this_is_not_a_uci_command\n");
 
-  std::this_thread::sleep_for(milliseconds(20));
+  std::this_thread::sleep_for(NO_EFFECT_WAIT);
 
   EXPECT_TRUE(output.str().empty());
 }
@@ -422,7 +431,7 @@ TEST_F(UciEngineTest, GoInfiniteThenStopProducesBestmove) {
 TEST_F(UciEngineTest, GoWithoutArgsIsInfinite) {
   input.write("go\n");
 
-  std::this_thread::sleep_for(milliseconds(50));
+  std::this_thread::sleep_for(NO_EFFECT_WAIT);
 
   assert_output_not_contains(output, "bestmove ");
 }
@@ -454,7 +463,7 @@ TEST_F(UciEngineTest, StopWithoutGoDoesNothing) {
 
   input.write("stop\n");
 
-  std::this_thread::sleep_for(milliseconds(20));
+  std::this_thread::sleep_for(NO_EFFECT_WAIT);
 
   EXPECT_TRUE(output.str().empty());
 }
@@ -600,7 +609,7 @@ TEST_F(UciEngineTest, GoMoveTimeCanBeStoppedWhenTooLong) {
 TEST_F(UciEngineTest, GoMoveTimeTooLongDoesNotDisplayResults) {
   input.write("go movetime 1000000000\n");
 
-  assert_output_not_contains(output, "bestmove ", milliseconds(50));
+  assert_output_not_contains(output, "bestmove ", NO_EFFECT_WAIT);
 }
 
 TEST_F(UciEngineTest, GoMoveTimeTakesPrecedenceOverOtherWhiteTimeControls) {
@@ -608,7 +617,7 @@ TEST_F(UciEngineTest, GoMoveTimeTakesPrecedenceOverOtherWhiteTimeControls) {
       "position startpos\n"
       "go movetime 1000000000 wtime 10 winc\n");
 
-  assert_output_not_contains(output, "bestmove ", milliseconds(50));
+  assert_output_not_contains(output, "bestmove ", NO_EFFECT_WAIT);
 }
 
 TEST_F(UciEngineTest, GoMoveTimeTakesPrecedenceOverOtherBlackTimeControls) {
@@ -616,33 +625,34 @@ TEST_F(UciEngineTest, GoMoveTimeTakesPrecedenceOverOtherBlackTimeControls) {
       "position startpos moves e2e4\n"
       "go movetime 1000000000 btime 10 binc 1 \n");
 
-  assert_output_not_contains(output, "bestmove ", milliseconds(50));
+  assert_output_not_contains(output, "bestmove ", NO_EFFECT_WAIT);
 }
 
 TEST_F(UciEngineTest, GoInfiniteTakesPrecedenceOverMoveTimeControls) {
   input.write("go movetime 10 infinite wtime 10 winc 1 btime 10 binc 1 \n");
 
-  assert_output_not_contains(output, "bestmove ", milliseconds(50));
+  assert_output_not_contains(output, "bestmove ", NO_EFFECT_WAIT);
 }
 
 TEST_F(UciEngineTest, GoInfiniteTakesPrecedenceOverDepth) {
   input.write("go depth 1 infinite\n");
 
-  assert_output_not_contains(output, "bestmove ", milliseconds(50));
+  assert_output_not_contains(output, "bestmove ", NO_EFFECT_WAIT);
 }
 
 TEST_F(UciEngineTest, GoWtimeWincUsesCorrectBudgetForWhites) {
   uci::SearchLimits limits;
-  limits.wtime = 10'000;  // 10 seconds
-  limits.winc = 100;      // 100 millisecond increment
+  limits.wtime = CLOCK_TIME_MS;
+  limits.winc = CLOCK_INCREMENT_MS;
 
   auto budget = limits.think_time_ms(Color::WHITE);
   EXPECT_TRUE(budget.has_value());
 
   const auto start = steady_clock::now();
   input.write(
-      "position startpos\n"
-      "go wtime 10000 winc 100\n");
+      std::format("position startpos\n"
+                  "go wtime {} winc {}\n",
+                  CLOCK_TIME_MS, CLOCK_INCREMENT_MS));
 
   assert_output_contains(output, "bestmove ", milliseconds(budget.value() * 2));
   const auto end = steady_clock::now();
@@ -655,16 +665,17 @@ TEST_F(UciEngineTest, GoWtimeWincUsesCorrectBudgetForWhites) {
 
 TEST_F(UciEngineTest, GoBtimeBincUsesCorrectBudgetForBlacks) {
   uci::SearchLimits limits;
-  limits.btime = 10'000;  // 10 seconds
-  limits.binc = 100;      // 100 millisecond increment
+  limits.btime = CLOCK_TIME_MS;
+  limits.binc = CLOCK_INCREMENT_MS;
 
   auto budget = limits.think_time_ms(Color::BLACK);
   EXPECT_TRUE(budget.has_value());
 
   const auto start = steady_clock::now();
   input.write(
-      "position startpos moves e2e4\n"
-      "go btime 10000 binc 100\n");
+      std::format("position startpos moves e2e4\n"
+                  "go btime {} binc {}\n",
+                  CLOCK_TIME_MS, CLOCK_INCREMENT_MS));
 
   assert_output_contains(output, "bestmove ", milliseconds(budget.value() * 2));
   const auto end = steady_clock::now();
@@ -677,30 +688,32 @@ TEST_F(UciEngineTest, GoBtimeBincUsesCorrectBudgetForBlacks) {
 
 TEST_F(UciEngineTest, GoWtimeWincGoesInfiniteWhenItsBlackTurn) {
   uci::SearchLimits limits;
-  limits.wtime = 10'000;  // 10 seconds
-  limits.winc = 100;      // 100 millisecond increment
+  limits.wtime = CLOCK_TIME_MS;
+  limits.winc = CLOCK_INCREMENT_MS;
 
   auto budget = limits.think_time_ms(Color::WHITE);
   EXPECT_TRUE(budget.has_value());
 
   input.write(
-      "position startpos moves e2e4\n"
-      "go wtime 10000 winc 100\n");
+      std::format("position startpos moves e2e4\n"
+                  "go wtime {} winc {}\n",
+                  CLOCK_TIME_MS, CLOCK_INCREMENT_MS));
 
   assert_output_not_contains(output, "bestmove ", milliseconds(budget.value() * 2));
 }
 
 TEST_F(UciEngineTest, GoBtimeBincGoesInfiniteWhenItsWhiteTurn) {
   uci::SearchLimits limits;
-  limits.btime = 10'000;  // 10 seconds
-  limits.binc = 100;      // 100 millisecond increment
+  limits.btime = CLOCK_TIME_MS;
+  limits.binc = CLOCK_INCREMENT_MS;
 
   auto budget = limits.think_time_ms(Color::BLACK);
   EXPECT_TRUE(budget.has_value());
 
   input.write(
-      "position startpos\n"
-      "go btime 10000 binc 100\n");
+      std::format("position startpos\n"
+                  "go btime {} binc {}\n",
+                  CLOCK_TIME_MS, CLOCK_INCREMENT_MS));
 
   assert_output_not_contains(output, "bestmove ", milliseconds(budget.value() * 2));
 }

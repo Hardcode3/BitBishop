@@ -10,6 +10,9 @@
 
 namespace bitbishop::testing {
 
+/** Default time given to the engine to write an expected output, or during which it must not write one. */
+inline constexpr std::chrono::milliseconds DEFAULT_OUTPUT_TIMEOUT(500);
+
 /**
  * @brief Wait until a condition becomes true or timeout expires.
  *
@@ -20,8 +23,7 @@ namespace bitbishop::testing {
  * @param timeout Maximum duration to wait.
  * @return true if condition became true within timeout, false otherwise.
  */
-inline bool wait_for(const std::function<bool()>& pred,
-                     std::chrono::milliseconds timeout = std::chrono::milliseconds(500)) {
+inline bool wait_for(const std::function<bool()>& pred, std::chrono::milliseconds timeout = DEFAULT_OUTPUT_TIMEOUT) {
   constexpr std::chrono::milliseconds interval(10);  // Delay between successive checks
   const auto start = std::chrono::steady_clock::now();
 
@@ -38,7 +40,7 @@ inline bool wait_for(const std::function<bool()>& pred,
  * @brief Asserts that @p token shows up in @p output within @p timeout.
  */
 inline void assert_output_contains(const std::stringstream& output, const std::string& token,
-                                   std::chrono::milliseconds timeout = std::chrono::milliseconds(500)) {
+                                   std::chrono::milliseconds timeout = DEFAULT_OUTPUT_TIMEOUT) {
   ASSERT_TRUE(wait_for([&] { return output.str().contains(token); }, timeout))
       << "Expected output to contain: " << token << "\nActual output:\n"
       << output.str();
@@ -50,7 +52,7 @@ inline void assert_output_contains(const std::stringstream& output, const std::s
  * @note This always waits for @p duration: the absence of an output can only be observed over time.
  */
 inline void assert_output_not_contains(const std::stringstream& output, const std::string& token,
-                                       std::chrono::milliseconds duration = std::chrono::milliseconds(500)) {
+                                       std::chrono::milliseconds duration = DEFAULT_OUTPUT_TIMEOUT) {
   ASSERT_FALSE(wait_for([&] { return output.str().contains(token); }, duration))
       << "Expected output not to contain: " << token << "\nActual output:\n"
       << output.str();

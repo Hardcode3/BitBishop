@@ -24,7 +24,8 @@ TEST(SearchLimitsTest, HasTimeLimitDetectsAnyClockField) {
   uci::SearchLimits limits;
   EXPECT_FALSE(limits.has_time_limit());
 
-  limits.wtime = 10'000;
+  constexpr int ten_seconds_ms = 10'000;
+  limits.wtime = ten_seconds_ms;
   EXPECT_TRUE(limits.has_time_limit());
 }
 

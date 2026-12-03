@@ -40,7 +40,8 @@ using uci::TimeGuard;
 
 TEST(TimeGuardTest, StopFlagIsSetWhenTimoutIsReached) {
   std::atomic_bool should_stop{false};
-  TimeGuard guard(should_stop, std::chrono::milliseconds(10));
+  constexpr std::chrono::milliseconds timeout(10);
+  TimeGuard guard(should_stop, timeout);
 
   const bool stop_flag_was_set = poll_until([&] { return should_stop.load(); }, std::chrono::seconds(1));
   EXPECT_TRUE(stop_flag_was_set);

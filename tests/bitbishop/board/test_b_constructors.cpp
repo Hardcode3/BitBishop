@@ -2,6 +2,7 @@
 
 #include <bitbishop/board.hpp>
 #include <bitbishop/board_state.hpp>
+#include <bitbishop/constants.hpp>
 #include <bitbishop/piece.hpp>
 #include <bitbishop/square.hpp>
 
@@ -24,7 +25,7 @@ TEST(BoardTest, DefaultStartingPosDefaultConstructor) {
   EXPECT_EQ(board.get_piece(Square(4, 7)), BLACK_KING);
 
   // Pawns
-  for (int file = 0; file < 8; ++file) {
+  for (int file = 0; file < BOARD_WIDTH; ++file) {
     EXPECT_EQ(board.get_piece(Square(file, 1)), WHITE_PAWN);
     EXPECT_EQ(board.get_piece(Square(file, 6)), BLACK_PAWN);
   }
@@ -64,7 +65,7 @@ TEST(BoardTest, FENConstructor) {
   EXPECT_EQ(board.get_piece(Square(4, 7)), BLACK_KING);
 
   // Pawns
-  for (int file = 0; file < 8; ++file) {
+  for (int file = 0; file < BOARD_WIDTH; ++file) {
     EXPECT_EQ(board.get_piece(Square(file, 1)), WHITE_PAWN);
     EXPECT_EQ(board.get_piece(Square(file, 6)), BLACK_PAWN);
   }

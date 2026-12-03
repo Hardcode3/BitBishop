@@ -54,7 +54,8 @@ TEST(SplitMix64Test, SameSeedProducesSameSequence) {
   uint64_t seed1 = INITIAL_SEED;
   uint64_t seed2 = INITIAL_SEED;
 
-  for (int i = 0; i < 10; ++i) {
+  constexpr int compared_values = 10;
+  for (int i = 0; i < compared_values; ++i) {
     EXPECT_EQ(splitmix64(seed1), splitmix64(seed2));
   }
 }

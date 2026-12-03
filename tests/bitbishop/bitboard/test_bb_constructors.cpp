@@ -2,6 +2,7 @@
 
 #include <bitbishop/bitboard.hpp>
 #include <bitbishop/config.hpp>
+#include <bitbishop/constants.hpp>
 #include <bitbishop/square.hpp>
 
 namespace bitbishop::testing {
@@ -57,7 +58,7 @@ TEST(BitboardTest, CopyConstructorEmptyBitboard) {
  */
 TEST(BitboardTest, CopyConstructorFullBitboard) {
   Bitboard bb;
-  for (int i = 0; i < 64; ++i) {
+  for (int i = 0; i < BOARD_SIZE; ++i) {
     bb.set(static_cast<Square>(i));
   }
   const Bitboard copy(bb);

@@ -14,6 +14,11 @@ using namespace moves;
 using namespace squares;
 using namespace pieces;
 
+// Halfmove clock and fullmove number of the position before a move: any value but the ones of a new game, so that a
+// reset or an increment by the move shows
+constexpr int HALFMOVE_CLOCK_BEFORE = 7;
+constexpr int FULLMOVE_NUMBER_BEFORE = 10;
+
 TEST(MoveBuilderTest, QuietMoveGeneratesCorrectEffects) {
   Board board = Board::Empty();
   board.set_piece(E2, WHITE_PAWN);
@@ -435,7 +440,7 @@ TEST(MoveBuilderTest, RookMoveRevokesCastlingRights) {
 TEST(MoveBuilderTest, HalfMoveClockResetsOnPawnMove) {
   Board board = Board::Empty();
   BoardState state = board.get_state();
-  state.m_halfmove_clock = 7;
+  state.m_halfmove_clock = HALFMOVE_CLOCK_BEFORE;
   board.set_state(state);
 
   board.set_piece(E2, WHITE_PAWN);
@@ -455,7 +460,7 @@ TEST(MoveBuilderTest, HalfMoveClockResetsOnCapture) {
   board.set_piece(C4, BLACK_BISHOP);
 
   BoardState state = board.get_state();
-  state.m_halfmove_clock = 7;
+  state.m_halfmove_clock = HALFMOVE_CLOCK_BEFORE;
   board.set_state(state);
 
   const Move move = Move::make(E4, C4, true);
@@ -472,7 +477,7 @@ TEST(MoveBuilderTest, HalfMoveClockIncrementsOnQuietMove) {
   board.set_piece(G1, WHITE_KNIGHT);
 
   BoardState state = board.get_state();
-  state.m_halfmove_clock = 5;
+  state.m_halfmove_clock = HALFMOVE_CLOCK_BEFORE;
   state.m_is_white_turn = true;
   board.set_state(state);
 
@@ -518,7 +523,7 @@ TEST(MoveExecutionTest, HalfMoveClockRestoredOnRevert) {
   board.set_piece(G1, WHITE_KNIGHT);
 
   BoardState before = board.get_state();
-  before.m_halfmove_clock = 12;
+  before.m_halfmove_clock = HALFMOVE_CLOCK_BEFORE;
   before.m_is_white_turn = true;
   board.set_state(before);
 
@@ -593,7 +598,7 @@ TEST(MoveBuilderTest, FullMoveDoesNotIncrementOnWhiteMove) {
   board.set_piece(E2, WHITE_PAWN);
 
   BoardState state = board.get_state();
-  state.m_fullmove_number = 10;
+  state.m_fullmove_number = FULLMOVE_NUMBER_BEFORE;
   state.m_is_white_turn = true;
   board.set_state(state);
 
@@ -611,7 +616,7 @@ TEST(MoveBuilderTest, FullMoveIncrementsOnBlackMove) {
   board.set_piece(E7, BLACK_PAWN);
 
   BoardState state = board.get_state();
-  state.m_fullmove_number = 10;
+  state.m_fullmove_number = FULLMOVE_NUMBER_BEFORE;
   state.m_is_white_turn = false;
   board.set_state(state);
 
@@ -654,7 +659,7 @@ TEST(MoveExecutionTest, FullMoveNumberRestoredOnRevert) {
   board.set_piece(E7, BLACK_PAWN);
 
   BoardState before = board.get_state();
-  before.m_fullmove_number = 6;
+  before.m_fullmove_number = FULLMOVE_NUMBER_BEFORE;
   before.m_is_white_turn = false;
   board.set_state(before);
 

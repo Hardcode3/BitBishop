@@ -236,7 +236,7 @@ TEST(BoardStateTest, DifferentHalfmoveClockUnequal) {
   };
 
   BoardState state2 = state1;
-  state2.m_halfmove_clock = 10;
+  state2.m_halfmove_clock = state1.m_halfmove_clock + 1;
 
   EXPECT_FALSE(state1 == state2);
   EXPECT_TRUE(state1 != state2);
@@ -259,7 +259,7 @@ TEST(BoardStateTest, DifferentFullmoveNumberUnequal) {
   };
 
   BoardState state2 = state1;
-  state2.m_fullmove_number = 20;
+  state2.m_fullmove_number = state1.m_fullmove_number + 1;
 
   EXPECT_FALSE(state1 == state2);
   EXPECT_TRUE(state1 != state2);
