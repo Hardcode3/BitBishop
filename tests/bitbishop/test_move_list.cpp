@@ -77,7 +77,7 @@ TEST(MoveListTest, EmplaceBackCopiesAMove) {
 TEST(MoveListTest, EmplaceBackBuildsAMoveFromItsFields) {
   MoveList list;
 
-  const Move& added = list.emplace_back(E1, G1, std::nullopt, false, false, true);
+  const Move& added = list.emplace_back(E1, G1, pieces::NO_PIECE, false, false, true);
 
   ASSERT_EQ(list.size(), 1U);
   EXPECT_EQ(&added, &list[0]);
@@ -94,8 +94,8 @@ TEST(MoveListTest, EmplaceBackWithoutArgumentsAppendsADefaultMove) {
   const Move& added = list.emplace_back();
 
   ASSERT_EQ(list.size(), 2U);
-  EXPECT_EQ(added.from, A1);
-  EXPECT_EQ(added.to, A1);
+  EXPECT_FALSE(added.from.is_valid());
+  EXPECT_FALSE(added.to.is_valid());
   EXPECT_FALSE(added.is_capture);
 }
 

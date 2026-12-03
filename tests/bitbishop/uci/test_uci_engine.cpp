@@ -190,17 +190,17 @@ TEST_F(UciEngineTest, PositionStartposMovesAppliesMoves) {
 
   ASSERT_TRUE(wait_for([&] {
     const Board& current_board = engine->get_board();
-    return current_board.get_piece(E4).has_value();
+    return current_board.get_piece(E4).is_valid();
   }));
 
   const Board& board = engine->get_board();
   auto moved = board.get_piece(E4);
   auto origin = board.get_piece(E2);
 
-  ASSERT_TRUE(moved.has_value());
-  EXPECT_TRUE(moved->is_white());
-  EXPECT_TRUE(moved->is_pawn());
-  EXPECT_FALSE(origin.has_value());
+  ASSERT_TRUE(moved.is_valid());
+  EXPECT_TRUE(moved.is_white());
+  EXPECT_TRUE(moved.is_pawn());
+  EXPECT_FALSE(origin.is_valid());
 }
 
 TEST_F(UciEngineTest, PositionStartposMovesWithSpacesAppliesMoves) {
@@ -208,17 +208,17 @@ TEST_F(UciEngineTest, PositionStartposMovesWithSpacesAppliesMoves) {
 
   ASSERT_TRUE(wait_for([&] {
     const Board& current_board = engine->get_board();
-    return current_board.get_piece(E4).has_value();
+    return current_board.get_piece(E4).is_valid();
   }));
 
   const Board& board = engine->get_board();
   auto moved = board.get_piece(E4);
   auto origin = board.get_piece(E2);
 
-  ASSERT_TRUE(moved.has_value());
-  EXPECT_TRUE(moved->is_white());
-  EXPECT_TRUE(moved->is_pawn());
-  EXPECT_FALSE(origin.has_value());
+  ASSERT_TRUE(moved.is_valid());
+  EXPECT_TRUE(moved.is_white());
+  EXPECT_TRUE(moved.is_pawn());
+  EXPECT_FALSE(origin.is_valid());
 }
 
 TEST_F(UciEngineTest, PositionStartposWithEmptyMovesDoesNothing) {
@@ -254,17 +254,17 @@ TEST_F(UciEngineTest, PositionFenMovesAppliesMoves) {
 
   ASSERT_TRUE(wait_for([&] {
     const Board& current_board = engine->get_board();
-    return current_board.get_piece(B4).has_value();
+    return current_board.get_piece(B4).is_valid();
   }));
 
   const Board& board = engine->get_board();
   auto moved = board.get_piece(B4);
   auto origin = board.get_piece(E1);
 
-  ASSERT_TRUE(moved.has_value());
-  EXPECT_TRUE(moved->is_white());
-  EXPECT_TRUE(moved->is_bishop());
-  EXPECT_FALSE(origin.has_value());
+  ASSERT_TRUE(moved.is_valid());
+  EXPECT_TRUE(moved.is_white());
+  EXPECT_TRUE(moved.is_bishop());
+  EXPECT_FALSE(origin.is_valid());
 }
 
 TEST_F(UciEngineTest, UciNewGameResetsBoard) {
@@ -272,24 +272,24 @@ TEST_F(UciEngineTest, UciNewGameResetsBoard) {
 
   ASSERT_TRUE(wait_for([&] {
     const Board& current_board = engine->get_board();
-    return current_board.get_piece(E4).has_value();
+    return current_board.get_piece(E4).is_valid();
   }));
 
   input.write("ucinewgame\n");
 
   ASSERT_TRUE(wait_for([&] {
     const Board& current_board = engine->get_board();
-    return current_board.get_piece(E2).has_value();
+    return current_board.get_piece(E2).is_valid();
   }));
 
   const Board& board = engine->get_board();
   auto start_pawn = board.get_piece(E2);
   auto moved = board.get_piece(E4);
 
-  ASSERT_TRUE(start_pawn.has_value());
-  EXPECT_TRUE(start_pawn->is_white());
-  EXPECT_TRUE(start_pawn->is_pawn());
-  EXPECT_FALSE(moved.has_value());
+  ASSERT_TRUE(start_pawn.is_valid());
+  EXPECT_TRUE(start_pawn.is_white());
+  EXPECT_TRUE(start_pawn.is_pawn());
+  EXPECT_FALSE(moved.is_valid());
 }
 
 TEST_F(UciEngineTest, GoWithoutPositionProducesBestMove) {
@@ -316,14 +316,14 @@ TEST_F(UciEngineTest, PositionStartposResetsBoard) {
 
   ASSERT_TRUE(wait_for([&] {
     const Board& current_board = engine->get_board();
-    return current_board.get_piece(E4).has_value();
+    return current_board.get_piece(E4).is_valid();
   }));
 
   input.write("position startpos\n");
 
   ASSERT_TRUE(wait_for([&] {
     const Board& current_board = engine->get_board();
-    return current_board.get_piece(E2).has_value();
+    return current_board.get_piece(E2).is_valid();
   }));
 
   ASSERT_EQ(engine->get_board(), Board::StartingPosition());
@@ -334,7 +334,7 @@ TEST_F(UciEngineTest, InvalidMoveStopsFurtherProcessing) {
 
   ASSERT_TRUE(wait_for([&] {
     const Board& current_board = engine->get_board();
-    return current_board.get_piece(E4).has_value();
+    return current_board.get_piece(E4).is_valid();
   }));
 
   const Board& board = engine->get_board();
@@ -343,14 +343,14 @@ TEST_F(UciEngineTest, InvalidMoveStopsFurtherProcessing) {
   auto piece_on_e5 = board.get_piece(E5);
   auto piece_on_e7 = board.get_piece(E7);
 
-  ASSERT_TRUE(piece_on_e4.has_value());
-  EXPECT_TRUE(piece_on_e4->is_white());
-  EXPECT_TRUE(piece_on_e4->is_pawn());
-  EXPECT_FALSE(piece_on_e2.has_value());
-  EXPECT_FALSE(piece_on_e5.has_value());
-  ASSERT_TRUE(piece_on_e7.has_value());
-  EXPECT_TRUE(piece_on_e7->is_black());
-  EXPECT_TRUE(piece_on_e7->is_pawn());
+  ASSERT_TRUE(piece_on_e4.is_valid());
+  EXPECT_TRUE(piece_on_e4.is_white());
+  EXPECT_TRUE(piece_on_e4.is_pawn());
+  EXPECT_FALSE(piece_on_e2.is_valid());
+  EXPECT_FALSE(piece_on_e5.is_valid());
+  ASSERT_TRUE(piece_on_e7.is_valid());
+  EXPECT_TRUE(piece_on_e7.is_black());
+  EXPECT_TRUE(piece_on_e7.is_pawn());
 }
 
 TEST_F(UciEngineTest, IllegalMoveStopsFurtherProcessing) {

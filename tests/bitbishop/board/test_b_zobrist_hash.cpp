@@ -160,10 +160,10 @@ TEST(BoardZobristTest, SetStateEnPassantUpdatesHash) {
   const BoardState prev = board.get_state();
 
   BoardState next = prev;
-  next.m_en_passant_sq = std::nullopt;
+  next.m_en_passant_sq = squares::NO_SQUARE;
 
   zobrist::Hash expected = reference_hash;
-  expected.toggle_en_passant_square(*prev.m_en_passant_sq);
+  expected.toggle_en_passant_square(prev.m_en_passant_sq);
 
   board.set_state(next);
   EXPECT_EQ(board.get_zobrist_hash(), expected);

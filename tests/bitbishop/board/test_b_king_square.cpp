@@ -18,16 +18,16 @@ TEST(BoardKingSquareTest, StartingPosition) {
   auto white_king_sq = board.king_square(Color::WHITE);
   auto black_king_sq = board.king_square(Color::BLACK);
 
-  ASSERT_TRUE(white_king_sq.has_value());
-  ASSERT_TRUE(black_king_sq.has_value());
+  ASSERT_TRUE(white_king_sq.is_valid());
+  ASSERT_TRUE(black_king_sq.is_valid());
 
-  EXPECT_EQ(white_king_sq.value(), E1);
-  EXPECT_EQ(black_king_sq.value(), E8);
+  EXPECT_EQ(white_king_sq, E1);
+  EXPECT_EQ(black_king_sq, E8);
 }
 
 /**
  * @test King square on empty board.
- * @brief Confirms king_square() returns std::nullopt when no kings are present.
+ * @brief Confirms king_square() returns squares::NO_SQUARE when no kings are present.
  */
 TEST(BoardKingSquareTest, EmptyBoard) {
   Board board = Board::Empty();
@@ -35,13 +35,13 @@ TEST(BoardKingSquareTest, EmptyBoard) {
   auto white_king_sq = board.king_square(Color::WHITE);
   auto black_king_sq = board.king_square(Color::BLACK);
 
-  EXPECT_FALSE(white_king_sq.has_value());
-  EXPECT_FALSE(black_king_sq.has_value());
+  EXPECT_FALSE(white_king_sq.is_valid());
+  EXPECT_FALSE(black_king_sq.is_valid());
 }
 
 /**
  * @test King square with only white king present.
- * @brief Confirms king_square() returns std::nullopt for missing black king.
+ * @brief Confirms king_square() returns squares::NO_SQUARE for missing black king.
  */
 TEST(BoardKingSquareTest, OnlyWhiteKing) {
   Board board = Board::Empty();
@@ -50,14 +50,14 @@ TEST(BoardKingSquareTest, OnlyWhiteKing) {
   auto white_king_sq = board.king_square(Color::WHITE);
   auto black_king_sq = board.king_square(Color::BLACK);
 
-  ASSERT_TRUE(white_king_sq.has_value());
-  EXPECT_EQ(white_king_sq.value(), E1);
-  EXPECT_FALSE(black_king_sq.has_value());
+  ASSERT_TRUE(white_king_sq.is_valid());
+  EXPECT_EQ(white_king_sq, E1);
+  EXPECT_FALSE(black_king_sq.is_valid());
 }
 
 /**
  * @test King square with only black king present.
- * @brief Confirms king_square() returns std::nullopt for missing white king.
+ * @brief Confirms king_square() returns squares::NO_SQUARE for missing white king.
  */
 TEST(BoardKingSquareTest, OnlyBlackKing) {
   Board board = Board::Empty();
@@ -66,9 +66,9 @@ TEST(BoardKingSquareTest, OnlyBlackKing) {
   auto white_king_sq = board.king_square(Color::WHITE);
   auto black_king_sq = board.king_square(Color::BLACK);
 
-  EXPECT_FALSE(white_king_sq.has_value());
-  ASSERT_TRUE(black_king_sq.has_value());
-  EXPECT_EQ(black_king_sq.value(), E8);
+  EXPECT_FALSE(white_king_sq.is_valid());
+  ASSERT_TRUE(black_king_sq.is_valid());
+  EXPECT_EQ(black_king_sq, E8);
 }
 
 /**
@@ -82,8 +82,8 @@ TEST(BoardKingSquareTest, KingMoved) {
   board.move_piece(E1, G1);  // Simulate castling move
 
   auto white_king_sq = board.king_square(Color::WHITE);
-  EXPECT_TRUE(white_king_sq.has_value());
-  EXPECT_EQ(white_king_sq.value(), G1);
+  EXPECT_TRUE(white_king_sq.is_valid());
+  EXPECT_EQ(white_king_sq, G1);
 }
 
 }  // namespace bitbishop::testing

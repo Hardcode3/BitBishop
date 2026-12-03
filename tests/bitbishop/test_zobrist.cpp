@@ -21,7 +21,7 @@ CX_FN Hash toggle_everything_twice() noexcept {
     hash.toggle_piece(squares::E4, pieces::WHITE_KNIGHT)
         .toggle_side_to_move()
         .toggle_castling_rights(state)
-        .toggle_en_passant_square(*state.m_en_passant_sq);
+        .toggle_en_passant_square(state.m_en_passant_sq);
   }
   return hash;
 }
@@ -212,7 +212,7 @@ TEST(ZobristTest, StateChangeEnPassant) {
   hash.apply_state_change(prev, next);
 
   Hash expected;
-  expected.toggle_en_passant_square(*prev.m_en_passant_sq).toggle_en_passant_square(*next.m_en_passant_sq);
+  expected.toggle_en_passant_square(prev.m_en_passant_sq).toggle_en_passant_square(next.m_en_passant_sq);
 
   EXPECT_EQ(hash, expected);
 }
@@ -295,7 +295,7 @@ TEST(ZobristTest, ComputeIncludesEnPassant) {
   incremental.toggle_piece(squares::E5, pieces::WHITE_PAWN)
       .toggle_piece(squares::D5, pieces::BLACK_PAWN)
       .toggle_castling_rights(board.get_state())
-      .toggle_en_passant_square(*board.en_passant_square());
+      .toggle_en_passant_square(board.en_passant_square());
 
   EXPECT_EQ(Hash::compute(board), incremental);
 }

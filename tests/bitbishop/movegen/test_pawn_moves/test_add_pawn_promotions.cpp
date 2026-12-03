@@ -101,7 +101,7 @@ TEST_F(PawnPromotionTest, WhitePromotionNonCaptureFlags) {
     EXPECT_FALSE(move.is_capture);
     EXPECT_FALSE(move.is_en_passant);
     EXPECT_FALSE(move.is_castling);
-    EXPECT_TRUE(move.promotion.has_value());
+    EXPECT_TRUE(move.promotion.is_valid());
   }
 }
 
@@ -120,7 +120,7 @@ TEST_F(PawnPromotionTest, WhitePromotionCaptureFlags) {
     EXPECT_TRUE(move.is_capture);
     EXPECT_FALSE(move.is_en_passant);
     EXPECT_FALSE(move.is_castling);
-    EXPECT_TRUE(move.promotion.has_value());
+    EXPECT_TRUE(move.promotion.is_valid());
   }
 }
 
@@ -225,7 +225,7 @@ TEST_F(PawnPromotionTest, BlackPromotionNonCaptureFlags) {
     EXPECT_FALSE(move.is_capture);
     EXPECT_FALSE(move.is_en_passant);
     EXPECT_FALSE(move.is_castling);
-    EXPECT_TRUE(move.promotion.has_value());
+    EXPECT_TRUE(move.promotion.is_valid());
   }
 }
 
@@ -244,7 +244,7 @@ TEST_F(PawnPromotionTest, BlackPromotionCaptureFlags) {
     EXPECT_TRUE(move.is_capture);
     EXPECT_FALSE(move.is_en_passant);
     EXPECT_FALSE(move.is_castling);
-    EXPECT_TRUE(move.promotion.has_value());
+    EXPECT_TRUE(move.promotion.is_valid());
   }
 }
 
@@ -403,7 +403,7 @@ TEST_F(PawnPromotionTest, AllPromotionMovesHavePromotionPiece) {
   add_pawn_promotions(moves, squares::E7, squares::E8, Color::WHITE, false);
 
   for (const auto& move : moves) {
-    EXPECT_TRUE(move.promotion.has_value()) << "All promotion moves must have a promotion piece";
+    EXPECT_TRUE(move.promotion.is_valid()) << "All promotion moves must have a promotion piece";
   }
 }
 

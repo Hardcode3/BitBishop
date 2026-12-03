@@ -7,12 +7,13 @@ namespace bitbishop::testing {
 
 /**
  * @test Bitboard::pop_lsb() on an empty bitboard
- * @brief Ensures pop_lsb() returns std::nullopt when called on an empty bitboard.
+ * @brief Ensures pop_lsb() returns squares::NO_SQUARE when called on an empty bitboard.
  */
-TEST(BitboardTest, PopLsbOnEmptyReturnsNullopt) {
+TEST(BitboardTest, PopLsbOnEmptyReturnsNoSquare) {
   Bitboard bb;
 
-  EXPECT_FALSE(bb.pop_lsb().has_value());
+  EXPECT_FALSE(bb.pop_lsb().is_valid());
+  EXPECT_TRUE(bb.empty());
 }
 
 /**
@@ -27,14 +28,14 @@ TEST(BitboardTest, PopLsbReturnsAndClearsLowestBit) {
 
   EXPECT_TRUE(bb.test(Square::A1));
   auto first = bb.pop_lsb();
-  ASSERT_TRUE(first.has_value());
-  EXPECT_EQ(first->value(), Square::A1);
+  ASSERT_TRUE(first.is_valid());
+  EXPECT_EQ(first.value(), Square::A1);
   EXPECT_FALSE(bb.test(Square::A1));
 
   // Check that the least significant bit has now changed to H2
   auto second = bb.lsb();
-  ASSERT_TRUE(second.has_value());
-  EXPECT_EQ(second->value(), Square::H2);
+  ASSERT_TRUE(second.is_valid());
+  EXPECT_EQ(second.value(), Square::H2);
 }
 
 /**
@@ -54,7 +55,7 @@ TEST(BitboardTest, PopLsbDecreasesCount) {
 /**
  * @test Bitboard::pop_lsb() eventually empties the bitboard
  * @brief Ensures that repeated calls to pop_lsb() on a bitboard with two set bits
- *        will return each bit in LSB order and eventually return std::nullopt
+ *        will return each bit in LSB order and eventually return squares::NO_SQUARE
  *        when the bitboard is empty.
  */
 TEST(BitboardTest, PopLsbEventuallyEmptiesBoard) {
@@ -66,9 +67,9 @@ TEST(BitboardTest, PopLsbEventuallyEmptiesBoard) {
   auto second = bb.pop_lsb();
   auto third = bb.pop_lsb();
 
-  EXPECT_TRUE(first.has_value());
-  EXPECT_TRUE(second.has_value());
-  EXPECT_FALSE(third.has_value());
+  EXPECT_TRUE(first.is_valid());
+  EXPECT_TRUE(second.is_valid());
+  EXPECT_FALSE(third.is_valid());
 }
 
 }  // namespace bitbishop::testing

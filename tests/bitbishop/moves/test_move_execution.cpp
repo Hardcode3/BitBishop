@@ -20,11 +20,11 @@ TEST(MoveExecutionTest, ApplyPlaceEffect) {
   exec.apply(board);
 
   auto piece = board.get_piece(E4);
-  ASSERT_TRUE(piece.has_value());
-  EXPECT_EQ(piece.value(), WHITE_PAWN);
+  ASSERT_TRUE(piece.is_valid());
+  EXPECT_EQ(piece, WHITE_PAWN);
 
   exec.revert(board);
-  EXPECT_FALSE(board.get_piece(E4).has_value());
+  EXPECT_FALSE(board.get_piece(E4).is_valid());
 }
 
 TEST(MoveExecutionTest, ApplyRemoveEffect) {
@@ -38,14 +38,14 @@ TEST(MoveExecutionTest, ApplyRemoveEffect) {
   exec.apply(board);
 
   // Board should now have empty square
-  EXPECT_FALSE(board.get_piece(E4).has_value());
+  EXPECT_FALSE(board.get_piece(E4).is_valid());
 
   exec.revert(board);
 
   // Board should restore pawn
   auto piece = board.get_piece(E4);
-  ASSERT_TRUE(piece.has_value());
-  EXPECT_EQ(piece.value(), WHITE_PAWN);
+  ASSERT_TRUE(piece.is_valid());
+  EXPECT_EQ(piece, WHITE_PAWN);
 }
 
 TEST(MoveExecutionTest, RevertHappensInReverseOrder) {
@@ -58,15 +58,15 @@ TEST(MoveExecutionTest, RevertHappensInReverseOrder) {
 
   exec.apply(board);
 
-  EXPECT_TRUE(board.get_piece(A1));
-  EXPECT_TRUE(board.get_piece(B1));
-  EXPECT_TRUE(board.get_piece(C1));
+  EXPECT_TRUE(board.get_piece(A1).is_valid());
+  EXPECT_TRUE(board.get_piece(B1).is_valid());
+  EXPECT_TRUE(board.get_piece(C1).is_valid());
 
   exec.revert(board);
 
-  EXPECT_FALSE(board.get_piece(A1));
-  EXPECT_FALSE(board.get_piece(B1));
-  EXPECT_FALSE(board.get_piece(C1));
+  EXPECT_FALSE(board.get_piece(A1).is_valid());
+  EXPECT_FALSE(board.get_piece(B1).is_valid());
+  EXPECT_FALSE(board.get_piece(C1).is_valid());
 }
 
 TEST(MoveExecutionTest, ApplyAndRevertBoardState) {
@@ -109,7 +109,7 @@ TEST(MoveExecutionTest, DoubleApplyDoubleRevertRestoresBoard) {
   exec.apply(board);
   exec.apply(board);
 
-  ASSERT_TRUE(board.get_piece(C3).has_value());
+  ASSERT_TRUE(board.get_piece(C3).is_valid());
 
   exec.revert(board);
   exec.revert(board);

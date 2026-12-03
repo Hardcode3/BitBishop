@@ -13,12 +13,12 @@ namespace {
 const std::regex uci_move_regex("^[a-z1-8]{4,5}$");
 }
 
-TEST(MoveTest, DefaultConstructedMoveIsA1A1WithoutFlags) {
+TEST(MoveTest, DefaultConstructedMoveHasNoSquaresAndNoFlags) {
   const Move move{};
 
-  EXPECT_EQ(move.from, A1);
-  EXPECT_EQ(move.to, A1);
-  EXPECT_FALSE(move.promotion.has_value());
+  EXPECT_FALSE(move.from.is_valid());
+  EXPECT_FALSE(move.to.is_valid());
+  EXPECT_FALSE(move.promotion.is_valid());
   EXPECT_FALSE(move.is_capture);
   EXPECT_FALSE(move.is_en_passant);
   EXPECT_FALSE(move.is_castling);
@@ -32,7 +32,7 @@ TEST(MoveTest, NormalMove_NoCapture) {
 
   EXPECT_EQ(move.from, from);
   EXPECT_EQ(move.to, to);
-  EXPECT_FALSE(move.promotion.has_value());
+  EXPECT_FALSE(move.promotion.is_valid());
   EXPECT_FALSE(move.is_capture);
   EXPECT_FALSE(move.is_en_passant);
   EXPECT_FALSE(move.is_castling);
@@ -46,7 +46,7 @@ TEST(MoveTest, NormalMove_WithCapture) {
 
   EXPECT_EQ(move.from, from);
   EXPECT_EQ(move.to, to);
-  EXPECT_FALSE(move.promotion.has_value());
+  EXPECT_FALSE(move.promotion.is_valid());
   EXPECT_TRUE(move.is_capture);
   EXPECT_FALSE(move.is_en_passant);
   EXPECT_FALSE(move.is_castling);
@@ -60,8 +60,8 @@ TEST(MoveTest, PromotionMove_NoCapture) {
 
   EXPECT_EQ(move.from, from);
   EXPECT_EQ(move.to, to);
-  ASSERT_TRUE(move.promotion.has_value());
-  EXPECT_EQ(move.promotion.value(), WHITE_QUEEN);
+  ASSERT_TRUE(move.promotion.is_valid());
+  EXPECT_EQ(move.promotion, WHITE_QUEEN);
   EXPECT_FALSE(move.is_capture);
   EXPECT_FALSE(move.is_en_passant);
   EXPECT_FALSE(move.is_castling);
@@ -75,8 +75,8 @@ TEST(MoveTest, PromotionMove_WithCapture) {
 
   EXPECT_EQ(move.from, from);
   EXPECT_EQ(move.to, to);
-  ASSERT_TRUE(move.promotion.has_value());
-  EXPECT_EQ(move.promotion.value(), BLACK_KNIGHT);
+  ASSERT_TRUE(move.promotion.is_valid());
+  EXPECT_EQ(move.promotion, BLACK_KNIGHT);
   EXPECT_TRUE(move.is_capture);
   EXPECT_FALSE(move.is_en_passant);
   EXPECT_FALSE(move.is_castling);
@@ -90,7 +90,7 @@ TEST(MoveTest, EnPassantMove) {
 
   EXPECT_EQ(move.from, from);
   EXPECT_EQ(move.to, to);
-  EXPECT_FALSE(move.promotion.has_value());
+  EXPECT_FALSE(move.promotion.is_valid());
   EXPECT_TRUE(move.is_capture);
   EXPECT_TRUE(move.is_en_passant);
   EXPECT_FALSE(move.is_castling);
@@ -104,7 +104,7 @@ TEST(MoveTest, CastlingMove) {
 
   EXPECT_EQ(move.from, from);
   EXPECT_EQ(move.to, to);
-  EXPECT_FALSE(move.promotion.has_value());
+  EXPECT_FALSE(move.promotion.is_valid());
   EXPECT_FALSE(move.is_capture);
   EXPECT_FALSE(move.is_en_passant);
   EXPECT_TRUE(move.is_castling);
@@ -170,7 +170,7 @@ TEST(MoveTest, FromUciRegularMove) {
 
   EXPECT_EQ(move.from, E2);
   EXPECT_EQ(move.to, E4);
-  EXPECT_FALSE(move.promotion.has_value());
+  EXPECT_FALSE(move.promotion.is_valid());
   EXPECT_FALSE(move.is_capture);
   EXPECT_FALSE(move.is_en_passant);
   EXPECT_FALSE(move.is_castling);
@@ -187,7 +187,7 @@ TEST(MoveTest, FromUciWhiteKingsideCastlingMove) {
   for (const Move& move : castling_moves) {
     EXPECT_EQ(move.from.file(), FILE_E_IND);
     EXPECT_TRUE((move.to.file() == FILE_C_IND) || (move.to.file() == FILE_G_IND));
-    EXPECT_FALSE(move.promotion.has_value());
+    EXPECT_FALSE(move.promotion.is_valid());
     EXPECT_FALSE(move.is_capture);
     EXPECT_FALSE(move.is_en_passant);
     EXPECT_TRUE(move.is_castling);
@@ -210,9 +210,9 @@ TEST(MoveTest, FromUciPromotionWhite) {
 
   EXPECT_EQ(move.from, E7);
   EXPECT_EQ(move.to, E8);
-  ASSERT_TRUE(move.promotion.has_value());
-  EXPECT_EQ(move.promotion->type(), Piece::Type::QUEEN);
-  EXPECT_TRUE(move.promotion->is_white());
+  ASSERT_TRUE(move.promotion.is_valid());
+  EXPECT_EQ(move.promotion.type(), Piece::Type::QUEEN);
+  EXPECT_TRUE(move.promotion.is_white());
   EXPECT_FALSE(move.is_castling);
 }
 
@@ -221,9 +221,9 @@ TEST(MoveTest, FromUciPromotionBlack) {
 
   EXPECT_EQ(move.from, A2);
   EXPECT_EQ(move.to, A1);
-  ASSERT_TRUE(move.promotion.has_value());
-  EXPECT_EQ(move.promotion->type(), Piece::Type::KNIGHT);
-  EXPECT_TRUE(move.promotion->is_black());
+  ASSERT_TRUE(move.promotion.is_valid());
+  EXPECT_EQ(move.promotion.type(), Piece::Type::KNIGHT);
+  EXPECT_TRUE(move.promotion.is_black());
   EXPECT_FALSE(move.is_castling);
 }
 

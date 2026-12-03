@@ -8,12 +8,12 @@ namespace bitbishop::testing {
 
 /**
  * @test Bitboard::lsb() on an empty bitboard
- * @brief Ensures lsb() returns std::nullopt when called on an empty bitboard.
+ * @brief Ensures lsb() returns squares::NO_SQUARE when called on an empty bitboard.
  */
-TEST(BitboardTest, LsbOnEmptyReturnsNullopt) {
+TEST(BitboardTest, LsbOnEmptyReturnsNoSquare) {
   Bitboard bb;
 
-  EXPECT_FALSE(bb.lsb().has_value());
+  EXPECT_FALSE(bb.lsb().is_valid());
 }
 
 /**
@@ -27,8 +27,8 @@ TEST(BitboardTest, LsbReturnsLowestBitIndex) {
   bb.set(Square::A1);  // 0
 
   auto result = bb.lsb();
-  ASSERT_TRUE(result.has_value());
-  EXPECT_EQ(result->value(), Square::A1);
+  ASSERT_TRUE(result.is_valid());
+  EXPECT_EQ(result.value(), Square::A1);
 }
 
 /**

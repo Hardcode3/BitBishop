@@ -59,6 +59,14 @@ TEST_F(ColorFormatterTest, FormatToOutputIterator) {
 }
 
 /**
+ * @brief Tests that Color::NO_COLOR formats to "none".
+ */
+TEST_F(ColorFormatterTest, FormatNoColor) {
+  const std::string msg = std::format("{}", Color::NO_COLOR);
+  EXPECT_EQ(msg, "none");
+}
+
+/**
  * @brief Tests that a value out of the Color enumerators formats to "unknown".
  */
 TEST_F(ColorFormatterTest, FormatUnknownColor) {
@@ -72,6 +80,16 @@ TEST(ColorHelpersTest, HasCorrectNumberOfColors) {
 
   EXPECT_EQ(nb_colors, 2);
   EXPECT_EQ(ALL_COLORS.size(), COLOR_COUNT);
+}
+
+TEST(ColorHelpersTest, IsValidOnlyForTheTwoPlayers) {
+  VALIDATE_CX(is_valid(Color::WHITE));
+  VALIDATE_CX(is_valid(Color::BLACK));
+  VALIDATE_CX(!is_valid(Color::NO_COLOR));
+
+  for (const Color color : ALL_COLORS) {
+    EXPECT_TRUE(is_valid(color));
+  }
 }
 
 TEST(ColorHelpersTest, OppositeSwapsColors) {

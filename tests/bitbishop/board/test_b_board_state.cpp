@@ -14,7 +14,7 @@ using namespace squares;
 TEST(BoardStateTest, IdenticalStatesEqual) {
   BoardState state1{
       .m_is_white_turn = true,
-      .m_en_passant_sq = std::nullopt,
+      .m_en_passant_sq = squares::NO_SQUARE,
       .m_white_castle_kingside = true,
       .m_white_castle_queenside = true,
       .m_black_castle_kingside = true,
@@ -25,7 +25,7 @@ TEST(BoardStateTest, IdenticalStatesEqual) {
 
   BoardState state2{
       .m_is_white_turn = true,
-      .m_en_passant_sq = std::nullopt,
+      .m_en_passant_sq = squares::NO_SQUARE,
       .m_white_castle_kingside = true,
       .m_white_castle_queenside = true,
       .m_black_castle_kingside = true,
@@ -65,7 +65,7 @@ TEST(BoardStateTest, StateEqualsItself) {
 TEST(BoardStateTest, DifferentTurnUnequal) {
   BoardState state1{
       .m_is_white_turn = true,
-      .m_en_passant_sq = std::nullopt,
+      .m_en_passant_sq = squares::NO_SQUARE,
       .m_white_castle_kingside = true,
       .m_white_castle_queenside = true,
       .m_black_castle_kingside = true,
@@ -105,13 +105,13 @@ TEST(BoardStateTest, DifferentEnPassantUnequal) {
 }
 
 /**
- * @test En passant nullopt vs square makes states unequal.
+ * @test En passant NO_SQUARE vs square makes states unequal.
  * @brief Confirms states differ when one has en passant and other doesn't.
  */
-TEST(BoardStateTest, EnPassantNulloptVsSquareUnequal) {
+TEST(BoardStateTest, EnPassantNoSquareVsSquareUnequal) {
   BoardState state1{
       .m_is_white_turn = true,
-      .m_en_passant_sq = std::nullopt,
+      .m_en_passant_sq = squares::NO_SQUARE,
       .m_white_castle_kingside = true,
       .m_white_castle_queenside = true,
       .m_black_castle_kingside = true,
@@ -134,7 +134,7 @@ TEST(BoardStateTest, EnPassantNulloptVsSquareUnequal) {
 TEST(BoardStateTest, DifferentWhiteKingsideCastlingUnequal) {
   BoardState state1{
       .m_is_white_turn = true,
-      .m_en_passant_sq = std::nullopt,
+      .m_en_passant_sq = squares::NO_SQUARE,
       .m_white_castle_kingside = true,
       .m_white_castle_queenside = true,
       .m_black_castle_kingside = true,
@@ -157,7 +157,7 @@ TEST(BoardStateTest, DifferentWhiteKingsideCastlingUnequal) {
 TEST(BoardStateTest, DifferentWhiteQueensideCastlingUnequal) {
   BoardState state1{
       .m_is_white_turn = true,
-      .m_en_passant_sq = std::nullopt,
+      .m_en_passant_sq = squares::NO_SQUARE,
       .m_white_castle_kingside = true,
       .m_white_castle_queenside = true,
       .m_black_castle_kingside = true,
@@ -180,7 +180,7 @@ TEST(BoardStateTest, DifferentWhiteQueensideCastlingUnequal) {
 TEST(BoardStateTest, DifferentBlackKingsideCastlingUnequal) {
   BoardState state1{
       .m_is_white_turn = true,
-      .m_en_passant_sq = std::nullopt,
+      .m_en_passant_sq = squares::NO_SQUARE,
       .m_white_castle_kingside = true,
       .m_white_castle_queenside = true,
       .m_black_castle_kingside = true,
@@ -203,7 +203,7 @@ TEST(BoardStateTest, DifferentBlackKingsideCastlingUnequal) {
 TEST(BoardStateTest, DifferentBlackQueensideCastlingUnequal) {
   BoardState state1{
       .m_is_white_turn = true,
-      .m_en_passant_sq = std::nullopt,
+      .m_en_passant_sq = squares::NO_SQUARE,
       .m_white_castle_kingside = true,
       .m_white_castle_queenside = true,
       .m_black_castle_kingside = true,
@@ -226,7 +226,7 @@ TEST(BoardStateTest, DifferentBlackQueensideCastlingUnequal) {
 TEST(BoardStateTest, DifferentHalfmoveClockUnequal) {
   BoardState state1{
       .m_is_white_turn = true,
-      .m_en_passant_sq = std::nullopt,
+      .m_en_passant_sq = squares::NO_SQUARE,
       .m_white_castle_kingside = true,
       .m_white_castle_queenside = true,
       .m_black_castle_kingside = true,
@@ -249,7 +249,7 @@ TEST(BoardStateTest, DifferentHalfmoveClockUnequal) {
 TEST(BoardStateTest, DifferentFullmoveNumberUnequal) {
   BoardState state1{
       .m_is_white_turn = true,
-      .m_en_passant_sq = std::nullopt,
+      .m_en_passant_sq = squares::NO_SQUARE,
       .m_white_castle_kingside = true,
       .m_white_castle_queenside = true,
       .m_black_castle_kingside = true,
@@ -272,7 +272,7 @@ TEST(BoardStateTest, DifferentFullmoveNumberUnequal) {
 TEST(BoardStateTest, MultipleDifferencesUnequal) {
   BoardState state1{
       .m_is_white_turn = true,
-      .m_en_passant_sq = std::nullopt,
+      .m_en_passant_sq = squares::NO_SQUARE,
       .m_white_castle_kingside = true,
       .m_white_castle_queenside = true,
       .m_black_castle_kingside = true,

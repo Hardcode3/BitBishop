@@ -1,6 +1,10 @@
 #include <gtest/gtest.h>
 
+#include <bitbishop/config.hpp>
+#include <bitbishop/constants.hpp>
 #include <bitbishop/square.hpp>
+#include <stdexcept>
+#include <utility>
 
 namespace bitbishop::testing {
 
@@ -27,6 +31,35 @@ TEST(SquareTest, ConstructFromIntValid) {
 TEST(SquareTest, ConstructFromIntInvalid) {
   EXPECT_THROW(Square(-1), std::invalid_argument);
   EXPECT_THROW(Square(64), std::invalid_argument);
+}
+
+/**
+ * @test NO_SQUARE is the index right after H8, and the only square that is not valid.
+ * @brief Confirms NO_SQUARE is 64, is what an unchecked index of 64 builds, and is_valid() is false only for it.
+ */
+TEST(SquareTest, NoSquareIsTheIndexAfterH8AndIsNotValid) {
+  VALIDATE_CX(NO_SQUARE.value() == Square::NO_SQUARE);
+  VALIDATE_CX(NO_SQUARE.flat_index() == BOARD_SIZE);
+  VALIDATE_CX(Square(BOARD_SIZE, std::in_place) == NO_SQUARE);
+  VALIDATE_CX(!NO_SQUARE.is_valid());
+
+  for (int index = 0; index < BOARD_SIZE; ++index) {
+    EXPECT_TRUE(Square(index).is_valid());
+  }
+}
+
+/**
+ * @test The boolean conversion of a square is is_valid().
+ * @brief Confirms a square converts to false only for NO_SQUARE, and to true for A1 although its index is 0.
+ */
+TEST(SquareTest, BoolConversionIsIsValid) {
+  VALIDATE_CX(!static_cast<bool>(NO_SQUARE));
+  VALIDATE_CX(static_cast<bool>(A1));
+
+  for (int index = 0; index < BOARD_SIZE; ++index) {
+    const Square square(index);
+    EXPECT_EQ(static_cast<bool>(square), square.is_valid());
+  }
 }
 
 /**
