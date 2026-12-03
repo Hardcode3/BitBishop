@@ -18,12 +18,11 @@ namespace bitbishop::testing {
  *
  * @param pred Condition to evaluate.
  * @param timeout Maximum duration to wait.
- * @param interval Delay between successive checks.
  * @return true if condition became true within timeout, false otherwise.
  */
 inline bool wait_for(const std::function<bool()>& pred,
-                     std::chrono::milliseconds timeout = std::chrono::milliseconds(500),
-                     std::chrono::milliseconds interval = std::chrono::milliseconds(10)) {
+                     std::chrono::milliseconds timeout = std::chrono::milliseconds(500)) {
+  constexpr std::chrono::milliseconds interval(10);  // Delay between successive checks
   const auto start = std::chrono::steady_clock::now();
 
   while (std::chrono::steady_clock::now() - start < timeout) {

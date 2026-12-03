@@ -17,13 +17,13 @@ using uci::TimeGuard;
  * @note Helper function for the timeguard feature.
  * @param pred (Lambda) function returning a boolean being the predicate.
  * @param timeout Maximum polling duration.
- * @param interval Polling interval.
  *
  * @return true if the predicate became true at some point, false otherwise (predicate was never true until timeout).
  */
-[[nodiscard]] bool inline poll_until(const std::function<bool()>& pred, std::chrono::steady_clock::duration timeout,
-                                     std::chrono::steady_clock::duration interval = std::chrono::milliseconds(1)) {
+[[nodiscard]] bool inline poll_until(const std::function<bool()>& pred, std::chrono::steady_clock::duration timeout) {
   using namespace std::chrono;
+
+  constexpr steady_clock::duration interval = milliseconds(1);  // Polling interval
 
   const auto deadline = steady_clock::now() + timeout;
   while (true) {
