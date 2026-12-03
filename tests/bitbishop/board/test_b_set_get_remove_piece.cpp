@@ -46,7 +46,7 @@ TEST(BoardTest, RemovePiece) {
   EXPECT_EQ(board.get_piece(Square(0, 0)), pieces::WHITE_ROOK);
 
   board.remove_piece(Square(0, 0));
-  EXPECT_EQ(board.get_piece(Square(0, 0)), std::nullopt);
+  EXPECT_FALSE(board.get_piece(Square(0, 0)).is_valid());
   EXPECT_FALSE(board.occupied().test(Square(0, 0)));
 }
 

@@ -32,16 +32,16 @@ TEST(GenerateQueenLegalMovesTest, CenterQueenEmptyBoard) {
   EXPECT_EQ(moves.size(), 27);
 
   // Verify orthogonal moves (rank and file)
-  EXPECT_TRUE(contains_move(moves, {E4, E1, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E4, E8, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E4, A4, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E4, H4, std::nullopt, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, E1, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, E8, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, A4, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, H4, pieces::NO_PIECE, false, false, false}));
 
   // Verify diagonal moves
-  EXPECT_TRUE(contains_move(moves, {E4, A8, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E4, H7, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E4, H1, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E4, B1, std::nullopt, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, A8, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, H7, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, H1, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, B1, pieces::NO_PIECE, false, false, false}));
 }
 
 /**
@@ -62,11 +62,11 @@ TEST(GenerateQueenLegalMovesTest, CornerQueenMoves) {
   EXPECT_EQ(moves.size(), 21);
 
   // Verify orthogonal moves
-  EXPECT_TRUE(contains_move(moves, {A1, A8, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {A1, H1, std::nullopt, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {A1, A8, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {A1, H1, pieces::NO_PIECE, false, false, false}));
 
   // Verify diagonal moves
-  EXPECT_TRUE(contains_move(moves, {A1, H8, std::nullopt, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {A1, H8, pieces::NO_PIECE, false, false, false}));
 }
 
 /**
@@ -95,18 +95,18 @@ TEST(GenerateQueenLegalMovesTest, FriendlyPiecesBlock) {
   EXPECT_EQ(moves.size(), 8);
 
   // Verify moves stop before friendly pieces
-  EXPECT_TRUE(contains_move(moves, {E4, E5, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E4, E3, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E4, F4, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E4, D4, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E4, F5, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E4, D5, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E4, F3, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E4, D3, std::nullopt, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, E5, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, E3, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, F4, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, D4, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, F5, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, D5, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, F3, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, D3, pieces::NO_PIECE, false, false, false}));
 
   // Verify blocked squares not in moves
-  EXPECT_FALSE(contains_move(moves, {E4, E6, std::nullopt, false, false, false}));
-  EXPECT_FALSE(contains_move(moves, {E4, G4, std::nullopt, false, false, false}));
+  EXPECT_FALSE(contains_move(moves, {E4, E6, pieces::NO_PIECE, false, false, false}));
+  EXPECT_FALSE(contains_move(moves, {E4, G4, pieces::NO_PIECE, false, false, false}));
 }
 
 /**
@@ -132,16 +132,16 @@ TEST(GenerateQueenLegalMovesTest, QueenCapturesEnemyPieces) {
   EXPECT_EQ(moves.size(), 22);
 
   // Verify capture moves
-  EXPECT_TRUE(contains_move(moves, {E4, E6, std::nullopt, true, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E4, G4, std::nullopt, true, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E4, G6, std::nullopt, true, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E4, C2, std::nullopt, true, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, E6, pieces::NO_PIECE, true, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, G4, pieces::NO_PIECE, true, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, G6, pieces::NO_PIECE, true, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, C2, pieces::NO_PIECE, true, false, false}));
 
   // Verify moves stop at enemy pieces (no x-ray)
-  EXPECT_FALSE(contains_move(moves, {E4, E7, std::nullopt, false, false, false}));
-  EXPECT_FALSE(contains_move(moves, {E4, H4, std::nullopt, false, false, false}));
-  EXPECT_FALSE(contains_move(moves, {E4, H7, std::nullopt, false, false, false}));
-  EXPECT_FALSE(contains_move(moves, {E4, B1, std::nullopt, false, false, false}));
+  EXPECT_FALSE(contains_move(moves, {E4, E7, pieces::NO_PIECE, false, false, false}));
+  EXPECT_FALSE(contains_move(moves, {E4, H4, pieces::NO_PIECE, false, false, false}));
+  EXPECT_FALSE(contains_move(moves, {E4, H7, pieces::NO_PIECE, false, false, false}));
+  EXPECT_FALSE(contains_move(moves, {E4, B1, pieces::NO_PIECE, false, false, false}));
 }
 
 /**
@@ -165,9 +165,9 @@ TEST(GenerateQueenLegalMovesTest, CheckMaskRestriction) {
 
   EXPECT_EQ(moves.size(), 3);
 
-  EXPECT_TRUE(contains_move(moves, {E4, E5, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E4, E6, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E4, F5, std::nullopt, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, E5, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, E6, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, F5, pieces::NO_PIECE, false, false, false}));
 }
 
 /**
@@ -208,16 +208,16 @@ TEST(GenerateQueenLegalMovesTest, PinnedQueenOrthogonalRay) {
   // Queen can only move along E-file (pin ray)
   EXPECT_EQ(moves.size(), 6);
 
-  EXPECT_TRUE(contains_move(moves, {E4, E2, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E4, E3, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E4, E5, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E4, E6, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E4, E7, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E4, E8, std::nullopt, true, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, E2, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, E3, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, E5, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, E6, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, E7, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, E8, pieces::NO_PIECE, true, false, false}));
 
   // Cannot move along rank or diagonals
-  EXPECT_FALSE(contains_move(moves, {E4, D4, std::nullopt, false, false, false}));
-  EXPECT_FALSE(contains_move(moves, {E4, F5, std::nullopt, false, false, false}));
+  EXPECT_FALSE(contains_move(moves, {E4, D4, pieces::NO_PIECE, false, false, false}));
+  EXPECT_FALSE(contains_move(moves, {E4, F5, pieces::NO_PIECE, false, false, false}));
 }
 
 /**
@@ -240,13 +240,13 @@ TEST(GenerateQueenLegalMovesTest, PinnedQueenDiagonalRay) {
   // Queen can only move along diagonal (pin ray)
   EXPECT_EQ(moves.size(), 2);
 
-  EXPECT_TRUE(contains_move(moves, {F2, G3, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {F2, H4, std::nullopt, true, false, false}));
+  EXPECT_TRUE(contains_move(moves, {F2, G3, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {F2, H4, pieces::NO_PIECE, true, false, false}));
 
   // Cannot move along orthogonals or other diagonals
-  EXPECT_FALSE(contains_move(moves, {F2, F3, std::nullopt, false, false, false}));
-  EXPECT_FALSE(contains_move(moves, {F2, E2, std::nullopt, false, false, false}));
-  EXPECT_FALSE(contains_move(moves, {F2, G1, std::nullopt, false, false, false}));
+  EXPECT_FALSE(contains_move(moves, {F2, F3, pieces::NO_PIECE, false, false, false}));
+  EXPECT_FALSE(contains_move(moves, {F2, E2, pieces::NO_PIECE, false, false, false}));
+  EXPECT_FALSE(contains_move(moves, {F2, G1, pieces::NO_PIECE, false, false, false}));
 }
 
 /**
@@ -269,8 +269,8 @@ TEST(GenerateQueenLegalMovesTest, MultipleQueens) {
   EXPECT_EQ(moves.size(), 40);
 
   // Verify moves from both queens exist
-  EXPECT_TRUE(contains_move(moves, {D1, D7, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {D8, D2, std::nullopt, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {D1, D7, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {D8, D2, pieces::NO_PIECE, false, false, false}));
 }
 
 /**
@@ -296,14 +296,14 @@ TEST(GenerateQueenLegalMovesTest, OnePinnedOneFree) {
   EXPECT_EQ(moves.size(), 23);
 
   // Verify pinned queen restricted to file
-  EXPECT_TRUE(contains_move(moves, {E4, E2, std::nullopt, false, false, false}));
-  EXPECT_FALSE(contains_move(moves, {E4, D4, std::nullopt, false, false, false}));
-  EXPECT_FALSE(contains_move(moves, {E4, F4, std::nullopt, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, E2, pieces::NO_PIECE, false, false, false}));
+  EXPECT_FALSE(contains_move(moves, {E4, D4, pieces::NO_PIECE, false, false, false}));
+  EXPECT_FALSE(contains_move(moves, {E4, F4, pieces::NO_PIECE, false, false, false}));
 
   // Verify free queen moves normally
-  EXPECT_TRUE(contains_move(moves, {D1, D8, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {D1, A1, std::nullopt, false, false, false}));
-  EXPECT_FALSE(contains_move(moves, {D1, G1, std::nullopt, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {D1, D8, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {D1, A1, pieces::NO_PIECE, false, false, false}));
+  EXPECT_FALSE(contains_move(moves, {D1, G1, pieces::NO_PIECE, false, false, false}));
 }
 
 /**
@@ -325,17 +325,17 @@ TEST(GenerateQueenLegalMovesTest, BlackQueenMoves) {
   generate_queen_legal_moves(moves, board, Color::BLACK, check_mask, pins);
 
   // Verify E2 is blocked (friendly)
-  EXPECT_FALSE(contains_move(moves, {E4, E2, std::nullopt, false, false, false}));
-  EXPECT_FALSE(contains_move(moves, {E4, E1, std::nullopt, false, false, false}));
+  EXPECT_FALSE(contains_move(moves, {E4, E2, pieces::NO_PIECE, false, false, false}));
+  EXPECT_FALSE(contains_move(moves, {E4, E1, pieces::NO_PIECE, false, false, false}));
 
   // Verify captures
-  EXPECT_TRUE(contains_move(moves, {E4, E6, std::nullopt, true, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E4, G6, std::nullopt, true, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, E6, pieces::NO_PIECE, true, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, G6, pieces::NO_PIECE, true, false, false}));
 
-  EXPECT_TRUE(contains_move(moves, {E4, E3, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E4, E5, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E4, F5, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E4, D3, std::nullopt, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, E3, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, E5, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, F5, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, D3, pieces::NO_PIECE, false, false, false}));
 }
 
 /**
@@ -361,7 +361,7 @@ TEST(GenerateQueenLegalMovesTest, CaptureChecker) {
 
   EXPECT_EQ(moves.size(), 4);
 
-  EXPECT_TRUE(contains_move(moves, {E4, E8, std::nullopt, true, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, E8, pieces::NO_PIECE, true, false, false}));
 }
 
 /**
@@ -454,13 +454,13 @@ TEST(GenerateQueenLegalMovesTest, MovePropertiesCorrect) {
 
   for (const Move& move : moves) {
     EXPECT_EQ(move.from, E4);
-    EXPECT_FALSE(move.promotion.has_value());
+    EXPECT_FALSE(move.promotion.is_valid());
     EXPECT_FALSE(move.is_en_passant);
     EXPECT_FALSE(move.is_castling);
   }
 
   // Verify capture flag specifically
-  EXPECT_TRUE(contains_move(moves, {E4, E6, std::nullopt, true, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, E6, pieces::NO_PIECE, true, false, false}));
 }
 
 /**
@@ -507,11 +507,11 @@ TEST(GenerateQueenLegalMovesTest, QueenOnEdge) {
   // Queen on edge has 21 moves
   EXPECT_EQ(moves.size(), 21);
 
-  EXPECT_TRUE(contains_move(moves, {A4, A1, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {A4, A8, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {A4, H4, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {A4, D7, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {A4, D1, std::nullopt, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {A4, A1, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {A4, A8, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {A4, H4, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {A4, D7, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {A4, D1, pieces::NO_PIECE, false, false, false}));
 }
 
 }  // namespace bitbishop::testing

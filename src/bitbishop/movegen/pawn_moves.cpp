@@ -22,7 +22,7 @@ void generate_pawn_single_push(MoveList& moves, Square from, Color us, const Bit
   bb &= pin_mask;
 
   if (bb) {
-    Square to = bb.pop_lsb().value();
+    Square to = bb.pop_lsb();
     if (is_promotion_rank(to, us)) {
       add_pawn_promotions(moves, from, to, us, false);
     } else {
@@ -47,7 +47,7 @@ void generate_pawn_double_push(MoveList& moves, Square from, Color us, const Bit
 
   Bitboard single_bb = single_push[from.flat_index()] & occupied;
   if (single_bb.empty() && bb) {
-    Square to = bb.pop_lsb().value();
+    Square to = bb.pop_lsb();
     moves.emplace_back(Move::make(from, to));
   }
 }
@@ -72,14 +72,13 @@ void generate_pawn_captures(MoveList& moves, Square from, Color us, const Bitboa
 }
 
 void generate_pawn_en_passant(MoveList& moves, Square from, Color us, const Board& board, Square king_sq) {
-  const std::optional<Square> epsq_opt = board.en_passant_square();
+  const Square epsq = board.en_passant_square();
 
-  if (!epsq_opt || !can_capture_en_passant(from, epsq_opt.value(), us)) {
+  if (!epsq || !can_capture_en_passant(from, epsq, us)) {
     return;
   }
 
   const Color them = opposite(us);
-  Square epsq = epsq_opt.value();
   Square cap_sq =
       (us == Color::WHITE) ? Square(epsq.flat_index() - BOARD_WIDTH) : Square(epsq.flat_index() + BOARD_WIDTH);
 

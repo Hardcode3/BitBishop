@@ -6,12 +6,26 @@
 #include <bitbishop/move.hpp>
 #include <bitbishop/movegen/legal_moves.hpp>
 #include <bitbishop/square.hpp>
+#include <stdexcept>
 
 namespace bitbishop::testing {
 
 using namespace movegen;
 using namespace squares;
 using namespace pieces;
+
+/**
+ * @test Legal move generation requires a king.
+ * @brief Confirms generate_legal_moves() throws std::invalid_argument when the side to move has no king.
+ */
+TEST(GenerateLegalMovesTest, ThrowsWhenTheSideToMoveHasNoKing) {
+  Board board = Board::Empty();
+  board.set_piece(E1, WHITE_KING);
+  board.set_side_to_move(Color::BLACK);
+
+  MoveList moves;
+  EXPECT_THROW(generate_legal_moves(moves, board), std::invalid_argument);
+}
 
 /**
  * @test Starting position white moves.
@@ -104,7 +118,7 @@ TEST(GenerateLegalMovesTest, KingInDoubleCheck) {
   generate_legal_moves(moves, board);
 
   EXPECT_EQ(moves.size(), 1);
-  EXPECT_TRUE(contains_move(moves, {A1, B1, std::nullopt, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {A1, B1, pieces::NO_PIECE, false, false, false}));
 }
 
 /**
@@ -126,11 +140,11 @@ TEST(GenerateLegalMovesTest, PinnedPiecesCanMove) {
   generate_legal_moves(moves, board);
 
   // Pinned rook can move along pin ray
-  EXPECT_TRUE(contains_move(moves, {E4, E5, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E4, E8, std::nullopt, true, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, E5, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, E8, pieces::NO_PIECE, true, false, false}));
 
   // Cannot move perpendicular to pin
-  EXPECT_FALSE(contains_move(moves, {E4, D4, std::nullopt, false, false, false}));
+  EXPECT_FALSE(contains_move(moves, {E4, D4, pieces::NO_PIECE, false, false, false}));
 }
 
 /**
@@ -148,8 +162,8 @@ TEST(GenerateLegalMovesTest, CastlingIncluded) {
   MoveList moves;
   generate_legal_moves(moves, board);
 
-  EXPECT_TRUE(contains_move(moves, {E1, G1, std::nullopt, false, false, true}));
-  EXPECT_TRUE(contains_move(moves, {E1, C1, std::nullopt, false, false, true}));
+  EXPECT_TRUE(contains_move(moves, {E1, G1, pieces::NO_PIECE, false, false, true}));
+  EXPECT_TRUE(contains_move(moves, {E1, C1, pieces::NO_PIECE, false, false, true}));
 }
 
 /**
@@ -167,8 +181,8 @@ TEST(GenerateLegalMovesTest, NoCastlingWhenInCheck) {
   MoveList moves;
   generate_legal_moves(moves, board);
 
-  EXPECT_FALSE(contains_move(moves, {E1, G1, std::nullopt, false, false, true}));
-  EXPECT_FALSE(contains_move(moves, {E1, C1, std::nullopt, false, false, true}));
+  EXPECT_FALSE(contains_move(moves, {E1, G1, pieces::NO_PIECE, false, false, true}));
+  EXPECT_FALSE(contains_move(moves, {E1, C1, pieces::NO_PIECE, false, false, true}));
 }
 
 /**
@@ -267,7 +281,7 @@ TEST(GenerateLegalMovesTest, EnPassantIncluded) {
   MoveList moves;
   generate_legal_moves(moves, board);
 
-  EXPECT_TRUE(contains_move(moves, {D5, E6, std::nullopt, true, true, false}));
+  EXPECT_TRUE(contains_move(moves, {D5, E6, pieces::NO_PIECE, true, true, false}));
 }
 
 /**
@@ -288,7 +302,7 @@ TEST(GenerateLegalMovesTest, CapturesIncluded) {
   MoveList moves;
   generate_legal_moves(moves, board);
 
-  EXPECT_TRUE(contains_move(moves, {E4, E7, std::nullopt, true, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, E7, pieces::NO_PIECE, true, false, false}));
 }
 
 /**
@@ -310,16 +324,16 @@ TEST(GenerateLegalMovesTest, NoIllegalMoves) {
   generate_legal_moves(moves, board);
 
   // White queen cannot move east or west as it would expose the king
-  EXPECT_FALSE(contains_move(moves, {E2, D2, std::nullopt, false, false, false}));
-  EXPECT_FALSE(contains_move(moves, {E2, F2, std::nullopt, false, false, false}));
+  EXPECT_FALSE(contains_move(moves, {E2, D2, pieces::NO_PIECE, false, false, false}));
+  EXPECT_FALSE(contains_move(moves, {E2, F2, pieces::NO_PIECE, false, false, false}));
 
   // White queen can move towards the black rook
-  EXPECT_TRUE(contains_move(moves, {E2, E3, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E2, E4, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E2, E5, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E2, E6, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E2, E7, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E2, E8, std::nullopt, true, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E2, E3, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E2, E4, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E2, E5, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E2, E6, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E2, E7, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E2, E8, pieces::NO_PIECE, true, false, false}));
 }
 
 /**

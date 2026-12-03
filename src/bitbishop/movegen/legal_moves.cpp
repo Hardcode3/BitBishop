@@ -10,6 +10,7 @@
 #include <bitbishop/movegen/pins.hpp>
 #include <bitbishop/movegen/queen_moves.hpp>
 #include <bitbishop/movegen/rook_moves.hpp>
+#include <stdexcept>
 
 namespace bitbishop::movegen {
 
@@ -19,7 +20,10 @@ void generate_legal_moves_with_scope(MoveList& moves, const Board& board, Scope 
   const Color us = board.get_side_to_move();
   const Color them = opposite(us);
 
-  const Square king_sq = board.king_square(us).value();
+  const Square king_sq = board.king_square(us);
+  if (!king_sq) {
+    throw std::invalid_argument("Cannot generate legal moves: the side to move has no king");
+  }
 
   const Bitboard checkers = attacks::compute_checkers(board, king_sq, them);
   const Bitboard check_mask = compute_check_mask(king_sq, checkers, board);

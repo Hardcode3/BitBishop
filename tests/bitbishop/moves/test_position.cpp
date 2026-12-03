@@ -27,7 +27,7 @@ TEST(PositionTest, ApplyMoveUpdatesBoard) {
   EXPECT_EQ(pos.get_board().get_piece(E4), WHITE_PAWN);
 
   // The original square should be empty
-  EXPECT_FALSE(pos.get_board().get_piece(E2).has_value());
+  EXPECT_FALSE(pos.get_board().get_piece(E2).is_valid());
 }
 
 TEST(PositionTest, ApplyMovesKeepsFenCountersInSync) {
@@ -85,13 +85,13 @@ TEST(PositionTest, RevertMoveRestoresBoard) {
 
   // Apply move changed board
   EXPECT_EQ(pos.get_board().get_piece(E4), WHITE_PAWN);
-  EXPECT_FALSE(pos.get_board().get_piece(E2).has_value());
+  EXPECT_FALSE(pos.get_board().get_piece(E2).is_valid());
 
   pos.revert_move();
 
   // Revert should restore original board
   EXPECT_EQ(pos.get_board().get_piece(E2), WHITE_PAWN);
-  EXPECT_FALSE(pos.get_board().get_piece(E4).has_value());
+  EXPECT_FALSE(pos.get_board().get_piece(E4).is_valid());
 }
 
 TEST(PositionTest, RevertMoveWithoutMoveDoesNothing) {

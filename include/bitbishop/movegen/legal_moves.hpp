@@ -24,7 +24,7 @@ enum class Scope : std::uint8_t {
  * @param moves List the generated moves are appended to (existing content is kept)
  * @param board Current position
  * @param scope Whether to generate every legal move or only captures
- * @throw std::bad_optional_access if the side to move has no king
+ * @throw std::invalid_argument if the side to move has no king
  */
 void generate_legal_moves_with_scope(MoveList& moves, const Board& board, Scope scope);
 

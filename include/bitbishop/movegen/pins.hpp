@@ -67,9 +67,9 @@ struct PinRay {
       case RayDir::NE:
       case RayDir::E:
       case RayDir::NW:
-        return bb.lsb().value();
+        return bb.lsb();
       default:
-        return bb.msb().value();
+        return bb.msb();
     }
   }
 

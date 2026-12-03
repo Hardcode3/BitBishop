@@ -41,7 +41,7 @@ TEST(BoardTest, FENWithoutClocksUsesDefaultCounters) {
 
   const BoardState state = board.get_state();
   EXPECT_FALSE(state.m_is_white_turn);
-  EXPECT_FALSE(state.m_en_passant_sq.has_value());
+  EXPECT_FALSE(state.m_en_passant_sq.is_valid());
   EXPECT_EQ(state.m_halfmove_clock, 0);
   EXPECT_EQ(state.m_fullmove_number, 1);
 }
@@ -98,7 +98,7 @@ TEST(BoardCopyTest, CopyConstructor) {
   EXPECT_EQ(copy.get_piece(A7), BLACK_PAWN);
 
   // Empty squares
-  EXPECT_EQ(copy.get_piece(E2), std::nullopt);
+  EXPECT_FALSE(copy.get_piece(E2).is_valid());
 
   // Ensure equality operator confirms identical boards
   EXPECT_EQ(copy, original);
@@ -127,7 +127,7 @@ TEST(BoardCopyTest, CopyAssignment) {
   EXPECT_EQ(copy.get_piece(H7), BLACK_PAWN);
 
   // Empty squares
-  EXPECT_EQ(copy.get_piece(D4), std::nullopt);
+  EXPECT_FALSE(copy.get_piece(D4).is_valid());
 
   // Ensure equality operator confirms identical boards
   EXPECT_EQ(copy, original);
@@ -145,7 +145,7 @@ TEST(BoardCopyTest, IndependenceAfterCopy) {
   copy.set_piece(E2, WHITE_PAWN);
 
   // Original should remain unchanged
-  EXPECT_EQ(original.get_piece(E2), std::nullopt);
+  EXPECT_FALSE(original.get_piece(E2).is_valid());
   EXPECT_EQ(copy.get_piece(E2), WHITE_PAWN);
 }
 

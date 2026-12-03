@@ -32,25 +32,25 @@ TEST(GenerateBishopLegalMovesTest, CenterBishopEmptyBoard) {
   EXPECT_EQ(moves.size(), 13);
 
   // Verify moves along NE diagonal
-  EXPECT_TRUE(contains_move(moves, {E4, F5, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E4, G6, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E4, H7, std::nullopt, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, F5, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, G6, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, H7, pieces::NO_PIECE, false, false, false}));
 
   // Verify moves along NW diagonal
-  EXPECT_TRUE(contains_move(moves, {E4, D5, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E4, C6, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E4, B7, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E4, A8, std::nullopt, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, D5, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, C6, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, B7, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, A8, pieces::NO_PIECE, false, false, false}));
 
   // Verify moves along SE diagonal
-  EXPECT_TRUE(contains_move(moves, {E4, F3, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E4, G2, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E4, H1, std::nullopt, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, F3, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, G2, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, H1, pieces::NO_PIECE, false, false, false}));
 
   // Verify moves along SW diagonal
-  EXPECT_TRUE(contains_move(moves, {E4, D3, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E4, C2, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E4, B1, std::nullopt, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, D3, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, C2, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, B1, pieces::NO_PIECE, false, false, false}));
 }
 
 /**
@@ -71,13 +71,13 @@ TEST(GenerateBishopLegalMovesTest, CornerBishopMoves) {
   EXPECT_EQ(moves.size(), 7);
 
   // Verify moves along diagonal from A1 to H8
-  EXPECT_TRUE(contains_move(moves, {A1, B2, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {A1, C3, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {A1, D4, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {A1, E5, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {A1, F6, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {A1, G7, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {A1, H8, std::nullopt, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {A1, B2, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {A1, C3, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {A1, D4, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {A1, E5, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {A1, F6, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {A1, G7, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {A1, H8, pieces::NO_PIECE, false, false, false}));
 }
 
 /**
@@ -102,16 +102,16 @@ TEST(GenerateBishopLegalMovesTest, FriendlyPiecesBlock) {
   EXPECT_EQ(moves.size(), 4);
 
   // Verify moves stop before friendly pieces
-  EXPECT_TRUE(contains_move(moves, {E4, F5, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E4, D5, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E4, F3, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E4, D3, std::nullopt, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, F5, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, D5, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, F3, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, D3, pieces::NO_PIECE, false, false, false}));
 
   // Verify blocked squares not in moves
-  EXPECT_FALSE(contains_move(moves, {E4, G6, std::nullopt, false, false, false}));
-  EXPECT_FALSE(contains_move(moves, {E4, C6, std::nullopt, false, false, false}));
-  EXPECT_FALSE(contains_move(moves, {E4, G2, std::nullopt, false, false, false}));
-  EXPECT_FALSE(contains_move(moves, {E4, C2, std::nullopt, false, false, false}));
+  EXPECT_FALSE(contains_move(moves, {E4, G6, pieces::NO_PIECE, false, false, false}));
+  EXPECT_FALSE(contains_move(moves, {E4, C6, pieces::NO_PIECE, false, false, false}));
+  EXPECT_FALSE(contains_move(moves, {E4, G2, pieces::NO_PIECE, false, false, false}));
+  EXPECT_FALSE(contains_move(moves, {E4, C2, pieces::NO_PIECE, false, false, false}));
 }
 
 /**
@@ -136,14 +136,14 @@ TEST(GenerateBishopLegalMovesTest, BishopCapturesEnemyPieces) {
   EXPECT_GT(moves.size(), 3);
 
   // Verify capture moves
-  EXPECT_TRUE(contains_move(moves, {E4, G6, std::nullopt, true, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E4, C6, std::nullopt, true, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E4, G2, std::nullopt, true, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, G6, pieces::NO_PIECE, true, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, C6, pieces::NO_PIECE, true, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, G2, pieces::NO_PIECE, true, false, false}));
 
   // Verify moves stop at enemy pieces (no x-ray)
-  EXPECT_FALSE(contains_move(moves, {E4, H7, std::nullopt, false, false, false}));
-  EXPECT_FALSE(contains_move(moves, {E4, B7, std::nullopt, false, false, false}));
-  EXPECT_FALSE(contains_move(moves, {E4, H1, std::nullopt, false, false, false}));
+  EXPECT_FALSE(contains_move(moves, {E4, H7, pieces::NO_PIECE, false, false, false}));
+  EXPECT_FALSE(contains_move(moves, {E4, B7, pieces::NO_PIECE, false, false, false}));
+  EXPECT_FALSE(contains_move(moves, {E4, H1, pieces::NO_PIECE, false, false, false}));
 }
 
 /**
@@ -167,9 +167,9 @@ TEST(GenerateBishopLegalMovesTest, CheckMaskRestriction) {
 
   EXPECT_EQ(moves.size(), 3);
 
-  EXPECT_TRUE(contains_move(moves, {E4, F5, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E4, G6, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E4, H7, std::nullopt, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, F5, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, G6, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, H7, pieces::NO_PIECE, false, false, false}));
 }
 
 /**
@@ -210,12 +210,12 @@ TEST(GenerateBishopLegalMovesTest, PinnedBishopAlongRay) {
   // Bishop can only move along NE-SW diagonal (pin ray)
   EXPECT_EQ(moves.size(), 2);
 
-  EXPECT_TRUE(contains_move(moves, {F2, G3, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {F2, H4, std::nullopt, true, false, false}));
+  EXPECT_TRUE(contains_move(moves, {F2, G3, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {F2, H4, pieces::NO_PIECE, true, false, false}));
 
   // Cannot move along other diagonal
-  EXPECT_FALSE(contains_move(moves, {F2, E3, std::nullopt, false, false, false}));
-  EXPECT_FALSE(contains_move(moves, {F2, G1, std::nullopt, false, false, false}));
+  EXPECT_FALSE(contains_move(moves, {F2, E3, pieces::NO_PIECE, false, false, false}));
+  EXPECT_FALSE(contains_move(moves, {F2, G1, pieces::NO_PIECE, false, false, false}));
 }
 
 /**
@@ -236,7 +236,7 @@ TEST(GenerateBishopLegalMovesTest, PinnedBishopCapturesAttacker) {
   generate_bishop_legal_moves(moves, board, Color::WHITE, check_mask, pins);
 
   // Verify capture of pinning piece is allowed
-  EXPECT_TRUE(contains_move(moves, {F2, H4, std::nullopt, true, false, false}));
+  EXPECT_TRUE(contains_move(moves, {F2, H4, pieces::NO_PIECE, true, false, false}));
 }
 
 /**
@@ -282,22 +282,22 @@ TEST(GenerateBishopLegalMovesTest, MultipleBishops) {
   EXPECT_EQ(moves.size(), 12);
 
   // Verify moves from A1
-  EXPECT_TRUE(contains_move(moves, {A1, B2, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {A1, C3, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {A1, D4, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {A1, E5, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {A1, F6, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {A1, G7, std::nullopt, false, false, false}));
-  EXPECT_FALSE(contains_move(moves, {A1, H8, std::nullopt, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {A1, B2, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {A1, C3, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {A1, D4, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {A1, E5, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {A1, F6, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {A1, G7, pieces::NO_PIECE, false, false, false}));
+  EXPECT_FALSE(contains_move(moves, {A1, H8, pieces::NO_PIECE, false, false, false}));
 
   // Verify moves from H8
-  EXPECT_TRUE(contains_move(moves, {H8, G7, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {H8, F6, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {H8, E5, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {H8, D4, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {H8, C3, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {H8, B2, std::nullopt, false, false, false}));
-  EXPECT_FALSE(contains_move(moves, {H8, A1, std::nullopt, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {H8, G7, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {H8, F6, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {H8, E5, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {H8, D4, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {H8, C3, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {H8, B2, pieces::NO_PIECE, false, false, false}));
+  EXPECT_FALSE(contains_move(moves, {H8, A1, pieces::NO_PIECE, false, false, false}));
 }
 
 /**
@@ -323,12 +323,12 @@ TEST(GenerateBishopLegalMovesTest, OnePinnedOneFree) {
   EXPECT_EQ(moves.size(), 9);
 
   // Verify pinned bishop restricted to diagonal
-  EXPECT_TRUE(contains_move(moves, {F2, G3, std::nullopt, false, false, false}));
-  EXPECT_FALSE(contains_move(moves, {F2, E3, std::nullopt, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {F2, G3, pieces::NO_PIECE, false, false, false}));
+  EXPECT_FALSE(contains_move(moves, {F2, E3, pieces::NO_PIECE, false, false, false}));
 
   // Verify free bishop moves normally
-  EXPECT_TRUE(contains_move(moves, {D1, A4, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {D1, H5, std::nullopt, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {D1, A4, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {D1, H5, pieces::NO_PIECE, false, false, false}));
 }
 
 /**
@@ -349,14 +349,14 @@ TEST(GenerateBishopLegalMovesTest, BlackBishopMoves) {
   generate_bishop_legal_moves(moves, board, Color::BLACK, check_mask, pins);
 
   // Verify D5 is blocked (friendly)
-  EXPECT_FALSE(contains_move(moves, {E4, D5, std::nullopt, false, false, false}));
+  EXPECT_FALSE(contains_move(moves, {E4, D5, pieces::NO_PIECE, false, false, false}));
 
   // Verify F5 is a capture
-  EXPECT_TRUE(contains_move(moves, {E4, F5, std::nullopt, true, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, F5, pieces::NO_PIECE, true, false, false}));
 
   // Verify other diagonals are available
-  EXPECT_TRUE(contains_move(moves, {E4, D3, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E4, F3, std::nullopt, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, D3, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, F3, pieces::NO_PIECE, false, false, false}));
 }
 
 /**
@@ -381,7 +381,7 @@ TEST(GenerateBishopLegalMovesTest, CaptureChecker) {
 
   EXPECT_EQ(moves.size(), 3);
 
-  EXPECT_TRUE(contains_move(moves, {E4, H7, std::nullopt, true, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, H7, pieces::NO_PIECE, true, false, false}));
 }
 
 /**
@@ -422,7 +422,7 @@ TEST(GenerateBishopLegalMovesTest, MoveListAccumulates) {
 
   // Should have 1 dummy + 13 bishop moves = 14 total
   EXPECT_EQ(moves.size(), 14);
-  EXPECT_TRUE(contains_move(moves, {A1, A2, std::nullopt, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {A1, A2, pieces::NO_PIECE, false, false, false}));
 }
 
 /**
@@ -462,8 +462,8 @@ TEST(GenerateBishopLegalMovesTest, CombinedRestrictions) {
   // Expects a single capture move for B5 bishop, taking E8 black rook
   // Expects a single move without capture for B5 bishop to E2 square
   EXPECT_EQ(moves.size(), 2);
-  EXPECT_TRUE(contains_move(moves, {B5, E2, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {B5, E8, std::nullopt, true, false, false}));
+  EXPECT_TRUE(contains_move(moves, {B5, E2, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {B5, E8, pieces::NO_PIECE, true, false, false}));
 }
 
 /**
@@ -484,13 +484,13 @@ TEST(GenerateBishopLegalMovesTest, MovePropertiesCorrect) {
 
   for (const Move& move : moves) {
     EXPECT_EQ(move.from, E4);
-    EXPECT_FALSE(move.promotion.has_value());
+    EXPECT_FALSE(move.promotion.is_valid());
     EXPECT_FALSE(move.is_en_passant);
     EXPECT_FALSE(move.is_castling);
   }
 
   // Verify capture flag specifically
-  EXPECT_TRUE(contains_move(moves, {E4, G6, std::nullopt, true, false, false}));
+  EXPECT_TRUE(contains_move(moves, {E4, G6, pieces::NO_PIECE, true, false, false}));
 }
 
 /**
@@ -533,12 +533,12 @@ TEST(GenerateBishopLegalMovesTest, BishopOnEdge) {
   // Bishop on A4 has 7 moves (one diagonal only)
   EXPECT_EQ(moves.size(), 7);
 
-  EXPECT_TRUE(contains_move(moves, {A4, B5, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {A4, C6, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {A4, D7, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {A4, B3, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {A4, C2, std::nullopt, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {A4, D1, std::nullopt, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {A4, B5, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {A4, C6, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {A4, D7, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {A4, B3, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {A4, C2, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, {A4, D1, pieces::NO_PIECE, false, false, false}));
 }
 
 }  // namespace bitbishop::testing

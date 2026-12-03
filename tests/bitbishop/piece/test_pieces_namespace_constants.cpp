@@ -1,5 +1,7 @@
 #include <gtest/gtest.h>
 
+#include <bitbishop/color.hpp>
+#include <bitbishop/config.hpp>
 #include <bitbishop/piece.hpp>
 
 namespace bitbishop::testing {
@@ -64,6 +66,47 @@ TEST(PieceTest, ConstantsCanBeUsedInComparisons) {
   EXPECT_EQ(piece, WHITE_PAWN);
   EXPECT_NE(piece, BLACK_PAWN);
   EXPECT_NE(piece, WHITE_KNIGHT);
+}
+
+/**
+ * @test Verifies NO_PIECE is the default-constructed piece, has neither type nor color, and is not valid.
+ */
+TEST(PieceTest, NoPieceIsTheDefaultPieceAndIsNotValid) {
+  using namespace pieces;
+
+  VALIDATE_CX(Piece{} == NO_PIECE);
+  VALIDATE_CX(NO_PIECE.type() == Piece::NO_TYPE);
+  VALIDATE_CX(NO_PIECE.color() == Color::NO_COLOR);
+  VALIDATE_CX(!NO_PIECE.is_valid());
+  VALIDATE_CX(!NO_PIECE.is_white());
+  VALIDATE_CX(!NO_PIECE.is_black());
+  VALIDATE_CX(!NO_PIECE.is_promotion());
+}
+
+/**
+ * @test Verifies is_valid() is true for every real piece, and false as soon as the type or the color is missing.
+ */
+TEST(PieceTest, IsValidRequiresBothARealTypeAndARealColor) {
+  for (const Color color : ALL_COLORS) {
+    for (const Piece::Type type : Piece::ALL_TYPES) {
+      EXPECT_TRUE(Piece(type, color).is_valid());
+    }
+  }
+
+  VALIDATE_CX(!Piece(Piece::NO_TYPE, Color::WHITE).is_valid());
+  VALIDATE_CX(!Piece(Piece::PAWN, Color::NO_COLOR).is_valid());
+}
+
+/**
+ * @test Verifies the boolean conversion of a piece is is_valid().
+ */
+TEST(PieceTest, BoolConversionIsIsValid) {
+  using namespace pieces;
+
+  VALIDATE_CX(!static_cast<bool>(NO_PIECE));
+  VALIDATE_CX(static_cast<bool>(WHITE_PAWN));
+  VALIDATE_CX(!static_cast<bool>(Piece(Piece::NO_TYPE, Color::WHITE)));
+  VALIDATE_CX(!static_cast<bool>(Piece(Piece::PAWN, Color::NO_COLOR)));
 }
 
 }  // namespace bitbishop::testing

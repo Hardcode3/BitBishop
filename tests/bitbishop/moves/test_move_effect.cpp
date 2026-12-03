@@ -48,7 +48,10 @@ TEST(MoveEffectTest, StateChangeEffectFactory) {
   MoveEffect effect = MoveEffect::state_change(prev, next);
 
   EXPECT_EQ(effect.type, MoveEffect::Type::BoardState);
-  // States should be stored (exact comparison depends on BoardState implementation)
+  EXPECT_EQ(effect.prev_state, prev);
+  EXPECT_EQ(effect.next_state, next);
+  EXPECT_FALSE(effect.square.is_valid());
+  EXPECT_FALSE(effect.piece.is_valid());
 }
 
 /**
@@ -75,7 +78,7 @@ TEST(MoveEffectTest, ApplyRemoveEffect) {
   MoveEffect effect = MoveEffect::remove(E4, BLACK_ROOK);
   effect.apply(board);
 
-  EXPECT_EQ(board.get_piece(E4), std::nullopt);
+  EXPECT_FALSE(board.get_piece(E4).is_valid());
 }
 
 /**
@@ -107,7 +110,7 @@ TEST(MoveEffectTest, RevertPlaceEffect) {
   EXPECT_EQ(board.get_piece(E4), WHITE_PAWN);
 
   effect.revert(board);
-  EXPECT_EQ(board.get_piece(E4), std::nullopt);
+  EXPECT_FALSE(board.get_piece(E4).is_valid());
 }
 
 /**
@@ -121,7 +124,7 @@ TEST(MoveEffectTest, RevertRemoveEffect) {
   MoveEffect effect = MoveEffect::remove(E4, BLACK_ROOK);
 
   effect.apply(board);
-  EXPECT_EQ(board.get_piece(E4), std::nullopt);
+  EXPECT_FALSE(board.get_piece(E4).is_valid());
 
   effect.revert(board);
   EXPECT_EQ(board.get_piece(E4), BLACK_ROOK);
@@ -271,7 +274,7 @@ TEST(MoveEffectTest, RemoveEffectOnEmptySquare) {
   MoveEffect effect = MoveEffect::remove(E4, BLACK_PAWN);
   effect.apply(board);
 
-  EXPECT_EQ(board.get_piece(E4), std::nullopt);
+  EXPECT_FALSE(board.get_piece(E4).is_valid());
 }
 
 /**
@@ -322,11 +325,11 @@ TEST(MoveEffectTest, RemoveDifferentPieceTypes) {
   rook.apply(board);
   queen.apply(board);
 
-  EXPECT_EQ(board.get_piece(E2), std::nullopt);
-  EXPECT_EQ(board.get_piece(B1), std::nullopt);
-  EXPECT_EQ(board.get_piece(C1), std::nullopt);
-  EXPECT_EQ(board.get_piece(A1), std::nullopt);
-  EXPECT_EQ(board.get_piece(D1), std::nullopt);
+  EXPECT_FALSE(board.get_piece(E2).is_valid());
+  EXPECT_FALSE(board.get_piece(B1).is_valid());
+  EXPECT_FALSE(board.get_piece(C1).is_valid());
+  EXPECT_FALSE(board.get_piece(A1).is_valid());
+  EXPECT_FALSE(board.get_piece(D1).is_valid());
 }
 
 /**
@@ -386,7 +389,7 @@ TEST(MoveEffectTest, RevertPlaceDoesNotAffectOtherPieces) {
 
   EXPECT_EQ(board.get_piece(D4), WHITE_KNIGHT);
   EXPECT_EQ(board.get_piece(F4), WHITE_BISHOP);
-  EXPECT_EQ(board.get_piece(E4), std::nullopt);
+  EXPECT_FALSE(board.get_piece(E4).is_valid());
 }
 
 /**

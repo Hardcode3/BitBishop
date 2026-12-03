@@ -75,11 +75,11 @@ int Position::repetition_count() const noexcept {
 
 bool Position::is_in_check() const {
   const Color us = board.get_side_to_move();
-  const std::optional<Square> king_square = board.king_square(us);
-  if (!king_square.has_value()) {
+  const Square king_square = board.king_square(us);
+  if (!king_square) {
     return false;
   }
-  return attacks::compute_checkers(board, *king_square, opposite(us)).any();
+  return attacks::compute_checkers(board, king_square, opposite(us)).any();
 }
 
 }  // namespace bitbishop::moves

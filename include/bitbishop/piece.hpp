@@ -20,11 +20,16 @@ namespace bitbishop {
  * By convention:
  * - White pieces are uppercase (P, N, B, R, Q, K)
  * - Black pieces are lowercase (p, n, b, r, q, k)
+ *
+ * pieces::NO_PIECE stands for "no piece" (empty square, no promotion, no capture): its type is NO_TYPE and its color
+ * Color::NO_COLOR, so every `is_*()` predicate is false for it. It is also what the default constructor builds.
+ * Test a piece before using it as an index (board bitboards, Zobrist tables) or converting it to a character, either
+ * in a boolean context (`if (captured_piece)`) or with is_valid() where a bool value is needed. Both mean the same.
  */
 class Piece {
  public:
-  /** Enum of all supported piece types. */
-  enum Type : std::uint8_t { PAWN, KNIGHT, BISHOP, ROOK, QUEEN, KING };
+  /** Enum of all supported piece types, plus NO_TYPE, the type of NO_PIECE. */
+  enum Type : std::uint8_t { PAWN, KNIGHT, BISHOP, ROOK, QUEEN, KING, NO_TYPE };
 
   /**
    * @brief Number of distinct piece types discarding color.
@@ -46,10 +51,15 @@ class Piece {
   static CX_VALUE std::array<Type, TYPE_COUNT> ALL_TYPES = {PAWN, KNIGHT, BISHOP, ROOK, QUEEN, KING};
 
  private:
-  Type m_type;    ///< The type of the piece (pawn, knight, etc.).
-  Color m_color;  ///< The color of the piece (white or black).
+  Type m_type = NO_TYPE;            ///< The type of the piece (pawn, knight, etc.), NO_TYPE for NO_PIECE.
+  Color m_color = Color::NO_COLOR;  ///< The color of the piece (white or black), NO_COLOR for NO_PIECE.
 
  public:
+  /**
+   * @brief Constructs NO_PIECE, "no piece".
+   */
+  CX_FN Piece() noexcept = default;
+
   /**
    * @brief Constructs a piece from a type and color.
    * @param type Piece type
@@ -138,6 +148,8 @@ class Piece {
         return "queen";
       case KING:
         return "king";
+      case NO_TYPE:
+        return "none";
     }
     return "unknown";
   }
@@ -145,6 +157,7 @@ class Piece {
   /**
    * @brief Converts a type and color to its representative character.
    *
+   * @pre `type` is not NO_TYPE.
    * @param type Piece type
    * @param color Piece color
    * @return Uppercase for white, lowercase for black (e.g., 'Q' or 'q')
@@ -166,6 +179,18 @@ class Piece {
    * @return Color enum
    */
   [[nodiscard]] CX_FN Color color() const noexcept { return m_color; }
+
+  /**
+   * @brief Checks that the piece is a real piece: its type is not NO_TYPE and its color is not Color::NO_COLOR.
+   * @return false for NO_PIECE, true for any piece built from a real type and color
+   */
+  [[nodiscard]] CX_FN bool is_valid() const noexcept { return m_type != NO_TYPE && bitbishop::is_valid(m_color); }
+
+  /**
+   * @brief Same as is_valid(), for boolean contexts: `if (captured_piece)`, `if (const Piece piece =
+   * board.get_piece(sq))`.
+   */
+  [[nodiscard]] CX_FN explicit operator bool() const noexcept { return is_valid(); }
 
   /**
    * @brief Checks if the piece is white.
@@ -202,6 +227,7 @@ class Piece {
 
   /**
    * @brief Converts the stored piece to its character representation.
+   * @pre The piece is valid (see is_valid()).
    * @return Character ('P', 'k', etc.)
    */
   [[nodiscard]] CX_FN char to_char() const noexcept { return Piece::to_char(m_type, m_color); }
@@ -245,6 +271,9 @@ DEFINE_PIECE(BLACK_QUEEN, 'q');
 DEFINE_PIECE(BLACK_KING, 'k');
 
 #undef DEFINE_PIECE
+
+/// No piece: see Piece.
+CX_INLINE Piece NO_PIECE{};
 }  // namespace pieces
 
 }  // namespace bitbishop

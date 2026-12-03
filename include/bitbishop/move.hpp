@@ -9,7 +9,6 @@
 #include <cctype>
 #include <cstddef>
 #include <format>
-#include <optional>
 #include <ostream>
 #include <stdexcept>
 #include <string>
@@ -23,19 +22,19 @@ namespace bitbishop {
  *
  * This struct encapsulates all information required to describe a move in chess:
  * - The starting and target squares.
- * - Optional promotion piece (for pawn promotions).
+ * - The promotion piece (for pawn promotions), or pieces::NO_PIECE.
  * - Flags indicating special move types (capture, en passant, castling).
  *
- * A default-constructed move goes from a1 to a1 and is never legal: the default values only exist so that MoveList can
- * store its moves in a std::array.
+ * A default-constructed move goes from NO_SQUARE to NO_SQUARE and is never legal: the default values only exist so
+ * that MoveList can store its moves in a std::array.
  */
 struct Move {
-  Square from = squares::A1;                      ///< The starting square of the move.
-  Square to = squares::A1;                        ///< The target square of the move.
-  std::optional<Piece> promotion = std::nullopt;  ///< The piece to promote to (if applicable, e.g., for pawns).
-  bool is_capture = false;                        ///< True if the move captures an opponent's piece.
-  bool is_en_passant = false;                     ///< True if the move is an en passant capture.
-  bool is_castling = false;                       ///< True if the move is a castling move (kingside or queenside)
+  Square from = squares::NO_SQUARE;    ///< The starting square of the move.
+  Square to = squares::NO_SQUARE;      ///< The target square of the move.
+  Piece promotion = pieces::NO_PIECE;  ///< The piece to promote to, or NO_PIECE if the move is not a promotion.
+  bool is_capture = false;             ///< True if the move captures an opponent's piece.
+  bool is_en_passant = false;          ///< True if the move is an en passant capture.
+  bool is_castling = false;            ///< True if the move is a castling move (kingside or queenside)
 
   static CX_INLINE std::size_t UCI_MOVE_CHAR_REPR_SIZE = 4;
   static CX_INLINE std::size_t UCI_MOVE_PROMOTION_CHAR_REPR_SIZE = 5;

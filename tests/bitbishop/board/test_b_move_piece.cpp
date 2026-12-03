@@ -18,7 +18,7 @@ TEST(BoardMovePieceTest, MoveToEmptySquare) {
 
   board.move_piece(E2, E4);
 
-  EXPECT_EQ(board.get_piece(E2), std::nullopt);
+  EXPECT_FALSE(board.get_piece(E2).is_valid());
   EXPECT_EQ(board.get_piece(E4), WHITE_PAWN);
 }
 
@@ -33,7 +33,7 @@ TEST(BoardMovePieceTest, CaptureEnemyPiece) {
 
   board.move_piece(E2, E4);
 
-  EXPECT_EQ(board.get_piece(E2), std::nullopt);
+  EXPECT_FALSE(board.get_piece(E2).is_valid());
   EXPECT_EQ(board.get_piece(E4), WHITE_PAWN);
 }
 
@@ -49,7 +49,7 @@ TEST(BoardMovePieceTest, CaptureFriendlyPiece) {
 
   board.move_piece(E2, E4);
 
-  EXPECT_EQ(board.get_piece(E2), std::nullopt);
+  EXPECT_FALSE(board.get_piece(E2).is_valid());
   EXPECT_EQ(board.get_piece(E4), WHITE_PAWN);
 }
 
@@ -63,8 +63,8 @@ TEST(BoardMovePieceTest, MoveFromEmptySquare) {
 
   board.move_piece(E2, E3);
 
-  EXPECT_EQ(board.get_piece(E2), std::nullopt);
-  EXPECT_EQ(board.get_piece(E3), std::nullopt);
+  EXPECT_FALSE(board.get_piece(E2).is_valid());
+  EXPECT_FALSE(board.get_piece(E3).is_valid());
   EXPECT_EQ(board.get_piece(E4), WHITE_KNIGHT);
 }
 
@@ -95,7 +95,7 @@ TEST(BoardMovePieceTest, MoveWhitePawn) {
 
   board.move_piece(A2, A4);
 
-  EXPECT_EQ(board.get_piece(A2), std::nullopt);
+  EXPECT_FALSE(board.get_piece(A2).is_valid());
   EXPECT_EQ(board.get_piece(A4), WHITE_PAWN);
 }
 
@@ -109,7 +109,7 @@ TEST(BoardMovePieceTest, MoveBlackPawn) {
 
   board.move_piece(A7, A5);
 
-  EXPECT_EQ(board.get_piece(A7), std::nullopt);
+  EXPECT_FALSE(board.get_piece(A7).is_valid());
   EXPECT_EQ(board.get_piece(A5), BLACK_PAWN);
 }
 
@@ -123,7 +123,7 @@ TEST(BoardMovePieceTest, MoveWhiteKnight) {
 
   board.move_piece(B1, C3);
 
-  EXPECT_EQ(board.get_piece(B1), std::nullopt);
+  EXPECT_FALSE(board.get_piece(B1).is_valid());
   EXPECT_EQ(board.get_piece(C3), WHITE_KNIGHT);
 }
 
@@ -137,7 +137,7 @@ TEST(BoardMovePieceTest, MoveBlackKnight) {
 
   board.move_piece(B8, C6);
 
-  EXPECT_EQ(board.get_piece(B8), std::nullopt);
+  EXPECT_FALSE(board.get_piece(B8).is_valid());
   EXPECT_EQ(board.get_piece(C6), BLACK_KNIGHT);
 }
 
@@ -151,7 +151,7 @@ TEST(BoardMovePieceTest, MoveWhiteBishop) {
 
   board.move_piece(C1, F4);
 
-  EXPECT_EQ(board.get_piece(C1), std::nullopt);
+  EXPECT_FALSE(board.get_piece(C1).is_valid());
   EXPECT_EQ(board.get_piece(F4), WHITE_BISHOP);
 }
 
@@ -165,7 +165,7 @@ TEST(BoardMovePieceTest, MoveBlackBishop) {
 
   board.move_piece(C8, F5);
 
-  EXPECT_EQ(board.get_piece(C8), std::nullopt);
+  EXPECT_FALSE(board.get_piece(C8).is_valid());
   EXPECT_EQ(board.get_piece(F5), BLACK_BISHOP);
 }
 
@@ -179,7 +179,7 @@ TEST(BoardMovePieceTest, MoveWhiteRook) {
 
   board.move_piece(A1, A4);
 
-  EXPECT_EQ(board.get_piece(A1), std::nullopt);
+  EXPECT_FALSE(board.get_piece(A1).is_valid());
   EXPECT_EQ(board.get_piece(A4), WHITE_ROOK);
 }
 
@@ -193,7 +193,7 @@ TEST(BoardMovePieceTest, MoveBlackRook) {
 
   board.move_piece(A8, A5);
 
-  EXPECT_EQ(board.get_piece(A8), std::nullopt);
+  EXPECT_FALSE(board.get_piece(A8).is_valid());
   EXPECT_EQ(board.get_piece(A5), BLACK_ROOK);
 }
 
@@ -207,7 +207,7 @@ TEST(BoardMovePieceTest, MoveWhiteQueen) {
 
   board.move_piece(D1, D5);
 
-  EXPECT_EQ(board.get_piece(D1), std::nullopt);
+  EXPECT_FALSE(board.get_piece(D1).is_valid());
   EXPECT_EQ(board.get_piece(D5), WHITE_QUEEN);
 }
 
@@ -221,7 +221,7 @@ TEST(BoardMovePieceTest, MoveBlackQueen) {
 
   board.move_piece(D8, D4);
 
-  EXPECT_EQ(board.get_piece(D8), std::nullopt);
+  EXPECT_FALSE(board.get_piece(D8).is_valid());
   EXPECT_EQ(board.get_piece(D4), BLACK_QUEEN);
 }
 
@@ -235,7 +235,7 @@ TEST(BoardMovePieceTest, MoveWhiteKing) {
 
   board.move_piece(E1, E2);
 
-  EXPECT_EQ(board.get_piece(E1), std::nullopt);
+  EXPECT_FALSE(board.get_piece(E1).is_valid());
   EXPECT_EQ(board.get_piece(E2), WHITE_KING);
 }
 
@@ -249,7 +249,7 @@ TEST(BoardMovePieceTest, MoveBlackKing) {
 
   board.move_piece(E8, E7);
 
-  EXPECT_EQ(board.get_piece(E8), std::nullopt);
+  EXPECT_FALSE(board.get_piece(E8).is_valid());
   EXPECT_EQ(board.get_piece(E7), BLACK_KING);
 }
 
@@ -277,7 +277,7 @@ TEST(BoardMovePieceTest, MoveAcrossBoardEdges) {
 
   board.move_piece(A1, H8);
 
-  EXPECT_EQ(board.get_piece(A1), std::nullopt);
+  EXPECT_FALSE(board.get_piece(A1).is_valid());
   EXPECT_EQ(board.get_piece(H8), WHITE_ROOK);
 }
 
@@ -293,9 +293,9 @@ TEST(BoardMovePieceTest, MultipleSequentialMoves) {
   board.move_piece(E3, E4);
   board.move_piece(E4, E5);
 
-  EXPECT_EQ(board.get_piece(E2), std::nullopt);
-  EXPECT_EQ(board.get_piece(E3), std::nullopt);
-  EXPECT_EQ(board.get_piece(E4), std::nullopt);
+  EXPECT_FALSE(board.get_piece(E2).is_valid());
+  EXPECT_FALSE(board.get_piece(E3).is_valid());
+  EXPECT_FALSE(board.get_piece(E4).is_valid());
   EXPECT_EQ(board.get_piece(E5), WHITE_PAWN);
 }
 
@@ -385,7 +385,7 @@ TEST(BoardMovePieceTest, MoveInStartingPosition) {
 
   board.move_piece(E2, E4);
 
-  EXPECT_EQ(board.get_piece(E2), std::nullopt);
+  EXPECT_FALSE(board.get_piece(E2).is_valid());
   EXPECT_EQ(board.get_piece(E4), WHITE_PAWN);
 
   // Verify other pieces remain unchanged
@@ -409,7 +409,7 @@ TEST(BoardMovePieceTest, CaptureInStartingPosition) {
   board.move_piece(E5, E7);
 
   EXPECT_EQ(board.get_piece(E7), WHITE_PAWN);
-  EXPECT_EQ(board.get_piece(E5), std::nullopt);
+  EXPECT_FALSE(board.get_piece(E5).is_valid());
 }
 
 /**

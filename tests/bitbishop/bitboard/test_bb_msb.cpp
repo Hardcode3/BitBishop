@@ -7,12 +7,12 @@ namespace bitbishop::testing {
 
 /**
  * @test Bitboard::msb() on an empty bitboard
- * @brief Ensures msb() returns std::nullopt when called on an empty bitboard.
+ * @brief Ensures msb() returns squares::NO_SQUARE when called on an empty bitboard.
  */
-TEST(BitboardTest, MsbOnEmptyReturnsNullopt) {
+TEST(BitboardTest, MsbOnEmptyReturnsNoSquare) {
   Bitboard bb;
 
-  EXPECT_FALSE(bb.msb().has_value());
+  EXPECT_FALSE(bb.msb().is_valid());
 }
 
 /**
@@ -26,8 +26,8 @@ TEST(BitboardTest, MsbReturnsHighestBitWithoutModifying) {
   bb.set(Square::C5);  // 34
 
   auto highest = bb.msb();
-  ASSERT_TRUE(highest.has_value());
-  EXPECT_EQ(highest->value(), Square::C5);
+  ASSERT_TRUE(highest.is_valid());
+  EXPECT_EQ(highest.value(), Square::C5);
 
   // Verify the bit is still set
   EXPECT_TRUE(bb.test(Square::C5));
@@ -35,8 +35,8 @@ TEST(BitboardTest, MsbReturnsHighestBitWithoutModifying) {
 
   // Calling msb() again should return the same result
   auto again = bb.msb();
-  ASSERT_TRUE(again.has_value());
-  EXPECT_EQ(again->value(), Square::C5);
+  ASSERT_TRUE(again.is_valid());
+  EXPECT_EQ(again.value(), Square::C5);
 }
 
 /**
@@ -48,8 +48,8 @@ TEST(BitboardTest, MsbOnSingleBit) {
   bb.set(Square::E4);  // 28
 
   auto result = bb.msb();
-  ASSERT_TRUE(result.has_value());
-  EXPECT_EQ(result->value(), Square::E4);
+  ASSERT_TRUE(result.is_valid());
+  EXPECT_EQ(result.value(), Square::E4);
   EXPECT_EQ(bb.count(), 1);
 }
 
@@ -65,11 +65,11 @@ TEST(BitboardTest, MsbAndLsbReturnDifferentBits) {
   auto lowest = bb.lsb();
   auto highest = bb.msb();
 
-  ASSERT_TRUE(lowest.has_value());
-  ASSERT_TRUE(highest.has_value());
-  EXPECT_EQ(lowest->value(), Square::A1);
-  EXPECT_EQ(highest->value(), Square::H8);
-  EXPECT_NE(lowest->value(), highest->value());
+  ASSERT_TRUE(lowest.is_valid());
+  ASSERT_TRUE(highest.is_valid());
+  EXPECT_EQ(lowest.value(), Square::A1);
+  EXPECT_EQ(highest.value(), Square::H8);
+  EXPECT_NE(lowest.value(), highest.value());
 }
 
 /**
@@ -83,10 +83,10 @@ TEST(BitboardTest, MsbAndLsbReturnSameOnSingleBit) {
   auto lowest = bb.lsb();
   auto highest = bb.msb();
 
-  ASSERT_TRUE(lowest.has_value());
-  ASSERT_TRUE(highest.has_value());
-  EXPECT_EQ(lowest->value(), highest->value());
-  EXPECT_EQ(lowest->value(), Square::D4);
+  ASSERT_TRUE(lowest.is_valid());
+  ASSERT_TRUE(highest.is_valid());
+  EXPECT_EQ(lowest.value(), highest.value());
+  EXPECT_EQ(lowest.value(), Square::D4);
 }
 
 }  // namespace bitbishop::testing

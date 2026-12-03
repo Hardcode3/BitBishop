@@ -5,6 +5,7 @@
 #include <bitbishop/engine/search.hpp>
 #include <bitbishop/helpers/repetition.hpp>
 #include <bitbishop/moves/position.hpp>
+#include <stdexcept>
 #include <tuple>
 
 namespace bitbishop::testing {
@@ -19,7 +20,7 @@ TEST(NegaMaxTest, EmptyBoardThrows) {
   Position pos(board);
   SearchStats stats;
 
-  EXPECT_THROW(std::ignore = negamax(pos, 1, ALPHA_INIT, BETA_INIT, 0, stats), std::bad_optional_access);
+  EXPECT_THROW(std::ignore = negamax(pos, 1, ALPHA_INIT, BETA_INIT, 0, stats), std::invalid_argument);
 }
 
 TEST(NegaMaxTest, EmptyBoardWithBothKingsDontThrow) {

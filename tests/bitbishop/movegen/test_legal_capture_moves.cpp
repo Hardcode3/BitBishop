@@ -32,12 +32,12 @@ TEST(GenerateLegalCaptureMovesTest, ExcludesQuietMovesAndCastling) {
   generate_legal_capture_moves(moves, board);
 
   EXPECT_GT(moves.size(), 0);
-  EXPECT_TRUE(contains_move(moves, {A1, A4, std::nullopt, true, false, false}));
-  EXPECT_TRUE(contains_move(moves, {H1, H8, std::nullopt, true, false, false}));
+  EXPECT_TRUE(contains_move(moves, {A1, A4, pieces::NO_PIECE, true, false, false}));
+  EXPECT_TRUE(contains_move(moves, {H1, H8, pieces::NO_PIECE, true, false, false}));
 
-  EXPECT_FALSE(contains_move(moves, {E1, G1, std::nullopt, false, false, true}));
-  EXPECT_FALSE(contains_move(moves, {E1, C1, std::nullopt, false, false, true}));
-  EXPECT_FALSE(contains_move(moves, {A1, A2, std::nullopt, false, false, false}));
+  EXPECT_FALSE(contains_move(moves, {E1, G1, pieces::NO_PIECE, false, false, true}));
+  EXPECT_FALSE(contains_move(moves, {E1, C1, pieces::NO_PIECE, false, false, true}));
+  EXPECT_FALSE(contains_move(moves, {A1, A2, pieces::NO_PIECE, false, false, false}));
 
   for (const Move& move : moves) {
     EXPECT_TRUE(move.is_capture);
@@ -50,7 +50,7 @@ TEST(GenerateLegalCaptureMovesTest, IncludesEnPassantCapture) {
   MoveList moves;
   generate_legal_capture_moves(moves, board);
 
-  EXPECT_TRUE(contains_move(moves, {D5, E6, std::nullopt, true, true, false}));
+  EXPECT_TRUE(contains_move(moves, {D5, E6, pieces::NO_PIECE, true, true, false}));
   EXPECT_EQ(count_en_passant(moves), 1);
   for (const Move& move : moves) {
     EXPECT_TRUE(move.is_capture);
@@ -99,8 +99,8 @@ TEST(GenerateLegalCaptureMovesTest, InCheckOnlyLegalCaptureResponses) {
   generate_legal_capture_moves(moves, board);
 
   EXPECT_EQ(moves.size(), 1);
-  EXPECT_TRUE(contains_move(moves, {B5, E8, std::nullopt, true, false, false}));
-  EXPECT_FALSE(contains_move(moves, {B5, A6, std::nullopt, true, false, false}));
+  EXPECT_TRUE(contains_move(moves, {B5, E8, pieces::NO_PIECE, true, false, false}));
+  EXPECT_FALSE(contains_move(moves, {B5, A6, pieces::NO_PIECE, true, false, false}));
 }
 
 TEST(GenerateLegalCaptureMovesTest, MoveListIsAppendedNotCleared) {

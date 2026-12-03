@@ -30,16 +30,16 @@ TEST(MoveBuilderTest, QuietMoveGeneratesCorrectEffects) {
   auto p_from = board.get_piece(E2);
   auto p_to = board.get_piece(E4);
 
-  EXPECT_FALSE(p_from.has_value());
-  ASSERT_TRUE(p_to.has_value());
-  EXPECT_EQ(*p_to, WHITE_PAWN);
+  EXPECT_FALSE(p_from.is_valid());
+  ASSERT_TRUE(p_to.is_valid());
+  EXPECT_EQ(p_to, WHITE_PAWN);
 
   // Revert and check restoration
   exec.revert(board);
   auto restored = board.get_piece(E2);
-  EXPECT_TRUE(restored);
-  EXPECT_TRUE(*restored == WHITE_PAWN);
-  EXPECT_FALSE(board.get_piece(E4).has_value());
+  EXPECT_TRUE(restored.is_valid());
+  EXPECT_TRUE(restored == WHITE_PAWN);
+  EXPECT_FALSE(board.get_piece(E4).is_valid());
 }
 
 TEST(MoveBuilderTest, CaptureMoveGeneratesCorrectEffects) {
@@ -57,16 +57,16 @@ TEST(MoveBuilderTest, CaptureMoveGeneratesCorrectEffects) {
 
   exec.apply(board);
 
-  EXPECT_FALSE(board.get_piece(C3));
-  ASSERT_TRUE(board.get_piece(E5));
-  EXPECT_EQ(*board.get_piece(E5), WHITE_BISHOP);
+  EXPECT_FALSE(board.get_piece(C3).is_valid());
+  ASSERT_TRUE(board.get_piece(E5).is_valid());
+  EXPECT_EQ(board.get_piece(E5), WHITE_BISHOP);
 
   exec.revert(board);
 
-  EXPECT_TRUE(board.get_piece(C3));
-  EXPECT_TRUE(*board.get_piece(C3) == WHITE_BISHOP);
-  EXPECT_TRUE(board.get_piece(E5));
-  EXPECT_TRUE(*board.get_piece(E5) == BLACK_KNIGHT);
+  EXPECT_TRUE(board.get_piece(C3).is_valid());
+  EXPECT_TRUE(board.get_piece(C3) == WHITE_BISHOP);
+  EXPECT_TRUE(board.get_piece(E5).is_valid());
+  EXPECT_TRUE(board.get_piece(E5) == BLACK_KNIGHT);
 }
 
 TEST(MoveBuilderTest, EnPassantCaptureCreatesCorrectEffect) {
@@ -96,18 +96,18 @@ TEST(MoveBuilderTest, EnPassantCaptureCreatesCorrectEffect) {
 
   exec.apply(board);
 
-  EXPECT_FALSE(board.get_piece(E5));
-  EXPECT_FALSE(board.get_piece(D5));  // captured
-  ASSERT_TRUE(board.get_piece(D6));
-  EXPECT_EQ(*board.get_piece(D6), WHITE_PAWN);
+  EXPECT_FALSE(board.get_piece(E5).is_valid());
+  EXPECT_FALSE(board.get_piece(D5).is_valid());  // captured
+  ASSERT_TRUE(board.get_piece(D6).is_valid());
+  EXPECT_EQ(board.get_piece(D6), WHITE_PAWN);
 
   exec.revert(board);
 
-  EXPECT_TRUE(board.get_piece(E5));
-  EXPECT_TRUE(*board.get_piece(E5) == WHITE_PAWN);
-  EXPECT_TRUE(board.get_piece(D5));
-  EXPECT_TRUE(*board.get_piece(D5) == BLACK_PAWN);
-  EXPECT_FALSE(board.get_piece(D6));
+  EXPECT_TRUE(board.get_piece(E5).is_valid());
+  EXPECT_TRUE(board.get_piece(E5) == WHITE_PAWN);
+  EXPECT_TRUE(board.get_piece(D5).is_valid());
+  EXPECT_TRUE(board.get_piece(D5) == BLACK_PAWN);
+  EXPECT_FALSE(board.get_piece(D6).is_valid());
 }
 
 TEST(MoveBuilderTest, EnPassantIsResetIfNotUsed) {
@@ -131,11 +131,11 @@ TEST(MoveBuilderTest, EnPassantIsResetIfNotUsed) {
 
   exec.apply(board);
 
-  EXPECT_EQ(board.get_state().m_en_passant_sq, std::nullopt);
+  EXPECT_FALSE(board.get_state().m_en_passant_sq.is_valid());
 
   exec.revert(board);
 
-  EXPECT_TRUE(board.get_state().m_en_passant_sq);
+  EXPECT_TRUE(board.get_state().m_en_passant_sq.is_valid());
   EXPECT_EQ(board.get_state().m_en_passant_sq, D6);
 }
 
@@ -153,15 +153,15 @@ TEST(MoveBuilderTest, PromotionCreatesCorrectEffects) {
 
   exec.apply(board);
 
-  EXPECT_FALSE(board.get_piece(E7));
-  ASSERT_TRUE(board.get_piece(E8));
-  EXPECT_EQ(*board.get_piece(E8), WHITE_QUEEN);
+  EXPECT_FALSE(board.get_piece(E7).is_valid());
+  ASSERT_TRUE(board.get_piece(E8).is_valid());
+  EXPECT_EQ(board.get_piece(E8), WHITE_QUEEN);
 
   exec.revert(board);
 
-  EXPECT_TRUE(board.get_piece(E7));
-  EXPECT_TRUE(*board.get_piece(E7) == WHITE_PAWN);
-  EXPECT_FALSE(board.get_piece(E8));
+  EXPECT_TRUE(board.get_piece(E7).is_valid());
+  EXPECT_TRUE(board.get_piece(E7) == WHITE_PAWN);
+  EXPECT_FALSE(board.get_piece(E8).is_valid());
 }
 
 TEST(MoveBuilderTest, PromotionWithCaptureCreatesCorrectEffects) {
@@ -180,16 +180,16 @@ TEST(MoveBuilderTest, PromotionWithCaptureCreatesCorrectEffects) {
 
   exec.apply(board);
 
-  EXPECT_FALSE(board.get_piece(E7));
-  ASSERT_TRUE(board.get_piece(F8));
-  EXPECT_EQ(*board.get_piece(F8), WHITE_QUEEN);
+  EXPECT_FALSE(board.get_piece(E7).is_valid());
+  ASSERT_TRUE(board.get_piece(F8).is_valid());
+  EXPECT_EQ(board.get_piece(F8), WHITE_QUEEN);
 
   exec.revert(board);
 
-  EXPECT_TRUE(board.get_piece(E7));
-  EXPECT_TRUE(*board.get_piece(E7) == WHITE_PAWN);
-  EXPECT_TRUE(board.get_piece(F8));
-  EXPECT_TRUE(*board.get_piece(F8) == BLACK_QUEEN);
+  EXPECT_TRUE(board.get_piece(E7).is_valid());
+  EXPECT_TRUE(board.get_piece(E7) == WHITE_PAWN);
+  EXPECT_TRUE(board.get_piece(F8).is_valid());
+  EXPECT_TRUE(board.get_piece(F8) == BLACK_QUEEN);
 }
 
 TEST(MoveBuilderTest, CastlingKingsideWhitesGeneratesRookMove) {
@@ -218,17 +218,17 @@ TEST(MoveBuilderTest, CastlingKingsideWhitesGeneratesRookMove) {
   exec.apply(board);
 
   // King moved
-  EXPECT_EQ(*board.get_piece(G1), WHITE_KING);
-  EXPECT_FALSE(board.get_piece(E1));
+  EXPECT_EQ(board.get_piece(G1), WHITE_KING);
+  EXPECT_FALSE(board.get_piece(E1).is_valid());
 
   // Rook moved
-  EXPECT_EQ(*board.get_piece(F1), WHITE_ROOK);
-  EXPECT_FALSE(board.get_piece(H1));
+  EXPECT_EQ(board.get_piece(F1), WHITE_ROOK);
+  EXPECT_FALSE(board.get_piece(H1).is_valid());
 
   exec.revert(board);
 
-  EXPECT_EQ(*board.get_piece(E1), WHITE_KING);
-  EXPECT_EQ(*board.get_piece(H1), WHITE_ROOK);
+  EXPECT_EQ(board.get_piece(E1), WHITE_KING);
+  EXPECT_EQ(board.get_piece(H1), WHITE_ROOK);
 }
 
 TEST(MoveBuilderTest, CastlingQueensideWhitesGeneratesRookMove) {
@@ -257,17 +257,17 @@ TEST(MoveBuilderTest, CastlingQueensideWhitesGeneratesRookMove) {
   exec.apply(board);
 
   // King moved
-  EXPECT_EQ(*board.get_piece(C1), WHITE_KING);
-  EXPECT_FALSE(board.get_piece(E1));
+  EXPECT_EQ(board.get_piece(C1), WHITE_KING);
+  EXPECT_FALSE(board.get_piece(E1).is_valid());
 
   // Rook moved
-  EXPECT_EQ(*board.get_piece(D1), WHITE_ROOK);
-  EXPECT_FALSE(board.get_piece(A1));
+  EXPECT_EQ(board.get_piece(D1), WHITE_ROOK);
+  EXPECT_FALSE(board.get_piece(A1).is_valid());
 
   exec.revert(board);
 
-  EXPECT_EQ(*board.get_piece(E1), WHITE_KING);
-  EXPECT_EQ(*board.get_piece(A1), WHITE_ROOK);
+  EXPECT_EQ(board.get_piece(E1), WHITE_KING);
+  EXPECT_EQ(board.get_piece(A1), WHITE_ROOK);
 }
 
 TEST(MoveBuilderTest, CastlingKingsideBlacksGeneratesRookMove) {
@@ -296,17 +296,17 @@ TEST(MoveBuilderTest, CastlingKingsideBlacksGeneratesRookMove) {
   exec.apply(board);
 
   // King moved
-  EXPECT_EQ(*board.get_piece(G8), BLACK_KING);
-  EXPECT_FALSE(board.get_piece(E8));
+  EXPECT_EQ(board.get_piece(G8), BLACK_KING);
+  EXPECT_FALSE(board.get_piece(E8).is_valid());
 
   // Rook moved
-  EXPECT_EQ(*board.get_piece(F8), BLACK_ROOK);
-  EXPECT_FALSE(board.get_piece(H8));
+  EXPECT_EQ(board.get_piece(F8), BLACK_ROOK);
+  EXPECT_FALSE(board.get_piece(H8).is_valid());
 
   exec.revert(board);
 
-  EXPECT_EQ(*board.get_piece(E8), BLACK_KING);
-  EXPECT_EQ(*board.get_piece(H8), BLACK_ROOK);
+  EXPECT_EQ(board.get_piece(E8), BLACK_KING);
+  EXPECT_EQ(board.get_piece(H8), BLACK_ROOK);
 }
 
 TEST(MoveBuilderTest, CastlingQueensideBlacksGeneratesRookMove) {
@@ -335,17 +335,17 @@ TEST(MoveBuilderTest, CastlingQueensideBlacksGeneratesRookMove) {
   exec.apply(board);
 
   // King moved
-  EXPECT_EQ(*board.get_piece(C8), BLACK_KING);
-  EXPECT_FALSE(board.get_piece(E8));
+  EXPECT_EQ(board.get_piece(C8), BLACK_KING);
+  EXPECT_FALSE(board.get_piece(E8).is_valid());
 
   // Rook moved
-  EXPECT_EQ(*board.get_piece(D8), BLACK_ROOK);
-  EXPECT_FALSE(board.get_piece(A8));
+  EXPECT_EQ(board.get_piece(D8), BLACK_ROOK);
+  EXPECT_FALSE(board.get_piece(A8).is_valid());
 
   exec.revert(board);
 
-  EXPECT_EQ(*board.get_piece(E8), BLACK_KING);
-  EXPECT_EQ(*board.get_piece(A8), BLACK_ROOK);
+  EXPECT_EQ(board.get_piece(E8), BLACK_KING);
+  EXPECT_EQ(board.get_piece(A8), BLACK_ROOK);
 }
 
 TEST(MoveBuilderTest, DoublePawnPushSetsEnPassantSquare) {
@@ -360,14 +360,14 @@ TEST(MoveBuilderTest, DoublePawnPushSetsEnPassantSquare) {
   exec.apply(board);
 
   BoardState state = board.get_state();
-  ASSERT_TRUE(state.m_en_passant_sq.has_value());
-  EXPECT_EQ(state.m_en_passant_sq.value(), E3);
+  ASSERT_TRUE(state.m_en_passant_sq.is_valid());
+  EXPECT_EQ(state.m_en_passant_sq, E3);
 
   exec.revert(board);
 
-  EXPECT_TRUE(board.get_piece(E2));
+  EXPECT_TRUE(board.get_piece(E2).is_valid());
   EXPECT_EQ(board.get_piece(E2), WHITE_PAWN);
-  EXPECT_FALSE(board.get_state().m_en_passant_sq.has_value());
+  EXPECT_FALSE(board.get_state().m_en_passant_sq.is_valid());
 }
 
 TEST(MoveBuilderTest, KingMoveRevokesCastlingRights) {
@@ -387,9 +387,9 @@ TEST(MoveBuilderTest, KingMoveRevokesCastlingRights) {
 
   BoardState final_state = board.get_state();
 
-  EXPECT_TRUE(board.get_piece(E2));
+  EXPECT_TRUE(board.get_piece(E2).is_valid());
   EXPECT_EQ(board.get_piece(E2), WHITE_KING);
-  EXPECT_FALSE(board.get_piece(E1));
+  EXPECT_FALSE(board.get_piece(E1).is_valid());
   EXPECT_FALSE(final_state.m_white_castle_kingside);
   EXPECT_FALSE(final_state.m_white_castle_queenside);
 
@@ -397,9 +397,9 @@ TEST(MoveBuilderTest, KingMoveRevokesCastlingRights) {
 
   BoardState reverted = board.get_state();
 
-  EXPECT_TRUE(board.get_piece(E1));
+  EXPECT_TRUE(board.get_piece(E1).is_valid());
   EXPECT_EQ(board.get_piece(E1), WHITE_KING);
-  EXPECT_FALSE(board.get_piece(E2));
+  EXPECT_FALSE(board.get_piece(E2).is_valid());
   EXPECT_TRUE(reverted.m_white_castle_kingside);
   EXPECT_TRUE(reverted.m_white_castle_queenside);
 }
@@ -418,16 +418,16 @@ TEST(MoveBuilderTest, RookMoveRevokesCastlingRights) {
   MoveExecution exec = builder.build();
   exec.apply(board);
 
-  EXPECT_TRUE(board.get_piece(A2));
+  EXPECT_TRUE(board.get_piece(A2).is_valid());
   EXPECT_EQ(board.get_piece(A2), WHITE_ROOK);
-  EXPECT_FALSE(board.get_piece(A1));
+  EXPECT_FALSE(board.get_piece(A1).is_valid());
   EXPECT_FALSE(board.get_state().m_white_castle_queenside);
 
   exec.revert(board);
 
-  EXPECT_TRUE(board.get_piece(A1));
+  EXPECT_TRUE(board.get_piece(A1).is_valid());
   EXPECT_EQ(board.get_piece(A1), WHITE_ROOK);
-  EXPECT_FALSE(board.get_piece(A2));
+  EXPECT_FALSE(board.get_piece(A2).is_valid());
   EXPECT_TRUE(board.get_state().m_white_castle_queenside);
 }
 
