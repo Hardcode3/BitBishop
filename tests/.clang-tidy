@@ -7,14 +7,16 @@ Checks:
   # would bury under dozens of them. The source files, which name only a few constants each, follow the check.
   - "-google-build-using-namespace"
 
-  # GoogleTest assertion macros expand into branches, so a plain test body exceeds the threshold.
-  - "-readability-function-cognitive-complexity"
-
   # Expected values in assertions are literals by nature (squares, node counts, scores...), naming each of them would
   # not make tests clearer.
   - "-readability-magic-numbers"
 
 CheckOptions:
+  # Each GoogleTest assertion macro expands into branches, which would put a plain list of assertions over the
+  # threshold: the code of the macros is not counted, the loops and conditions written in the test still are.
+  - key: readability-function-cognitive-complexity.IgnoreMacros
+    value: true
+
   # optional::value() throws when the optional is empty, and GoogleTest reports the exception as a failure: tests use
   # it after asserting the value is there, as the check does not follow ASSERT_TRUE(optional.has_value()).
   - key: bugprone-unchecked-optional-access.IgnoreValueCalls
