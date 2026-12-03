@@ -127,6 +127,8 @@ inline void dump_coverage_on_abort() {
  *   ...
  * @endcode
  */
+// A macro, not a function: the statement must reach EXPECT_DEATH unevaluated, to run in the death test child process
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 #ifdef NDEBUG
 #define EXPECT_ASSERTION_FAILURE(statement, regex)   \
   do {                                               \
@@ -144,3 +146,4 @@ inline void dump_coverage_on_abort() {
       },                                                \
       regex)
 #endif
+// NOLINTEND(cppcoreguidelines-macro-usage)

@@ -248,6 +248,7 @@ class Piece {
 };
 
 namespace pieces {
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage): declares a named constant, which a function cannot do
 #define DEFINE_PIECE(name, ch)                             \
   /** @brief Predefined piece constant for convenience. */ \
   CX_INLINE Piece name { ch }

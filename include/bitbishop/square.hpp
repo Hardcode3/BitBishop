@@ -283,6 +283,7 @@ class Square {
 static_assert(Square::NO_SQUARE == BOARD_SIZE);
 
 namespace squares {
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage): declares a named constant, which a function cannot do
 #define DEFINE_SQUARE(name) CX_INLINE Square name(Square::name)
 
 // clang-format off
