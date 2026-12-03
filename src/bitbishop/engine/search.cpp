@@ -12,6 +12,7 @@
 namespace bitbishop::engine {
 
 // https://www.chessprogramming.org/Quiescence_Search
+// NOLINTNEXTLINE(misc-no-recursion): one call per capture, so the recursion stops when no capture is left
 int quiesce(moves::Position& position, int alpha, int beta, SearchStats& stats, std::atomic<bool>* stop_flag) {
   stats.quiescence_nodes++;
 
@@ -69,6 +70,7 @@ int quiesce(moves::Position& position, int alpha, int beta, SearchStats& stats, 
   return alpha;
 }
 
+// NOLINTNEXTLINE(misc-no-recursion): one call per ply, down to the search depth
 BestMove negamax(moves::Position& position, std::size_t depth, int alpha, int beta, int ply, SearchStats& stats,
                  std::atomic<bool>* stop_flag) {
   stats.negamax_nodes++;

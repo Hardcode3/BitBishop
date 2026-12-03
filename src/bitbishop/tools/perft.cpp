@@ -8,6 +8,7 @@
 
 namespace bitbishop::tools {
 
+// NOLINTNEXTLINE(misc-no-recursion): one call per ply, down to the given depth
 uint64_t perft(moves::Position& position, std::size_t depth) {
   uint64_t nodes = 0;
 

@@ -49,10 +49,6 @@ Checks:
   # the 64 squares and 12 pieces would not be clearer.
   - "-google-build-using-namespace"
 
-  # Forbids recursion. Search (negamax, quiescence) and perft explore the game tree recursively, by nature; their
-  # depth is bounded by the search depth.
-  - "-misc-no-recursion"
-
   # Wants "auto f() -> int" for every function: BitBishop writes return types first.
   - "-modernize-use-trailing-return-type"
 
