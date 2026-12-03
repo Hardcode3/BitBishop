@@ -37,8 +37,14 @@ void SearchWorker::run() {
   // Replacing it by a struct with custom destructor.
   struct FinishGuard {
     std::atomic<bool>& finished_ref;
+    explicit FinishGuard(std::atomic<bool>& finished_flag) : finished_ref(finished_flag) {}
     ~FinishGuard() { finished_ref.store(true); }
-  } guard{finished};
+    FinishGuard(const FinishGuard&) = delete;
+    FinishGuard& operator=(const FinishGuard&) = delete;
+    FinishGuard(FinishGuard&&) = delete;
+    FinishGuard& operator=(FinishGuard&&) = delete;
+  };
+  const FinishGuard guard{finished};
 
   // Move generation needs the king of the side to move, and the draw rules (Board::has_insufficient_material()) need
   // the king of each side: a position without exactly one king per side is not searched, and gets "bestmove 0000".

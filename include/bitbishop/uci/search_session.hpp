@@ -36,6 +36,8 @@ class SearchSession {
 
   SearchSession(const SearchSession&) = delete;
   SearchSession& operator=(const SearchSession&) = delete;
+  SearchSession(SearchSession&&) = delete;
+  SearchSession& operator=(SearchSession&&) = delete;
 
   /**
    * @brief Starts a regular UCI search.

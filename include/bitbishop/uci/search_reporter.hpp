@@ -16,6 +16,7 @@ namespace bitbishop::uci {
  * benchmarking logs, GUI, etc.).
  */
 struct SearchReporter {
+  SearchReporter() = default;
   virtual ~SearchReporter() = default;
 
   /**
@@ -36,6 +37,13 @@ struct SearchReporter {
    * @param stats Final search statistics.
    */
   virtual void on_finish(const engine::BestMove& best, const engine::SearchStats& stats) = 0;
+
+ protected:
+  // Copying or moving through a SearchReporter would slice the reporter: only the derived classes can
+  SearchReporter(const SearchReporter&) = default;
+  SearchReporter& operator=(const SearchReporter&) = default;
+  SearchReporter(SearchReporter&&) = default;
+  SearchReporter& operator=(SearchReporter&&) = default;
 };
 
 /**
