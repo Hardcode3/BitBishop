@@ -10,8 +10,8 @@ Hash Hash::compute(const Board& board) noexcept {
 
   for (int sq = 0; sq < BOARD_SIZE; ++sq) {
     const Square square(sq, std::in_place);
-    if (const std::optional<Piece> piece = board.get_piece(square)) {
-      hash.toggle_piece(square, *piece);
+    if (const Piece piece = board.get_piece(square)) {
+      hash.toggle_piece(square, piece);
     }
   }
 
@@ -21,8 +21,8 @@ Hash Hash::compute(const Board& board) noexcept {
 
   hash.toggle_castling_rights(board.get_state());
 
-  if (const std::optional<Square> epsq = board.en_passant_square()) {
-    hash.toggle_en_passant_square(*epsq);
+  if (const Square epsq = board.en_passant_square()) {
+    hash.toggle_en_passant_square(epsq);
   }
 
   return hash;

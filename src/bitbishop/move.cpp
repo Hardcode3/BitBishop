@@ -9,10 +9,10 @@ std::string Move::to_uci() const {
   uci += from.to_string();
   uci += to.to_string();
 
-  if (promotion && promotion->is_promotion()) {
+  if (promotion.is_promotion()) {  // false for NO_PIECE
     // Turn to lowercase by ORing the char with 0010 0000 = 0x20 = 32
     static const char CHAR_TO_LOWER_OR_VALUE = 0x20;
-    uci += (promotion->to_char() | CHAR_TO_LOWER_OR_VALUE);
+    uci += (promotion.to_char() | CHAR_TO_LOWER_OR_VALUE);
   }
 
   return uci;
@@ -62,7 +62,7 @@ Move Move::make(Square from, Square to, bool is_capture) noexcept {
   return {
       .from = from,
       .to = to,
-      .promotion = std::nullopt,
+      .promotion = pieces::NO_PIECE,
       .is_capture = is_capture,
       .is_en_passant = false,
       .is_castling = false,
@@ -84,7 +84,7 @@ Move Move::make_en_passant(Square from, Square to) noexcept {
   return {
       .from = from,
       .to = to,
-      .promotion = std::nullopt,
+      .promotion = pieces::NO_PIECE,
       .is_capture = true,
       .is_en_passant = true,
       .is_castling = false,
@@ -95,7 +95,7 @@ Move Move::make_castling(Square from, Square to) noexcept {
   return {
       .from = from,
       .to = to,
-      .promotion = std::nullopt,
+      .promotion = pieces::NO_PIECE,
       .is_capture = false,
       .is_en_passant = false,
       .is_castling = true,

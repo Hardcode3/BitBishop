@@ -75,7 +75,7 @@ inline bool contains_move_with_flags(const MoveList& moves, std::optional<bool> 
     if (is_en_passant && move.is_en_passant != *is_en_passant) {
       return false;
     }
-    if (has_promotion && move.promotion.has_value() != *has_promotion) {
+    if (has_promotion && move.promotion.is_valid() != *has_promotion) {
       return false;
     }
     return true;
@@ -95,7 +95,7 @@ inline bool contains_move_with_flags(const MoveList& moves, std::optional<bool> 
 inline bool has_valid_move_flags(const MoveList& moves) {
   return std::ranges::all_of(moves, [](const Move& move) {
     if (move.is_castling) {
-      return !move.is_capture && !move.is_en_passant && !move.promotion.has_value();
+      return !move.is_capture && !move.is_en_passant && !move.promotion.is_valid();
     }
     if (move.is_en_passant) {
       return move.is_capture && !move.is_castling;
@@ -150,7 +150,7 @@ inline std::size_t count_castling(const MoveList& moves) {
  * @brief Counts promotions of any type.
  */
 inline std::size_t count_promotions(const MoveList& moves) {
-  return count_if(moves, [](const Move& move) { return move.promotion.has_value(); });
+  return count_if(moves, [](const Move& move) { return move.promotion.is_valid(); });
 }
 
 /**
@@ -158,22 +158,21 @@ inline std::size_t count_promotions(const MoveList& moves) {
  * @param piece Piece type and color to match.
  */
 inline std::size_t count_promotions_to(const MoveList& moves, const Piece& piece) {
-  return count_if(moves,
-                  [&](const Move& move) { return move.promotion.has_value() && move.promotion.value() == piece; });
+  return count_if(moves, [&](const Move& move) { return move.promotion == piece; });
 }
 
 /**
  * @brief Counts promotions that also capture.
  */
 inline std::size_t count_promotion_captures(const MoveList& moves) {
-  return count_if(moves, [](const Move& move) { return move.promotion.has_value() && move.is_capture; });
+  return count_if(moves, [](const Move& move) { return move.promotion.is_valid() && move.is_capture; });
 }
 
 /**
  * @brief Counts promotions that are not captures.
  */
 inline std::size_t count_quiet_promotions(const MoveList& moves) {
-  return count_if(moves, [](const Move& move) { return move.promotion.has_value() && !move.is_capture; });
+  return count_if(moves, [](const Move& move) { return move.promotion.is_valid() && !move.is_capture; });
 }
 
 /**
@@ -181,7 +180,7 @@ inline std::size_t count_quiet_promotions(const MoveList& moves) {
  */
 inline std::size_t count_quiet_moves(const MoveList& moves) {
   return count_if(moves, [](const Move& move) {
-    return !move.is_capture && !move.is_castling && !move.is_en_passant && !move.promotion.has_value();
+    return !move.is_capture && !move.is_castling && !move.is_en_passant && !move.promotion.is_valid();
   });
 }
 

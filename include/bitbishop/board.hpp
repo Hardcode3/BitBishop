@@ -9,7 +9,6 @@
 #include <bitbishop/square.hpp>
 #include <bitbishop/zobrist.hpp>
 #include <cstddef>
-#include <optional>
 #include <ostream>
 #include <string>
 #include <vector>
@@ -44,7 +43,7 @@ class Board {
   std::array<std::array<Bitboard, Piece::TYPE_COUNT>, COLOR_COUNT> m_pieces{};
 
   /// Cache: piece standing on each square, indexed by Square::flat_index()
-  std::array<std::optional<Piece>, BOARD_SIZE> m_mailbox{};
+  std::array<Piece, BOARD_SIZE> m_mailbox{};  // NO_PIECE on empty squares
 
   /// Cache: all the pieces of a color, indexed by color (to_index())
   std::array<Bitboard, COLOR_COUNT> m_side_occupancy{};
@@ -99,9 +98,9 @@ class Board {
   /**
    * @brief Retrieves the piece on a given square.
    * @param square The square to query.
-   * @return Piece located on `square`, or std::nullopt if no piece lies on that square.
+   * @return Piece located on `square`, or pieces::NO_PIECE if the square is empty.
    */
-  [[nodiscard]] std::optional<Piece> get_piece(Square square) const noexcept;
+  [[nodiscard]] Piece get_piece(Square square) const noexcept;
 
   /**
    * @brief Returns a bitboard representing all pawns belonging to the given side.
@@ -155,13 +154,12 @@ class Board {
    * @brief Returns the square of the king for the given color.
    *
    * In standard chess, a king is always present. However, for tests, variants,
-   * or incomplete board setups, the king may be missing. To handle this safely,
-   * the result is returned as a std::optional.
+   * or incomplete board setups, the king may be missing.
    *
    * @param us Color of the king
-   * @return std::optional<Square> containing the king's square if present, std::nullopt otherwise
+   * @return The king's square, or squares::NO_SQUARE if `us` has no king
    */
-  [[nodiscard]] std::optional<Square> king_square(Color us) const noexcept;
+  [[nodiscard]] Square king_square(Color us) const noexcept;
 
   /**
    * @brief Returns a bitboard containing all white pieces.
@@ -213,6 +211,7 @@ class Board {
    *
    * Any piece already standing on `square` is removed first.
    *
+   * @pre `piece` is valid (see Piece::is_valid()): use remove_piece() to empty a square.
    * @param square The square where the piece will be placed.
    * @param piece The piece type (including color).
    */
@@ -265,17 +264,16 @@ class Board {
   /**
    * @brief Returns the current en passant target square, if any.
    *
-   * @return Optional square indicating where an en passant capture is possible,
-   * or `std::nullopt` if no en passant square is available.
+   * @return Square where an en passant capture is possible, or squares::NO_SQUARE if there is none.
    *
    * Example:
    * @code
-   * if (auto sq = board.en_passant_square()) {
-   *     std::cout << "En passant possible at " << *sq << "\n";
+   * if (const Square sq = board.en_passant_square()) {
+   *     std::cout << "En passant possible at " << sq.to_string() << "\n";
    * }
    * @endcode
    */
-  [[nodiscard]] std::optional<Square> en_passant_square() const noexcept;
+  [[nodiscard]] Square en_passant_square() const noexcept;
 
   /**
    * @brief Checks if the given side has kingside castling rights.
@@ -376,7 +374,7 @@ inline Bitboard Board::get_pieces(Color side, Piece::Type type) const noexcept {
 
 inline Bitboard Board::get_pieces(Color side) const noexcept { return m_side_occupancy[to_index(side)]; }
 
-inline std::optional<Piece> Board::get_piece(Square square) const noexcept { return m_mailbox[square.flat_index()]; }
+inline Piece Board::get_piece(Square square) const noexcept { return m_mailbox[square.flat_index()]; }
 
 inline Bitboard Board::pawns(Color side) const noexcept { return get_pieces(side, Piece::PAWN); }
 
@@ -390,7 +388,7 @@ inline Bitboard Board::queens(Color side) const noexcept { return get_pieces(sid
 
 inline Bitboard Board::king(Color side) const noexcept { return get_pieces(side, Piece::KING); }
 
-inline std::optional<Square> Board::king_square(Color us) const noexcept { return king(us).lsb(); }
+inline Square Board::king_square(Color us) const noexcept { return king(us).lsb(); }
 
 inline Bitboard Board::white_pieces() const noexcept { return get_pieces(Color::WHITE); }
 
@@ -424,7 +422,7 @@ inline void Board::set_side_to_move(Color us) noexcept {
   m_zobrist_hash.toggle_side_to_move();
 }
 
-inline std::optional<Square> Board::en_passant_square() const noexcept { return m_state.m_en_passant_sq; }
+inline Square Board::en_passant_square() const noexcept { return m_state.m_en_passant_sq; }
 
 inline bool Board::has_kingside_castling_rights(Color side) const noexcept {
   return (side == Color::WHITE) ? m_state.m_white_castle_kingside : m_state.m_black_castle_kingside;

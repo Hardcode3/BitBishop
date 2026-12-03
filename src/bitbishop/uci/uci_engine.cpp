@@ -21,7 +21,7 @@ std::vector<std::string> split(const std::string& str) {
 
 std::optional<Move> find_legal_move(const Board& board, const std::string& uci_move) {
   // Legal move generation is only defined when the side to move has a king.
-  if (!board.king_square(board.get_side_to_move()).has_value()) {
+  if (!board.king_square(board.get_side_to_move())) {
     return std::nullopt;
   }
 

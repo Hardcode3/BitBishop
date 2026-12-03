@@ -6,7 +6,6 @@
 #include <bitbishop/square.hpp>
 #include <cstdint>
 #include <iostream>
-#include <optional>
 #include <utility>
 
 namespace bitbishop {
@@ -192,17 +191,15 @@ class Bitboard {
    *
    * ### Return Value
    *
-   * - `std::optional<Square>` containing the lowest set square if one exists.
-   * - `std::nullopt` if the bitboard is empty.
+   * - The lowest set square if one exists.
+   * - `squares::NO_SQUARE` if the bitboard is empty. No branch is needed: `std::countr_zero(0)` is 64, which is
+   *   NO_SQUARE, and `0 & (0 - 1)` leaves the bitboard empty.
    *
    * @note This method **modifies** the bitboard by clearing the bit that it returns.
    *       Use `lsb()` if you want to inspect the least significant bit *without* modification.
    */
-  [[nodiscard]] CX_FN std::optional<Square> pop_lsb() noexcept {
-    if (empty()) {
-      return std::nullopt;
-    }
-    const Square square(std::countr_zero(m_bb), std::in_place);  // index is in [0, 63]
+  [[nodiscard]] CX_FN Square pop_lsb() noexcept {
+    const Square square(std::countr_zero(m_bb), std::in_place);  // index is in [0, 64], 64 being NO_SQUARE
     m_bb &= (m_bb - 1);
     return square;
   }
@@ -238,15 +235,15 @@ class Bitboard {
    *
    * ### Return Value
    *
-   * - `std::optional<Square>` containing the highest set square if one exists.
-   * - `std::nullopt` if the bitboard is empty.
+   * - The highest set square if one exists.
+   * - `squares::NO_SQUARE` if the bitboard is empty.
    *
    * @note This method **modifies** the bitboard by clearing the bit that it returns.
    *       Use `msb()` if you want to inspect the most significant bit *without* modification.
    */
-  [[nodiscard]] CX_FN std::optional<Square> pop_msb() noexcept {
+  [[nodiscard]] CX_FN Square pop_msb() noexcept {
     if (empty()) {
-      return std::nullopt;
+      return squares::NO_SQUARE;
     }
     const Square square(BOARD_SIZE - 1 - std::countl_zero(m_bb), std::in_place);  // index is in [0, 63]
     m_bb ^= std::bit_floor(m_bb);
@@ -280,17 +277,13 @@ class Bitboard {
    *
    * ### Return Value
    *
-   * - `std::optional<Square>` containing the lowest set square if one exists.
-   * - `std::nullopt` if the bitboard is empty.
+   * - The lowest set square if one exists.
+   * - `squares::NO_SQUARE` if the bitboard is empty. No branch is needed: `std::countr_zero(0)` is 64, which is
+   *   NO_SQUARE.
    *
    * @note This method is const and does not modify the underlying bitboard.
    */
-  [[nodiscard]] CX_FN std::optional<Square> lsb() const noexcept {
-    if (empty()) {
-      return std::nullopt;
-    }
-    return Square(std::countr_zero(m_bb), std::in_place);
-  }
+  [[nodiscard]] CX_FN Square lsb() const noexcept { return Square(std::countr_zero(m_bb), std::in_place); }
 
   /**
    * @brief Returns the most significant set bit (MSB) without modifying the bitboard.
@@ -319,14 +312,14 @@ class Bitboard {
    *
    * ### Return Value
    *
-   * - `std::optional<Square>` containing the highest set square if one exists.
-   * - `std::nullopt` if the bitboard is empty.
+   * - The highest set square if one exists.
+   * - `squares::NO_SQUARE` if the bitboard is empty.
    *
    * @note This method is const and does not modify the underlying bitboard.
    */
-  [[nodiscard]] CX_FN std::optional<Square> msb() const noexcept {
+  [[nodiscard]] CX_FN Square msb() const noexcept {
     if (empty()) {
-      return std::nullopt;
+      return squares::NO_SQUARE;
     }
     return Square(BOARD_SIZE - 1 - std::countl_zero(m_bb), std::in_place);
   }

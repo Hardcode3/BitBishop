@@ -168,6 +168,7 @@ class Hash {
    * A move toggles the piece on its source square, then on its target square. A capture also toggles the captured
    * piece.
    *
+   * @pre `piece` is valid (see Piece::is_valid()).
    * @param square Square of the piece.
    * @param piece Piece to toggle.
    * @return This hash.
@@ -208,6 +209,7 @@ class Hash {
    *
    * Only its file (a–h) is hashed: its rank, 3rd or 6th, follows from the side that pushed the pawn.
    *
+   * @pre `epsq` is valid (see Square::is_valid()).
    * @param epsq En-passant square.
    * @return This hash.
    */
@@ -238,10 +240,10 @@ class Hash {
 
     if (prev.m_en_passant_sq != next.m_en_passant_sq) {
       if (prev.m_en_passant_sq) {
-        toggle_en_passant_square(*prev.m_en_passant_sq);
+        toggle_en_passant_square(prev.m_en_passant_sq);
       }
       if (next.m_en_passant_sq) {
-        toggle_en_passant_square(*next.m_en_passant_sq);
+        toggle_en_passant_square(next.m_en_passant_sq);
       }
     }
     return *this;

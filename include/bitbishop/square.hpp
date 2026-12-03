@@ -15,15 +15,19 @@ namespace bitbishop {
 /**
  * @brief Represents a square on the chess board.
  *
- * Internally wraps an enum with values 0–63 for squares A1–H8.
- * Provides convenient constructors, accessors, and comparison operators.
+ * Internally wraps an enum with values 0–63 for squares A1–H8, plus NO_SQUARE (64) for "no square" (no en-passant
+ * square, no king, empty bitboard...). Provides convenient constructors, accessors, and comparison operators.
+ *
+ * NO_SQUARE is not a square of the board: test a square before using it as a square (accessors such as file() or
+ * rank(), bitboard operations, table lookups), either in a boolean context (`if (sq)`, `if (!king_sq)`) or with
+ * is_valid() where a bool value is needed. Both mean the same: A1, whose index is 0, is a square like any other.
  */
 class Square {
  public:
   /**
    * @brief Enum representing squares of a chess board.
    *
-   * Mapping is row-major: A1 = 0 and H8 = 63.
+   * Mapping is row-major: A1 = 0 and H8 = 63. NO_SQUARE = 64 stands for "no square".
    *
    * @note An unscoped enum is used because:
    * - Square values must be implicitly convertible to int
@@ -40,6 +44,7 @@ class Square {
       A6, B6, C6, D6, E6, F6, G6, H6,
       A7, B7, C7, D7, E7, F7, G7, H7,
       A8, B8, C8, D8, E8, F8, G8, H8,
+      NO_SQUARE,
     };
   // clang-format on
 
@@ -136,6 +141,19 @@ class Square {
     const int irank = rank - '1';
     m_value = static_cast<Value>((irank * BOARD_WIDTH) + ifile);
   }
+
+  /**
+   * @brief Checks that the square is one of the 64 squares of the board.
+   * @return false for NO_SQUARE, true otherwise.
+   */
+  [[nodiscard]] CX_FN bool is_valid() const noexcept { return m_value != NO_SQUARE; }
+
+  /**
+   * @brief Same as is_valid(), for boolean contexts: `if (const Square sq = bb.lsb())`, `if (!king_sq)`.
+   *
+   * Tests whether this is a square of the board, not whether its index is 0: A1 is true.
+   */
+  [[nodiscard]] CX_FN explicit operator bool() const noexcept { return is_valid(); }
 
   /**
    * @brief Get the underlying enum value.
@@ -260,6 +278,10 @@ class Square {
   [[nodiscard]] CX_FN bool operator==(const Square& other) const noexcept = default;
 };
 
+// NO_SQUARE is the index of the bit after H8: std::countr_zero(0) returns it, so Bitboard::lsb() of an empty bitboard
+// is NO_SQUARE without any branch.
+static_assert(Square::NO_SQUARE == BOARD_SIZE);
+
 namespace squares {
 #define DEFINE_SQUARE(name) CX_INLINE Square name(Square::name)
 
@@ -296,6 +318,9 @@ DEFINE_SQUARE(E7); DEFINE_SQUARE(F7); DEFINE_SQUARE(G7); DEFINE_SQUARE(H7);
 DEFINE_SQUARE(A8); DEFINE_SQUARE(B8); DEFINE_SQUARE(C8); DEFINE_SQUARE(D8);
 DEFINE_SQUARE(E8); DEFINE_SQUARE(F8); DEFINE_SQUARE(G8); DEFINE_SQUARE(H8);
 // clang-format on
+
+/// No square: see Square.
+DEFINE_SQUARE(NO_SQUARE);
 
 #undef DEFINE_SQUARE
 }  // namespace squares

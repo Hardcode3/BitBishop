@@ -59,7 +59,7 @@ Board::Board(const std::string& fen) {
   // Fourth token: en passant
   iss >> token;
   if (token == "-") {
-    m_state.m_en_passant_sq = std::nullopt;
+    m_state.m_en_passant_sq = squares::NO_SQUARE;
   } else {
     m_state.m_en_passant_sq = Square(token);
   }
@@ -88,15 +88,15 @@ void Board::set_piece(Square square, Piece piece) noexcept {
 }
 
 void Board::remove_piece(Square square) noexcept {
-  const std::optional<Piece> piece = get_piece(square);
+  const Piece piece = get_piece(square);
   if (!piece) {
     return;
   }
 
-  m_pieces[to_index(piece->color())][piece->type()].clear(square);
-  m_side_occupancy[to_index(piece->color())].clear(square);
-  m_mailbox[square.flat_index()] = std::nullopt;
-  m_zobrist_hash.toggle_piece(square, *piece);
+  m_pieces[to_index(piece.color())][piece.type()].clear(square);
+  m_side_occupancy[to_index(piece.color())].clear(square);
+  m_mailbox[square.flat_index()] = pieces::NO_PIECE;
+  m_zobrist_hash.toggle_piece(square, piece);
 }
 
 void Board::move_piece(Square from, Square to) noexcept {
@@ -104,13 +104,13 @@ void Board::move_piece(Square from, Square to) noexcept {
     return;
   }
 
-  const std::optional<Piece> moving_piece = get_piece(from);
+  const Piece moving_piece = get_piece(from);
   if (!moving_piece) {
     return;
   }
 
   remove_piece(from);
-  set_piece(to, *moving_piece);
+  set_piece(to, moving_piece);
 }
 
 bool Board::can_castle_kingside(Color side) const noexcept {
@@ -189,7 +189,7 @@ bool Board::has_insufficient_material() const noexcept {
 
     // K + B vs K + B: insufficient only if bishops share the same square color
     if (have_one_bishop_each) {
-      return bishops(Color::WHITE).lsb()->same_color(*bishops(Color::BLACK).lsb());
+      return bishops(Color::WHITE).lsb().same_color(bishops(Color::BLACK).lsb());
     }
 
     // K + N vs K + N: not theoretically impossible to force mate but
@@ -235,13 +235,13 @@ std::string Board::get_fen() const noexcept {
     std::size_t empty = 0;
 
     for (int file = FILE_A_IND; file <= FILE_H_IND; ++file) {
-      const auto opt_p = get_piece(Square(file, rank));
-      if (opt_p) {
+      const Piece piece = get_piece(Square(file, rank));
+      if (piece) {
         if (empty > 0) {
           fen += std::to_string(empty);
           empty = 0;
         }
-        fen += opt_p->to_char();
+        fen += piece.to_char();
       } else {
         ++empty;
       }
@@ -271,7 +271,7 @@ std::string Board::get_fen() const noexcept {
   fen += ' ';
 
   // En passant target
-  fen += (m_state.m_en_passant_sq ? m_state.m_en_passant_sq->to_string() : "-");
+  fen += (m_state.m_en_passant_sq ? m_state.m_en_passant_sq.to_string() : "-");
   fen += ' ';
 
   // Halfmove clock
@@ -295,9 +295,9 @@ std::ostream& operator<<(std::ostream& out, const Board& board) noexcept {
   for (int rank = RANK_8_IND; rank >= RANK_1_IND; --rank) {
     out << " " << (rank + 1) << " |";
     for (int file = FILE_A_IND; file <= FILE_H_IND; ++file) {
-      const std::optional<Piece> opt_p = board.get_piece(Square(file, rank));
+      const Piece piece = board.get_piece(Square(file, rank));
 
-      const char piece_char = opt_p ? opt_p->to_char() : ' ';
+      const char piece_char = piece ? piece.to_char() : ' ';
       out << " " << piece_char << " |";
     }
 

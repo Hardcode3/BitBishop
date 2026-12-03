@@ -4,8 +4,8 @@
 namespace bitbishop::moves {
 
 MoveBuilder::MoveBuilder(const Board& board, const Move& move) : move(move), board(board) {
-  moving_piece = *board.get_piece(move.from);
-  opt_captured_piece = board.get_piece(move.to);
+  moving_piece = board.get_piece(move.from);
+  captured_piece = board.get_piece(move.to);
 
   final_piece = moving_piece;
 
@@ -44,8 +44,8 @@ void MoveBuilder::prepare_next_state() {
 void MoveBuilder::remove_moving_piece() { effects.add(MoveEffect::remove(move.from, moving_piece)); }
 
 void MoveBuilder::handle_regular_capture() {
-  if (opt_captured_piece) {
-    effects.add(MoveEffect::remove(move.to, *opt_captured_piece));
+  if (captured_piece) {
+    effects.add(MoveEffect::remove(move.to, captured_piece));
   }
 }
 
@@ -56,13 +56,13 @@ void MoveBuilder::handle_en_passant_capture() {
 
   int direction = prev_state.m_is_white_turn ? -BOARD_WIDTH : +BOARD_WIDTH;
   Square en_passant_sq(move.to.value() + direction);
-  Piece captured_piece = *board.get_piece(en_passant_sq);
-  effects.add(MoveEffect::remove(en_passant_sq, captured_piece));
+  const Piece en_passant_pawn = board.get_piece(en_passant_sq);
+  effects.add(MoveEffect::remove(en_passant_sq, en_passant_pawn));
 }
 
 void MoveBuilder::handle_promotion() {
   if (move.promotion) {
-    final_piece = *move.promotion;
+    final_piece = move.promotion;
   }
 }
 
@@ -132,8 +132,7 @@ void MoveBuilder::update_castling_rights() {
     revoke_castling_if_rook_at(move.from);
   }
 
-  const bool is_rook_captured = opt_captured_piece ? (*opt_captured_piece).is_rook() : false;
-  if (is_rook_captured) {
+  if (captured_piece.is_rook()) {  // false for NO_PIECE
     revoke_castling_if_rook_at(move.to);
   }
 }
@@ -170,6 +169,6 @@ void MoveBuilder::update_full_move_number() {
 
 void MoveBuilder::flip_side_to_move() { next_state.m_is_white_turn = !prev_state.m_is_white_turn; }
 
-void MoveBuilder::reset_en_passant_square() { next_state.m_en_passant_sq = std::nullopt; }
+void MoveBuilder::reset_en_passant_square() { next_state.m_en_passant_sq = squares::NO_SQUARE; }
 
 }  // namespace bitbishop::moves

@@ -1,7 +1,6 @@
 #pragma once
 
 #include <bitbishop/moves/move_execution.hpp>
-#include <optional>
 
 namespace bitbishop::moves {
 
@@ -23,9 +22,9 @@ class MoveBuilder {
   const Move& move;    ///< Reference to the move being built
   const Board& board;  ///< Reference to the board on which the move occurs
 
-  Piece final_piece = pieces::WHITE_KING;   ///< Piece to place at destination
-  Piece moving_piece = pieces::WHITE_KING;  ///< Piece moving from origin
-  std::optional<Piece> opt_captured_piece;  ///< Optional captured piece
+  Piece final_piece = pieces::NO_PIECE;     ///< Piece to place at destination
+  Piece moving_piece = pieces::NO_PIECE;    ///< Piece moving from origin
+  Piece captured_piece = pieces::NO_PIECE;  ///< Piece standing on the destination square, or NO_PIECE
   BoardState prev_state, next_state;        ///< Board states before and after the move
 
  public:

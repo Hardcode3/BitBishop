@@ -1,7 +1,6 @@
 #pragma once
 
 #include <bitbishop/square.hpp>
-#include <optional>
 
 namespace bitbishop {
 
@@ -15,8 +14,8 @@ namespace bitbishop {
  * zobrist::Hash inline without including bitbishop/board.hpp (which itself includes bitbishop/zobrist.hpp).
  */
 struct BoardState {
-  bool m_is_white_turn = true;                           ///< True if it is White's turn
-  std::optional<Square> m_en_passant_sq = std::nullopt;  ///< En passant target square, or nullopt if none
+  bool m_is_white_turn = true;                  ///< True if it is White's turn
+  Square m_en_passant_sq = squares::NO_SQUARE;  ///< En passant target square, or NO_SQUARE if none
 
   // Castling abilities
   // TODO: Use a 4-bits mask instead: same meaning but there is no conversion from booleans
