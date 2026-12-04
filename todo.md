@@ -63,9 +63,6 @@ behave wrongly in some situation; the others are improvements.
 
 ## Performance
 
-- [ ] **Lighter move undo**: every `MoveEffect` stores two full `BoardState`s even for piece placements, so a
-  `MoveExecution` (6 effects) weighs 220 bytes. `Position::apply_move()` copies it into the history and
-  `Position::revert_move()` copies it back out, where a reference would do.
 - [ ] **En passant legality** copies the whole `Board` and recomputes every enemy attack for each candidate pawn
   (`generate_pawn_en_passant()`); only the rank of the two pawns (and the check situation) matters.
 - [ ] **Cheaper search nodes**: `negamax()` generates all legal moves before checking insufficient material (a draw
