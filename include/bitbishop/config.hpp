@@ -34,6 +34,10 @@
  * - Engine correctness must never depend on coverage mode.
  * - The added complexity is intentionally isolated behind these macros to avoid
  *   leaking build-mode concerns into core engine logic.
+ * - Testing: a static_assert() on a CX_FN function or a CX_INLINE constant does
+ *   not compile in coverage builds, where they are not constexpr. Tests use
+ *   VALIDATE_CX(expr) instead (tests/bitbishop/helpers/assertions.hpp): it is a
+ *   static_assert() in normal builds and an EXPECT_TRUE() in coverage builds.
  *
  * ## Quick Guide for Selection:
  *
@@ -98,16 +102,6 @@
  */
 #define CX_VALUE constexpr
 
-/**
- * @brief Validation: Compile-time vs Runtime assertions.
- * * USE CASE: Use to verify that logic is constexpr-compatible.
- * GOAL:     Uses 'static_assert' in Release to ensure zero-cost logic, but
- * shifts to 'EXPECT_TRUE' in Coverage so non-constexpr code can pass.
- * COVERAGE: Becomes 'EXPECT_TRUE(expr)'.
- */
-// NOLINTNEXTLINE(cppcoreguidelines-macro-usage): expands to a GoogleTest assertion, which is a macro
-#define VALIDATE_CX(expr) EXPECT_TRUE(expr)
-
 #else
 
 /// Normal build: preserve full constexpr semantics.
@@ -116,7 +110,5 @@
 #define CX_CONST constexpr
 #define CX_EXEC constexpr
 #define CX_VALUE constexpr
-// NOLINTNEXTLINE(cppcoreguidelines-macro-usage): static_assert cannot be wrapped in a function
-#define VALIDATE_CX(expr) static_assert(expr)
 
 #endif
