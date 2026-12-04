@@ -58,8 +58,8 @@ flowchart TD
 
 ## Responsibilities
 
-- **Expand a chosen `Move` into low-level board effects**
-- **Apply and revert those effects deterministically**
+- **Record what a chosen `Move` changes on the board** (moving, captured and placed pieces, castling rook, game state)
+- **Apply and revert that change deterministically**
 - Preserve enough **history for search rollback and repetition tracking**
 
 ## Inputs

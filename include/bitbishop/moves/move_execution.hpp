@@ -1,44 +1,64 @@
 #pragma once
 
-#include <array>
 #include <bitbishop/board.hpp>
-#include <bitbishop/config.hpp>
-#include <bitbishop/moves/move_effect.hpp>
+#include <bitbishop/board_state.hpp>
+#include <bitbishop/move.hpp>
+#include <bitbishop/piece.hpp>
+#include <bitbishop/square.hpp>
 
 namespace bitbishop::moves {
 
 /**
- * @brief Aggregates the individual effects of a single move.
+ * @brief Everything needed to play a move on a board, and to take it back.
  *
- * A chess move may consist of several low-level effects
- * (piece placements/removals, board state updates).
- * MoveExecution stores these in order, allowing the move
- * to be applied and fully reverted.
+ * Every chess move has the same shape: a piece leaves its square, at most one piece is captured, a piece (the moving
+ * one, or the promotion piece) lands on the destination square, at most one rook moves (castling), and the game state
+ * changes. MoveExecution records these parts, read from the board before the move, so that apply() plays the move and
+ * revert() undoes it exactly.
+ *
+ * It is built from a board it only reads, then applied to that same board:
+ * @code
+ * const MoveExecution exec(board, move);
+ * exec.apply(board);   // plays the move
+ * exec.revert(board);  // restores the board as it was before apply()
+ * @endcode
  */
-struct MoveExecution {
-  static CX_VALUE int MAX_EFFECTS = 6;  ///< Maximum number of effects per move
-
-  std::array<MoveEffect, MAX_EFFECTS> effects;  ///< Ordered list of effects
-  int count = 0;                                ///< Number of effects currently stored
-
+class MoveExecution {
+ public:
   /**
-   * @brief Adds a new effect to the execution.
-   * @param effect The effect to append
-   * @warning Exceeding MAX_EFFECTS is undefined behaviour
+   * @brief Records the move as it would be played on the board.
+   * @param board Board before the move, read only: apply() plays the move
+   * @param move Move to record, legal on @p board
+   * @pre A piece stands on move.from.
    */
-  void add(const MoveEffect& effect);
+  MoveExecution(const Board& board, const Move& move);
 
   /**
-   * @brief Applies all effects in order.
+   * @brief Plays the move.
    * @param board Board to modify
+   * @pre @p board is the board the execution was built from, still in that position: apply() must not be called
+   * twice in a row.
    */
-  void apply(Board& board) const;
+  void apply(Board& board) const noexcept;
 
   /**
-   * @brief Reverts all effects in reverse order.
+   * @brief Undoes the move.
    * @param board Board to restore
+   * @pre The last change made to @p board was apply() of this execution.
    */
-  void revert(Board& board) const;
+  void revert(Board& board) const noexcept;
+
+ private:
+  Square from;                            ///< Square the moving piece leaves
+  Square to;                              ///< Square the placed piece lands on
+  Square captured_sq;                     ///< to, or the square of the pawn taken en passant
+  Square rook_from = squares::NO_SQUARE;  ///< Square the rook leaves when castling, NO_SQUARE otherwise
+  Square rook_to = squares::NO_SQUARE;    ///< Square the rook lands on when castling, NO_SQUARE otherwise
+  Piece moving;                           ///< Piece leaving from
+  Piece placed;                           ///< Piece landing on to: moving, or the promotion piece
+  Piece captured;                         ///< Piece standing on captured_sq, or NO_PIECE
+  BoardState prev_state;                  ///< Game state before the move
+  BoardState next_state;                  ///< Game state after the move
 };
 
 }  // namespace bitbishop::moves

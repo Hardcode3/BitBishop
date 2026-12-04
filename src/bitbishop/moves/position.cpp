@@ -3,8 +3,6 @@
 #include <bitbishop/color.hpp>
 #include <bitbishop/constants.hpp>
 #include <bitbishop/move.hpp>
-#include <bitbishop/moves/move_builder.hpp>
-#include <bitbishop/moves/move_execution.hpp>
 #include <bitbishop/moves/position.hpp>
 #include <bitbishop/square.hpp>
 #include <bitbishop/zobrist.hpp>
@@ -14,11 +12,8 @@
 namespace bitbishop::moves {
 
 void Position::apply_move(const Move& move) {
-  MoveBuilder builder(board, move);
-  const MoveExecution exec = builder.build();
-  move_execution_history.push_back(exec);
-  exec.apply(board);
-  zobrist_hashes_history.push_back(board.get_zobrist_hash());
+  move_execution_history.emplace_back(board, move).apply(board);
+  zobrist_hashes_history.emplace_back(board.get_zobrist_hash());
 }
 
 void Position::revert_move() {
@@ -26,8 +21,7 @@ void Position::revert_move() {
     // Fails when the board was modified behind the position's back since the last move
     assert(board.get_zobrist_hash() == zobrist_hashes_history.back());
 
-    const MoveExecution last_exec = move_execution_history.back();
-    last_exec.revert(board);
+    move_execution_history.back().revert(board);
     move_execution_history.pop_back();
     zobrist_hashes_history.pop_back();
 

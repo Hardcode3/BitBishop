@@ -52,7 +52,7 @@ of its header**: knowing one tells you the other.
 | `include/bitbishop/lookups/`      | `bitbishop::lookups`   | `lookups::KNIGHT_ATTACKS`, `lookups::BETWEEN`                    |
 | `include/bitbishop/attacks/`      | `bitbishop::attacks`   | `attacks::rook_attacks()`, `attacks::compute_checkers()`         |
 | `include/bitbishop/movegen/`      | `bitbishop::movegen`   | `movegen::generate_legal_moves()`, `movegen::PinResult`          |
-| `include/bitbishop/moves/`        | `bitbishop::moves`     | `moves::Position`, `moves::MoveBuilder`                          |
+| `include/bitbishop/moves/`        | `bitbishop::moves`     | `moves::Position`, `moves::MoveExecution`                        |
 | `include/bitbishop/engine/`       | `bitbishop::engine`    | `engine::negamax()`, `engine::evaluate()`                        |
 | `include/bitbishop/uci/`          | `bitbishop::uci`       | `uci::UciEngine`, `uci::SearchSession`                           |
 | `include/bitbishop/tools/`        | `bitbishop::tools`     | `tools::perft()`                                                 |
