@@ -1,6 +1,9 @@
 /**
  * @file assertions.hpp
- * @brief EXPECT_ASSERTION_FAILURE(): tests that an assert() of the library fires.
+ * @brief Test assertions that behave differently depending on the build:
+ * - EXPECT_ASSERTION_FAILURE() tests that an assert() of the library fires. The sections below describe it.
+ * - VALIDATE_CX() checks a constant expression at compile time, or at run time in coverage builds. It is described
+ *   where it is defined, at the end of this file.
  *
  * ## What It Tests
  *
@@ -160,3 +163,24 @@ inline void dump_coverage_on_abort() {
       regex)
 #endif
 // NOLINTEND(cppcoreguidelines-macro-usage)
+
+/**
+ * @brief Checks @p expr at compile time, or at run time in coverage builds.
+ *
+ * @param expr Boolean expression to check, such as `Hash{}.value() == 0ULL`.
+ *
+ * Tests use it on the CX_FN functions and CX_INLINE constants of the library (see bitbishop/config.hpp):
+ * - **In coverage builds** (COVERAGE_BUILD), these are not constexpr, so that coverage can count them. The macro
+ *   expands to EXPECT_TRUE(), which runs @p expr.
+ * - **In the other builds**, they are constexpr. The macro expands to static_assert(), which also proves that @p expr
+ *   is a constant expression: a false @p expr fails the build, not the test.
+ *
+ * It belongs to the tests rather than to bitbishop/config.hpp, so that no library header expands to a GoogleTest macro.
+ */
+#ifdef COVERAGE_BUILD
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage): expands to a GoogleTest assertion, which is a macro
+#define VALIDATE_CX(expr) EXPECT_TRUE(expr)
+#else
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage): static_assert cannot be wrapped in a function
+#define VALIDATE_CX(expr) static_assert(expr)
+#endif

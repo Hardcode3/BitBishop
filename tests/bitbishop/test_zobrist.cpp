@@ -4,6 +4,7 @@
 #include <bitbishop/board_state.hpp>
 #include <bitbishop/color.hpp>
 #include <bitbishop/config.hpp>
+#include <bitbishop/helpers/assertions.hpp>
 #include <bitbishop/piece.hpp>
 #include <bitbishop/square.hpp>
 #include <bitbishop/zobrist.hpp>

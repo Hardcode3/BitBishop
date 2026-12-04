@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
 
 #include <bitbishop/color.hpp>
-#include <bitbishop/config.hpp>
+#include <bitbishop/helpers/assertions.hpp>
 #include <cstddef>
 #include <format>
 #include <iterator>

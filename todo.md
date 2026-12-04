@@ -91,8 +91,6 @@ behave wrongly in some situation; the others are improvements.
 - [ ] **Break the board/zobrist include cycle**: `zobrist.hpp` forward-declares `Board` because
   `zobrist::Hash::compute(const Board&)` needs it while `Board` stores a Zobrist key. Computing the full hash in
   `board.cpp` (or making it a `Board` member) would remove the cycle.
-- [ ] **`VALIDATE_CX` belongs to tests**: `config.hpp` (a library header) expands it to gtest's `EXPECT_TRUE` in
-  coverage builds. Moving it to a test helper header would keep gtest out of the library headers.
 - [ ] **`Bitboard::Iterator` traits**: add `value_type`, `difference_type` and `iterator_concept` so that bitboards
   work with `std::ranges` algorithms.
 

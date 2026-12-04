@@ -3,6 +3,7 @@
 #include <bitbishop/bitboard.hpp>
 #include <bitbishop/config.hpp>
 #include <bitbishop/constants.hpp>
+#include <bitbishop/helpers/assertions.hpp>
 #include <bitbishop/square.hpp>
 
 namespace bitbishop::testing {
