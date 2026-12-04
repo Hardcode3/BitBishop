@@ -3,8 +3,6 @@
 #include <bitbishop/color.hpp>
 #include <bitbishop/constants.hpp>
 #include <bitbishop/move.hpp>
-#include <bitbishop/moves/move_builder.hpp>
-#include <bitbishop/moves/move_execution.hpp>
 #include <bitbishop/moves/position.hpp>
 #include <bitbishop/square.hpp>
 #include <bitbishop/zobrist.hpp>
@@ -14,8 +12,7 @@
 namespace bitbishop::moves {
 
 void Position::apply_move(const Move& move) {
-  MoveBuilder builder(board, move);
-  move_execution_history.emplace_back(builder.build()).apply(board);
+  move_execution_history.emplace_back(board, move).apply(board);
   zobrist_hashes_history.emplace_back(board.get_zobrist_hash());
 }
 
