@@ -13,17 +13,15 @@
 
 namespace bitbishop::movegen {
 
-CX_INLINE std::array<Piece, 4> WHITE_PROMOTIONS = {
-    pieces::WHITE_QUEEN,
-    pieces::WHITE_ROOK,
-    pieces::WHITE_BISHOP,
-    pieces::WHITE_KNIGHT,
-};
-CX_INLINE std::array<Piece, 4> BLACK_PROMOTIONS = {
-    pieces::BLACK_QUEEN,
-    pieces::BLACK_ROOK,
-    pieces::BLACK_BISHOP,
-    pieces::BLACK_KNIGHT,
+/**
+ * @brief Types a pawn can promote to, strongest first. A move stores the type only: the destination rank gives the
+ * color.
+ */
+CX_INLINE std::array<Piece::Type, 4> PROMOTION_TYPES = {
+    Piece::QUEEN,
+    Piece::ROOK,
+    Piece::BISHOP,
+    Piece::KNIGHT,
 };
 
 /**
@@ -99,10 +97,9 @@ CX_FN bool can_capture_en_passant(Square from, Square epsq, Color side) noexcept
  * @param moves List to append promotion moves to
  * @param from Source square of the promoting pawn
  * @param to Destination square (must be on the promotion rank)
- * @param side Color of the promoting pawn
  * @param is_capture Whether the promotion involves capturing an enemy piece
  */
-void add_pawn_promotions(MoveList& moves, Square from, Square to, Color side, bool is_capture);
+void add_pawn_promotions(MoveList& moves, Square from, Square to, bool is_capture);
 
 /**
  * @brief Generates all single-square pawn pushes from the given square.

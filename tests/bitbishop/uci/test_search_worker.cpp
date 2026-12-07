@@ -29,7 +29,7 @@ TEST(SearchWorkerTest, StartPublishesFinishReportWithDepth1) {
   const auto reports = worker.drain_reports();
   ASSERT_FALSE(reports.empty());
   EXPECT_EQ(reports.back().kind, uci::SearchReportKind::Finish);
-  EXPECT_TRUE(reports.back().best.move.has_value());
+  EXPECT_FALSE(reports.back().best.move.is_null());
   EXPECT_TRUE(std::ranges::any_of(
       reports, [](const uci::SearchReport& report) { return report.kind == uci::SearchReportKind::Iteration; }));
 }
@@ -47,7 +47,7 @@ TEST(SearchWorkerTest, StartPublishesFinishReportWithInfiniteSearch) {
   const auto reports = worker.drain_reports();
   ASSERT_FALSE(reports.empty());
   EXPECT_EQ(reports.back().kind, uci::SearchReportKind::Finish);
-  EXPECT_TRUE(reports.back().best.move.has_value());
+  EXPECT_FALSE(reports.back().best.move.is_null());
   EXPECT_TRUE(std::ranges::any_of(
       reports, [](const uci::SearchReport& report) { return report.kind == uci::SearchReportKind::Iteration; }));
 }
@@ -69,7 +69,7 @@ TEST(SearchWorkerTest, DepthLimitIsHonoredWithATimeLimit) {
   ASSERT_FALSE(reports.empty());
   EXPECT_EQ(reports.back().kind, uci::SearchReportKind::Finish);
   EXPECT_EQ(reports.back().depth, 2);
-  EXPECT_TRUE(reports.back().best.move.has_value());
+  EXPECT_FALSE(reports.back().best.move.is_null());
 }
 
 TEST(SearchWorkerTest, NonPositiveDepthStillProducesAMove) {
@@ -84,7 +84,7 @@ TEST(SearchWorkerTest, NonPositiveDepthStillProducesAMove) {
   const auto reports = worker.drain_reports();
   ASSERT_FALSE(reports.empty());
   EXPECT_EQ(reports.back().kind, uci::SearchReportKind::Finish);
-  EXPECT_TRUE(reports.back().best.move.has_value());
+  EXPECT_FALSE(reports.back().best.move.is_null());
 }
 
 TEST(SearchWorkerTest, TinyTimeBudgetStillProducesALegalMove) {
@@ -99,11 +99,11 @@ TEST(SearchWorkerTest, TinyTimeBudgetStillProducesALegalMove) {
 
   const auto reports = worker.drain_reports();
   ASSERT_FALSE(reports.empty());
-  ASSERT_TRUE(reports.back().best.move.has_value()) << "the engine must never answer bestmove 0000 with legal moves";
+  ASSERT_FALSE(reports.back().best.move.is_null()) << "the engine must never answer bestmove 0000 with legal moves";
 
   MoveList legal_moves;
   movegen::generate_legal_moves(legal_moves, board);
-  const Move& played = reports.back().best.move.value();
+  const Move& played = reports.back().best.move;
   EXPECT_TRUE(std::ranges::any_of(legal_moves, [&](const Move& move) { return move == played; }))
       << played << " is not a legal move";
 }
@@ -130,8 +130,8 @@ TEST(SearchWorkerTest, InterruptedFirstIterationKeepsTheBestRootMoveSearched) {
   ASSERT_EQ(reports.size(), 1U) << "no iteration completed, only the finish report is expected";
   const uci::SearchReport& finish = reports.back();
   EXPECT_EQ(finish.kind, uci::SearchReportKind::Finish);
-  ASSERT_TRUE(finish.best.move.has_value());
-  EXPECT_EQ(finish.best.move.value().to_uci(), "a8a1");
+  ASSERT_FALSE(finish.best.move.is_null());
+  EXPECT_EQ(finish.best.move.to_uci(), "a8a1");
   // The depth and the score of the interrupted iteration (the fallback to the first legal move has neither)
   EXPECT_EQ(finish.depth, search_depth);
   EXPECT_EQ(finish.best.score, engine::MATE_SCORE - 1);
@@ -152,7 +152,7 @@ TEST(SearchWorkerTest, PositionWithoutOneKingPerSideIsNotSearched) {
     const auto reports = worker.drain_reports();
     ASSERT_EQ(reports.size(), 1U) << fen;
     EXPECT_EQ(reports.back().kind, uci::SearchReportKind::Finish) << fen;
-    EXPECT_FALSE(reports.back().best.move.has_value()) << fen;
+    EXPECT_TRUE(reports.back().best.move.is_null()) << fen;
   }
 }
 
@@ -168,7 +168,7 @@ TEST(SearchWorkerTest, CheckmatedSideReportsNoMove) {
 
   const auto reports = worker.drain_reports();
   ASSERT_FALSE(reports.empty());
-  EXPECT_FALSE(reports.back().best.move.has_value());
+  EXPECT_TRUE(reports.back().best.move.is_null());
 }
 
 TEST(SearchWorkerTest, MovetimeStopsSearchAutomatically) {
@@ -186,7 +186,7 @@ TEST(SearchWorkerTest, MovetimeStopsSearchAutomatically) {
   const auto reports = worker.drain_reports();
   ASSERT_FALSE(reports.empty());
   EXPECT_EQ(reports.back().kind, uci::SearchReportKind::Finish);
-  EXPECT_TRUE(reports.back().best.move.has_value());
+  EXPECT_FALSE(reports.back().best.move.is_null());
   EXPECT_GE(elapsed.count(), *limits.movetime);
   EXPECT_LT(elapsed.count(), *limits.movetime * 4);  // very permissive for slow ci builds and tests
   EXPECT_TRUE(std::ranges::any_of(

@@ -66,16 +66,16 @@ inline bool contains_move_with_flags(const MoveList& moves, std::optional<bool> 
                                      std::optional<bool> is_en_passant = std::nullopt,
                                      std::optional<bool> has_promotion = std::nullopt) {
   return std::ranges::any_of(moves, [&](const Move& move) {
-    if (is_capture && move.is_capture != *is_capture) {
+    if (is_capture && move.is_capture() != *is_capture) {
       return false;
     }
-    if (is_castling && move.is_castling != *is_castling) {
+    if (is_castling && move.is_castling() != *is_castling) {
       return false;
     }
-    if (is_en_passant && move.is_en_passant != *is_en_passant) {
+    if (is_en_passant && move.is_en_passant() != *is_en_passant) {
       return false;
     }
-    if (has_promotion && move.promotion.is_valid() != *has_promotion) {
+    if (has_promotion && move.promotion().is_valid() != *has_promotion) {
       return false;
     }
     return true;
@@ -94,11 +94,11 @@ inline bool contains_move_with_flags(const MoveList& moves, std::optional<bool> 
  */
 inline bool has_valid_move_flags(const MoveList& moves) {
   return std::ranges::all_of(moves, [](const Move& move) {
-    if (move.is_castling) {
-      return !move.is_capture && !move.is_en_passant && !move.promotion.is_valid();
+    if (move.is_castling()) {
+      return !move.is_capture() && !move.is_en_passant() && !move.promotion().is_valid();
     }
-    if (move.is_en_passant) {
-      return move.is_capture && !move.is_castling;
+    if (move.is_en_passant()) {
+      return move.is_capture() && !move.is_castling();
     }
     return true;
   });
@@ -108,49 +108,49 @@ inline bool has_valid_move_flags(const MoveList& moves) {
  * @brief Counts moves originating from a given square.
  */
 inline std::size_t count_moves_from(const MoveList& moves, Square from) {
-  return count_if(moves, [&](const Move& move) { return move.from == from; });
+  return count_if(moves, [&](const Move& move) { return move.from() == from; });
 }
 
 /**
  * @brief Counts moves targeting a given square.
  */
 inline std::size_t count_moves_to(const MoveList& moves, Square to) {
-  return count_if(moves, [&](const Move& move) { return move.to == to; });
+  return count_if(moves, [&](const Move& move) { return move.to() == to; });
 }
 
 /**
  * @brief Counts all capture moves (including en passant).
  */
 inline std::size_t count_captures(const MoveList& moves) {
-  return count_if(moves, [](const Move& move) { return move.is_capture; });
+  return count_if(moves, [](const Move& move) { return move.is_capture(); });
 }
 
 /**
  * @brief Counts normal captures (excluding en passant).
  */
 inline std::size_t count_regular_captures(const MoveList& moves) {
-  return count_if(moves, [](const Move& move) { return move.is_capture && !move.is_en_passant; });
+  return count_if(moves, [](const Move& move) { return move.is_capture() && !move.is_en_passant(); });
 }
 
 /**
  * @brief Counts en passant captures.
  */
 inline std::size_t count_en_passant(const MoveList& moves) {
-  return count_if(moves, [](const Move& move) { return move.is_en_passant; });
+  return count_if(moves, [](const Move& move) { return move.is_en_passant(); });
 }
 
 /**
  * @brief Counts all castling moves.
  */
 inline std::size_t count_castling(const MoveList& moves) {
-  return count_if(moves, [](const Move& move) { return move.is_castling; });
+  return count_if(moves, [](const Move& move) { return move.is_castling(); });
 }
 
 /**
  * @brief Counts promotions of any type.
  */
 inline std::size_t count_promotions(const MoveList& moves) {
-  return count_if(moves, [](const Move& move) { return move.promotion.is_valid(); });
+  return count_if(moves, [](const Move& move) { return move.promotion().is_valid(); });
 }
 
 /**
@@ -158,21 +158,21 @@ inline std::size_t count_promotions(const MoveList& moves) {
  * @param piece Piece type and color to match.
  */
 inline std::size_t count_promotions_to(const MoveList& moves, const Piece& piece) {
-  return count_if(moves, [&](const Move& move) { return move.promotion == piece; });
+  return count_if(moves, [&](const Move& move) { return move.promotion() == piece; });
 }
 
 /**
  * @brief Counts promotions that also capture.
  */
 inline std::size_t count_promotion_captures(const MoveList& moves) {
-  return count_if(moves, [](const Move& move) { return move.promotion.is_valid() && move.is_capture; });
+  return count_if(moves, [](const Move& move) { return move.promotion().is_valid() && move.is_capture(); });
 }
 
 /**
  * @brief Counts promotions that are not captures.
  */
 inline std::size_t count_quiet_promotions(const MoveList& moves) {
-  return count_if(moves, [](const Move& move) { return move.promotion.is_valid() && !move.is_capture; });
+  return count_if(moves, [](const Move& move) { return move.promotion().is_valid() && !move.is_capture(); });
 }
 
 /**
@@ -180,7 +180,7 @@ inline std::size_t count_quiet_promotions(const MoveList& moves) {
  */
 inline std::size_t count_quiet_moves(const MoveList& moves) {
   return count_if(moves, [](const Move& move) {
-    return !move.is_capture && !move.is_castling && !move.is_en_passant && !move.promotion.is_valid();
+    return !move.is_capture() && !move.is_castling() && !move.is_en_passant() && !move.promotion().is_valid();
   });
 }
 
@@ -190,7 +190,8 @@ inline std::size_t count_quiet_moves(const MoveList& moves) {
 inline std::size_t count_king_kingside_castling(const MoveList& moves, Color side) {
   Square from = (side == Color::WHITE) ? squares::E1 : squares::E8;
   Square target = (side == Color::WHITE) ? squares::G1 : squares::G8;
-  return count_if(moves, [&](const Move& move) { return move.is_castling && move.to == target && move.from == from; });
+  return count_if(moves,
+                  [&](const Move& move) { return move.is_castling() && move.to() == target && move.from() == from; });
 }
 
 /**
@@ -199,7 +200,8 @@ inline std::size_t count_king_kingside_castling(const MoveList& moves, Color sid
 inline std::size_t count_king_queenside_castling(const MoveList& moves, Color side) {
   Square from = (side == Color::WHITE) ? squares::E1 : squares::E8;
   Square target = (side == Color::WHITE) ? squares::C1 : squares::C8;
-  return count_if(moves, [&](const Move& move) { return move.is_castling && move.to == target && move.from == from; });
+  return count_if(moves,
+                  [&](const Move& move) { return move.is_castling() && move.to() == target && move.from() == from; });
 }
 
 /**
@@ -208,7 +210,8 @@ inline std::size_t count_king_queenside_castling(const MoveList& moves, Color si
 inline std::size_t count_rook_kingside_castling(const MoveList& moves, Color side) {
   Square from = (side == Color::WHITE) ? squares::H1 : squares::H8;
   Square target = (side == Color::WHITE) ? squares::F1 : squares::F8;
-  return count_if(moves, [&](const Move& move) { return move.is_castling && move.to == target && move.from == from; });
+  return count_if(moves,
+                  [&](const Move& move) { return move.is_castling() && move.to() == target && move.from() == from; });
 }
 
 /**
@@ -217,7 +220,8 @@ inline std::size_t count_rook_kingside_castling(const MoveList& moves, Color sid
 inline std::size_t count_rook_queenside_castling(const MoveList& moves, Color side) {
   Square from = (side == Color::WHITE) ? squares::A1 : squares::A8;
   Square target = (side == Color::WHITE) ? squares::D1 : squares::D8;
-  return count_if(moves, [&](const Move& move) { return move.is_castling && move.to == target && move.from == from; });
+  return count_if(moves,
+                  [&](const Move& move) { return move.is_castling() && move.to() == target && move.from() == from; });
 }
 
 /**
@@ -227,7 +231,7 @@ inline std::size_t count_rook_queenside_castling(const MoveList& moves, Color si
  * @return List of moves matching the from-to combination.
  */
 inline MoveList find_moves_between(const MoveList& moves, Square from, Square to) {
-  return filter_moves(moves, [&](const Move& move) { return move.from == from && move.to == to; });
+  return filter_moves(moves, [&](const Move& move) { return move.from() == from && move.to() == to; });
 }
 
 }  // namespace bitbishop::testing

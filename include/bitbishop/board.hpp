@@ -38,8 +38,8 @@ namespace bitbishop {
  */
 class Board {
  private:
-  /// Piece bitboards, indexed by color (to_index()) then by piece type (Piece::Type)
-  std::array<std::array<Bitboard, Piece::TYPE_COUNT>, COLOR_COUNT> m_pieces{};
+  /// Piece bitboards, indexed by Piece::index(). The entries of no piece (see Piece::TABLE_SIZE) stay empty.
+  std::array<Bitboard, Piece::TABLE_SIZE> m_pieces{};
 
   /// Cache: piece standing on each square, indexed by Square::flat_index()
   std::array<Piece, BOARD_SIZE> m_mailbox{};  // NO_PIECE on empty squares
@@ -61,6 +61,11 @@ class Board {
 
   /**
    * @brief Constructs a board from a FEN string.
+   *
+   * The two counters are optional: a missing, unreadable or out-of-range one (halfmove clock outside
+   * [0, BoardState::MAX_HALFMOVE_CLOCK], fullmove number outside [1, BoardState::MAX_FULLMOVE_NUMBER]) keeps its
+   * default value, 0 for the halfmove clock and 1 for the fullmove number.
+   *
    * @param fen Forsyth–Edwards Notation describing a chess position.
    *
    * @see https://www.chess.com/terms/fen-chess
@@ -368,7 +373,7 @@ class Board {
 };
 
 inline Bitboard Board::get_pieces(Color side, Piece::Type type) const noexcept {
-  return m_pieces[to_index(side)][to_index(type)];
+  return m_pieces[Piece(type, side).index()];
 }
 
 inline Bitboard Board::get_pieces(Color side) const noexcept { return m_side_occupancy[to_index(side)]; }
@@ -410,25 +415,26 @@ inline void Board::set_state(BoardState state) noexcept {
   m_state = state;
 }
 
-inline Color Board::get_side_to_move() const noexcept { return m_state.m_is_white_turn ? Color::WHITE : Color::BLACK; }
+inline Color Board::get_side_to_move() const noexcept { return m_state.get_side_to_move(); }
 
 inline void Board::set_side_to_move(Color us) noexcept {
-  const bool next_is_white_turn = (us == Color::WHITE);
-  if (m_state.m_is_white_turn == next_is_white_turn) {
+  if (m_state.get_side_to_move() == us) {
     return;
   }
-  m_state.m_is_white_turn = next_is_white_turn;
+  m_state.set_side_to_move(us);
   m_zobrist_hash.toggle_side_to_move();
 }
 
-inline Square Board::en_passant_square() const noexcept { return m_state.m_en_passant_sq; }
+inline Square Board::en_passant_square() const noexcept { return m_state.get_en_passant_square(); }
 
 inline bool Board::has_kingside_castling_rights(Color side) const noexcept {
-  return (side == Color::WHITE) ? m_state.m_white_castle_kingside : m_state.m_black_castle_kingside;
+  return m_state.has_castling_right((side == Color::WHITE) ? CastlingRight::WHITE_KINGSIDE
+                                                           : CastlingRight::BLACK_KINGSIDE);
 }
 
 inline bool Board::has_queenside_castling_rights(Color side) const noexcept {
-  return (side == Color::WHITE) ? m_state.m_white_castle_queenside : m_state.m_black_castle_queenside;
+  return m_state.has_castling_right((side == Color::WHITE) ? CastlingRight::WHITE_QUEENSIDE
+                                                           : CastlingRight::BLACK_QUEENSIDE);
 }
 
 inline zobrist::Hash Board::get_zobrist_hash() const noexcept { return m_zobrist_hash; }

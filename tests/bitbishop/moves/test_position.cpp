@@ -20,7 +20,7 @@ TEST(PositionTest, ApplyMoveUpdatesBoard) {
 
   Position pos(board);
 
-  const Move move = Move::make(E2, E4, false);
+  const Move move = Move::make_double_pawn_push(E2, E4);
 
   pos.apply_move(move);
 
@@ -35,10 +35,10 @@ TEST(PositionTest, ApplyMovesKeepsFenCountersInSync) {
   Board board = Board::StartingPosition();
   Position pos(board);
 
-  pos.apply_move(Move::make(E2, E4));
+  pos.apply_move(Move::make_double_pawn_push(E2, E4));
   EXPECT_EQ(pos.get_board().get_fen(), "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1");
 
-  pos.apply_move(Move::make(E7, E5));
+  pos.apply_move(Move::make_double_pawn_push(E7, E5));
   EXPECT_EQ(pos.get_board().get_fen(), "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq e6 0 2");
 
   pos.apply_move(Move::make(G1, F3));
@@ -80,7 +80,7 @@ TEST(PositionTest, RevertMoveRestoresBoard) {
 
   Position pos(board);
 
-  const Move move = Move::make(E2, E4, false);
+  const Move move = Move::make_double_pawn_push(E2, E4);
 
   pos.apply_move(move);
 
@@ -115,7 +115,7 @@ TEST(PositionTest, CanUnmakeReflectsMoveHistory) {
   // No moves yet
   EXPECT_FALSE(pos.can_unmake());
 
-  const Move move = Move::make(E2, E4, false);
+  const Move move = Move::make_double_pawn_push(E2, E4);
   pos.apply_move(move);
 
   // After one move, can_unmake should be true
@@ -175,7 +175,7 @@ TEST(PositionTest, RepetitionCountRollsBackOnRevert) {
 TEST(PositionDeathTest, RevertMoveAssertsWhenBoardWasModifiedAfterTheMove) {
   Board board = Board::StartingPosition();
   Position pos(board);
-  pos.apply_move(Move::make(E2, E4));
+  pos.apply_move(Move::make_double_pawn_push(E2, E4));
 
   board.remove_piece(A2);
 
@@ -187,7 +187,7 @@ TEST(PositionDeathTest, RevertMoveAssertsWhenBoardWasModifiedBeforeTheMove) {
   Position pos(board);
 
   board.remove_piece(A2);  // reset() would re-sync the position with the board
-  pos.apply_move(Move::make(E2, E4));
+  pos.apply_move(Move::make_double_pawn_push(E2, E4));
 
   EXPECT_ASSERTION_FAILURE(pos.revert_move(), "Assertion.*get_zobrist_hash");
 }

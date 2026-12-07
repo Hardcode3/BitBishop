@@ -91,6 +91,7 @@ class Square {
    * Square sq(42);  // Calls a different constructor
    * ```
    */
+  // NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange): unchecked on purpose, the caller gives [0, 64]
   CX_FN explicit Square(int square_index, std::in_place_t tag) noexcept : m_value(static_cast<Value>(square_index)) {
     std::ignore = tag;
   }

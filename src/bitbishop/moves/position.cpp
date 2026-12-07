@@ -41,7 +41,7 @@ int Position::repetition_count() const noexcept {
 
   int count = 1;
 
-  const int halfmove_clock = board.get_state().m_halfmove_clock;
+  const int halfmove_clock = board.get_state().get_halfmove_clock();
 
   // If a pawn moved 2 turns ago, it is mathematically impossible for the current position to have occurred 4 turns ago
   // (a pawn move is irreversible).

@@ -33,7 +33,7 @@ TEST(GeneratePawnLegalMovesTest, WhiteSinglePush) {
   generate_pawn_legal_moves(moves, board, Color::WHITE, E1, check_mask, pins);
 
   EXPECT_EQ(moves.size(), 2);
-  EXPECT_TRUE(contains_move(moves, {E2, E3, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, Move::make(E2, E3)));
 }
 
 /**
@@ -53,7 +53,7 @@ TEST(GeneratePawnLegalMovesTest, BlackSinglePush) {
   generate_pawn_legal_moves(moves, board, Color::BLACK, E8, check_mask, pins);
 
   EXPECT_EQ(moves.size(), 2);
-  EXPECT_TRUE(contains_move(moves, {E7, E6, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, Move::make(E7, E6)));
 }
 
 /**
@@ -73,8 +73,8 @@ TEST(GeneratePawnLegalMovesTest, WhiteDoublePush) {
   generate_pawn_legal_moves(moves, board, Color::WHITE, E1, check_mask, pins);
 
   EXPECT_EQ(moves.size(), 2);
-  EXPECT_TRUE(contains_move(moves, {E2, E3, pieces::NO_PIECE, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E2, E4, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, Move::make(E2, E3)));
+  EXPECT_TRUE(contains_move(moves, Move::make_double_pawn_push(E2, E4)));
 }
 
 /**
@@ -94,8 +94,8 @@ TEST(GeneratePawnLegalMovesTest, BlackDoublePush) {
   generate_pawn_legal_moves(moves, board, Color::BLACK, E8, check_mask, pins);
 
   EXPECT_EQ(moves.size(), 2);
-  EXPECT_TRUE(contains_move(moves, {E7, E6, pieces::NO_PIECE, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E7, E5, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, Move::make(E7, E6)));
+  EXPECT_TRUE(contains_move(moves, Move::make_double_pawn_push(E7, E5)));
 }
 
 /**
@@ -156,7 +156,7 @@ TEST(GeneratePawnLegalMovesTest, DoublePushBlockedIntermediate) {
   generate_pawn_legal_moves(moves, board, Color::WHITE, E1, check_mask, pins);
 
   EXPECT_EQ(moves.size(), 0);
-  EXPECT_FALSE(contains_move(moves, {E2, E4, pieces::NO_PIECE, false, false, false}));
+  EXPECT_FALSE(contains_move(moves, Move::make_double_pawn_push(E2, E4)));
 }
 
 /**
@@ -177,8 +177,8 @@ TEST(GeneratePawnLegalMovesTest, DoublePushBlockedTarget) {
   generate_pawn_legal_moves(moves, board, Color::WHITE, E1, check_mask, pins);
 
   EXPECT_EQ(moves.size(), 1);
-  EXPECT_TRUE(contains_move(moves, {E2, E3, pieces::NO_PIECE, false, false, false}));
-  EXPECT_FALSE(contains_move(moves, {E2, E4, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, Move::make(E2, E3)));
+  EXPECT_FALSE(contains_move(moves, Move::make_double_pawn_push(E2, E4)));
 }
 
 /**
@@ -199,9 +199,9 @@ TEST(GeneratePawnLegalMovesTest, DiagonalCapture) {
   generate_pawn_legal_moves(moves, board, Color::WHITE, E1, check_mask, pins);
 
   EXPECT_EQ(moves.size(), 3);
-  EXPECT_TRUE(contains_move(moves, {E4, E5, pieces::NO_PIECE, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E4, D5, pieces::NO_PIECE, true, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E4, F5, pieces::NO_PIECE, true, false, false}));
+  EXPECT_TRUE(contains_move(moves, Move::make(E4, E5)));
+  EXPECT_TRUE(contains_move(moves, Move::make(E4, D5, true)));
+  EXPECT_TRUE(contains_move(moves, Move::make(E4, F5, true)));
 }
 
 /**
@@ -223,10 +223,10 @@ TEST(GeneratePawnLegalMovesTest, NoFriendlyCapture) {
   generate_pawn_legal_moves(moves, board, Color::WHITE, E1, check_mask, pins);
 
   EXPECT_EQ(moves.size(), 2);
-  EXPECT_TRUE(contains_move(moves, {E4, E5, pieces::NO_PIECE, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {D5, D6, pieces::NO_PIECE, false, false, false}));
-  EXPECT_FALSE(contains_move(moves, {E4, D5, pieces::NO_PIECE, true, false, false}));
-  EXPECT_FALSE(contains_move(moves, {E4, F5, pieces::NO_PIECE, true, false, false}));
+  EXPECT_TRUE(contains_move(moves, Move::make(E4, E5)));
+  EXPECT_TRUE(contains_move(moves, Move::make(D5, D6)));
+  EXPECT_FALSE(contains_move(moves, Move::make(E4, D5, true)));
+  EXPECT_FALSE(contains_move(moves, Move::make(E4, F5, true)));
 }
 
 /**
@@ -246,10 +246,10 @@ TEST(GeneratePawnLegalMovesTest, WhitePawnPromotion) {
   generate_pawn_legal_moves(moves, board, Color::WHITE, E1, check_mask, pins);
 
   EXPECT_EQ(moves.size(), 4);
-  EXPECT_TRUE(contains_move(moves, {E7, E8, WHITE_QUEEN, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E7, E8, WHITE_ROOK, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E7, E8, WHITE_BISHOP, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E7, E8, WHITE_KNIGHT, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, Move::make_promotion(E7, E8, Piece::QUEEN)));
+  EXPECT_TRUE(contains_move(moves, Move::make_promotion(E7, E8, Piece::ROOK)));
+  EXPECT_TRUE(contains_move(moves, Move::make_promotion(E7, E8, Piece::BISHOP)));
+  EXPECT_TRUE(contains_move(moves, Move::make_promotion(E7, E8, Piece::KNIGHT)));
 }
 
 /**
@@ -269,10 +269,10 @@ TEST(GeneratePawnLegalMovesTest, BlackPawnPromotion) {
   generate_pawn_legal_moves(moves, board, Color::BLACK, E8, check_mask, pins);
 
   EXPECT_EQ(moves.size(), 4);
-  EXPECT_TRUE(contains_move(moves, {E2, E1, BLACK_QUEEN, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E2, E1, BLACK_ROOK, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E2, E1, BLACK_BISHOP, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E2, E1, BLACK_KNIGHT, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, Move::make_promotion(E2, E1, Piece::QUEEN)));
+  EXPECT_TRUE(contains_move(moves, Move::make_promotion(E2, E1, Piece::ROOK)));
+  EXPECT_TRUE(contains_move(moves, Move::make_promotion(E2, E1, Piece::BISHOP)));
+  EXPECT_TRUE(contains_move(moves, Move::make_promotion(E2, E1, Piece::KNIGHT)));
 }
 
 /**
@@ -296,8 +296,8 @@ TEST(GeneratePawnLegalMovesTest, CaptureWithPromotion) {
   EXPECT_EQ(moves.size(), 12);
 
   // Check some capture promotions
-  EXPECT_TRUE(contains_move(moves, {E7, D8, WHITE_QUEEN, true, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E7, F8, WHITE_QUEEN, true, false, false}));
+  EXPECT_TRUE(contains_move(moves, Move::make_promotion(E7, D8, Piece::QUEEN, true)));
+  EXPECT_TRUE(contains_move(moves, Move::make_promotion(E7, F8, Piece::QUEEN, true)));
 }
 
 /**
@@ -319,8 +319,8 @@ TEST(GeneratePawnLegalMovesTest, CheckMaskRestriction) {
   generate_pawn_legal_moves(moves, board, Color::WHITE, E1, check_mask, pins);
 
   EXPECT_EQ(moves.size(), 1);
-  EXPECT_TRUE(contains_move(moves, {E2, E3, pieces::NO_PIECE, false, false, false}));
-  EXPECT_FALSE(contains_move(moves, {E2, E4, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, Move::make(E2, E3)));
+  EXPECT_FALSE(contains_move(moves, Move::make_double_pawn_push(E2, E4)));
 }
 
 /**
@@ -361,7 +361,7 @@ TEST(GeneratePawnLegalMovesTest, PinnedPawnAlongRay) {
 
   // Pawn can move forward along pin ray
   EXPECT_EQ(moves.size(), 1);
-  EXPECT_TRUE(contains_move(moves, {E3, E4, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, Move::make(E3, E4)));
 }
 
 /**
@@ -403,7 +403,7 @@ TEST(GeneratePawnLegalMovesTest, DiagonallyPinnedPawnCapturesAttacker) {
   generate_pawn_legal_moves(moves, board, Color::WHITE, E1, check_mask, pins);
 
   EXPECT_EQ(moves.size(), 1);
-  EXPECT_TRUE(contains_move(moves, {F2, G3, pieces::NO_PIECE, true, false, false}));
+  EXPECT_TRUE(contains_move(moves, Move::make(F2, G3, true)));
 }
 
 /**
@@ -445,8 +445,8 @@ TEST(GeneratePawnLegalMovesTest, PawnOnEdge) {
   generate_pawn_legal_moves(moves, board, Color::WHITE, E1, check_mask, pins);
 
   EXPECT_EQ(moves.size(), 2);
-  EXPECT_TRUE(contains_move(moves, {A4, A5, pieces::NO_PIECE, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {A4, B5, pieces::NO_PIECE, true, false, false}));
+  EXPECT_TRUE(contains_move(moves, Move::make(A4, A5)));
+  EXPECT_TRUE(contains_move(moves, Move::make(A4, B5, true)));
 }
 
 /**
@@ -523,14 +523,14 @@ TEST(GeneratePawnLegalMovesTest, MovePropertiesCorrect) {
   generate_pawn_legal_moves(moves, board, Color::WHITE, E1, check_mask, pins);
 
   for (const Move& move : moves) {
-    EXPECT_EQ(move.from, E2);
-    EXPECT_FALSE(move.is_castling);
-    EXPECT_FALSE(move.is_en_passant);
+    EXPECT_EQ(move.from(), E2);
+    EXPECT_FALSE(move.is_castling());
+    EXPECT_FALSE(move.is_en_passant());
 
-    if (move.to == D3) {
-      EXPECT_TRUE(move.is_capture);
+    if (move.to() == D3) {
+      EXPECT_TRUE(move.is_capture());
     } else {
-      EXPECT_FALSE(move.is_capture);
+      EXPECT_FALSE(move.is_capture());
     }
   }
 }
@@ -551,8 +551,8 @@ TEST(GeneratePawnLegalMovesTest, NoDoublePushOffStartingRank) {
   generate_pawn_legal_moves(moves, board, Color::WHITE, E1, check_mask, pins);
 
   EXPECT_EQ(moves.size(), 1);
-  EXPECT_TRUE(contains_move(moves, {E3, E4, pieces::NO_PIECE, false, false, false}));
-  EXPECT_FALSE(contains_move(moves, {E3, E5, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, Move::make(E3, E4)));
+  EXPECT_FALSE(contains_move(moves, Move::make(E3, E5)));
 }
 
 /**
@@ -570,7 +570,7 @@ TEST(GeneratePawnLegalMovesTest, WhiteEnPassantCapture) {
   generate_pawn_legal_moves(moves, board, Color::WHITE, E1, check_mask, pins);
 
   // Should include en passant capture
-  EXPECT_TRUE(contains_move(moves, {D5, E6, pieces::NO_PIECE, true, true, false}));
+  EXPECT_TRUE(contains_move(moves, Move::make_en_passant(D5, E6)));
 }
 
 /**
@@ -588,7 +588,7 @@ TEST(GeneratePawnLegalMovesTest, BlackEnPassantCapture) {
   generate_pawn_legal_moves(moves, board, Color::BLACK, E8, check_mask, pins);
 
   // Should include en passant capture
-  EXPECT_TRUE(contains_move(moves, {D4, E3, pieces::NO_PIECE, true, true, false}));
+  EXPECT_TRUE(contains_move(moves, Move::make_en_passant(D4, E3)));
 }
 
 /**
@@ -606,8 +606,8 @@ TEST(GeneratePawnLegalMovesTest, EnPassantBothSides) {
   generate_pawn_legal_moves(moves, board, Color::WHITE, E1, check_mask, pins);
 
   // Both pawns can capture en passant
-  EXPECT_TRUE(contains_move(moves, {C5, D6, pieces::NO_PIECE, true, true, false}));
-  EXPECT_TRUE(contains_move(moves, {E5, D6, pieces::NO_PIECE, true, true, false}));
+  EXPECT_TRUE(contains_move(moves, Move::make_en_passant(C5, D6)));
+  EXPECT_TRUE(contains_move(moves, Move::make_en_passant(E5, D6)));
 }
 
 /**
@@ -628,7 +628,7 @@ TEST(GeneratePawnLegalMovesTest, NoEnPassantWithoutTarget) {
   generate_pawn_legal_moves(moves, board, Color::WHITE, E1, check_mask, pins);
 
   // No en passant without target square
-  EXPECT_FALSE(contains_move(moves, {D5, E6, pieces::NO_PIECE, true, true, false}));
+  EXPECT_FALSE(contains_move(moves, Move::make_en_passant(D5, E6)));
 }
 
 /**
@@ -648,7 +648,7 @@ TEST(GeneratePawnLegalMovesTest, EnPassantAllowedByCheckMask) {
   generate_pawn_legal_moves(moves, board, Color::WHITE, E1, check_mask, pins);
 
   // En passant still allowed
-  EXPECT_TRUE(contains_move(moves, {D5, E6, pieces::NO_PIECE, true, true, false}));
+  EXPECT_TRUE(contains_move(moves, Move::make_en_passant(D5, E6)));
 }
 
 /**
@@ -673,7 +673,7 @@ TEST(GeneratePawnLegalMovesTest, EnPassantBlockedByPin) {
   generate_pawn_legal_moves(moves, board_with_ep, Color::WHITE, E1, check_mask, pins);
 
   // Pinned pawn cannot capture en passant
-  EXPECT_FALSE(contains_move(moves, {E5, D6, pieces::NO_PIECE, true, true, false}));
+  EXPECT_FALSE(contains_move(moves, Move::make_en_passant(E5, D6)));
 }
 
 /**
@@ -693,7 +693,7 @@ TEST(GeneratePawnLegalMovesTest, EnPassantRevealsHorizontalCheck) {
   generate_pawn_legal_moves(moves, board, Color::WHITE, F5, check_mask, pins);
 
   // En passant not allowed as it would expose king
-  EXPECT_FALSE(contains_move(moves, {D5, E6, pieces::NO_PIECE, true, true, false}));
+  EXPECT_FALSE(contains_move(moves, Move::make_en_passant(D5, E6)));
 }
 
 /**
@@ -711,7 +711,7 @@ TEST(GeneratePawnLegalMovesTest, EnPassantLegalWhenSafe) {
   generate_pawn_legal_moves(moves, board, Color::WHITE, E1, check_mask, pins);
 
   // En passant is safe
-  EXPECT_TRUE(contains_move(moves, {D5, E6, pieces::NO_PIECE, true, true, false}));
+  EXPECT_TRUE(contains_move(moves, Move::make_en_passant(D5, E6)));
 }
 
 /**
@@ -733,7 +733,7 @@ TEST(GeneratePawnLegalMovesTest, EnPassantOnlyOnCorrectRank) {
   generate_pawn_legal_moves(moves, board, Color::WHITE, E1, check_mask, pins);
 
   // No en passant from 6th rank
-  EXPECT_FALSE(contains_move(moves, {D6, E7, pieces::NO_PIECE, true, true, false}));
+  EXPECT_FALSE(contains_move(moves, Move::make_en_passant(D6, E7)));
 }
 
 /**
@@ -752,11 +752,11 @@ TEST(GeneratePawnLegalMovesTest, EnPassantMoveProperties) {
   // Find en passant move
   bool found = false;
   for (const Move& move : moves) {
-    if (move.from == D5 && move.to == E6) {
-      EXPECT_TRUE(move.is_capture);
-      EXPECT_TRUE(move.is_en_passant);
-      EXPECT_FALSE(move.is_castling);
-      EXPECT_FALSE(move.promotion.is_valid());
+    if (move.from() == D5 && move.to() == E6) {
+      EXPECT_TRUE(move.is_capture());
+      EXPECT_TRUE(move.is_en_passant());
+      EXPECT_FALSE(move.is_castling());
+      EXPECT_FALSE(move.promotion().is_valid());
       found = true;
       break;
     }

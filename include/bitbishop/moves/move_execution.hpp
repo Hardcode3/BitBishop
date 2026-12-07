@@ -4,7 +4,6 @@
 #include <bitbishop/board_state.hpp>
 #include <bitbishop/move.hpp>
 #include <bitbishop/piece.hpp>
-#include <bitbishop/square.hpp>
 
 namespace bitbishop::moves {
 
@@ -13,8 +12,9 @@ namespace bitbishop::moves {
  *
  * Every chess move has the same shape: a piece leaves its square, at most one piece is captured, a piece (the moving
  * one, or the promotion piece) lands on the destination square, at most one rook moves (castling), and the game state
- * changes. MoveExecution records these parts, read from the board before the move, so that apply() plays the move and
- * revert() undoes it exactly.
+ * changes. MoveExecution records what the board alone knows before the move (the moving and captured pieces, the game
+ * state), next to the move itself, so that apply() plays the move and revert() undoes it exactly. The rest comes from
+ * the flag of the move: the square of the pawn taken en passant, the squares of the castling rook, the promotion piece.
  *
  * It is built from a board it only reads, then applied to that same board:
  * @code
@@ -28,8 +28,8 @@ class MoveExecution {
   /**
    * @brief Records the move as it would be played on the board.
    * @param board Board before the move, read only: apply() plays the move
-   * @param move Move to record, legal on @p board
-   * @pre A piece stands on move.from.
+   * @param move Move to record, legal on @p board, with its flag: as the move generator builds it
+   * @pre A piece stands on move.from().
    */
   MoveExecution(const Board& board, const Move& move);
 
@@ -49,16 +49,14 @@ class MoveExecution {
   void revert(Board& board) const noexcept;
 
  private:
-  Square from;                            ///< Square the moving piece leaves
-  Square to;                              ///< Square the placed piece lands on
-  Square captured_sq;                     ///< to, or the square of the pawn taken en passant
-  Square rook_from = squares::NO_SQUARE;  ///< Square the rook leaves when castling, NO_SQUARE otherwise
-  Square rook_to = squares::NO_SQUARE;    ///< Square the rook lands on when castling, NO_SQUARE otherwise
-  Piece moving;                           ///< Piece leaving from
-  Piece placed;                           ///< Piece landing on to: moving, or the promotion piece
-  Piece captured;                         ///< Piece standing on captured_sq, or NO_PIECE
-  BoardState prev_state;                  ///< Game state before the move
-  BoardState next_state;                  ///< Game state after the move
+  Move move;              ///< The move played, with its flag
+  Piece moving;           ///< Piece leaving move.from()
+  Piece captured;         ///< Piece the move captures (on move.to(), or beside it en passant), or NO_PIECE
+  BoardState prev_state;  ///< Game state before the move
+  BoardState next_state;  ///< Game state after the move
+
+  /// Piece landing on move.to(): the moving one, or the promotion piece, of the color of the pawn
+  [[nodiscard]] Piece placed() const noexcept;
 };
 
 }  // namespace bitbishop::moves

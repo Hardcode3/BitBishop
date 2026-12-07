@@ -77,7 +77,7 @@ void SearchWorker::run() {
 
     // Interrupted iteration: the root moves searched before the stop were fully searched, so its best move is
     // still meaningful. Keep it only when no iteration has completed yet (better than having no move at all).
-    if (!current_best_report.best.move.has_value() && result.move.has_value()) {
+    if (current_best_report.best.move.is_null() && !result.move.is_null()) {
       current_best_report.best = result;
       current_best_report.depth = depth;
     }
@@ -103,7 +103,7 @@ void SearchWorker::run() {
 
   // The search may have been stopped before any root move was fully searched (tiny time budget, early "stop"):
   // "bestmove 0000" is only acceptable when there is no legal move, so fall back to the first legal move.
-  if (!current_best_report.best.move.has_value()) {
+  if (current_best_report.best.move.is_null()) {
     MoveList legal_moves;
     movegen::generate_legal_moves(legal_moves, board);
     if (!legal_moves.empty()) {

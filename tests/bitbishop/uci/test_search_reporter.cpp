@@ -5,7 +5,6 @@
 #include <bitbishop/uci/search_reporter.hpp>
 #include <chrono>
 #include <cstdint>
-#include <optional>
 #include <sstream>
 #include <string>
 
@@ -20,7 +19,7 @@ class SearchReporterTest : public ::testing::Test {
   Move fake_move = Move::from_uci("e2e4");
 
   BestMove best_move{.move = fake_move};
-  BestMove empty_move{.move = std::nullopt};
+  BestMove empty_move{.move = Move::null()};
 
   SearchStats stats{.negamax_nodes = 120, .quiescence_nodes = 80};
 
@@ -32,7 +31,7 @@ TEST_F(SearchReporterTest, UciOutputsBestMoveWhenPresent) {
 
   reporter.on_finish(best_move, stats);
 
-  EXPECT_EQ(out.str(), "bestmove " + best_move.move.value().to_uci() + "\n");
+  EXPECT_EQ(out.str(), "bestmove " + best_move.move.to_uci() + "\n");
 }
 
 TEST_F(SearchReporterTest, UciOutputsNullMoveWhenMissing) {

@@ -2,6 +2,7 @@
 
 #include <bitbishop/board.hpp>
 #include <bitbishop/board_state.hpp>
+#include <bitbishop/color.hpp>
 #include <bitbishop/helpers/assertions.hpp>
 #include <bitbishop/move.hpp>
 #include <bitbishop/moves/move_execution.hpp>
@@ -27,13 +28,13 @@ Board capture_board() {
   board.set_piece(E5, BLACK_KNIGHT);
 
   BoardState state = board.get_state();
-  state.m_is_white_turn = true;  // Board::Empty() has Black to move
+  state.set_side_to_move(Color::WHITE);  // Board::Empty() has Black to move
   board.set_state(state);
 
   return board;
 }
 
-const Move CAPTURE{.from = C3, .to = E5, .is_capture = true};
+const Move CAPTURE = Move::make(C3, E5, true);
 }  // namespace
 
 TEST(MoveExecutionTest, ApplyPlaysTheMove) {
@@ -44,7 +45,7 @@ TEST(MoveExecutionTest, ApplyPlaysTheMove) {
 
   EXPECT_FALSE(board.get_piece(C3).is_valid());
   EXPECT_EQ(board.get_piece(E5), WHITE_BISHOP);
-  EXPECT_FALSE(board.get_state().m_is_white_turn);
+  EXPECT_FALSE(board.get_state().is_white_to_move());
 }
 
 TEST(MoveExecutionTest, BuildingLeavesTheBoardUntouched) {
@@ -91,7 +92,7 @@ TEST(MoveExecutionTest, QuietMove) {
   Board board = Board::Empty();
   board.set_piece(E2, WHITE_PAWN);
 
-  const Move move{.from = E2, .to = E4};
+  const Move move = Move::make_double_pawn_push(E2, E4);
 
   const Board before = board;
   const MoveExecution exec(board, move);
@@ -120,7 +121,7 @@ TEST(MoveExecutionTest, Capture) {
   board.set_piece(E5, BLACK_KNIGHT);
   board.set_piece(C3, WHITE_BISHOP);
 
-  const Move move{.from = C3, .to = E5, .is_capture = true, .is_en_passant = false, .is_castling = false};
+  const Move move = Move::make(C3, E5, true);
 
   const Board before = board;
   const MoveExecution exec(board, move);
@@ -148,12 +149,11 @@ TEST(MoveExecutionTest, EnPassantCapture) {
   board.set_piece(D5, BLACK_PAWN);
 
   BoardState state = board.get_state();
-  state.m_en_passant_sq = D6;
-  state.m_is_white_turn = true;
+  state.set_en_passant_square(D6);
+  state.set_side_to_move(Color::WHITE);
   board.set_state(state);
 
-  Move move{.from = E5, .to = D6};
-  move.is_en_passant = true;
+  const Move move = Move::make_en_passant(E5, D6);
 
   const Board before = board;
   const MoveExecution exec(board, move);
@@ -184,31 +184,29 @@ TEST(MoveExecutionTest, EnPassantIsResetIfNotUsed) {
   board.set_piece(G1, WHITE_KNIGHT);
 
   BoardState state = board.get_state();
-  state.m_en_passant_sq = D6;
-  state.m_is_white_turn = true;
+  state.set_en_passant_square(D6);
+  state.set_side_to_move(Color::WHITE);
   board.set_state(state);
 
-  Move move{.from = G1, .to = F3};
-  move.is_en_passant = false;
+  const Move move = Move::make(G1, F3);
 
   const MoveExecution exec(board, move);
 
   exec.apply(board);
 
-  EXPECT_FALSE(board.get_state().m_en_passant_sq.is_valid());
+  EXPECT_FALSE(board.get_state().get_en_passant_square().is_valid());
 
   exec.revert(board);
 
-  EXPECT_TRUE(board.get_state().m_en_passant_sq.is_valid());
-  EXPECT_EQ(board.get_state().m_en_passant_sq, D6);
+  EXPECT_TRUE(board.get_state().get_en_passant_square().is_valid());
+  EXPECT_EQ(board.get_state().get_en_passant_square(), D6);
 }
 
 TEST(MoveExecutionTest, Promotion) {
   Board board = Board::Empty();
   board.set_piece(E7, WHITE_PAWN);
 
-  Move move{.from = E7, .to = E8};
-  move.promotion = WHITE_QUEEN;
+  const Move move = Move::make_promotion(E7, E8, Piece::QUEEN);
 
   const Board before = board;
   const MoveExecution exec(board, move);
@@ -232,8 +230,7 @@ TEST(MoveExecutionTest, PromotionWithCapture) {
   board.set_piece(E7, WHITE_PAWN);
   board.set_piece(F8, BLACK_QUEEN);
 
-  Move move{.from = E7, .to = F8};
-  move.promotion = WHITE_QUEEN;
+  const Move move = Move::make_promotion(E7, F8, Piece::QUEEN, true);
 
   const Board before = board;
   const MoveExecution exec(board, move);
@@ -253,19 +250,43 @@ TEST(MoveExecutionTest, PromotionWithCapture) {
   EXPECT_EQ(board, before);
 }
 
+TEST(MoveExecutionTest, BlackPromotionPlacesAPieceOfThePawnColor) {
+  Board board = Board::Empty();
+  board.set_piece(B2, BLACK_PAWN);
+  board.set_piece(A1, WHITE_ROOK);
+
+  BoardState state = board.get_state();
+  state.set_side_to_move(Color::BLACK);
+  board.set_state(state);
+
+  // The move stores the promotion type only: the piece takes the color of the pawn
+  const Move move = Move::make_promotion(B2, A1, Piece::KNIGHT, true);
+
+  const Board before = board;
+  const MoveExecution exec(board, move);
+
+  exec.apply(board);
+
+  EXPECT_FALSE(board.get_piece(B2).is_valid());
+  EXPECT_EQ(board.get_piece(A1), BLACK_KNIGHT);
+
+  exec.revert(board);
+
+  EXPECT_EQ(board, before);
+}
+
 TEST(MoveExecutionTest, WhiteKingsideCastlingMovesTheRook) {
   Board board = Board::Empty();
   board.set_piece(E1, WHITE_KING);
   board.set_piece(H1, WHITE_ROOK);
 
   BoardState state = board.get_state();
-  state.m_white_castle_kingside = true;
-  state.m_white_castle_queenside = true;
-  state.m_is_white_turn = true;
+  state.set_castling_right(CastlingRight::WHITE_KINGSIDE);
+  state.set_castling_right(CastlingRight::WHITE_QUEENSIDE);
+  state.set_side_to_move(Color::WHITE);
   board.set_state(state);
 
-  Move move{.from = E1, .to = G1};
-  move.is_castling = true;
+  const Move move = Move::make_castling(E1, G1);
 
   const Board before = board;
   const MoveExecution exec(board, move);
@@ -293,13 +314,12 @@ TEST(MoveExecutionTest, WhiteQueensideCastlingMovesTheRook) {
   board.set_piece(A1, WHITE_ROOK);
 
   BoardState state = board.get_state();
-  state.m_white_castle_kingside = true;
-  state.m_white_castle_queenside = true;
-  state.m_is_white_turn = true;
+  state.set_castling_right(CastlingRight::WHITE_KINGSIDE);
+  state.set_castling_right(CastlingRight::WHITE_QUEENSIDE);
+  state.set_side_to_move(Color::WHITE);
   board.set_state(state);
 
-  Move move{.from = E1, .to = C1};
-  move.is_castling = true;
+  const Move move = Move::make_castling(E1, C1);
 
   const Board before = board;
   const MoveExecution exec(board, move);
@@ -327,13 +347,12 @@ TEST(MoveExecutionTest, BlackKingsideCastlingMovesTheRook) {
   board.set_piece(H8, BLACK_ROOK);
 
   BoardState state = board.get_state();
-  state.m_black_castle_kingside = true;
-  state.m_black_castle_queenside = true;
-  state.m_is_white_turn = false;
+  state.set_castling_right(CastlingRight::BLACK_KINGSIDE);
+  state.set_castling_right(CastlingRight::BLACK_QUEENSIDE);
+  state.set_side_to_move(Color::BLACK);
   board.set_state(state);
 
-  Move move{.from = E8, .to = G8};
-  move.is_castling = true;
+  const Move move = Move::make_castling(E8, G8);
 
   const Board before = board;
   const MoveExecution exec(board, move);
@@ -361,13 +380,12 @@ TEST(MoveExecutionTest, BlackQueensideCastlingMovesTheRook) {
   board.set_piece(A8, BLACK_ROOK);
 
   BoardState state = board.get_state();
-  state.m_black_castle_kingside = true;
-  state.m_black_castle_queenside = true;
-  state.m_is_white_turn = false;
+  state.set_castling_right(CastlingRight::BLACK_KINGSIDE);
+  state.set_castling_right(CastlingRight::BLACK_QUEENSIDE);
+  state.set_side_to_move(Color::BLACK);
   board.set_state(state);
 
-  Move move{.from = E8, .to = C8};
-  move.is_castling = true;
+  const Move move = Move::make_castling(E8, C8);
 
   const Board before = board;
   const MoveExecution exec(board, move);
@@ -393,21 +411,21 @@ TEST(MoveExecutionTest, DoublePawnPushSetsEnPassantSquare) {
   Board board = Board::Empty();
   board.set_piece(E2, WHITE_PAWN);
 
-  const Move move{.from = E2, .to = E4};
+  const Move move = Move::make_double_pawn_push(E2, E4);
 
   const MoveExecution exec(board, move);
 
   exec.apply(board);
 
   const BoardState state = board.get_state();
-  ASSERT_TRUE(state.m_en_passant_sq.is_valid());
-  EXPECT_EQ(state.m_en_passant_sq, E3);
+  ASSERT_TRUE(state.get_en_passant_square().is_valid());
+  EXPECT_EQ(state.get_en_passant_square(), E3);
 
   exec.revert(board);
 
   EXPECT_TRUE(board.get_piece(E2).is_valid());
   EXPECT_EQ(board.get_piece(E2), WHITE_PAWN);
-  EXPECT_FALSE(board.get_state().m_en_passant_sq.is_valid());
+  EXPECT_FALSE(board.get_state().get_en_passant_square().is_valid());
 }
 
 TEST(MoveExecutionTest, KingMoveRevokesCastlingRights) {
@@ -415,11 +433,11 @@ TEST(MoveExecutionTest, KingMoveRevokesCastlingRights) {
   board.set_piece(E1, WHITE_KING);
 
   BoardState state = board.get_state();
-  state.m_white_castle_kingside = true;
-  state.m_white_castle_queenside = true;
+  state.set_castling_right(CastlingRight::WHITE_KINGSIDE);
+  state.set_castling_right(CastlingRight::WHITE_QUEENSIDE);
   board.set_state(state);
 
-  const Move move{.from = E1, .to = E2};
+  const Move move = Move::make(E1, E2);
 
   const MoveExecution exec(board, move);
 
@@ -430,8 +448,8 @@ TEST(MoveExecutionTest, KingMoveRevokesCastlingRights) {
   EXPECT_TRUE(board.get_piece(E2).is_valid());
   EXPECT_EQ(board.get_piece(E2), WHITE_KING);
   EXPECT_FALSE(board.get_piece(E1).is_valid());
-  EXPECT_FALSE(final_state.m_white_castle_kingside);
-  EXPECT_FALSE(final_state.m_white_castle_queenside);
+  EXPECT_FALSE(final_state.has_castling_right(CastlingRight::WHITE_KINGSIDE));
+  EXPECT_FALSE(final_state.has_castling_right(CastlingRight::WHITE_QUEENSIDE));
 
   exec.revert(board);
 
@@ -440,8 +458,8 @@ TEST(MoveExecutionTest, KingMoveRevokesCastlingRights) {
   EXPECT_TRUE(board.get_piece(E1).is_valid());
   EXPECT_EQ(board.get_piece(E1), WHITE_KING);
   EXPECT_FALSE(board.get_piece(E2).is_valid());
-  EXPECT_TRUE(reverted.m_white_castle_kingside);
-  EXPECT_TRUE(reverted.m_white_castle_queenside);
+  EXPECT_TRUE(reverted.has_castling_right(CastlingRight::WHITE_KINGSIDE));
+  EXPECT_TRUE(reverted.has_castling_right(CastlingRight::WHITE_QUEENSIDE));
 }
 
 TEST(MoveExecutionTest, RookMoveRevokesCastlingRights) {
@@ -449,10 +467,10 @@ TEST(MoveExecutionTest, RookMoveRevokesCastlingRights) {
   board.set_piece(A1, WHITE_ROOK);
 
   BoardState state = board.get_state();
-  state.m_white_castle_queenside = true;
+  state.set_castling_right(CastlingRight::WHITE_QUEENSIDE);
   board.set_state(state);
 
-  const Move move{.from = A1, .to = A2};
+  const Move move = Move::make(A1, A2);
 
   const MoveExecution exec(board, move);
 
@@ -461,14 +479,14 @@ TEST(MoveExecutionTest, RookMoveRevokesCastlingRights) {
   EXPECT_TRUE(board.get_piece(A2).is_valid());
   EXPECT_EQ(board.get_piece(A2), WHITE_ROOK);
   EXPECT_FALSE(board.get_piece(A1).is_valid());
-  EXPECT_FALSE(board.get_state().m_white_castle_queenside);
+  EXPECT_FALSE(board.get_state().has_castling_right(CastlingRight::WHITE_QUEENSIDE));
 
   exec.revert(board);
 
   EXPECT_TRUE(board.get_piece(A1).is_valid());
   EXPECT_EQ(board.get_piece(A1), WHITE_ROOK);
   EXPECT_FALSE(board.get_piece(A2).is_valid());
-  EXPECT_TRUE(board.get_state().m_white_castle_queenside);
+  EXPECT_TRUE(board.get_state().has_castling_right(CastlingRight::WHITE_QUEENSIDE));
 }
 
 TEST(MoveExecutionTest, RookCaptureRevokesTheCastlingRightOfThatRook) {
@@ -479,9 +497,9 @@ TEST(MoveExecutionTest, RookCaptureRevokesTheCastlingRightOfThatRook) {
   board.set_piece(B2, BLACK_BISHOP);
 
   BoardState state = board.get_state();
-  state.m_white_castle_kingside = true;
-  state.m_white_castle_queenside = true;
-  state.m_is_white_turn = false;
+  state.set_castling_right(CastlingRight::WHITE_KINGSIDE);
+  state.set_castling_right(CastlingRight::WHITE_QUEENSIDE);
+  state.set_side_to_move(Color::BLACK);
   board.set_state(state);
 
   const Move move = Move::make(B2, A1, true);
@@ -489,30 +507,30 @@ TEST(MoveExecutionTest, RookCaptureRevokesTheCastlingRightOfThatRook) {
 
   exec.apply(board);
 
-  EXPECT_FALSE(board.get_state().m_white_castle_queenside);
-  EXPECT_TRUE(board.get_state().m_white_castle_kingside);
+  EXPECT_FALSE(board.get_state().has_castling_right(CastlingRight::WHITE_QUEENSIDE));
+  EXPECT_TRUE(board.get_state().has_castling_right(CastlingRight::WHITE_KINGSIDE));
 
   exec.revert(board);
 
-  EXPECT_TRUE(board.get_state().m_white_castle_queenside);
+  EXPECT_TRUE(board.get_state().has_castling_right(CastlingRight::WHITE_QUEENSIDE));
   EXPECT_EQ(board.get_piece(A1), WHITE_ROOK);
 }
 
 TEST(MoveExecutionTest, HalfMoveClockResetsOnPawnMove) {
   Board board = Board::Empty();
   BoardState state = board.get_state();
-  state.m_halfmove_clock = HALFMOVE_CLOCK_BEFORE;
+  state.set_halfmove_clock(HALFMOVE_CLOCK_BEFORE);
   board.set_state(state);
 
   board.set_piece(E2, WHITE_PAWN);
 
-  const Move move{.from = E2, .to = E3};
+  const Move move = Move::make(E2, E3);
 
   const MoveExecution exec(board, move);
 
   exec.apply(board);
 
-  EXPECT_EQ(board.get_state().m_halfmove_clock, 0);
+  EXPECT_EQ(board.get_state().get_halfmove_clock(), 0);
 }
 
 TEST(MoveExecutionTest, HalfMoveClockResetsOnCapture) {
@@ -521,7 +539,7 @@ TEST(MoveExecutionTest, HalfMoveClockResetsOnCapture) {
   board.set_piece(C4, BLACK_BISHOP);
 
   BoardState state = board.get_state();
-  state.m_halfmove_clock = HALFMOVE_CLOCK_BEFORE;
+  state.set_halfmove_clock(HALFMOVE_CLOCK_BEFORE);
   board.set_state(state);
 
   const Move move = Move::make(E4, C4, true);
@@ -530,7 +548,7 @@ TEST(MoveExecutionTest, HalfMoveClockResetsOnCapture) {
 
   exec.apply(board);
 
-  EXPECT_EQ(board.get_state().m_halfmove_clock, 0);
+  EXPECT_EQ(board.get_state().get_halfmove_clock(), 0);
 }
 
 TEST(MoveExecutionTest, HalfMoveClockResetsOnCaptureWithoutTheCaptureFlag) {
@@ -539,7 +557,7 @@ TEST(MoveExecutionTest, HalfMoveClockResetsOnCaptureWithoutTheCaptureFlag) {
   board.set_piece(C4, BLACK_BISHOP);
 
   BoardState state = board.get_state();
-  state.m_halfmove_clock = HALFMOVE_CLOCK_BEFORE;
+  state.set_halfmove_clock(HALFMOVE_CLOCK_BEFORE);
   board.set_state(state);
 
   // As Move::from_uci() builds it: the capture is only known from the board
@@ -550,7 +568,7 @@ TEST(MoveExecutionTest, HalfMoveClockResetsOnCaptureWithoutTheCaptureFlag) {
   exec.apply(board);
 
   EXPECT_EQ(board.get_piece(C4), WHITE_ROOK);
-  EXPECT_EQ(board.get_state().m_halfmove_clock, 0);
+  EXPECT_EQ(board.get_state().get_halfmove_clock(), 0);
 }
 
 TEST(MoveExecutionTest, HalfMoveClockIncrementsOnQuietMove) {
@@ -558,8 +576,8 @@ TEST(MoveExecutionTest, HalfMoveClockIncrementsOnQuietMove) {
   board.set_piece(G1, WHITE_KNIGHT);
 
   BoardState state = board.get_state();
-  state.m_halfmove_clock = HALFMOVE_CLOCK_BEFORE;
-  state.m_is_white_turn = true;
+  state.set_halfmove_clock(HALFMOVE_CLOCK_BEFORE);
+  state.set_side_to_move(Color::WHITE);
   board.set_state(state);
 
   const Move move = Move::make(G1, F3, false);  // quiet knight move
@@ -568,7 +586,7 @@ TEST(MoveExecutionTest, HalfMoveClockIncrementsOnQuietMove) {
 
   exec.apply(board);
 
-  EXPECT_EQ(board.get_state().m_halfmove_clock, state.m_halfmove_clock + 1);
+  EXPECT_EQ(board.get_state().get_halfmove_clock(), state.get_halfmove_clock() + 1);
 }
 
 TEST(MoveExecutionTest, HalfMoveClockIncrementsOverTwoQuietMoves) {
@@ -577,8 +595,8 @@ TEST(MoveExecutionTest, HalfMoveClockIncrementsOverTwoQuietMoves) {
   board.set_piece(G8, BLACK_KNIGHT);
 
   BoardState state = board.get_state();
-  state.m_halfmove_clock = 2;
-  state.m_is_white_turn = true;
+  state.set_halfmove_clock(2);
+  state.set_side_to_move(Color::WHITE);
   board.set_state(state);
 
   // White quiet move
@@ -586,14 +604,14 @@ TEST(MoveExecutionTest, HalfMoveClockIncrementsOverTwoQuietMoves) {
   const MoveExecution wexec(board, wmove);
   wexec.apply(board);
 
-  EXPECT_EQ(board.get_state().m_halfmove_clock, state.m_halfmove_clock + 1);
+  EXPECT_EQ(board.get_state().get_halfmove_clock(), state.get_halfmove_clock() + 1);
 
   // Black quiet move
   const Move bmove = Move::make(G8, F6, false);
   const MoveExecution bexec(board, bmove);
   bexec.apply(board);
 
-  EXPECT_EQ(board.get_state().m_halfmove_clock, state.m_halfmove_clock + 2);
+  EXPECT_EQ(board.get_state().get_halfmove_clock(), state.get_halfmove_clock() + 2);
 }
 
 TEST(MoveExecutionTest, HalfMoveClockRestoredOnRevert) {
@@ -601,8 +619,8 @@ TEST(MoveExecutionTest, HalfMoveClockRestoredOnRevert) {
   board.set_piece(G1, WHITE_KNIGHT);
 
   BoardState before = board.get_state();
-  before.m_halfmove_clock = HALFMOVE_CLOCK_BEFORE;
-  before.m_is_white_turn = true;
+  before.set_halfmove_clock(HALFMOVE_CLOCK_BEFORE);
+  before.set_side_to_move(Color::WHITE);
   board.set_state(before);
 
   const Move move = Move::make(G1, F3, false);
@@ -610,13 +628,13 @@ TEST(MoveExecutionTest, HalfMoveClockRestoredOnRevert) {
 
   exec.apply(board);
 
-  EXPECT_EQ(board.get_state().m_halfmove_clock, before.m_halfmove_clock + 1);
+  EXPECT_EQ(board.get_state().get_halfmove_clock(), before.get_halfmove_clock() + 1);
 
   exec.revert(board);
 
   const BoardState after = board.get_state();
-  EXPECT_EQ(after.m_halfmove_clock, before.m_halfmove_clock);
-  EXPECT_EQ(after.m_is_white_turn, before.m_is_white_turn);
+  EXPECT_EQ(after.get_halfmove_clock(), before.get_halfmove_clock());
+  EXPECT_EQ(after.is_white_to_move(), before.is_white_to_move());
 }
 
 TEST(MoveExecutionTest, HalfMoveClockIncrementThenResetOnCapture) {
@@ -625,8 +643,8 @@ TEST(MoveExecutionTest, HalfMoveClockIncrementThenResetOnCapture) {
   board.set_piece(E5, BLACK_BISHOP);
 
   BoardState state = board.get_state();
-  state.m_halfmove_clock = 0;
-  state.m_is_white_turn = true;
+  state.set_halfmove_clock(0);
+  state.set_side_to_move(Color::WHITE);
   board.set_state(state);
 
   // Quiet knight move
@@ -635,7 +653,7 @@ TEST(MoveExecutionTest, HalfMoveClockIncrementThenResetOnCapture) {
     const MoveExecution exec1(board, move1);
     exec1.apply(board);
 
-    EXPECT_EQ(board.get_state().m_halfmove_clock, state.m_halfmove_clock + 1);
+    EXPECT_EQ(board.get_state().get_halfmove_clock(), state.get_halfmove_clock() + 1);
   }
 
   // Capture bishop
@@ -645,7 +663,7 @@ TEST(MoveExecutionTest, HalfMoveClockIncrementThenResetOnCapture) {
     exec2.apply(board);
 
     EXPECT_EQ(board.get_piece(E5), WHITE_KNIGHT);
-    EXPECT_EQ(board.get_state().m_halfmove_clock, 0);
+    EXPECT_EQ(board.get_state().get_halfmove_clock(), 0);
   }
 }
 
@@ -654,18 +672,18 @@ TEST(MoveExecutionTest, SideToMoveFlipsCorrectly) {
   board.set_piece(E2, WHITE_PAWN);
 
   BoardState prev_state = board.get_state();
-  prev_state.m_is_white_turn = true;
+  prev_state.set_side_to_move(Color::WHITE);
   board.set_state(prev_state);
 
-  const Move move{.from = E2, .to = E3};
+  const Move move = Move::make(E2, E3);
 
   const MoveExecution exec(board, move);
 
-  EXPECT_TRUE(board.get_state().m_is_white_turn);
+  EXPECT_TRUE(board.get_state().is_white_to_move());
 
   exec.apply(board);
 
-  EXPECT_FALSE(board.get_state().m_is_white_turn);
+  EXPECT_FALSE(board.get_state().is_white_to_move());
 }
 
 TEST(MoveExecutionTest, FullMoveDoesNotIncrementOnWhiteMove) {
@@ -673,16 +691,16 @@ TEST(MoveExecutionTest, FullMoveDoesNotIncrementOnWhiteMove) {
   board.set_piece(E2, WHITE_PAWN);
 
   BoardState state = board.get_state();
-  state.m_fullmove_number = FULLMOVE_NUMBER_BEFORE;
-  state.m_is_white_turn = true;
+  state.set_fullmove_number(FULLMOVE_NUMBER_BEFORE);
+  state.set_side_to_move(Color::WHITE);
   board.set_state(state);
 
-  const Move move = Move::make(E2, E4, false);
+  const Move move = Move::make_double_pawn_push(E2, E4);
   const MoveExecution exec(board, move);
 
   exec.apply(board);
 
-  EXPECT_EQ(board.get_state().m_fullmove_number, state.m_fullmove_number);
+  EXPECT_EQ(board.get_state().get_fullmove_number(), state.get_fullmove_number());
 }
 
 TEST(MoveExecutionTest, FullMoveIncrementsOnBlackMove) {
@@ -690,16 +708,16 @@ TEST(MoveExecutionTest, FullMoveIncrementsOnBlackMove) {
   board.set_piece(E7, BLACK_PAWN);
 
   BoardState state = board.get_state();
-  state.m_fullmove_number = FULLMOVE_NUMBER_BEFORE;
-  state.m_is_white_turn = false;
+  state.set_fullmove_number(FULLMOVE_NUMBER_BEFORE);
+  state.set_side_to_move(Color::BLACK);
   board.set_state(state);
 
-  const Move move = Move::make(E7, E5, false);
+  const Move move = Move::make_double_pawn_push(E7, E5);
   const MoveExecution exec(board, move);
 
   exec.apply(board);
 
-  EXPECT_EQ(board.get_state().m_fullmove_number, state.m_fullmove_number + 1);
+  EXPECT_EQ(board.get_state().get_fullmove_number(), state.get_fullmove_number() + 1);
 }
 
 TEST(MoveExecutionTest, FullMoveNumberSequentialTurns) {
@@ -708,21 +726,21 @@ TEST(MoveExecutionTest, FullMoveNumberSequentialTurns) {
   board.set_piece(E7, BLACK_PAWN);
 
   BoardState state = board.get_state();
-  state.m_fullmove_number = 4;
-  state.m_is_white_turn = true;
+  state.set_fullmove_number(4);
+  state.set_side_to_move(Color::WHITE);
   board.set_state(state);
 
   // White moves -> no increment
-  const Move wmove = Move::make(E2, E4, false);
+  const Move wmove = Move::make_double_pawn_push(E2, E4);
   const MoveExecution wexec(board, wmove);
   wexec.apply(board);
-  EXPECT_EQ(board.get_state().m_fullmove_number, state.m_fullmove_number);
+  EXPECT_EQ(board.get_state().get_fullmove_number(), state.get_fullmove_number());
 
   // Black moves -> should increment to 5
-  const Move bmove = Move::make(E7, E5, false);
+  const Move bmove = Move::make_double_pawn_push(E7, E5);
   const MoveExecution bexec(board, bmove);
   bexec.apply(board);
-  EXPECT_EQ(board.get_state().m_fullmove_number, state.m_fullmove_number + 1);
+  EXPECT_EQ(board.get_state().get_fullmove_number(), state.get_fullmove_number() + 1);
 }
 
 TEST(MoveExecutionTest, FullMoveNumberRestoredOnRevert) {
@@ -730,21 +748,21 @@ TEST(MoveExecutionTest, FullMoveNumberRestoredOnRevert) {
   board.set_piece(E7, BLACK_PAWN);
 
   BoardState before = board.get_state();
-  before.m_fullmove_number = FULLMOVE_NUMBER_BEFORE;
-  before.m_is_white_turn = false;
+  before.set_fullmove_number(FULLMOVE_NUMBER_BEFORE);
+  before.set_side_to_move(Color::BLACK);
   board.set_state(before);
 
   // A black move increments the fullmove number, so the revert has something to restore.
-  const Move move = Move::make(E7, E5, false);
+  const Move move = Move::make_double_pawn_push(E7, E5);
   const MoveExecution exec(board, move);
 
   exec.apply(board);
-  ASSERT_EQ(board.get_state().m_fullmove_number, before.m_fullmove_number + 1);
+  ASSERT_EQ(board.get_state().get_fullmove_number(), before.get_fullmove_number() + 1);
 
   exec.revert(board);
 
-  EXPECT_EQ(board.get_state().m_fullmove_number, before.m_fullmove_number);
-  EXPECT_EQ(board.get_state().m_is_white_turn, before.m_is_white_turn);
+  EXPECT_EQ(board.get_state().get_fullmove_number(), before.get_fullmove_number());
+  EXPECT_EQ(board.get_state().is_white_to_move(), before.is_white_to_move());
 }
 
 TEST(MoveExecutionDeathTest, BuildingAssertsWithoutAPieceOnTheOriginSquare) {
@@ -775,6 +793,16 @@ TEST(MoveExecutionDeathTest, RevertingTwiceAsserts) {
   exec.revert(board);
 
   EXPECT_ASSERTION_FAILURE(exec.revert(board), "Assertion.*next_state");
+}
+
+TEST(MoveExecutionTest, CountersStopAtTheirLargestValue) {
+  Board board("4k3/8/8/8/8/8/8/4K3 b - - 255 4095");
+
+  const MoveExecution exec(board, Move::make(E8, D8));
+  exec.apply(board);
+
+  EXPECT_EQ(board.get_state().get_halfmove_clock(), BoardState::MAX_HALFMOVE_CLOCK);
+  EXPECT_EQ(board.get_state().get_fullmove_number(), BoardState::MAX_FULLMOVE_NUMBER);
 }
 
 }  // namespace bitbishop::testing
