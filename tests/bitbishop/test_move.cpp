@@ -45,8 +45,6 @@ CX_INLINE std::array<Flag, 14> ALL_FLAGS = {
 };
 }  // namespace
 
-// --- Layout ------------------------------------------------------------------------------------------------------
-
 TEST(MoveTest, FitsIn16Bits) { EXPECT_EQ(sizeof(Move), 2U); }
 
 TEST(MoveTest, PacksFromInLowBitsThenToThenFlag) {
@@ -85,8 +83,6 @@ TEST(MoveTest, PredicatesFollowTheFlagBits) {
   }
 }
 
-// --- Null move ---------------------------------------------------------------------------------------------------
-
 TEST(MoveTest, DefaultConstructedMoveIsTheNullMove) {
   const Move move{};
 
@@ -109,8 +105,6 @@ TEST(MoveTest, OnlyTheNullMoveIsNull) {
 }
 
 TEST(MoveTest, NullMoveIsWritten0000) { EXPECT_EQ(Move::null().to_uci(), "0000"); }
-
-// --- Factories ---------------------------------------------------------------------------------------------------
 
 TEST(MoveTest, NormalMoveWithoutCapture) {
   const Move move = Move::make(E3, E4);
@@ -254,8 +248,6 @@ TEST(MoveTest, FactoriesAreConstantExpressions) {
   VALIDATE_CX(Move::null().is_null());
 }
 
-// --- UCI ---------------------------------------------------------------------------------------------------------
-
 TEST(MoveTest, ToUciStringRegularMove) {
   const Move move = Move::make(D4, E5);
 
@@ -387,8 +379,6 @@ TEST(MoveTest, FromUciInvalidPromotionPieceThrows) {
 TEST(MoveTest, FromUciInvalidPromotionRankThrows) {
   EXPECT_THROW(std::ignore = Move::from_uci("e2e4q"), std::runtime_error);
 }
-
-// --- Equality and output -----------------------------------------------------------------------------------------
 
 TEST(MoveTest, EqualWhenEveryFieldIsEqual) {
   EXPECT_EQ(Move::make(E2, E4), Move::make(E2, E4));
