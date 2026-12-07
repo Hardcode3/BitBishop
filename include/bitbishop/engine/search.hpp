@@ -21,6 +21,27 @@ struct SearchStats {
   uint64_t quiescence_nodes = 0;  ///< Number of explored quiescence nodes
 };
 
+/**
+ * @brief State shared by all the nodes of a search, passed down the recursion of negamax() and quiesce().
+ *
+ * One object instead of one parameter per piece of state: what later search features need across nodes (move
+ * ordering, killer moves, history tables...) can join it without changing every signature.
+ */
+struct SearchContext {
+  SearchStats stats{};                           ///< Nodes explored so far
+  const std::atomic<bool>* stop_flag = nullptr;  ///< Set by another thread to stop the search; nullptr: never stops
+
+  /**
+   * @brief Whether the search must stop: read at every node and after every move.
+   *
+   * Relaxed: the flag carries no data, the search only has to see it eventually. What the search found is handed
+   * over once it is done, by the synchronization of whoever waits for it.
+   */
+  [[nodiscard]] bool stop_requested() const noexcept {
+    return stop_flag != nullptr && stop_flag->load(std::memory_order_relaxed);
+  }
+};
+
 // We implement negamax with alpha-beta by flipping the window at each ply:
 //   score = -negamax(child, depth-1, -beta, -alpha, ...)
 // That requires negating `alpha`/`beta`. Negating `INT_MIN` is undefined behaviour in C++,
@@ -53,7 +74,7 @@ struct BestMove {
  * @param position Current position (board + history)
  * @param alpha Best score the current side can guarantee
  * @param beta Best score the opponent side can guarantee
- * @param stats Statistics about the search process
+ * @param context State of the search: node counts and stop flag
  *
  * @return Score from the perspective of the side to move
  *
@@ -74,8 +95,7 @@ struct BestMove {
  * positions.
  * """
  */
-[[nodiscard]] int quiesce(moves::Position& position, int alpha, int beta, SearchStats& stats,
-                          std::atomic<bool>* stop_flag = nullptr);
+[[nodiscard]] int quiesce(moves::Position& position, int alpha, int beta, SearchContext& context);
 
 /**
  * @brief Finds the best achievable move for the side to move assuming an optimal play on both sides.
@@ -85,8 +105,10 @@ struct BestMove {
  * @param alpha Lower bound, aka. minimum score we already guaranteed to get.
  * @param beta Upper bound, aka. maximum score the opponent is willing to let us have.
  * @param ply Number of half-moves from root used for mate distance
- * @param stats Statistics about the search process
+ * @param context State of the search: node counts and stop flag
  *
+ * @pre Each side has exactly one king (see Board::has_insufficient_material()). The UCI engine refuses to search
+ * other positions.
  * @return Move and score in a BestMove object
  *
  * Negamax is essentially a clever mathematical shortcut for the Minimax algorithm. While Minimax alternates between
@@ -98,6 +120,6 @@ struct BestMove {
  * @see https://www.dogeystamp.com/chess2/
  */
 [[nodiscard]] BestMove negamax(moves::Position& position, std::size_t depth, int alpha, int beta, int ply,
-                               SearchStats& stats, std::atomic<bool>* stop_flag = nullptr);
+                               SearchContext& context);
 
 }  // namespace bitbishop::engine

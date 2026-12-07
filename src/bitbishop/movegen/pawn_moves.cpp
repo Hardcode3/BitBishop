@@ -1,8 +1,10 @@
-#include <bitbishop/attacks/generate_attacks.hpp>
+#include <bitbishop/attacks/bishop_attacks.hpp>
+#include <bitbishop/attacks/rook_attacks.hpp>
 #include <bitbishop/bitboard.hpp>
 #include <bitbishop/board.hpp>
 #include <bitbishop/color.hpp>
 #include <bitbishop/constants.hpp>
+#include <bitbishop/lookups/knight_attacks.hpp>
 #include <bitbishop/lookups/pawn_attacks.hpp>
 #include <bitbishop/move.hpp>
 #include <bitbishop/movegen/pawn_moves.hpp>
@@ -90,13 +92,26 @@ void generate_pawn_en_passant(MoveList& moves, Square from, Color us, const Boar
   const Square cap_sq =
       (us == Color::WHITE) ? Square(epsq.flat_index() - BOARD_WIDTH) : Square(epsq.flat_index() + BOARD_WIDTH);
 
-  Board tmp(board);
-  tmp.remove_piece(cap_sq);
-  tmp.move_piece(from, epsq);
+  // The move only changes the occupancy: our pawn goes from `from` to `epsq`, and the captured pawn leaves `cap_sq`.
+  // Sliders are looked up from the king with that occupancy, which catches our pawn pinned on its diagonal, the two
+  // pawns leaving a rank between the king and a rook or queen, and a slider check that the move does not block.
+  Bitboard occupied = board.occupied();
+  occupied.clear(from);
+  occupied.clear(cap_sq);
+  occupied.set(epsq);
 
-  const Bitboard attackers = attacks::generate_attacks(tmp, them);
+  const Bitboard queens = board.queens(them);
+  Bitboard attackers = attacks::rook_attacks(king_sq, occupied) & (board.rooks(them) | queens);
+  attackers |= attacks::bishop_attacks(king_sq, occupied) & (board.bishops(them) | queens);
 
-  if (!attackers.test(king_sq)) {
+  // A knight, or a pawn other than the captured one, still gives check after the move. An enemy pawn attacks the king
+  // from the squares that a pawn of ours would attack from the king square. The enemy king is never next to ours.
+  Bitboard their_pawns = board.pawns(them);
+  their_pawns.clear(cap_sq);
+  attackers |= lookups::KNIGHT_ATTACKS[king_sq.flat_index()] & board.knights(them);
+  attackers |= lookups::PAWN_ATTACKS[to_index(us)][king_sq.flat_index()] & their_pawns;
+
+  if (attackers.empty()) {
     moves.emplace_back(Move::make_en_passant(from, epsq));
   }
 }

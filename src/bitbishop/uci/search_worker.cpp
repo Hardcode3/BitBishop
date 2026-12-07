@@ -53,7 +53,7 @@ void SearchWorker::run() {
     return;
   }
 
-  engine::SearchStats stats{};
+  engine::SearchContext context{.stop_flag = &stop_flag};
   SearchReport current_best_report{.kind = SearchReportKind::Iteration};
 
   const auto side = board.get_side_to_move();
@@ -64,13 +64,13 @@ void SearchWorker::run() {
   }
 
   const auto perform_search_at_depth = [&](int depth) {
-    const engine::BestMove result = engine::negamax(position, static_cast<std::size_t>(depth), engine::ALPHA_INIT,
-                                                    engine::BETA_INIT, 0, stats, &stop_flag);
+    const engine::BestMove result =
+        engine::negamax(position, static_cast<std::size_t>(depth), engine::ALPHA_INIT, engine::BETA_INIT, 0, context);
 
     if (!stop_flag.load()) {
       current_best_report.best = result;
       current_best_report.depth = depth;
-      current_best_report.stats = stats;
+      current_best_report.stats = context.stats;
       push_report(current_best_report);
       return true;
     }
