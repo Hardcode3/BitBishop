@@ -38,7 +38,7 @@ namespace bitbishop {
  */
 class Board {
  private:
-  /// Piece bitboards, indexed by to_index(Piece). The entries of no piece (see Piece::TABLE_SIZE) stay empty.
+  /// Piece bitboards, indexed by Piece::index(). The entries of no piece (see Piece::TABLE_SIZE) stay empty.
   std::array<Bitboard, Piece::TABLE_SIZE> m_pieces{};
 
   /// Cache: piece standing on each square, indexed by Square::flat_index()
@@ -368,7 +368,7 @@ class Board {
 };
 
 inline Bitboard Board::get_pieces(Color side, Piece::Type type) const noexcept {
-  return m_pieces[to_index(Piece(type, side))];
+  return m_pieces[Piece(type, side).index()];
 }
 
 inline Bitboard Board::get_pieces(Color side) const noexcept { return m_side_occupancy[to_index(side)]; }

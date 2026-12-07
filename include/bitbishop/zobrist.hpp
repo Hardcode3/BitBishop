@@ -48,7 +48,7 @@ CX_INLINE uint64_t SEED = 0x994c3ac5e71fafcbULL;
  * | `en_passant` | each file (a–h) of the en-passant square   | 8       | if there is an en-passant square |
  * | `side`       | Black to move                              | 1       | if Black is to move              |
  *
- * The castling number is present even when no right is left (combination 0). to_index(Piece) gives the row of a piece
+ * The castling number is present even when no right is left (combination 0). Piece::index() gives the row of a piece
  * in `pieces` (rows 6 and 7 belong to no piece and stay 0), castling_rights_index() the entry of a combination in
  * `castling`.
  */
@@ -74,7 +74,7 @@ CX_FN Tables generate() noexcept {
   for (const Color color : {Color::WHITE, Color::BLACK}) {
     for (const Piece::Type type : Piece::ALL_TYPES) {
       for (std::size_t sq = 0; sq < BOARD_SIZE; ++sq) {
-        zobrist_tbl.pieces[to_index(Piece(type, color))][sq] = splitmix64(seed);
+        zobrist_tbl.pieces[Piece(type, color).index()][sq] = splitmix64(seed);
       }
     }
   }
@@ -153,7 +153,7 @@ class Hash {
    * @return This hash.
    */
   CX_FN Hash& toggle_piece(Square square, Piece piece) noexcept {
-    m_value ^= tables.pieces[to_index(piece)][square.flat_index()];
+    m_value ^= tables.pieces[piece.index()][square.flat_index()];
     return *this;
   }
 

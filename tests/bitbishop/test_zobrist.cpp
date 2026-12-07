@@ -75,7 +75,7 @@ TEST(ZobristTest, TogglesMatchTheirTableValues) {
   CX_CONST BoardState state = make_state({CastlingRight::WHITE_QUEENSIDE});
 
   EXPECT_EQ(Hash{}.toggle_piece(squares::E4, pieces::BLACK_QUEEN).value(),
-            tables.pieces[to_index(pieces::BLACK_QUEEN)][squares::E4.flat_index()]);
+            tables.pieces[pieces::BLACK_QUEEN.index()][squares::E4.flat_index()]);
   EXPECT_EQ(Hash{}.toggle_side_to_move().value(), tables.side);
   EXPECT_EQ(Hash{}.toggle_castling_rights(state).value(), tables.castling[castling_rights_index(state)]);
   EXPECT_EQ(Hash{}.toggle_en_passant_square(squares::C6).value(), tables.en_passant[squares::C6.file()]);

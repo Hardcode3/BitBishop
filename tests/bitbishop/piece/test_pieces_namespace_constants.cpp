@@ -100,13 +100,13 @@ TEST(PieceTest, IsValidIsFalseForNoPieceOnly) {
 }
 
 /**
- * @test Verifies to_index() gives each piece its own entry below TABLE_SIZE: 0 to 5 for Black, 8 to 13 for White.
+ * @test Verifies index() gives each piece its own entry below TABLE_SIZE: 0 to 5 for Black, 8 to 13 for White.
  */
-TEST(PieceTest, ToIndexGivesEachPieceItsOwnEntry) {
+TEST(PieceTest, IndexGivesEachPieceItsOwnEntry) {
   std::array<bool, Piece::TABLE_SIZE> taken{};
   for (const Color color : ALL_COLORS) {
     for (const Piece::Type type : Piece::ALL_TYPES) {
-      const std::size_t index = to_index(Piece(type, color));
+      const std::size_t index = Piece(type, color).index();
 
       ASSERT_LT(index, Piece::TABLE_SIZE);
       EXPECT_FALSE(taken.at(index)) << "two pieces share entry " << index;
@@ -114,10 +114,10 @@ TEST(PieceTest, ToIndexGivesEachPieceItsOwnEntry) {
     }
   }
 
-  VALIDATE_CX(to_index(pieces::BLACK_PAWN) == 0);
-  VALIDATE_CX(to_index(pieces::BLACK_KING) == 5);
-  VALIDATE_CX(to_index(pieces::WHITE_PAWN) == 8);
-  VALIDATE_CX(to_index(pieces::WHITE_KING) == Piece::TABLE_SIZE - 1);
+  VALIDATE_CX(pieces::BLACK_PAWN.index() == 0);
+  VALIDATE_CX(pieces::BLACK_KING.index() == 5);
+  VALIDATE_CX(pieces::WHITE_PAWN.index() == 8);
+  VALIDATE_CX(pieces::WHITE_KING.index() == Piece::TABLE_SIZE - 1);
 }
 
 /**

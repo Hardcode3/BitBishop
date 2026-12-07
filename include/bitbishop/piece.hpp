@@ -26,7 +26,7 @@ namespace bitbishop {
  *   7  6  5 |  4  3  |  2  1  0
  *   unused  | color  |   type
  * @endcode
- * That byte is also the table index of the piece, see to_index(Piece).
+ * That byte is also the table index of the piece, see index().
  *
  * pieces::NO_PIECE stands for "no piece" (empty square, no promotion, no capture): its type is NO_TYPE and its color
  * Color::NO_COLOR, so every `is_*()` predicate is false for it. It is also what the default constructor builds, and
@@ -78,12 +78,12 @@ class Piece {
 
  public:
   /**
-   * @brief Size of a table indexed by to_index(Piece): `WHITE << 3` (8, the first white entry) + TYPE_COUNT (6) = 14.
+   * @brief Size of a table indexed by index(): `WHITE << 3` (8, the first white entry) + TYPE_COUNT (6) = 14.
    */
   static CX_VALUE std::size_t TABLE_SIZE = (static_cast<std::size_t>(Color::WHITE) << COLOR_SHIFT) + TYPE_COUNT;
 
   /**
-   * @brief Converts a piece to an index, for tables of TABLE_SIZE entries.
+   * @brief Returns the index of the piece, for tables of TABLE_SIZE entries.
    *
    * The index is the byte of the piece itself (see Piece): there is nothing to compute. A table laid out as
    * `[color][type]` would need the color (`>> 3`), the type (`& 7`) and `color * 6 + type` on every access; board
@@ -114,13 +114,12 @@ class Piece {
    * Reading the byte: index = color * 8 + type (`color << 3 | type`), e.g. White queen 1 * 8 + 4 = 12. Bits 5-7
    * are always 0.
    *
-   * @pre `piece` is valid (see is_valid()): NO_PIECE is 22, out of the table.
-   * @param piece The piece to convert
+   * @pre The piece is valid (see is_valid()): NO_PIECE is 22, out of the table.
    * @return The index of the piece, below TABLE_SIZE
    */
-  [[nodiscard]] friend CX_FN std::size_t to_index(Piece piece) noexcept {
-    assert(piece.is_valid());
-    return piece.m_data;
+  [[nodiscard]] CX_FN std::size_t index() const noexcept {
+    assert(is_valid());
+    return m_data;
   }
 
   /**
