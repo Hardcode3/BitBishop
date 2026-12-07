@@ -121,7 +121,7 @@ TEST(GenerateLegalMovesTest, KingInDoubleCheck) {
   generate_legal_moves(moves, board);
 
   EXPECT_EQ(moves.size(), 1);
-  EXPECT_TRUE(contains_move(moves, {A1, B1, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, Move::make(A1, B1)));
 }
 
 /**
@@ -143,11 +143,11 @@ TEST(GenerateLegalMovesTest, PinnedPiecesCanMove) {
   generate_legal_moves(moves, board);
 
   // Pinned rook can move along pin ray
-  EXPECT_TRUE(contains_move(moves, {E4, E5, pieces::NO_PIECE, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E4, E8, pieces::NO_PIECE, true, false, false}));
+  EXPECT_TRUE(contains_move(moves, Move::make(E4, E5)));
+  EXPECT_TRUE(contains_move(moves, Move::make(E4, E8, true)));
 
   // Cannot move perpendicular to pin
-  EXPECT_FALSE(contains_move(moves, {E4, D4, pieces::NO_PIECE, false, false, false}));
+  EXPECT_FALSE(contains_move(moves, Move::make(E4, D4)));
 }
 
 /**
@@ -165,8 +165,8 @@ TEST(GenerateLegalMovesTest, CastlingIncluded) {
   MoveList moves;
   generate_legal_moves(moves, board);
 
-  EXPECT_TRUE(contains_move(moves, {E1, G1, pieces::NO_PIECE, false, false, true}));
-  EXPECT_TRUE(contains_move(moves, {E1, C1, pieces::NO_PIECE, false, false, true}));
+  EXPECT_TRUE(contains_move(moves, Move::make_castling(E1, G1)));
+  EXPECT_TRUE(contains_move(moves, Move::make_castling(E1, C1)));
 }
 
 /**
@@ -184,8 +184,8 @@ TEST(GenerateLegalMovesTest, NoCastlingWhenInCheck) {
   MoveList moves;
   generate_legal_moves(moves, board);
 
-  EXPECT_FALSE(contains_move(moves, {E1, G1, pieces::NO_PIECE, false, false, true}));
-  EXPECT_FALSE(contains_move(moves, {E1, C1, pieces::NO_PIECE, false, false, true}));
+  EXPECT_FALSE(contains_move(moves, Move::make_castling(E1, G1)));
+  EXPECT_FALSE(contains_move(moves, Move::make_castling(E1, C1)));
 }
 
 /**
@@ -218,22 +218,22 @@ TEST(GenerateLegalMovesTest, AllPieceTypesGenerate) {
   bool has_queen_move = false;
 
   for (const Move& move : moves) {
-    if (move.from == E1) {
+    if (move.from() == E1) {
       has_king_move = true;
     }
-    if (move.from == E2) {
+    if (move.from() == E2) {
       has_pawn_move = true;
     }
-    if (move.from == D1) {
+    if (move.from() == D1) {
       has_knight_move = true;
     }
-    if (move.from == C1) {
+    if (move.from() == C1) {
       has_bishop_move = true;
     }
-    if (move.from == A1) {
+    if (move.from() == A1) {
       has_rook_move = true;
     }
-    if (move.from == B1) {
+    if (move.from() == B1) {
       has_queen_move = true;
     }
   }
@@ -264,10 +264,10 @@ TEST(GenerateLegalMovesTest, PawnPromotionsIncluded) {
   generate_legal_moves(moves, board);
 
   // Should have 4 promotion moves
-  EXPECT_TRUE(contains_move(moves, {E7, E8, WHITE_QUEEN, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E7, E8, WHITE_ROOK, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E7, E8, WHITE_BISHOP, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E7, E8, WHITE_KNIGHT, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, Move::make_promotion(E7, E8, Piece::QUEEN)));
+  EXPECT_TRUE(contains_move(moves, Move::make_promotion(E7, E8, Piece::ROOK)));
+  EXPECT_TRUE(contains_move(moves, Move::make_promotion(E7, E8, Piece::BISHOP)));
+  EXPECT_TRUE(contains_move(moves, Move::make_promotion(E7, E8, Piece::KNIGHT)));
 }
 
 /**
@@ -284,7 +284,7 @@ TEST(GenerateLegalMovesTest, EnPassantIncluded) {
   MoveList moves;
   generate_legal_moves(moves, board);
 
-  EXPECT_TRUE(contains_move(moves, {D5, E6, pieces::NO_PIECE, true, true, false}));
+  EXPECT_TRUE(contains_move(moves, Move::make_en_passant(D5, E6)));
 }
 
 /**
@@ -305,7 +305,7 @@ TEST(GenerateLegalMovesTest, CapturesIncluded) {
   MoveList moves;
   generate_legal_moves(moves, board);
 
-  EXPECT_TRUE(contains_move(moves, {E4, E7, pieces::NO_PIECE, true, false, false}));
+  EXPECT_TRUE(contains_move(moves, Move::make(E4, E7, true)));
 }
 
 /**
@@ -327,16 +327,16 @@ TEST(GenerateLegalMovesTest, NoIllegalMoves) {
   generate_legal_moves(moves, board);
 
   // White queen cannot move east or west as it would expose the king
-  EXPECT_FALSE(contains_move(moves, {E2, D2, pieces::NO_PIECE, false, false, false}));
-  EXPECT_FALSE(contains_move(moves, {E2, F2, pieces::NO_PIECE, false, false, false}));
+  EXPECT_FALSE(contains_move(moves, Move::make(E2, D2)));
+  EXPECT_FALSE(contains_move(moves, Move::make(E2, F2)));
 
   // White queen can move towards the black rook
-  EXPECT_TRUE(contains_move(moves, {E2, E3, pieces::NO_PIECE, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E2, E4, pieces::NO_PIECE, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E2, E5, pieces::NO_PIECE, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E2, E6, pieces::NO_PIECE, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E2, E7, pieces::NO_PIECE, false, false, false}));
-  EXPECT_TRUE(contains_move(moves, {E2, E8, pieces::NO_PIECE, true, false, false}));
+  EXPECT_TRUE(contains_move(moves, Move::make(E2, E3)));
+  EXPECT_TRUE(contains_move(moves, Move::make(E2, E4)));
+  EXPECT_TRUE(contains_move(moves, Move::make(E2, E5)));
+  EXPECT_TRUE(contains_move(moves, Move::make(E2, E6)));
+  EXPECT_TRUE(contains_move(moves, Move::make(E2, E7)));
+  EXPECT_TRUE(contains_move(moves, Move::make(E2, E8, true)));
 }
 
 /**
@@ -436,7 +436,7 @@ TEST(GenerateLegalMovesTest, DiscoveredCheckRestriction) {
 
   // Bishop pinned, cannot move
   for (const Move& move : moves) {
-    EXPECT_NE(move.from, E4);
+    EXPECT_NE(move.from(), E4);
   }
 }
 
@@ -475,7 +475,7 @@ TEST(GenerateLegalMovesTest, OnlyKingMovesInDoubleCheck) {
 
   // All moves should be from the king
   for (const Move& move : moves) {
-    EXPECT_EQ(move.from, E1);
+    EXPECT_EQ(move.from(), E1);
   }
 }
 
@@ -499,7 +499,8 @@ TEST(GenerateLegalMovesTest, BlockingMovesIncluded) {
   // Bishop can block on E file
   bool has_blocking_move = false;
   for (const Move& move : moves) {
-    if (move.from == D2 && (move.to == E3 || move.to == E4 || move.to == E5 || move.to == E6 || move.to == E7)) {
+    if (move.from() == D2 &&
+        (move.to() == E3 || move.to() == E4 || move.to() == E5 || move.to() == E6 || move.to() == E7)) {
       has_blocking_move = true;
     }
   }
@@ -571,7 +572,7 @@ TEST(GenerateLegalMovesTest, KnightMovesIncluded) {
   // Knight should have moves
   bool has_knight_move = false;
   for (const Move& move : moves) {
-    if (move.from == D4) {
+    if (move.from() == D4) {
       has_knight_move = true;
       break;
     }
@@ -598,7 +599,7 @@ TEST(GenerateLegalMovesTest, PinnedKnightNoMoves) {
 
   // Pinned knight cannot move
   for (const Move& move : moves) {
-    EXPECT_NE(move.from, E3);
+    EXPECT_NE(move.from(), E3);
   }
 }
 

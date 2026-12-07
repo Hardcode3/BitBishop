@@ -12,11 +12,9 @@
 
 namespace bitbishop::movegen {
 
-void add_pawn_promotions(MoveList& moves, Square from, Square to, Color side, bool is_capture) {
-  const auto& promotion_pieces = (side == Color::WHITE) ? WHITE_PROMOTIONS : BLACK_PROMOTIONS;
-
-  for (const Piece piece : promotion_pieces) {
-    moves.emplace_back(Move::make_promotion(from, to, piece, is_capture));
+void add_pawn_promotions(MoveList& moves, Square from, Square to, bool is_capture) {
+  for (const Piece::Type type : PROMOTION_TYPES) {
+    moves.emplace_back(Move::make_promotion(from, to, type, is_capture));
   }
 }
 
@@ -33,7 +31,7 @@ void generate_pawn_single_push(MoveList& moves, Square from, Color us, const Bit
   if (bb) {
     const Square to = bb.pop_lsb();
     if (is_promotion_rank(to, us)) {
-      add_pawn_promotions(moves, from, to, us, false);
+      add_pawn_promotions(moves, from, to, false);
     } else {
       moves.emplace_back(Move::make(from, to));
     }
@@ -58,7 +56,7 @@ void generate_pawn_double_push(MoveList& moves, Square from, Color us, const Bit
   const Bitboard single_bb = single_push[from.flat_index()] & occupied;
   if (single_bb.empty() && bb) {
     const Square to = bb.pop_lsb();
-    moves.emplace_back(Move::make(from, to));
+    moves.emplace_back(Move::make_double_pawn_push(from, to));
   }
 }
 
@@ -74,7 +72,7 @@ void generate_pawn_captures(MoveList& moves, Square from, Color us, const Bitboa
   const bool is_capture = true;
   for (const Square to : bb) {
     if (is_promotion_rank(to, us)) {
-      add_pawn_promotions(moves, from, to, us, is_capture);
+      add_pawn_promotions(moves, from, to, is_capture);
     } else {
       moves.emplace_back(Move::make(from, to, is_capture));
     }

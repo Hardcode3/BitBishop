@@ -66,52 +66,51 @@ TEST(MoveListTest, PushBackAppendsInOrder) {
   EXPECT_EQ(list[0].to_uci(), "e2e4");
   EXPECT_EQ(list[1].to_uci(), "d7d5");
   EXPECT_EQ(list[2].to_uci(), "e4d5");
-  EXPECT_TRUE(list[2].is_capture);
+  EXPECT_TRUE(list[2].is_capture());
 }
 
 TEST(MoveListTest, EmplaceBackCopiesAMove) {
   MoveList list;
 
-  const Move& added = list.emplace_back(Move::make_promotion(E7, E8, WHITE_QUEEN, false));
+  const Move& added = list.emplace_back(Move::make_promotion(E7, E8, Piece::QUEEN, false));
 
   ASSERT_EQ(list.size(), 1U);
   EXPECT_EQ(&added, &list[0]);
   EXPECT_EQ(added.to_uci(), "e7e8q");
-  EXPECT_EQ(added.promotion, WHITE_QUEEN);
+  EXPECT_EQ(added.promotion(), WHITE_QUEEN);
 }
 
-TEST(MoveListTest, EmplaceBackBuildsAMoveFromItsFields) {
+TEST(MoveListTest, EmplaceBackBuildsAMoveFromItsSquaresAndFlag) {
   MoveList list;
 
-  const Move& added = list.emplace_back(E1, G1, pieces::NO_PIECE, false, false, true);
+  const Move& added = list.emplace_back(E1, G1, Move::Flag::KING_CASTLE);
 
   ASSERT_EQ(list.size(), 1U);
   EXPECT_EQ(&added, &list[0]);
-  EXPECT_EQ(added.from, E1);
-  EXPECT_EQ(added.to, G1);
-  EXPECT_TRUE(added.is_castling);
-  EXPECT_FALSE(added.is_capture);
+  EXPECT_EQ(added.from(), E1);
+  EXPECT_EQ(added.to(), G1);
+  EXPECT_TRUE(added.is_castling());
+  EXPECT_FALSE(added.is_capture());
 }
 
-TEST(MoveListTest, EmplaceBackWithoutArgumentsAppendsADefaultMove) {
+TEST(MoveListTest, EmplaceBackWithoutArgumentsAppendsTheNullMove) {
   MoveList list;
   list.push_back(Move::make(E2, E4, true));
 
   const Move& added = list.emplace_back();
 
   ASSERT_EQ(list.size(), 2U);
-  EXPECT_FALSE(added.from.is_valid());
-  EXPECT_FALSE(added.to.is_valid());
-  EXPECT_FALSE(added.is_capture);
+  EXPECT_TRUE(added.is_null());
+  EXPECT_EQ(added, Move::null());
 }
 
 TEST(MoveListTest, EmplaceBackReturnsAModifiableReference) {
   MoveList list;
 
   Move& added = list.emplace_back(Move::make(E2, E4));
-  added.is_capture = true;
+  added = Move::make(E2, E4, true);
 
-  EXPECT_TRUE(list[0].is_capture);
+  EXPECT_TRUE(list[0].is_capture());
 }
 
 TEST(MoveListTest, IndexOperatorModifiesTheMove) {
@@ -182,7 +181,7 @@ TEST(MoveListTest, HoldsUpToItsCapacity) {
 
   EXPECT_EQ(list.size(), MoveList::MAX_MOVE_COUNT);
   EXPECT_EQ(std::ranges::distance(list), static_cast<std::ptrdiff_t>(MoveList::MAX_MOVE_COUNT));
-  EXPECT_EQ(list[MoveList::MAX_MOVE_COUNT - 1].from, Square(63));
+  EXPECT_EQ(list[MoveList::MAX_MOVE_COUNT - 1].from(), Square(63));
 }
 
 TEST(MoveListTest, RangeForVisitsTheMovesInOrder) {
@@ -205,10 +204,10 @@ TEST(MoveListTest, NonConstIterationModifiesTheMoves) {
   list.push_back(Move::make(D2, D4));
 
   for (Move& move : list) {
-    move.is_capture = true;
+    move = Move::make(move.from(), move.to(), true);
   }
 
-  EXPECT_TRUE(std::ranges::all_of(list, [](const Move& move) { return move.is_capture; }));
+  EXPECT_TRUE(std::ranges::all_of(list, [](const Move& move) { return move.is_capture(); }));
 }
 
 TEST(MoveListTest, WorksWithRangesAlgorithms) {
@@ -221,7 +220,7 @@ TEST(MoveListTest, WorksWithRangesAlgorithms) {
   const auto is_g1f3 = [](const Move& move) { return move.to_uci() == "g1f3"; };
   EXPECT_EQ(std::distance(list.begin(), std::ranges::find_if(list, is_g1f3)), 2);
 
-  EXPECT_EQ(std::ranges::count_if(list, [](const Move& move) { return move.is_capture; }), 2);
+  EXPECT_EQ(std::ranges::count_if(list, [](const Move& move) { return move.is_capture(); }), 2);
 }
 
 TEST(MoveListTest, CanBeSorted) {
@@ -232,7 +231,8 @@ TEST(MoveListTest, CanBeSorted) {
   list.push_back(Move::make(B5, C6, true));
 
   // Captures first, as move ordering does
-  std::ranges::stable_sort(list, [](const Move& lhs, const Move& rhs) { return lhs.is_capture && !rhs.is_capture; });
+  std::ranges::stable_sort(list,
+                           [](const Move& lhs, const Move& rhs) { return lhs.is_capture() && !rhs.is_capture(); });
 
   ASSERT_EQ(list.size(), 4U);
   EXPECT_EQ(list[0].to_uci(), "d4e5");

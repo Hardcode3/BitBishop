@@ -28,8 +28,8 @@ class MoveExecution {
   /**
    * @brief Records the move as it would be played on the board.
    * @param board Board before the move, read only: apply() plays the move
-   * @param move Move to record, legal on @p board
-   * @pre A piece stands on move.from.
+   * @param move Move to record, legal on @p board, with its flag: as the move generator builds it
+   * @pre A piece stands on move.from().
    */
   MoveExecution(const Board& board, const Move& move);
 

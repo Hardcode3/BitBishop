@@ -6,7 +6,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <limits>
-#include <optional>
 
 namespace bitbishop::moves {
 class Position;
@@ -37,9 +36,10 @@ CX_INLINE int BETA_INIT = std::numeric_limits<int>::max();
 
 struct BestMove {
   /**
-   * @brief Best move to play, only meaningful at root
+   * @brief Best move to play, only meaningful at root: Move::null() when no move was found (no legal move, or a
+   * search stopped before any root move was searched)
    */
-  std::optional<Move> move;
+  Move move = Move::null();
 
   /**
    * @brief Evaluation for the current side to move

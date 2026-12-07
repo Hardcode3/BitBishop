@@ -29,7 +29,7 @@ TEST(GenerateCastlingMovesTest, WhiteKingsideCastling) {
 
   generate_castling_moves(moves, board, Color::WHITE, checkers, enemy_attacks);
 
-  EXPECT_TRUE(contains_move(moves, {E1, G1, pieces::NO_PIECE, false, false, true}));
+  EXPECT_TRUE(contains_move(moves, Move::make_castling(E1, G1)));
 }
 
 /**
@@ -46,7 +46,7 @@ TEST(GenerateCastlingMovesTest, WhiteQueensideCastling) {
 
   generate_castling_moves(moves, board, Color::WHITE, checkers, enemy_attacks);
 
-  EXPECT_TRUE(contains_move(moves, {E1, C1, pieces::NO_PIECE, false, false, true}));
+  EXPECT_TRUE(contains_move(moves, Move::make_castling(E1, C1)));
 }
 
 /**
@@ -64,8 +64,8 @@ TEST(GenerateCastlingMovesTest, WhiteBothCastling) {
   generate_castling_moves(moves, board, Color::WHITE, checkers, enemy_attacks);
 
   EXPECT_EQ(moves.size(), 2);
-  EXPECT_TRUE(contains_move(moves, {E1, G1, pieces::NO_PIECE, false, false, true}));
-  EXPECT_TRUE(contains_move(moves, {E1, C1, pieces::NO_PIECE, false, false, true}));
+  EXPECT_TRUE(contains_move(moves, Move::make_castling(E1, G1)));
+  EXPECT_TRUE(contains_move(moves, Move::make_castling(E1, C1)));
 }
 
 /**
@@ -82,7 +82,7 @@ TEST(GenerateCastlingMovesTest, BlackKingsideCastling) {
 
   generate_castling_moves(moves, board, Color::BLACK, checkers, enemy_attacks);
 
-  EXPECT_TRUE(contains_move(moves, {E8, G8, pieces::NO_PIECE, false, false, true}));
+  EXPECT_TRUE(contains_move(moves, Move::make_castling(E8, G8)));
 }
 
 /**
@@ -99,7 +99,7 @@ TEST(GenerateCastlingMovesTest, BlackQueensideCastling) {
 
   generate_castling_moves(moves, board, Color::BLACK, checkers, enemy_attacks);
 
-  EXPECT_TRUE(contains_move(moves, {E8, C8, pieces::NO_PIECE, false, false, true}));
+  EXPECT_TRUE(contains_move(moves, Move::make_castling(E8, C8)));
 }
 
 /**
@@ -117,8 +117,8 @@ TEST(GenerateCastlingMovesTest, BlackBothCastling) {
   generate_castling_moves(moves, board, Color::BLACK, checkers, enemy_attacks);
 
   EXPECT_EQ(moves.size(), 2);
-  EXPECT_TRUE(contains_move(moves, {E8, G8, pieces::NO_PIECE, false, false, true}));
-  EXPECT_TRUE(contains_move(moves, {E8, C8, pieces::NO_PIECE, false, false, true}));
+  EXPECT_TRUE(contains_move(moves, Move::make_castling(E8, G8)));
+  EXPECT_TRUE(contains_move(moves, Move::make_castling(E8, C8)));
 }
 
 /**
@@ -171,8 +171,8 @@ TEST(GenerateCastlingMovesTest, NoKingsideCastlingWithoutRight) {
   generate_castling_moves(moves, board, Color::WHITE, checkers, enemy_attacks);
 
   EXPECT_EQ(moves.size(), 1);
-  EXPECT_TRUE(contains_move(moves, {E1, C1, pieces::NO_PIECE, false, false, true}));
-  EXPECT_FALSE(contains_move(moves, {E1, G1, pieces::NO_PIECE, false, false, true}));
+  EXPECT_TRUE(contains_move(moves, Move::make_castling(E1, C1)));
+  EXPECT_FALSE(contains_move(moves, Move::make_castling(E1, G1)));
 }
 
 /**
@@ -190,8 +190,8 @@ TEST(GenerateCastlingMovesTest, NoQueensideCastlingWithoutRight) {
   generate_castling_moves(moves, board, Color::WHITE, checkers, enemy_attacks);
 
   EXPECT_EQ(moves.size(), 1);
-  EXPECT_TRUE(contains_move(moves, {E1, G1, pieces::NO_PIECE, false, false, true}));
-  EXPECT_FALSE(contains_move(moves, {E1, C1, pieces::NO_PIECE, false, false, true}));
+  EXPECT_TRUE(contains_move(moves, Move::make_castling(E1, G1)));
+  EXPECT_FALSE(contains_move(moves, Move::make_castling(E1, C1)));
 }
 
 /**
@@ -210,8 +210,8 @@ TEST(GenerateCastlingMovesTest, NoKingsideCastlingFSquareAttacked) {
   generate_castling_moves(moves, board, Color::WHITE, checkers, enemy_attacks);
 
   EXPECT_EQ(moves.size(), 1);
-  EXPECT_TRUE(contains_move(moves, {E1, C1, pieces::NO_PIECE, false, false, true}));
-  EXPECT_FALSE(contains_move(moves, {E1, G1, pieces::NO_PIECE, false, false, true}));
+  EXPECT_TRUE(contains_move(moves, Move::make_castling(E1, C1)));
+  EXPECT_FALSE(contains_move(moves, Move::make_castling(E1, G1)));
 }
 
 /**
@@ -230,8 +230,8 @@ TEST(GenerateCastlingMovesTest, NoKingsideCastlingGSquareAttacked) {
   generate_castling_moves(moves, board, Color::WHITE, checkers, enemy_attacks);
 
   EXPECT_EQ(moves.size(), 1);
-  EXPECT_TRUE(contains_move(moves, {E1, C1, pieces::NO_PIECE, false, false, true}));
-  EXPECT_FALSE(contains_move(moves, {E1, G1, pieces::NO_PIECE, false, false, true}));
+  EXPECT_TRUE(contains_move(moves, Move::make_castling(E1, C1)));
+  EXPECT_FALSE(contains_move(moves, Move::make_castling(E1, G1)));
 }
 
 /**
@@ -250,8 +250,8 @@ TEST(GenerateCastlingMovesTest, NoQueensideCastlingDSquareAttacked) {
   generate_castling_moves(moves, board, Color::WHITE, checkers, enemy_attacks);
 
   EXPECT_EQ(moves.size(), 1);
-  EXPECT_TRUE(contains_move(moves, {E1, G1, pieces::NO_PIECE, false, false, true}));
-  EXPECT_FALSE(contains_move(moves, {E1, C1, pieces::NO_PIECE, false, false, true}));
+  EXPECT_TRUE(contains_move(moves, Move::make_castling(E1, G1)));
+  EXPECT_FALSE(contains_move(moves, Move::make_castling(E1, C1)));
 }
 
 /**
@@ -270,8 +270,8 @@ TEST(GenerateCastlingMovesTest, NoQueensideCastlingCSquareAttacked) {
   generate_castling_moves(moves, board, Color::WHITE, checkers, enemy_attacks);
 
   EXPECT_EQ(moves.size(), 1);
-  EXPECT_TRUE(contains_move(moves, {E1, G1, pieces::NO_PIECE, false, false, true}));
-  EXPECT_FALSE(contains_move(moves, {E1, C1, pieces::NO_PIECE, false, false, true}));
+  EXPECT_TRUE(contains_move(moves, Move::make_castling(E1, G1)));
+  EXPECT_FALSE(contains_move(moves, Move::make_castling(E1, C1)));
 }
 
 /**
@@ -290,8 +290,8 @@ TEST(GenerateCastlingMovesTest, QueensideCastlingBSquareAttackedAllowed) {
   generate_castling_moves(moves, board, Color::WHITE, checkers, enemy_attacks);
 
   EXPECT_EQ(moves.size(), 2);
-  EXPECT_TRUE(contains_move(moves, {E1, C1, pieces::NO_PIECE, false, false, true}));
-  EXPECT_TRUE(contains_move(moves, {E1, G1, pieces::NO_PIECE, false, false, true}));
+  EXPECT_TRUE(contains_move(moves, Move::make_castling(E1, C1)));
+  EXPECT_TRUE(contains_move(moves, Move::make_castling(E1, G1)));
 }
 
 /**
@@ -311,7 +311,7 @@ TEST(GenerateCastlingMovesTest, NoCastlingBothKingsideSquaresAttacked) {
   generate_castling_moves(moves, board, Color::WHITE, checkers, enemy_attacks);
 
   EXPECT_EQ(moves.size(), 1);
-  EXPECT_TRUE(contains_move(moves, {E1, C1, pieces::NO_PIECE, false, false, true}));
+  EXPECT_TRUE(contains_move(moves, Move::make_castling(E1, C1)));
 }
 
 /**
@@ -331,7 +331,7 @@ TEST(GenerateCastlingMovesTest, NoCastlingBothQueensideSquaresAttacked) {
   generate_castling_moves(moves, board, Color::WHITE, checkers, enemy_attacks);
 
   EXPECT_EQ(moves.size(), 1);
-  EXPECT_TRUE(contains_move(moves, {E1, G1, pieces::NO_PIECE, false, false, true}));
+  EXPECT_TRUE(contains_move(moves, Move::make_castling(E1, G1)));
 }
 
 /**
@@ -371,8 +371,8 @@ TEST(GenerateCastlingMovesTest, BlackKingsideCastlingFSquareAttacked) {
   generate_castling_moves(moves, board, Color::BLACK, checkers, enemy_attacks);
 
   EXPECT_EQ(moves.size(), 1);
-  EXPECT_TRUE(contains_move(moves, {E8, C8, pieces::NO_PIECE, false, false, true}));
-  EXPECT_FALSE(contains_move(moves, {E8, G8, pieces::NO_PIECE, false, false, true}));
+  EXPECT_TRUE(contains_move(moves, Move::make_castling(E8, C8)));
+  EXPECT_FALSE(contains_move(moves, Move::make_castling(E8, G8)));
 }
 
 /**
@@ -391,8 +391,8 @@ TEST(GenerateCastlingMovesTest, BlackQueensideCastlingDSquareAttacked) {
   generate_castling_moves(moves, board, Color::BLACK, checkers, enemy_attacks);
 
   EXPECT_EQ(moves.size(), 1);
-  EXPECT_TRUE(contains_move(moves, {E8, G8, pieces::NO_PIECE, false, false, true}));
-  EXPECT_FALSE(contains_move(moves, {E8, C8, pieces::NO_PIECE, false, false, true}));
+  EXPECT_TRUE(contains_move(moves, Move::make_castling(E8, G8)));
+  EXPECT_FALSE(contains_move(moves, Move::make_castling(E8, C8)));
 }
 
 /**
@@ -411,7 +411,7 @@ TEST(GenerateCastlingMovesTest, MoveListAccumulates) {
   generate_castling_moves(moves, board, Color::WHITE, checkers, enemy_attacks);
 
   EXPECT_EQ(moves.size(), 3);
-  EXPECT_TRUE(contains_move(moves, {A1, A2, pieces::NO_PIECE, false, false, false}));
+  EXPECT_TRUE(contains_move(moves, Move::make(A1, A2)));
 }
 
 /**
@@ -428,11 +428,11 @@ TEST(GenerateCastlingMovesTest, CastlingMovePropertiesCorrect) {
   generate_castling_moves(moves, board, Color::WHITE, checkers, enemy_attacks);
 
   for (const Move& move : moves) {
-    EXPECT_EQ(move.from, E1);
-    EXPECT_TRUE(move.is_castling);
-    EXPECT_FALSE(move.is_capture);
-    EXPECT_FALSE(move.is_en_passant);
-    EXPECT_FALSE(move.promotion.is_valid());
+    EXPECT_EQ(move.from(), E1);
+    EXPECT_TRUE(move.is_castling());
+    EXPECT_FALSE(move.is_capture());
+    EXPECT_FALSE(move.is_en_passant());
+    EXPECT_FALSE(move.promotion().is_valid());
   }
 }
 

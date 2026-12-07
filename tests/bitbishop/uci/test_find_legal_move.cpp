@@ -41,9 +41,9 @@ TEST(FindLegalMoveTest, QuietMoveIsFound) {
   const std::optional<Move> move = uci::find_legal_move(board, "e2e4");
 
   ASSERT_TRUE(move.has_value());
-  EXPECT_EQ(move.value().from, E2);
-  EXPECT_EQ(move.value().to, E4);
-  EXPECT_FALSE(move.value().is_capture);
+  EXPECT_EQ(move.value().from(), E2);
+  EXPECT_EQ(move.value().to(), E4);
+  EXPECT_FALSE(move.value().is_capture());
 }
 
 TEST(FindLegalMoveTest, IllegalMoveIsRejected) {
@@ -72,11 +72,11 @@ TEST(FindLegalMoveTest, CaptureFlagComesFromThePosition) {
 
   const std::optional<Move> move = uci::find_legal_move(board, "e4c5");
   ASSERT_TRUE(move.has_value());
-  EXPECT_FALSE(move.value().is_capture);
+  EXPECT_FALSE(move.value().is_capture());
 
   const std::optional<Move> capture = uci::find_legal_move(Board("4k3/8/8/2p5/4N3/8/8/4K3 w - - 0 1"), "e4c5");
   ASSERT_TRUE(capture.has_value());
-  EXPECT_TRUE(capture.value().is_capture);
+  EXPECT_TRUE(capture.value().is_capture());
 }
 
 TEST(FindLegalMoveTest, EnPassantIsRecognized) {
@@ -85,8 +85,8 @@ TEST(FindLegalMoveTest, EnPassantIsRecognized) {
   const std::optional<Move> move = uci::find_legal_move(board, "e5d6");
 
   ASSERT_TRUE(move.has_value());
-  EXPECT_TRUE(move.value().is_en_passant);
-  EXPECT_TRUE(move.value().is_capture);
+  EXPECT_TRUE(move.value().is_en_passant());
+  EXPECT_TRUE(move.value().is_capture());
 }
 
 TEST(FindLegalMoveTest, KingCastlingIsRecognized) {
@@ -95,7 +95,7 @@ TEST(FindLegalMoveTest, KingCastlingIsRecognized) {
   const std::optional<Move> move = uci::find_legal_move(board, "e1g1");
 
   ASSERT_TRUE(move.has_value());
-  EXPECT_TRUE(move.value().is_castling);
+  EXPECT_TRUE(move.value().is_castling());
 }
 
 TEST(FindLegalMoveTest, RookMoveFromE1ToG1IsNotCastling) {
@@ -104,7 +104,7 @@ TEST(FindLegalMoveTest, RookMoveFromE1ToG1IsNotCastling) {
   const std::optional<Move> move = uci::find_legal_move(board, "e1g1");
 
   ASSERT_TRUE(move.has_value());
-  EXPECT_FALSE(move.value().is_castling);
+  EXPECT_FALSE(move.value().is_castling());
 }
 
 TEST(FindLegalMoveTest, PromotionPieceIsCaseInsensitive) {
@@ -114,9 +114,9 @@ TEST(FindLegalMoveTest, PromotionPieceIsCaseInsensitive) {
   const std::optional<Move> knight = uci::find_legal_move(board, "a7a8N");
 
   ASSERT_TRUE(queen.has_value());
-  EXPECT_EQ(queen.value().promotion, WHITE_QUEEN);
+  EXPECT_EQ(queen.value().promotion(), WHITE_QUEEN);
   ASSERT_TRUE(knight.has_value());
-  EXPECT_EQ(knight.value().promotion, WHITE_KNIGHT);
+  EXPECT_EQ(knight.value().promotion(), WHITE_KNIGHT);
   EXPECT_FALSE(uci::find_legal_move(board, "a7a8").has_value());  // promotion piece is mandatory
 }
 

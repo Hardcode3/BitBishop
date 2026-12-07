@@ -4,7 +4,6 @@
 #include <cstdint>
 #include <functional>
 #include <ostream>
-#include <string>
 #include <utility>
 
 namespace bitbishop::uci {
@@ -12,8 +11,8 @@ namespace bitbishop::uci {
 UciReporter::UciReporter(std::ostream& out) : out_stream(out) {}
 
 void UciReporter::on_finish(const engine::BestMove& best, const engine::SearchStats& /*stats*/) {
-  const std::string best_move_str = best.move ? (*best.move).to_uci() : "0000";
-  out_stream << "bestmove " << best_move_str << "\n";
+  // Move::null(), when there is no legal move, is written "0000" as UCI expects
+  out_stream << "bestmove " << best.move.to_uci() << "\n";
   out_stream << std::flush;
 }
 

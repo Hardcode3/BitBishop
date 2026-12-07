@@ -6,7 +6,7 @@
 #include <bitbishop/piece.hpp>
 #include <bitbishop/square.hpp>
 #include <cassert>
-#include <cstdlib>
+#include <utility>
 
 namespace bitbishop::moves {
 
@@ -56,14 +56,14 @@ BoardState state_after(const BoardState& before, const Move& move, Piece moving,
   // 50-move rule: a pawn move or a capture resets the clock
   after.m_halfmove_clock = (moving.is_pawn() || captured) ? 0 : before.m_halfmove_clock + 1;
 
-  // A double pawn push opens the square it crosses to en passant, for the next move only
-  after.m_en_passant_sq = squares::NO_SQUARE;
-  if (moving.is_pawn() && std::abs(move.to.rank() - move.from.rank()) == 2) {
-    after.m_en_passant_sq = Square(move.from.file(), (move.from.rank() + move.to.rank()) / 2);
-  }
+  // A double pawn push opens the square it crosses to en passant, for the next move only. On the file of the pawn,
+  // that square is halfway between the two squares of the move.
+  after.m_en_passant_sq = move.is_double_pawn_push()
+                              ? Square((move.from().flat_index() + move.to().flat_index()) / 2, std::in_place)
+                              : squares::NO_SQUARE;
 
-  revoke_castling_rights(after, move.from);
-  revoke_castling_rights(after, move.to);
+  revoke_castling_rights(after, move.from());
+  revoke_castling_rights(after, move.to());
 
   return after;
 }
@@ -71,20 +71,21 @@ BoardState state_after(const BoardState& before, const Move& move, Piece moving,
 }  // namespace
 
 MoveExecution::MoveExecution(const Board& board, const Move& move)
-    : from(move.from),
-      to(move.to),
+    : from(move.from()),
+      to(move.to()),
       // The pawn taken en passant stands beside the moving pawn: on the file it moves to, on the rank it leaves
-      captured_sq(move.is_en_passant ? Square(move.to.file(), move.from.rank()) : move.to),
-      moving(board.get_piece(move.from)),
-      placed(move.promotion ? move.promotion : moving),
+      captured_sq(move.is_en_passant() ? Square(to.file(), from.rank()) : to),
+      moving(board.get_piece(from)),
+      // The promotion piece has the color of the pawn
+      placed(move.is_promotion() ? Piece(move.promotion_type(), moving.color()) : moving),
       captured(board.get_piece(captured_sq)),
       prev_state(board.get_state()),
       next_state(state_after(prev_state, move, moving, captured)) {
   assert(moving.is_valid());
 
-  if (move.is_castling) {
-    const bool is_kingside = move.to.file() > move.from.file();
-    const int rank = move.from.rank();
+  if (move.is_castling()) {
+    const bool is_kingside = move.flag() == Move::Flag::KING_CASTLE;
+    const int rank = from.rank();
     rook_from = Square(is_kingside ? FILE_H_IND : FILE_A_IND, rank);
     rook_to = Square(is_kingside ? FILE_F_IND : FILE_D_IND, rank);
   }
