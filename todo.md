@@ -22,7 +22,8 @@ behave wrongly in some situation; the others are improvements.
   push that promotes: a quiet promotion at the horizon is never seen. Most engines search at least queen promotions
   in quiescence.
 - [ ] **Add a transposition table**: Zobrist keys are already maintained incrementally, and `Move::raw()` /
-  `Move::from_raw()` store the best move of an entry in 16 bits.
+  `Move::from_raw()` store the best move of an entry in 16 bits. A move read back from an entry must be checked
+  against the legal moves before it is played: a hash collision can return any 16 bits, unused flags 6 and 7 included.
 - [ ] **Prune the quiescence search**: static exchange evaluation (skip losing captures) and delta pruning.
 - [ ] **Report search progress**: `UciReporter` ignores `on_iteration()`. GUIs expect
   `info depth ... score cp ... nodes ... nps ... pv ...` lines, and `score mate N` for mate scores
@@ -62,6 +63,12 @@ behave wrongly in some situation; the others are improvements.
 - [ ] **Insufficient material policy.** `Board::has_insufficient_material()` treats K+N vs K+N as a draw, which FIDE
   rules do not (mate is possible), and does not cover K+B+B (bishops on the same square color) vs K. Decide on a
   policy ("dead position" vs "cannot win" heuristic) and document it.
+- [ ] **(bug) En passant square without a possible capture**: every double pawn push sets the en passant square
+  (`state_after()` in `move_execution.cpp`), even when no enemy pawn can take on it. FIDE counts two positions as the
+  same when the same moves are possible, so after `1. e4 Nf6 2. Nf3 Ng8 3. Ng1 Nf6 4. Nf3 Ng8 5. Ng1` the position
+  after `1. e4` has occurred three times, yet `Position::is_threefold_repetition()` returns false: its Zobrist hash
+  holds the en passant square e3 the next two do not. A transposition table would miss such transpositions too. Set
+  the square only when an enemy pawn can take, as most engines do.
 - [ ] **(bug) Thread safety of `UciEngine::get_board()`**: UCI tests read the board from the test thread while the
   engine thread writes it: a data race, even if harmless in practice (ThreadSanitizer would report it). Expose a
   synchronized snapshot, or assert on the output of the `d` command instead.
@@ -73,6 +80,9 @@ behave wrongly in some situation; the others are improvements.
 - [ ] **Cheaper search nodes**: `negamax()` generates all legal moves before checking insufficient material (a draw
   that needs no move), and the stop flag is read with the default sequentially consistent order at each node and
   after each move, where `std::memory_order_relaxed` is enough.
+- [ ] **Placing a piece on an empty square**: `Board::set_piece()` always calls `remove_piece()` first, a mailbox
+  read and a branch. `MoveExecution::apply()` and `revert()` only place pieces on squares they know to be empty:
+  an unchecked placement (with an `assert` that the square is empty) would skip that work on every move.
 - [ ] **Sliding attacks**: the ray-table approach loops over directions; magic bitboards (or PEXT) would be faster
   once move ordering is in place.
 
