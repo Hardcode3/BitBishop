@@ -89,7 +89,7 @@ class BoardState {
 
  public:
   /** @brief Builds the default state (see BoardState). */
-  BoardState() noexcept = default;
+  CX_FN BoardState() noexcept = default;
 
   /** @brief Returns the side to move. */
   [[nodiscard]] CX_FN Color get_side_to_move() const noexcept {
