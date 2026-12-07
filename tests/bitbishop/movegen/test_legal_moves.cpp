@@ -38,7 +38,7 @@ TEST(GenerateLegalMovesTest, ThrowsWhenTheSideToMoveHasNoKing) {
 TEST(GenerateLegalMovesTest, StartingPositionWhite) {
   Board board = Board::StartingPosition();
   BoardState state = board.get_state();
-  state.m_is_white_turn = true;
+  state.set_side_to_move(Color::WHITE);
   board.set_state(state);
 
   MoveList moves;
@@ -57,7 +57,7 @@ TEST(GenerateLegalMovesTest, StartingPositionWhite) {
 TEST(GenerateLegalMovesTest, StartingPositionBlack) {
   Board board = Board::StartingPosition();
   BoardState state = board.get_state();
-  state.m_is_white_turn = false;
+  state.set_side_to_move(Color::BLACK);
   board.set_state(state);
 
   MoveList moves;
@@ -78,7 +78,7 @@ TEST(GenerateLegalMovesTest, OnlyKingsOnBoard) {
   board.set_piece(E8, BLACK_KING);
 
   BoardState state = board.get_state();
-  state.m_is_white_turn = true;
+  state.set_side_to_move(Color::WHITE);
   board.set_state(state);
 
   MoveList moves;
@@ -97,7 +97,7 @@ TEST(GenerateLegalMovesTest, OnlyKingsOnBoard) {
 TEST(GenerateLegalMovesTest, KingInSingleCheck) {
   Board board("rnb1kbnr/pppp1ppp/8/4p3/6Pq/3P1P2/PPP1P2P/RNBQKBNR b KQkq - 0 1");
   BoardState state = board.get_state();
-  state.m_is_white_turn = true;
+  state.set_side_to_move(Color::WHITE);
   board.set_state(state);
 
   MoveList moves;
@@ -114,7 +114,7 @@ TEST(GenerateLegalMovesTest, KingInSingleCheck) {
 TEST(GenerateLegalMovesTest, KingInDoubleCheck) {
   Board board("4k3/8/r7/8/8/1n6/1Q6/K7 b - - 0 1");
   BoardState state = board.get_state();
-  state.m_is_white_turn = true;
+  state.set_side_to_move(Color::WHITE);
   board.set_state(state);
 
   MoveList moves;
@@ -136,7 +136,7 @@ TEST(GenerateLegalMovesTest, PinnedPiecesCanMove) {
   board.set_piece(E8, BLACK_ROOK);
 
   BoardState state = board.get_state();
-  state.m_is_white_turn = true;
+  state.set_side_to_move(Color::WHITE);
   board.set_state(state);
 
   MoveList moves;
@@ -159,7 +159,7 @@ TEST(GenerateLegalMovesTest, CastlingIncluded) {
   Board board("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
 
   BoardState state = board.get_state();
-  state.m_is_white_turn = true;
+  state.set_side_to_move(Color::WHITE);
   board.set_state(state);
 
   MoveList moves;
@@ -178,7 +178,7 @@ TEST(GenerateLegalMovesTest, NoCastlingWhenInCheck) {
   Board board("r3k2r/8/8/8/8/8/4q3/R3K2R w KQkq - 0 1");
 
   BoardState state = board.get_state();
-  state.m_is_white_turn = true;
+  state.set_side_to_move(Color::WHITE);
   board.set_state(state);
 
   MoveList moves;
@@ -203,7 +203,7 @@ TEST(GenerateLegalMovesTest, AllPieceTypesGenerate) {
   board.set_piece(E8, BLACK_KING);
 
   BoardState state = board.get_state();
-  state.m_is_white_turn = true;
+  state.set_side_to_move(Color::WHITE);
   board.set_state(state);
 
   MoveList moves;
@@ -257,7 +257,7 @@ TEST(GenerateLegalMovesTest, PawnPromotionsIncluded) {
   board.set_piece(A8, BLACK_KING);
 
   BoardState state = board.get_state();
-  state.m_is_white_turn = true;
+  state.set_side_to_move(Color::WHITE);
   board.set_state(state);
 
   MoveList moves;
@@ -278,7 +278,7 @@ TEST(GenerateLegalMovesTest, EnPassantIncluded) {
   Board board("rnbqkbnr/pppp1ppp/8/3Pp3/8/8/PPP1PPPP/RNBQKBNR w KQkq e6 0 1");
 
   BoardState state = board.get_state();
-  state.m_is_white_turn = true;
+  state.set_side_to_move(Color::WHITE);
   board.set_state(state);
 
   MoveList moves;
@@ -299,7 +299,7 @@ TEST(GenerateLegalMovesTest, CapturesIncluded) {
   board.set_piece(E8, BLACK_KING);
 
   BoardState state = board.get_state();
-  state.m_is_white_turn = true;
+  state.set_side_to_move(Color::WHITE);
   board.set_state(state);
 
   MoveList moves;
@@ -320,7 +320,7 @@ TEST(GenerateLegalMovesTest, NoIllegalMoves) {
   board.set_piece(E8, BLACK_ROOK);
 
   BoardState state = board.get_state();
-  state.m_is_white_turn = true;
+  state.set_side_to_move(Color::WHITE);
   board.set_state(state);
 
   MoveList moves;
@@ -349,7 +349,7 @@ TEST(GenerateLegalMovesTest, MoveListNotCleared) {
   board.set_piece(E8, BLACK_KING);
 
   BoardState state = board.get_state();
-  state.m_is_white_turn = true;
+  state.set_side_to_move(Color::WHITE);
   board.set_state(state);
 
   MoveList moves;
@@ -370,7 +370,7 @@ TEST(GenerateLegalMovesTest, StalemateNoMoves) {
   Board board("7k/5Q2/6K1/8/8/8/8/8 b - - 0 1");
 
   BoardState state = board.get_state();
-  state.m_is_white_turn = false;
+  state.set_side_to_move(Color::BLACK);
   board.set_state(state);
 
   MoveList moves;
@@ -387,7 +387,7 @@ TEST(GenerateLegalMovesTest, CheckmatePosition) {
   Board board("8/8/8/8/8/8/1r6/r2K4 w - - 0 1");
 
   BoardState state = board.get_state();
-  state.m_is_white_turn = true;
+  state.set_side_to_move(Color::WHITE);
   board.set_state(state);
 
   MoveList moves;
@@ -406,7 +406,7 @@ TEST(GenerateLegalMovesTest, BackRankMateThreat) {
   Board board("6k1/5ppp/8/8/8/8/5PPP/5RK1 w - - 0 1");
 
   BoardState state = board.get_state();
-  state.m_is_white_turn = true;
+  state.set_side_to_move(Color::WHITE);
   board.set_state(state);
 
   MoveList moves;
@@ -428,7 +428,7 @@ TEST(GenerateLegalMovesTest, DiscoveredCheckRestriction) {
   board.set_piece(E8, BLACK_ROOK);
 
   BoardState state = board.get_state();
-  state.m_is_white_turn = true;
+  state.set_side_to_move(Color::WHITE);
   board.set_state(state);
 
   MoveList moves;
@@ -448,7 +448,7 @@ TEST(GenerateLegalMovesTest, ComplexPosition) {
   Board board("r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 1");
 
   BoardState state = board.get_state();
-  state.m_is_white_turn = true;
+  state.set_side_to_move(Color::WHITE);
   board.set_state(state);
 
   MoveList moves;
@@ -467,7 +467,7 @@ TEST(GenerateLegalMovesTest, OnlyKingMovesInDoubleCheck) {
   Board board("4k3/8/8/8/8/2q5/2r5/4K3 w - - 0 1");
 
   BoardState state = board.get_state();
-  state.m_is_white_turn = true;
+  state.set_side_to_move(Color::WHITE);
   board.set_state(state);
 
   MoveList moves;
@@ -490,7 +490,7 @@ TEST(GenerateLegalMovesTest, BlockingMovesIncluded) {
   board.set_piece(E8, BLACK_ROOK);
 
   BoardState state = board.get_state();
-  state.m_is_white_turn = true;
+  state.set_side_to_move(Color::WHITE);
   board.set_state(state);
 
   MoveList moves;
@@ -519,7 +519,7 @@ TEST(GenerateLegalMovesTest, CapturingCheckerIncluded) {
   board.set_piece(E5, BLACK_QUEEN);
 
   BoardState state = board.get_state();
-  state.m_is_white_turn = true;
+  state.set_side_to_move(Color::WHITE);
   board.set_state(state);
 
   MoveList moves;
@@ -538,7 +538,7 @@ TEST(GenerateLegalMovesTest, NoDuplicateMoves) {
   Board board = Board::StartingPosition();
 
   BoardState state = board.get_state();
-  state.m_is_white_turn = true;
+  state.set_side_to_move(Color::WHITE);
   board.set_state(state);
 
   MoveList moves;
@@ -563,7 +563,7 @@ TEST(GenerateLegalMovesTest, KnightMovesIncluded) {
   board.set_piece(E8, BLACK_KING);
 
   BoardState state = board.get_state();
-  state.m_is_white_turn = true;
+  state.set_side_to_move(Color::WHITE);
   board.set_state(state);
 
   MoveList moves;
@@ -591,7 +591,7 @@ TEST(GenerateLegalMovesTest, PinnedKnightNoMoves) {
   board.set_piece(E8, BLACK_ROOK);
 
   BoardState state = board.get_state();
-  state.m_is_white_turn = true;
+  state.set_side_to_move(Color::WHITE);
   board.set_state(state);
 
   MoveList moves;

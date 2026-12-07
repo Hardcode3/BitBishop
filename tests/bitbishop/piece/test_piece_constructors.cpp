@@ -200,4 +200,26 @@ TEST(PieceTest, TypeColorConstructorSetsCorrectProperties) {
   EXPECT_FALSE(white_queen.is_black());
 }
 
+TEST(PieceTest, FitsInOneByte) { EXPECT_EQ(sizeof(Piece), 1U); }
+
+TEST(PieceTest, EveryTypeAndColorRoundTrips) {
+  for (const Piece::Type type : Piece::ALL_TYPES) {
+    for (const Color color : ALL_COLORS) {
+      const Piece piece(type, color);
+
+      EXPECT_EQ(piece.type(), type);
+      EXPECT_EQ(piece.color(), color);
+      EXPECT_TRUE(piece.is_valid());
+    }
+  }
+}
+
+TEST(PieceTest, NoPieceKeepsNoTypeAndNoColor) {
+  EXPECT_EQ(pieces::NO_PIECE.type(), Piece::NO_TYPE);
+  EXPECT_EQ(pieces::NO_PIECE.color(), Color::NO_COLOR);
+  EXPECT_FALSE(pieces::NO_PIECE.is_valid());
+  EXPECT_FALSE(Piece(Piece::QUEEN, Color::NO_COLOR).is_valid());
+  EXPECT_FALSE(Piece(Piece::NO_TYPE, Color::WHITE).is_valid());
+}
+
 }  // namespace bitbishop::testing

@@ -108,27 +108,14 @@ CX_INLINE Tables tables = generate();
 /**
  * @brief Returns the entry of the castling rights of a state in Tables::castling.
  *
- * Each right sets one bit: White kingside 1, White queenside 2, Black kingside 4, Black queenside 8.
+ * Each right sets one bit: White kingside 1, White queenside 2, Black kingside 4, Black queenside 8. It is the mask
+ * the state stores (see CastlingRight).
  *
  * @param state Board state holding the castling rights.
  * @return Entry from 0 (no right left) to 15 (all four rights).
  */
 [[nodiscard]] CX_FN std::size_t castling_rights_index(const BoardState& state) noexcept {
-  std::size_t index = 0;
-  if (state.m_white_castle_kingside) {
-    index |= 1U;
-  }
-  if (state.m_white_castle_queenside) {
-    index |= 2U;
-  }
-  if (state.m_black_castle_kingside) {
-    index |= 4U;
-  }
-  if (state.m_black_castle_queenside) {
-    // The bit of this right, as documented above
-    index |= 8U;  // NOLINT(readability-magic-numbers,cppcoreguidelines-avoid-magic-numbers)
-  }
-  return index;
+  return state.castling_rights();
 }
 
 /**
@@ -231,7 +218,7 @@ class Hash {
    * @return This hash.
    */
   CX_FN Hash& apply_state_change(const BoardState& prev, const BoardState& next) noexcept {
-    if (prev.m_is_white_turn != next.m_is_white_turn) {
+    if (prev.is_white_to_move() != next.is_white_to_move()) {
       toggle_side_to_move();
     }
 
@@ -240,12 +227,14 @@ class Hash {
       toggle_castling_rights(next);
     }
 
-    if (prev.m_en_passant_sq != next.m_en_passant_sq) {
-      if (prev.m_en_passant_sq) {
-        toggle_en_passant_square(prev.m_en_passant_sq);
+    const Square prev_epsq = prev.en_passant_square();
+    const Square next_epsq = next.en_passant_square();
+    if (prev_epsq != next_epsq) {
+      if (prev_epsq) {
+        toggle_en_passant_square(prev_epsq);
       }
-      if (next.m_en_passant_sq) {
-        toggle_en_passant_square(next.m_en_passant_sq);
+      if (next_epsq) {
+        toggle_en_passant_square(next_epsq);
       }
     }
     return *this;

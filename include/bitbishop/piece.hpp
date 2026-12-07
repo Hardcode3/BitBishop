@@ -20,6 +20,8 @@ namespace bitbishop {
  * - White pieces are uppercase (P, N, B, R, Q, K)
  * - Black pieces are lowercase (p, n, b, r, q, k)
  *
+ * A piece is stored in one byte: its type in bits 0-2 and its color in bits 3-4 (`type | color << 3`).
+ *
  * pieces::NO_PIECE stands for "no piece" (empty square, no promotion, no capture): its type is NO_TYPE and its color
  * Color::NO_COLOR, so every `is_*()` predicate is false for it. It is also what the default constructor builds.
  * Test a piece before using it as an index (board bitboards, Zobrist tables) or converting it to a character, either
@@ -60,8 +62,15 @@ class Piece {
   static CX_VALUE std::array<Type, TYPE_COUNT> ALL_TYPES = {PAWN, KNIGHT, BISHOP, ROOK, QUEEN, KING};
 
  private:
-  Type m_type = NO_TYPE;            ///< The type of the piece (pawn, knight, etc.), NO_TYPE for NO_PIECE.
-  Color m_color = Color::NO_COLOR;  ///< The color of the piece (white or black), NO_COLOR for NO_PIECE.
+  static CX_INLINE unsigned COLOR_SHIFT = 3;   ///< Position of the color
+  static CX_INLINE unsigned TYPE_MASK = 0x7U;  ///< Bits of the type
+
+  /// Packs a type and a color in the byte of a piece
+  [[nodiscard]] static CX_FN std::uint8_t pack(Type type, Color color) noexcept {
+    return static_cast<std::uint8_t>(static_cast<unsigned>(type) | (static_cast<unsigned>(color) << COLOR_SHIFT));
+  }
+
+  std::uint8_t m_data = pack(NO_TYPE, Color::NO_COLOR);  ///< type | (color << COLOR_SHIFT)
 
  public:
   /**
@@ -74,7 +83,7 @@ class Piece {
    * @param type Piece type
    * @param color Piece color
    */
-  explicit CX_FN Piece(Type type, Color color) noexcept : m_type(type), m_color(color) {}
+  explicit CX_FN Piece(Type type, Color color) noexcept : m_data(pack(type, color)) {}
 
   /**
    * @brief Constructs a piece from a character representation.
@@ -85,7 +94,7 @@ class Piece {
    * @throw std::invalid_argument If the character does not represent a valid piece
    */
   explicit CX_FN Piece(char character)
-      : m_type(Piece::type_from_char(character)), m_color(Piece::color_from_char(character)) {}
+      : m_data(pack(Piece::type_from_char(character), Piece::color_from_char(character))) {}
 
   /**
    * @brief Returns the type associated with a character representation.
@@ -180,19 +189,25 @@ class Piece {
    * @brief Returns the piece type.
    * @return Type enum
    */
-  [[nodiscard]] CX_FN Type type() const noexcept { return m_type; }
+  [[nodiscard]] CX_FN Type type() const noexcept {
+    // NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange): the bits come from a Type
+    return static_cast<Type>(m_data & TYPE_MASK);
+  }
 
   /**
    * @brief Returns the piece color.
    * @return Color enum
    */
-  [[nodiscard]] CX_FN Color color() const noexcept { return m_color; }
+  [[nodiscard]] CX_FN Color color() const noexcept {
+    // NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange): the bits come from a Color
+    return static_cast<Color>(static_cast<unsigned>(m_data) >> COLOR_SHIFT);
+  }
 
   /**
    * @brief Checks that the piece is a real piece: its type is not NO_TYPE and its color is not Color::NO_COLOR.
    * @return false for NO_PIECE, true for any piece built from a real type and color
    */
-  [[nodiscard]] CX_FN bool is_valid() const noexcept { return m_type != NO_TYPE && bitbishop::is_valid(m_color); }
+  [[nodiscard]] CX_FN bool is_valid() const noexcept { return type() != NO_TYPE && bitbishop::is_valid(color()); }
 
   /**
    * @brief Same as is_valid(), for boolean contexts: `if (captured_piece)`, `if (const Piece piece =
@@ -204,33 +219,33 @@ class Piece {
    * @brief Checks if the piece is white.
    * @return true if white, false otherwise
    */
-  [[nodiscard]] CX_FN bool is_white() const noexcept { return m_color == Color::WHITE; }
+  [[nodiscard]] CX_FN bool is_white() const noexcept { return color() == Color::WHITE; }
 
   /**
    * @brief Checks if the piece is black.
    * @return true if black, false otherwise
    */
-  [[nodiscard]] CX_FN bool is_black() const noexcept { return m_color == Color::BLACK; }
+  [[nodiscard]] CX_FN bool is_black() const noexcept { return color() == Color::BLACK; }
 
   /** @brief Checks if the piece is a pawn. */
-  [[nodiscard]] CX_FN bool is_pawn() const noexcept { return m_type == Type::PAWN; }
+  [[nodiscard]] CX_FN bool is_pawn() const noexcept { return type() == Type::PAWN; }
   /** @brief Checks if the piece is a knight. */
-  [[nodiscard]] CX_FN bool is_knight() const noexcept { return m_type == Type::KNIGHT; }
+  [[nodiscard]] CX_FN bool is_knight() const noexcept { return type() == Type::KNIGHT; }
   /** @brief Checks if the piece is a bishop. */
-  [[nodiscard]] CX_FN bool is_bishop() const noexcept { return m_type == Type::BISHOP; }
+  [[nodiscard]] CX_FN bool is_bishop() const noexcept { return type() == Type::BISHOP; }
   /** @brief Checks if the piece is a rook. */
-  [[nodiscard]] CX_FN bool is_rook() const noexcept { return m_type == Type::ROOK; }
+  [[nodiscard]] CX_FN bool is_rook() const noexcept { return type() == Type::ROOK; }
   /** @brief Checks if the piece is a queen. */
-  [[nodiscard]] CX_FN bool is_queen() const noexcept { return m_type == Type::QUEEN; }
+  [[nodiscard]] CX_FN bool is_queen() const noexcept { return type() == Type::QUEEN; }
   /** @brief Checks if the piece is a king. */
-  [[nodiscard]] CX_FN bool is_king() const noexcept { return m_type == Type::KING; }
+  [[nodiscard]] CX_FN bool is_king() const noexcept { return type() == Type::KING; }
 
   /**
    * @brief Checks if the piece is a sliding piece (bishop, rook, queen).
    * @return true if sliding, false otherwise
    */
   [[nodiscard]] CX_FN bool is_slider() const noexcept {
-    return m_type == Piece::BISHOP || m_type == Piece::ROOK || m_type == Piece::QUEEN;
+    return type() == Piece::BISHOP || type() == Piece::ROOK || type() == Piece::QUEEN;
   }
 
   /**
@@ -238,15 +253,15 @@ class Piece {
    * @pre The piece is valid (see is_valid()).
    * @return Character ('P', 'k', etc.)
    */
-  [[nodiscard]] CX_FN char to_char() const noexcept { return Piece::to_char(m_type, m_color); }
+  [[nodiscard]] CX_FN char to_char() const noexcept { return Piece::to_char(type(), color()); }
 
   /**
    * @brief Tells if a piece can result from a promotion.
    * @return True if the piece is a Queen, Rook, Bishop or a Knight.
    */
   [[nodiscard]] CX_FN bool is_promotion() const noexcept {
-    return (m_type == Piece::Type::QUEEN || m_type == Piece::Type::ROOK || m_type == Piece::Type::BISHOP ||
-            m_type == Piece::Type::KNIGHT);
+    return (type() == Piece::Type::QUEEN || type() == Piece::Type::ROOK || type() == Piece::Type::BISHOP ||
+            type() == Piece::Type::KNIGHT);
   }
 
   /**
@@ -256,6 +271,8 @@ class Piece {
    */
   [[nodiscard]] CX_FN bool operator==(const Piece& other) const noexcept = default;
 };
+
+static_assert(sizeof(Piece) == 1, "A piece fits in one byte");
 
 namespace pieces {
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage): declares a named constant, which a function cannot do

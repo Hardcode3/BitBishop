@@ -410,25 +410,26 @@ inline void Board::set_state(BoardState state) noexcept {
   m_state = state;
 }
 
-inline Color Board::get_side_to_move() const noexcept { return m_state.m_is_white_turn ? Color::WHITE : Color::BLACK; }
+inline Color Board::get_side_to_move() const noexcept { return m_state.side_to_move(); }
 
 inline void Board::set_side_to_move(Color us) noexcept {
-  const bool next_is_white_turn = (us == Color::WHITE);
-  if (m_state.m_is_white_turn == next_is_white_turn) {
+  if (m_state.side_to_move() == us) {
     return;
   }
-  m_state.m_is_white_turn = next_is_white_turn;
+  m_state.set_side_to_move(us);
   m_zobrist_hash.toggle_side_to_move();
 }
 
-inline Square Board::en_passant_square() const noexcept { return m_state.m_en_passant_sq; }
+inline Square Board::en_passant_square() const noexcept { return m_state.en_passant_square(); }
 
 inline bool Board::has_kingside_castling_rights(Color side) const noexcept {
-  return (side == Color::WHITE) ? m_state.m_white_castle_kingside : m_state.m_black_castle_kingside;
+  return m_state.has_castling_right((side == Color::WHITE) ? CastlingRight::WHITE_KINGSIDE
+                                                           : CastlingRight::BLACK_KINGSIDE);
 }
 
 inline bool Board::has_queenside_castling_rights(Color side) const noexcept {
-  return (side == Color::WHITE) ? m_state.m_white_castle_queenside : m_state.m_black_castle_queenside;
+  return m_state.has_castling_right((side == Color::WHITE) ? CastlingRight::WHITE_QUEENSIDE
+                                                           : CastlingRight::BLACK_QUEENSIDE);
 }
 
 inline zobrist::Hash Board::get_zobrist_hash() const noexcept { return m_zobrist_hash; }

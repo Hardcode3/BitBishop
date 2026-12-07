@@ -8,6 +8,7 @@
 #include <bitbishop/piece.hpp>
 #include <bitbishop/square.hpp>
 #include <bitbishop/zobrist.hpp>
+#include <initializer_list>
 #include <sstream>
 #include <string>
 
@@ -17,15 +18,27 @@ using namespace zobrist;
 
 namespace {
 
+/// The default state (White to move), with @p rights, @p epsq as en passant square and @p side to move
+CX_FN BoardState make_state(std::initializer_list<CastlingRight> rights, Square epsq = squares::NO_SQUARE,
+                            Color side = Color::WHITE) noexcept {
+  BoardState state;
+  for (const CastlingRight right : rights) {
+    state.set_castling_right(right, true);
+  }
+  state.set_en_passant_square(epsq);
+  state.set_side_to_move(side);
+  return state;
+}
+
 /// Applies every toggle twice to a fresh hash: each second toggle cancels the first.
 CX_FN Hash toggle_everything_twice() noexcept {
-  CX_CONST BoardState state{.m_en_passant_sq = squares::E6, .m_white_castle_kingside = true};
+  CX_CONST BoardState state = make_state({CastlingRight::WHITE_KINGSIDE}, squares::E6);
   Hash hash;
   for (int pass = 0; pass < 2; ++pass) {
     hash.toggle_piece(squares::E4, pieces::WHITE_KNIGHT)
         .toggle_side_to_move()
         .toggle_castling_rights(state)
-        .toggle_en_passant_square(state.m_en_passant_sq);
+        .toggle_en_passant_square(state.en_passant_square());
   }
   return hash;
 }
@@ -59,7 +72,7 @@ TEST(ZobristTest, HashesAreEqualWhenTheirValuesAreEqual) {
 }
 
 TEST(ZobristTest, TogglesMatchTheirTableValues) {
-  CX_CONST BoardState state{.m_white_castle_queenside = true};
+  CX_CONST BoardState state = make_state({CastlingRight::WHITE_QUEENSIDE});
 
   EXPECT_EQ(Hash{}.toggle_piece(squares::E4, pieces::BLACK_QUEEN).value(),
             tables.pieces[piece_index(pieces::BLACK_QUEEN)][squares::E4.flat_index()]);
@@ -106,25 +119,25 @@ TEST(ZobristTest, TogglesAreConstexprAndReversible) {
 }
 
 TEST(ZobristTest, StateChangeIsConstexprAndReversible) {
-  CX_CONST BoardState prev{.m_white_castle_kingside = true, .m_black_castle_queenside = true};
-  CX_CONST BoardState next{.m_is_white_turn = false, .m_en_passant_sq = squares::E3};
+  CX_CONST BoardState prev = make_state({CastlingRight::WHITE_KINGSIDE, CastlingRight::BLACK_QUEENSIDE});
+  CX_CONST BoardState next = make_state({}, squares::E3, Color::BLACK);
 
   VALIDATE_CX(state_change_round_trip(prev, next) == Hash{});
   EXPECT_EQ(state_change_round_trip(prev, next), Hash{});
 }
 
 TEST(ZobristTest, CastlingRightsIndexEncodesOneBitPerRight) {
-  CX_CONST BoardState none{};
-  CX_CONST BoardState white_kingside{.m_white_castle_kingside = true};
-  CX_CONST BoardState white_queenside{.m_white_castle_queenside = true};
-  CX_CONST BoardState black_kingside{.m_black_castle_kingside = true};
-  CX_CONST BoardState black_queenside{.m_black_castle_queenside = true};
-  CX_CONST BoardState all{
-      .m_white_castle_kingside = true,
-      .m_white_castle_queenside = true,
-      .m_black_castle_kingside = true,
-      .m_black_castle_queenside = true,
-  };
+  CX_CONST BoardState none = make_state({});
+  CX_CONST BoardState white_kingside = make_state({CastlingRight::WHITE_KINGSIDE});
+  CX_CONST BoardState white_queenside = make_state({CastlingRight::WHITE_QUEENSIDE});
+  CX_CONST BoardState black_kingside = make_state({CastlingRight::BLACK_KINGSIDE});
+  CX_CONST BoardState black_queenside = make_state({CastlingRight::BLACK_QUEENSIDE});
+  CX_CONST BoardState all = make_state({
+      CastlingRight::WHITE_KINGSIDE,
+      CastlingRight::WHITE_QUEENSIDE,
+      CastlingRight::BLACK_KINGSIDE,
+      CastlingRight::BLACK_QUEENSIDE,
+  });
 
   VALIDATE_CX(castling_rights_index(none) == 0U);
   VALIDATE_CX(castling_rights_index(white_kingside) == 1U);
@@ -163,10 +176,10 @@ TEST(ZobristTest, ToggleEnPassantSquareIsReversible) {
 
 TEST(ZobristTest, ToggleCastlingRightsIsReversible) {
   BoardState state{};
-  state.m_white_castle_kingside = true;
-  state.m_white_castle_queenside = true;
-  state.m_black_castle_kingside = false;
-  state.m_black_castle_queenside = true;
+  state.set_castling_right(CastlingRight::WHITE_KINGSIDE, true);
+  state.set_castling_right(CastlingRight::WHITE_QUEENSIDE, true);
+  state.set_castling_right(CastlingRight::BLACK_KINGSIDE, false);
+  state.set_castling_right(CastlingRight::BLACK_QUEENSIDE, true);
 
   Hash hash;
   hash.toggle_castling_rights(state);
@@ -179,8 +192,8 @@ TEST(ZobristTest, ToggleCastlingRightsIsReversible) {
 TEST(ZobristTest, StateChangeSideToMove) {
   BoardState prev{};
   BoardState next{};
-  prev.m_is_white_turn = true;
-  next.m_is_white_turn = false;
+  prev.set_side_to_move(Color::WHITE);
+  next.set_side_to_move(Color::BLACK);
 
   Hash hash;
   hash.apply_state_change(prev, next);
@@ -194,8 +207,8 @@ TEST(ZobristTest, StateChangeSideToMove) {
 TEST(ZobristTest, StateChangeCastlingRights) {
   BoardState prev{};
   BoardState next{};
-  prev.m_white_castle_kingside = true;
-  next.m_white_castle_kingside = false;
+  prev.set_castling_right(CastlingRight::WHITE_KINGSIDE, true);
+  next.set_castling_right(CastlingRight::WHITE_KINGSIDE, false);
 
   Hash hash;
   hash.apply_state_change(prev, next);
@@ -209,14 +222,14 @@ TEST(ZobristTest, StateChangeCastlingRights) {
 TEST(ZobristTest, StateChangeEnPassant) {
   BoardState prev{};
   BoardState next{};
-  prev.m_en_passant_sq = squares::E6;
-  next.m_en_passant_sq = squares::D6;
+  prev.set_en_passant_square(squares::E6);
+  next.set_en_passant_square(squares::D6);
 
   Hash hash;
   hash.apply_state_change(prev, next);
 
   Hash expected;
-  expected.toggle_en_passant_square(prev.m_en_passant_sq).toggle_en_passant_square(next.m_en_passant_sq);
+  expected.toggle_en_passant_square(prev.en_passant_square()).toggle_en_passant_square(next.en_passant_square());
 
   EXPECT_EQ(hash, expected);
 }
@@ -224,8 +237,8 @@ TEST(ZobristTest, StateChangeEnPassant) {
 TEST(ZobristTest, StateChangeIgnoresHistoryCounters) {
   const BoardState prev{};
   BoardState next{};
-  next.m_halfmove_clock = prev.m_halfmove_clock + 1;
-  next.m_fullmove_number = prev.m_fullmove_number + 1;
+  next.set_halfmove_clock(prev.halfmove_clock() + 1);
+  next.set_fullmove_number(prev.fullmove_number() + 1);
 
   Hash hash;
   hash.apply_state_change(prev, next);
@@ -270,10 +283,10 @@ TEST(ZobristTest, ComputeIncludesCastlingRights) {
   board.set_side_to_move(Color::WHITE);
 
   BoardState state = board.get_state();
-  state.m_white_castle_kingside = true;
-  state.m_white_castle_queenside = false;
-  state.m_black_castle_kingside = false;
-  state.m_black_castle_queenside = false;
+  state.set_castling_right(CastlingRight::WHITE_KINGSIDE, true);
+  state.set_castling_right(CastlingRight::WHITE_QUEENSIDE, false);
+  state.set_castling_right(CastlingRight::BLACK_KINGSIDE, false);
+  state.set_castling_right(CastlingRight::BLACK_QUEENSIDE, false);
   board.set_state(state);
 
   Hash incremental;
@@ -292,7 +305,7 @@ TEST(ZobristTest, ComputeIncludesEnPassant) {
   board.set_side_to_move(Color::WHITE);
 
   BoardState state = board.get_state();
-  state.m_en_passant_sq = squares::E6;
+  state.set_en_passant_square(squares::E6);
   board.set_state(state);
 
   Hash incremental;
@@ -314,8 +327,8 @@ TEST(ZobristTest, ComputeDifferentCastlingStatesProduceDifferentHashes) {
   BoardState state1 = board1.get_state();
   BoardState state2 = board2.get_state();
 
-  state1.m_white_castle_kingside = true;
-  state2.m_white_castle_kingside = false;
+  state1.set_castling_right(CastlingRight::WHITE_KINGSIDE, true);
+  state2.set_castling_right(CastlingRight::WHITE_KINGSIDE, false);
 
   board1.set_state(state1);
   board2.set_state(state2);

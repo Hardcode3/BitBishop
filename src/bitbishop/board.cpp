@@ -1,4 +1,5 @@
 #include <bitbishop/board.hpp>
+#include <bitbishop/board_state.hpp>
 #include <bitbishop/color.hpp>
 #include <bitbishop/constants.hpp>
 #include <bitbishop/piece.hpp>
@@ -6,10 +7,11 @@
 #include <cassert>
 #include <cctype>
 #include <cstddef>
+#include <format>
 #include <iostream>
 #include <sstream>
+#include <stdexcept>
 #include <string>
-#include <tuple>
 
 namespace bitbishop {
 
@@ -53,28 +55,34 @@ Board::Board(const std::string& fen) {
 
   // Second token: side to move
   iss >> token;
-  m_state.m_is_white_turn = (token == "w");
+  m_state.set_side_to_move(token == "w" ? Color::WHITE : Color::BLACK);
 
   // Third token: Castling Rights
   iss >> token;
-  m_state.m_white_castle_kingside = token.contains('K');
-  m_state.m_white_castle_queenside = token.contains('Q');
-  m_state.m_black_castle_kingside = token.contains('k');
-  m_state.m_black_castle_queenside = token.contains('q');
+  m_state.set_castling_right(CastlingRight::WHITE_KINGSIDE, token.contains('K'));
+  m_state.set_castling_right(CastlingRight::WHITE_QUEENSIDE, token.contains('Q'));
+  m_state.set_castling_right(CastlingRight::BLACK_KINGSIDE, token.contains('k'));
+  m_state.set_castling_right(CastlingRight::BLACK_QUEENSIDE, token.contains('q'));
 
   // Fourth token: en passant
   iss >> token;
-  if (token == "-") {
-    m_state.m_en_passant_sq = squares::NO_SQUARE;
-  } else {
-    m_state.m_en_passant_sq = Square(token);
+  m_state.set_en_passant_square(token == "-" ? squares::NO_SQUARE : Square(token));
+
+  // Fifth and sixth tokens: halfmove clock and fullmove number, kept at their default when the FEN omits them. Each is
+  // stored on a few bits (see BoardState), so a value out of their range is refused.
+  int halfmove_clock = m_state.halfmove_clock();
+  int fullmove_number = m_state.fullmove_number();
+  iss >> halfmove_clock >> fullmove_number;
+  if (halfmove_clock < 0 || halfmove_clock > BoardState::MAX_HALFMOVE_CLOCK) {
+    throw std::invalid_argument(std::format("Invalid FEN '{}', the halfmove clock must stay in range [0, {}]", fen,
+                                            BoardState::MAX_HALFMOVE_CLOCK));
   }
-
-  // Fifth token: Halfmove clock
-  iss >> m_state.m_halfmove_clock;
-
-  // Sixth token: Fullmove number
-  iss >> m_state.m_fullmove_number;
+  if (fullmove_number < 0 || fullmove_number > BoardState::MAX_FULLMOVE_NUMBER) {
+    throw std::invalid_argument(std::format("Invalid FEN '{}', the fullmove number must stay in range [0, {}]", fen,
+                                            BoardState::MAX_FULLMOVE_NUMBER));
+  }
+  m_state.set_halfmove_clock(halfmove_clock);
+  m_state.set_fullmove_number(fullmove_number);
 
   // Only the pieces were hashed incrementally; the state fields were written directly, so the full hash is recomputed.
   m_zobrist_hash = zobrist::Hash::compute(*this);
@@ -224,12 +232,7 @@ bool Board::operator==(const Board& other) const noexcept {
   // Only the piece bitboards are compared: the mailbox and the side occupancy are caches derived from them.
   // Do not compare half-move clock and full-move number
   // This is not relevant for position identity and we don't care about game history equality
-  const auto identity = [](const Board& board) {
-    return std::tie(board.m_pieces, board.m_state.m_is_white_turn, board.m_state.m_en_passant_sq,
-                    board.m_state.m_white_castle_kingside, board.m_state.m_white_castle_queenside,
-                    board.m_state.m_black_castle_kingside, board.m_state.m_black_castle_queenside);
-  };
-  return identity(*this) == identity(other);
+  return m_pieces == other.m_pieces && m_state.same_position(other.m_state);
 }
 
 std::string Board::get_fen() const {
@@ -262,30 +265,31 @@ std::string Board::get_fen() const {
   fen += ' ';
 
   // Side to move
-  fen += (m_state.m_is_white_turn ? "w" : "b");
+  fen += (m_state.is_white_to_move() ? "w" : "b");
   fen += ' ';
 
   // Castling availability
   bool has_castling = false;
   // clang-format off
-  if (m_state.m_white_castle_kingside)  { fen += 'K'; has_castling = true; }
-  if (m_state.m_white_castle_queenside) { fen += 'Q'; has_castling = true; }
-  if (m_state.m_black_castle_kingside)  { fen += 'k'; has_castling = true; }
-  if (m_state.m_black_castle_queenside) { fen += 'q'; has_castling = true; }
+  if (m_state.has_castling_right(CastlingRight::WHITE_KINGSIDE))  { fen += 'K'; has_castling = true; }
+  if (m_state.has_castling_right(CastlingRight::WHITE_QUEENSIDE)) { fen += 'Q'; has_castling = true; }
+  if (m_state.has_castling_right(CastlingRight::BLACK_KINGSIDE))  { fen += 'k'; has_castling = true; }
+  if (m_state.has_castling_right(CastlingRight::BLACK_QUEENSIDE)) { fen += 'q'; has_castling = true; }
   if (!has_castling) { fen += '-'; }
   // clang-format on
   fen += ' ';
 
   // En passant target
-  fen += (m_state.m_en_passant_sq ? m_state.m_en_passant_sq.to_string() : "-");
+  const Square epsq = m_state.en_passant_square();
+  fen += (epsq ? epsq.to_string() : "-");
   fen += ' ';
 
   // Halfmove clock
-  fen += std::to_string(m_state.m_halfmove_clock);
+  fen += std::to_string(m_state.halfmove_clock());
   fen += ' ';
 
   // Fullmove number
-  fen += std::to_string(m_state.m_fullmove_number);
+  fen += std::to_string(m_state.fullmove_number());
 
   return fen;
 }
