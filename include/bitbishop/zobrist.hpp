@@ -115,7 +115,7 @@ CX_INLINE Tables tables = generate();
  * @return Entry from 0 (no right left) to 15 (all four rights).
  */
 [[nodiscard]] CX_FN std::size_t castling_rights_index(const BoardState& state) noexcept {
-  return state.castling_rights();
+  return state.get_castling_rights();
 }
 
 /**

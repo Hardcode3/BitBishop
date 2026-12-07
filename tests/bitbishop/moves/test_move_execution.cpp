@@ -281,8 +281,8 @@ TEST(MoveExecutionTest, WhiteKingsideCastlingMovesTheRook) {
   board.set_piece(H1, WHITE_ROOK);
 
   BoardState state = board.get_state();
-  state.set_castling_right(CastlingRight::WHITE_KINGSIDE, true);
-  state.set_castling_right(CastlingRight::WHITE_QUEENSIDE, true);
+  state.set_castling_right(CastlingRight::WHITE_KINGSIDE);
+  state.set_castling_right(CastlingRight::WHITE_QUEENSIDE);
   state.set_side_to_move(Color::WHITE);
   board.set_state(state);
 
@@ -314,8 +314,8 @@ TEST(MoveExecutionTest, WhiteQueensideCastlingMovesTheRook) {
   board.set_piece(A1, WHITE_ROOK);
 
   BoardState state = board.get_state();
-  state.set_castling_right(CastlingRight::WHITE_KINGSIDE, true);
-  state.set_castling_right(CastlingRight::WHITE_QUEENSIDE, true);
+  state.set_castling_right(CastlingRight::WHITE_KINGSIDE);
+  state.set_castling_right(CastlingRight::WHITE_QUEENSIDE);
   state.set_side_to_move(Color::WHITE);
   board.set_state(state);
 
@@ -347,8 +347,8 @@ TEST(MoveExecutionTest, BlackKingsideCastlingMovesTheRook) {
   board.set_piece(H8, BLACK_ROOK);
 
   BoardState state = board.get_state();
-  state.set_castling_right(CastlingRight::BLACK_KINGSIDE, true);
-  state.set_castling_right(CastlingRight::BLACK_QUEENSIDE, true);
+  state.set_castling_right(CastlingRight::BLACK_KINGSIDE);
+  state.set_castling_right(CastlingRight::BLACK_QUEENSIDE);
   state.set_side_to_move(Color::BLACK);
   board.set_state(state);
 
@@ -380,8 +380,8 @@ TEST(MoveExecutionTest, BlackQueensideCastlingMovesTheRook) {
   board.set_piece(A8, BLACK_ROOK);
 
   BoardState state = board.get_state();
-  state.set_castling_right(CastlingRight::BLACK_KINGSIDE, true);
-  state.set_castling_right(CastlingRight::BLACK_QUEENSIDE, true);
+  state.set_castling_right(CastlingRight::BLACK_KINGSIDE);
+  state.set_castling_right(CastlingRight::BLACK_QUEENSIDE);
   state.set_side_to_move(Color::BLACK);
   board.set_state(state);
 
@@ -433,8 +433,8 @@ TEST(MoveExecutionTest, KingMoveRevokesCastlingRights) {
   board.set_piece(E1, WHITE_KING);
 
   BoardState state = board.get_state();
-  state.set_castling_right(CastlingRight::WHITE_KINGSIDE, true);
-  state.set_castling_right(CastlingRight::WHITE_QUEENSIDE, true);
+  state.set_castling_right(CastlingRight::WHITE_KINGSIDE);
+  state.set_castling_right(CastlingRight::WHITE_QUEENSIDE);
   board.set_state(state);
 
   const Move move = Move::make(E1, E2);
@@ -467,7 +467,7 @@ TEST(MoveExecutionTest, RookMoveRevokesCastlingRights) {
   board.set_piece(A1, WHITE_ROOK);
 
   BoardState state = board.get_state();
-  state.set_castling_right(CastlingRight::WHITE_QUEENSIDE, true);
+  state.set_castling_right(CastlingRight::WHITE_QUEENSIDE);
   board.set_state(state);
 
   const Move move = Move::make(A1, A2);
@@ -497,8 +497,8 @@ TEST(MoveExecutionTest, RookCaptureRevokesTheCastlingRightOfThatRook) {
   board.set_piece(B2, BLACK_BISHOP);
 
   BoardState state = board.get_state();
-  state.set_castling_right(CastlingRight::WHITE_KINGSIDE, true);
-  state.set_castling_right(CastlingRight::WHITE_QUEENSIDE, true);
+  state.set_castling_right(CastlingRight::WHITE_KINGSIDE);
+  state.set_castling_right(CastlingRight::WHITE_QUEENSIDE);
   state.set_side_to_move(Color::BLACK);
   board.set_state(state);
 

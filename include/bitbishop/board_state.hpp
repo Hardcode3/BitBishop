@@ -114,7 +114,7 @@ class BoardState {
   CX_FN void toggle_side_to_move() noexcept { m_data ^= WHITE_TO_MOVE_MASK << WHITE_TO_MOVE_SHIFT; }
 
   /** @brief Returns the castling rights held, as a mask of CastlingRight bits (0 to 15). */
-  [[nodiscard]] CX_FN std::uint8_t castling_rights() const noexcept {
+  [[nodiscard]] CX_FN std::uint8_t get_castling_rights() const noexcept {
     return static_cast<std::uint8_t>(get_field(CASTLING_SHIFT, CASTLING_MASK));
   }
 
@@ -123,8 +123,13 @@ class BoardState {
     return (m_data & bit_of(right)) != 0U;
   }
 
+  /** @brief Grants or revokes a given castling right. */
+  CX_FN void set_castling_right(CastlingRight right, bool allow) noexcept {
+    allow ? set_castling_right(right) : unset_castling_right(right);
+  }
+
   /** @brief Grants @p right; no effect if already held. */
-  CX_FN void set_castling_right(CastlingRight right, bool allowed) noexcept { m_data |= bit_of(right); }
+  CX_FN void set_castling_right(CastlingRight right) noexcept { m_data |= bit_of(right); }
 
   /** @brief Revokes @p right; no effect if not held. */
   CX_FN void unset_castling_right(CastlingRight right) noexcept { m_data &= ~bit_of(right); }
@@ -169,15 +174,15 @@ class BoardState {
 
   /**
    * @brief Sets the fullmove number.
-   * @pre 0 <= @p number <= MAX_FULLMOVE_NUMBER
+   * @pre 1 <= @p number <= MAX_FULLMOVE_NUMBER
    */
   CX_FN void set_fullmove_number(int number) noexcept {
-    assert(number >= 0 && number <= MAX_FULLMOVE_NUMBER);
+    assert(number >= 1 && number <= MAX_FULLMOVE_NUMBER);
     set_field(FULLMOVE_SHIFT, FULLMOVE_MASK, static_cast<unsigned>(number));
   }
 
   /** @brief Returns the packed 32-bit encoding (layout in BoardState). */
-  [[nodiscard]] CX_FN std::uint32_t get() const noexcept { return m_data; }
+  [[nodiscard]] CX_FN std::uint32_t get_data() const noexcept { return m_data; }
 
   /**
    * @brief Returns true when both states describe the same position: same side to move, castling rights and en

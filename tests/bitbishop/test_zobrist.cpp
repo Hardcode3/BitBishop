@@ -23,7 +23,7 @@ CX_FN BoardState make_state(std::initializer_list<CastlingRight> rights, Square 
                             Color side = Color::WHITE) noexcept {
   BoardState state;
   for (const CastlingRight right : rights) {
-    state.set_castling_right(right, true);
+    state.set_castling_right(right);
   }
   state.set_en_passant_square(epsq);
   state.set_side_to_move(side);
@@ -176,10 +176,10 @@ TEST(ZobristTest, ToggleEnPassantSquareIsReversible) {
 
 TEST(ZobristTest, ToggleCastlingRightsIsReversible) {
   BoardState state{};
-  state.set_castling_right(CastlingRight::WHITE_KINGSIDE, true);
-  state.set_castling_right(CastlingRight::WHITE_QUEENSIDE, true);
-  state.set_castling_right(CastlingRight::BLACK_KINGSIDE, false);
-  state.set_castling_right(CastlingRight::BLACK_QUEENSIDE, true);
+  state.set_castling_right(CastlingRight::WHITE_KINGSIDE);
+  state.set_castling_right(CastlingRight::WHITE_QUEENSIDE);
+  state.unset_castling_right(CastlingRight::BLACK_KINGSIDE);
+  state.set_castling_right(CastlingRight::BLACK_QUEENSIDE);
 
   Hash hash;
   hash.toggle_castling_rights(state);
@@ -207,8 +207,8 @@ TEST(ZobristTest, StateChangeSideToMove) {
 TEST(ZobristTest, StateChangeCastlingRights) {
   BoardState prev{};
   BoardState next{};
-  prev.set_castling_right(CastlingRight::WHITE_KINGSIDE, true);
-  next.set_castling_right(CastlingRight::WHITE_KINGSIDE, false);
+  prev.set_castling_right(CastlingRight::WHITE_KINGSIDE);
+  next.unset_castling_right(CastlingRight::WHITE_KINGSIDE);
 
   Hash hash;
   hash.apply_state_change(prev, next);
@@ -284,10 +284,10 @@ TEST(ZobristTest, ComputeIncludesCastlingRights) {
   board.set_side_to_move(Color::WHITE);
 
   BoardState state = board.get_state();
-  state.set_castling_right(CastlingRight::WHITE_KINGSIDE, true);
-  state.set_castling_right(CastlingRight::WHITE_QUEENSIDE, false);
-  state.set_castling_right(CastlingRight::BLACK_KINGSIDE, false);
-  state.set_castling_right(CastlingRight::BLACK_QUEENSIDE, false);
+  state.set_castling_right(CastlingRight::WHITE_KINGSIDE);
+  state.unset_castling_right(CastlingRight::WHITE_QUEENSIDE);
+  state.unset_castling_right(CastlingRight::BLACK_KINGSIDE);
+  state.unset_castling_right(CastlingRight::BLACK_QUEENSIDE);
   board.set_state(state);
 
   Hash incremental;
@@ -328,8 +328,8 @@ TEST(ZobristTest, ComputeDifferentCastlingStatesProduceDifferentHashes) {
   BoardState state1 = board1.get_state();
   BoardState state2 = board2.get_state();
 
-  state1.set_castling_right(CastlingRight::WHITE_KINGSIDE, true);
-  state2.set_castling_right(CastlingRight::WHITE_KINGSIDE, false);
+  state1.set_castling_right(CastlingRight::WHITE_KINGSIDE);
+  state2.unset_castling_right(CastlingRight::WHITE_KINGSIDE);
 
   board1.set_state(state1);
   board2.set_state(state2);

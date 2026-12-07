@@ -143,7 +143,7 @@ TEST(BoardZobristTest, SetStateCastlingRightsUpdatesHash) {
   const BoardState prev = board.get_state();
 
   BoardState next = prev;
-  next.set_castling_right(CastlingRight::WHITE_KINGSIDE, false);
+  next.unset_castling_right(CastlingRight::WHITE_KINGSIDE);
 
   zobrist::Hash expected = reference_hash;
   expected.toggle_castling_rights(prev).toggle_castling_rights(next);
