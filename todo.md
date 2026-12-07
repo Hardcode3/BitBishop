@@ -21,7 +21,8 @@ behave wrongly in some situation; the others are improvements.
 - [ ] **Search queen promotions in quiescence.** `generate_legal_capture_moves()` drops pawn pushes, including the
   push that promotes: a quiet promotion at the horizon is never seen. Most engines search at least queen promotions
   in quiescence.
-- [ ] **Add a transposition table** (Zobrist keys are already maintained incrementally).
+- [ ] **Add a transposition table**: Zobrist keys are already maintained incrementally, and `Move::raw()` /
+  `Move::from_raw()` store the best move of an entry in 16 bits.
 - [ ] **Prune the quiescence search**: static exchange evaluation (skip losing captures) and delta pruning.
 - [ ] **Report search progress**: `UciReporter` ignores `on_iteration()`. GUIs expect
   `info depth ... score cp ... nodes ... nps ... pv ...` lines, and `score mate N` for mate scores
@@ -29,7 +30,9 @@ behave wrongly in some situation; the others are improvements.
 - [ ] **Tapered evaluation**: only a middlegame king table exists; interpolate middlegame/endgame tables with a game
   phase.
 - [ ] **Bench suite**: `bench` searches the current position only. A fixed list of positions and depth would give a
-  stable "nodes / nps" signature to compare versions (as the perft suite does for move generation).
+  stable "nodes / nps" signature to compare versions (as the perft suite does for move generation). The perft speeds
+  and search times of #146 were measured by hand: a perft speed run next to it would make such comparisons one
+  command.
 - [ ] **(bug) Interrupted bench reports 0 nodes**: the final report only carries the statistics of the last
   *completed* iteration (`SearchWorker::run()`); report the nodes actually searched.
 
@@ -40,19 +43,21 @@ behave wrongly in some situation; the others are improvements.
   to move: no `TimeGuard` is started, and the search runs to depth 50. Fall back to a default budget, or treat it as
   `infinite`.
 - [ ] **Richer UCI support**: `setoption` (hash size...), `go movestogo/nodes/mate/searchmoves/ponder`, and
-  `position fen` with a 4-field (EPD style) FEN, which `UciEngine::handle_position()` currently ignores.
+  `position fen` with a 4-field (EPD style) FEN. `Board` already accepts it (the counters default to 0 and 1), but
+  `UciEngine::handle_position()` requires six fields and ignores it.
 - [ ] **Report rejected input**: `handle_position()` silently ignores an incomplete FEN, and silently stops at the
-  first illegal move of `moves ...`. An `info string` would tell the GUI or the user why the position is not the
-  expected one.
+  first illegal move of `moves ...`. What `Board(fen)` throws (a bad piece letter, a bad square) already reaches
+  the GUI as `info string error: ...`: these two cases could do the same.
 - [ ] **Flush `help` and the startup message**: `handle_help()` and `send_startup_msg()` do not flush, so through a
   pipe their text only shows up with the next flushed answer.
 
 ## Rules and robustness
 
-- [ ] **Validate FEN strings.** `Board(const std::string&)` trusts its input: a malformed FEN either throws from deep
-  inside (`Square`, `Piece` constructors) or silently builds an inconsistent board (for instance more than 8 ranks
-  or 8 files). A validator could check ranks/files, kings, side to move, castling letters and the en passant square,
-  and report a clear message. Today the search refuses a position without one king per side (`bestmove 0000`), but
+- [ ] **Validate FEN strings.** `Board(const std::string&)` only checks the two counters, and replaces a wrong one with
+  its default. Otherwise a malformed FEN either throws from deep inside (`Square`, `Piece` constructors, whose messages
+  wrongly say "at compile time") or silently builds an inconsistent board (for instance more than 8 ranks or 8 files). A
+  validator could check ranks/files, kings, side to move, castling letters and the en passant square, and report a clear
+  message. Today the search refuses a position without one king per side (`bestmove 0000`), but
   `Board::has_insufficient_material()` asserts on it.
 - [ ] **Insufficient material policy.** `Board::has_insufficient_material()` treats K+N vs K+N as a draw, which FIDE
   rules do not (mate is possible), and does not cover K+B+B (bishops on the same square color) vs K. Decide on a
@@ -70,8 +75,6 @@ behave wrongly in some situation; the others are improvements.
   after each move, where `std::memory_order_relaxed` is enough.
 - [ ] **Sliding attacks**: the ray-table approach loops over directions; magic bitboards (or PEXT) would be faster
   once move ordering is in place.
-- [ ] **Castling rights as a 4-bit mask** in `BoardState` (already a TODO in `board_state.hpp`): one Zobrist lookup,
-  no bool-to-index conversion.
 
 ## Code structure and readability
 
@@ -86,11 +89,16 @@ behave wrongly in some situation; the others are improvements.
   every table; a `make_square_table(fn)` helper would shrink it. `*_ATTACKER_RAYS = *_RAYS` also copy whole tables
   where an alias would do.
 - [ ] **Naming consistency**: static factories are PascalCase (`Bitboard::Zeros()`, `Board::StartingPosition()`)
-  while the rest of the API is snake_case; some `Board` accessors have a `get_` prefix (`get_piece`, `get_state`,
-  `get_fen`) and others do not (`pawns`, `king_square`, `en_passant_square`).
+  while the rest of the API is snake_case. Value types read without prefix (`Move::from()`, `Piece::type()`,
+  `Square::flat_index()`) and `BoardState` pairs `get_*` / `set_*`, but `Board` mixes both: `get_piece`, `get_state`
+  and `get_fen` next to `pawns`, `king_square` and `en_passant_square` (while `BoardState` has
+  `get_en_passant_square()`).
 - [ ] **Break the board/zobrist include cycle**: `zobrist.hpp` forward-declares `Board` because
   `zobrist::Hash::compute(const Board&)` needs it while `Board` stores a Zobrist key. Computing the full hash in
   `board.cpp` (or making it a `Board` member) would remove the cycle.
+- [ ] **Remove or fix `Move::from_uci()`**: it builds a move without a position, so it never sets the capture, en
+  passant or double pawn push flags, and guesses castling from the squares. Only tests use it since the UCI engine
+  goes through `uci::find_legal_move()`: tests could use the `make_*` factories, or it could take the `Board`.
 - [ ] **`Bitboard::Iterator` traits**: add `value_type`, `difference_type` and `iterator_concept` so that bitboards
   work with `std::ranges` algorithms.
 
