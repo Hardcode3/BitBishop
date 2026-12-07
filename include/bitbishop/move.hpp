@@ -232,7 +232,10 @@ class Move {
   }
 
   /** @brief The kind of the move. */
-  [[nodiscard]] CX_FN Flag flag() const noexcept { return static_cast<Flag>(flag_bits()); }
+  [[nodiscard]] CX_FN Flag flag() const noexcept {
+    // NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange): the bits come from a Flag, or from raw() of a move
+    return static_cast<Flag>(flag_bits());
+  }
 
   /** @brief The 16 bits of the move, see the layout of Move. */
   [[nodiscard]] CX_FN std::uint16_t raw() const noexcept { return m_data; }
