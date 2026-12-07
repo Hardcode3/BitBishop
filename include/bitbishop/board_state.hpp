@@ -193,7 +193,7 @@ class BoardState {
   }
 
   /** @brief Returns true when every field matches, move counters included (see is_same_position()). */
-  [[nodiscard]] bool operator==(const BoardState& other) const noexcept = default;
+  [[nodiscard]] CX_FN bool operator==(const BoardState& other) const noexcept = default;
 };
 
 static_assert(sizeof(BoardState) == 4, "A board state fits in 32 bits");
