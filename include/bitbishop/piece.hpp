@@ -80,10 +80,10 @@ class Piece {
   /**
    * @brief Size of a table indexed by to_index(Piece): `WHITE << 3` (8, the first white entry) + TYPE_COUNT (6) = 14.
    */
-  static CX_VALUE std::size_t INDEX_COUNT = (static_cast<std::size_t>(Color::WHITE) << COLOR_SHIFT) + TYPE_COUNT;
+  static CX_VALUE std::size_t TABLE_SIZE = (static_cast<std::size_t>(Color::WHITE) << COLOR_SHIFT) + TYPE_COUNT;
 
   /**
-   * @brief Converts a piece to an index, for tables of INDEX_COUNT entries.
+   * @brief Converts a piece to an index, for tables of TABLE_SIZE entries.
    *
    * The index is the byte of the piece itself (see Piece): there is nothing to compute. A table laid out as
    * `[color][type]` would need the color (`>> 3`), the type (`& 7`) and `color * 6 + type` on every access; board
@@ -116,7 +116,7 @@ class Piece {
    *
    * @pre `piece` is valid (see is_valid()): NO_PIECE is 22, out of the table.
    * @param piece The piece to convert
-   * @return The index of the piece, below INDEX_COUNT
+   * @return The index of the piece, below TABLE_SIZE
    */
   [[nodiscard]] friend CX_FN std::size_t to_index(Piece piece) noexcept {
     assert(piece.is_valid());

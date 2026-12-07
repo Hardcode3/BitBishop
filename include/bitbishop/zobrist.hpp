@@ -53,7 +53,7 @@ CX_INLINE uint64_t SEED = 0x994c3ac5e71fafcbULL;
  * `castling`.
  */
 struct Tables {
-  std::array<std::array<uint64_t, BOARD_SIZE>, Piece::INDEX_COUNT> pieces{};
+  std::array<std::array<uint64_t, BOARD_SIZE>, Piece::TABLE_SIZE> pieces{};
   std::array<uint64_t, CASTLING_RIGHTS_STATES_COUNT> castling{};
   std::array<uint64_t, EN_PASSANT_STATES_COUNT> en_passant{};
   uint64_t side{};

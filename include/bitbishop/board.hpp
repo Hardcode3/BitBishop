@@ -38,8 +38,8 @@ namespace bitbishop {
  */
 class Board {
  private:
-  /// Piece bitboards, indexed by to_index(Piece). The entries of no piece (see Piece::INDEX_COUNT) stay empty.
-  std::array<Bitboard, Piece::INDEX_COUNT> m_pieces{};
+  /// Piece bitboards, indexed by to_index(Piece). The entries of no piece (see Piece::TABLE_SIZE) stay empty.
+  std::array<Bitboard, Piece::TABLE_SIZE> m_pieces{};
 
   /// Cache: piece standing on each square, indexed by Square::flat_index()
   std::array<Piece, BOARD_SIZE> m_mailbox{};  // NO_PIECE on empty squares
