@@ -25,9 +25,8 @@ namespace {
  * square keeps all the rights.
  */
 CX_INLINE std::array<std::uint8_t, BOARD_SIZE> CASTLING_RIGHTS_KEPT = [] CX_EXEC noexcept {
-  const auto bit = [](CastlingRight right) CX_EXEC noexcept { return static_cast<unsigned>(right); };
-  const unsigned all = bit(CastlingRight::WHITE_KINGSIDE) | bit(CastlingRight::WHITE_QUEENSIDE) |
-                       bit(CastlingRight::BLACK_KINGSIDE) | bit(CastlingRight::BLACK_QUEENSIDE);
+  const unsigned all = to_mask(CastlingRight::WHITE_KINGSIDE) | to_mask(CastlingRight::WHITE_QUEENSIDE) |
+                       to_mask(CastlingRight::BLACK_KINGSIDE) | to_mask(CastlingRight::BLACK_QUEENSIDE);
 
   std::array<std::uint8_t, BOARD_SIZE> kept{};
   for (std::uint8_t& rights : kept) {  // std::array::fill() is not noexcept
@@ -35,12 +34,12 @@ CX_INLINE std::array<std::uint8_t, BOARD_SIZE> CASTLING_RIGHTS_KEPT = [] CX_EXEC
   }
   const auto lose = [&](Square square, unsigned rights)
                         CX_EXEC noexcept { kept[square.flat_index()] = static_cast<std::uint8_t>(all & ~rights); };
-  lose(squares::E1, bit(CastlingRight::WHITE_KINGSIDE) | bit(CastlingRight::WHITE_QUEENSIDE));
-  lose(squares::H1, bit(CastlingRight::WHITE_KINGSIDE));
-  lose(squares::A1, bit(CastlingRight::WHITE_QUEENSIDE));
-  lose(squares::E8, bit(CastlingRight::BLACK_KINGSIDE) | bit(CastlingRight::BLACK_QUEENSIDE));
-  lose(squares::H8, bit(CastlingRight::BLACK_KINGSIDE));
-  lose(squares::A8, bit(CastlingRight::BLACK_QUEENSIDE));
+  lose(squares::E1, to_mask(CastlingRight::WHITE_KINGSIDE) | to_mask(CastlingRight::WHITE_QUEENSIDE));
+  lose(squares::H1, to_mask(CastlingRight::WHITE_KINGSIDE));
+  lose(squares::A1, to_mask(CastlingRight::WHITE_QUEENSIDE));
+  lose(squares::E8, to_mask(CastlingRight::BLACK_KINGSIDE) | to_mask(CastlingRight::BLACK_QUEENSIDE));
+  lose(squares::H8, to_mask(CastlingRight::BLACK_KINGSIDE));
+  lose(squares::A8, to_mask(CastlingRight::BLACK_QUEENSIDE));
   return kept;
 }();
 

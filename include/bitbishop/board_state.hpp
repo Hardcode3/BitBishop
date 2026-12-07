@@ -24,6 +24,14 @@ enum class CastlingRight : std::uint8_t {
 };
 
 /**
+ * @brief Returns the bit of a castling right, to combine rights into a mask with `|`.
+ *
+ * @param right The castling right to convert
+ * @return 1 (`K`), 2 (`Q`), 4 (`k`) or 8 (`q`)
+ */
+[[nodiscard]] CX_FN unsigned to_mask(CastlingRight right) noexcept { return static_cast<unsigned>(right); }
+
+/**
  * @class BoardState
  * @brief Everything a FEN holds besides piece placement (fields 2 to 6), packed in 32 bits.
  *
@@ -84,7 +92,7 @@ class BoardState {
 
   /// Bit of @p right within m_data
   [[nodiscard]] static CX_FN std::uint32_t bit_of(CastlingRight right) noexcept {
-    return static_cast<std::uint32_t>(right) << CASTLING_SHIFT;
+    return std::uint32_t{to_mask(right)} << CASTLING_SHIFT;
   }
 
  public:

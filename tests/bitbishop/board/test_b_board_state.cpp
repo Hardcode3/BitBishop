@@ -25,9 +25,8 @@ CX_INLINE std::array<CastlingRight, 4> ALL_RIGHTS = {
 
 CX_INLINE int HALFMOVE_CLOCK = 42;     ///< Halfmove clock of full_state()
 CX_INLINE int FULLMOVE_NUMBER = 1234;  ///< Fullmove number of full_state()
-CX_INLINE unsigned ALL_RIGHTS_MASK =
-    static_cast<unsigned>(CastlingRight::WHITE_KINGSIDE) | static_cast<unsigned>(CastlingRight::WHITE_QUEENSIDE) |
-    static_cast<unsigned>(CastlingRight::BLACK_KINGSIDE) | static_cast<unsigned>(CastlingRight::BLACK_QUEENSIDE);
+CX_INLINE unsigned ALL_RIGHTS_MASK = to_mask(CastlingRight::WHITE_KINGSIDE) | to_mask(CastlingRight::WHITE_QUEENSIDE) |
+                                     to_mask(CastlingRight::BLACK_KINGSIDE) | to_mask(CastlingRight::BLACK_QUEENSIDE);
 
 /// A state where every field differs from its default value
 CX_FN BoardState full_state() noexcept {
@@ -43,6 +42,13 @@ CX_FN BoardState full_state() noexcept {
 }
 
 }  // namespace
+
+TEST(CastlingRightTest, ToMaskGivesOneBitPerRightInFenOrder) {
+  VALIDATE_CX(to_mask(CastlingRight::WHITE_KINGSIDE) == 1U);
+  VALIDATE_CX(to_mask(CastlingRight::WHITE_QUEENSIDE) == 2U);
+  VALIDATE_CX(to_mask(CastlingRight::BLACK_KINGSIDE) == 4U);
+  VALIDATE_CX(to_mask(CastlingRight::BLACK_QUEENSIDE) == 8U);
+}
 
 TEST(BoardStateTest, FitsIn32Bits) { EXPECT_EQ(sizeof(BoardState), 4U); }
 
@@ -96,7 +102,7 @@ TEST(BoardStateTest, CastlingRightsAreOneBitEachInFenOrder) {
     state.set_castling_right(right);
 
     EXPECT_TRUE(state.has_castling_right(right));
-    EXPECT_EQ(state.get_castling_rights(), static_cast<unsigned>(right));
+    EXPECT_EQ(state.get_castling_rights(), to_mask(right));
 
     state.unset_castling_right(right);
     EXPECT_FALSE(state.has_castling_right(right));
@@ -106,8 +112,8 @@ TEST(BoardStateTest, CastlingRightsAreOneBitEachInFenOrder) {
 
 TEST(BoardStateTest, KeepCastlingRightsRemovesOnlyTheRightsMissingFromTheMask) {
   BoardState state = full_state();
-  const auto kept = static_cast<std::uint8_t>(static_cast<unsigned>(CastlingRight::WHITE_QUEENSIDE) |
-                                              static_cast<unsigned>(CastlingRight::BLACK_KINGSIDE));
+  const auto kept =
+      static_cast<std::uint8_t>(to_mask(CastlingRight::WHITE_QUEENSIDE) | to_mask(CastlingRight::BLACK_KINGSIDE));
 
   state.keep_castling_rights(kept);
 
@@ -122,7 +128,7 @@ TEST(BoardStateTest, KeepCastlingRightsNeverGrantsARight) {
 
   state.keep_castling_rights(ALL_RIGHTS_MASK);
 
-  EXPECT_EQ(state.get_castling_rights(), static_cast<unsigned>(CastlingRight::WHITE_KINGSIDE));
+  EXPECT_EQ(state.get_castling_rights(), to_mask(CastlingRight::WHITE_KINGSIDE));
 }
 
 TEST(BoardStateTest, EveryEnPassantSquareRoundTrips) {
