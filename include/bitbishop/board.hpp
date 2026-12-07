@@ -61,6 +61,11 @@ class Board {
 
   /**
    * @brief Constructs a board from a FEN string.
+   *
+   * The two counters are optional: a missing, unreadable or out-of-range one (halfmove clock outside
+   * [0, BoardState::MAX_HALFMOVE_CLOCK], fullmove number outside [1, BoardState::MAX_FULLMOVE_NUMBER]) keeps its
+   * default value, 0 for the halfmove clock and 1 for the fullmove number.
+   *
    * @param fen Forsyth–Edwards Notation describing a chess position.
    *
    * @see https://www.chess.com/terms/fen-chess

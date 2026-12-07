@@ -7,10 +7,8 @@
 #include <cassert>
 #include <cctype>
 #include <cstddef>
-#include <format>
 #include <iostream>
 #include <sstream>
-#include <stdexcept>
 #include <string>
 
 namespace bitbishop {
@@ -68,21 +66,18 @@ Board::Board(const std::string& fen) {
   iss >> token;
   m_state.set_en_passant_square(token == "-" ? squares::NO_SQUARE : Square(token));
 
-  // Fifth and sixth tokens: halfmove clock and fullmove number, kept at their default when the FEN omits them. Each is
-  // stored on a few bits (see BoardState), so a value out of their range is refused.
+  // Fifth and sixth tokens: halfmove clock and fullmove number. A counter that is missing, unreadable or out of the
+  // range of its bits (see BoardState) keeps its default value: the counters do not change the position, so a wrong one
+  // is not worth refusing the FEN.
   int halfmove_clock = m_state.get_halfmove_clock();
   int fullmove_number = m_state.get_fullmove_number();
   iss >> halfmove_clock >> fullmove_number;
-  if (halfmove_clock < 0 || halfmove_clock > BoardState::MAX_HALFMOVE_CLOCK) {
-    throw std::invalid_argument(std::format("Invalid FEN '{}', the halfmove clock must stay in range [0, {}]", fen,
-                                            BoardState::MAX_HALFMOVE_CLOCK));
+  if (halfmove_clock >= 0 && halfmove_clock <= BoardState::MAX_HALFMOVE_CLOCK) {
+    m_state.set_halfmove_clock(halfmove_clock);
   }
-  if (fullmove_number < 0 || fullmove_number > BoardState::MAX_FULLMOVE_NUMBER) {
-    throw std::invalid_argument(std::format("Invalid FEN '{}', the fullmove number must stay in range [0, {}]", fen,
-                                            BoardState::MAX_FULLMOVE_NUMBER));
+  if (fullmove_number >= 1 && fullmove_number <= BoardState::MAX_FULLMOVE_NUMBER) {
+    m_state.set_fullmove_number(fullmove_number);
   }
-  m_state.set_halfmove_clock(halfmove_clock);
-  m_state.set_fullmove_number(fullmove_number);
 
   // Only the pieces were hashed incrementally; the state fields were written directly, so the full hash is recomputed.
   m_zobrist_hash = zobrist::Hash::compute(*this);

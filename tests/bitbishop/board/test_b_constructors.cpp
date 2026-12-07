@@ -5,7 +5,6 @@
 #include <bitbishop/constants.hpp>
 #include <bitbishop/piece.hpp>
 #include <bitbishop/square.hpp>
-#include <stdexcept>
 #include <string>
 
 namespace bitbishop::testing {
@@ -162,11 +161,31 @@ TEST(BoardTest, FENCountersAtTheirLargestValuesAreKept) {
   EXPECT_EQ(board.get_fen(), fen);
 }
 
-TEST(BoardTest, FENCountersOutOfTheirBitsThrow) {
-  EXPECT_THROW(Board("4k3/8/8/8/8/8/8/4K3 w - - 256 1"), std::invalid_argument);
-  EXPECT_THROW(Board("4k3/8/8/8/8/8/8/4K3 w - - -1 1"), std::invalid_argument);
-  EXPECT_THROW(Board("4k3/8/8/8/8/8/8/4K3 w - - 0 4096"), std::invalid_argument);
-  EXPECT_THROW(Board("4k3/8/8/8/8/8/8/4K3 w - - 0 -1"), std::invalid_argument);
+/**
+ * @test BoardTest.FENCountersOutOfRangeKeepTheirDefaults
+ * @brief An out-of-range or unreadable counter gets its default value (halfmove clock 0, fullmove number 1), without
+ * changing the other counter.
+ */
+TEST(BoardTest, FENCountersOutOfRangeKeepTheirDefaults) {
+  struct Case {
+    const char* counters;
+    int halfmove_clock;
+    int fullmove_number;
+  };
+  for (const Case& test : {
+           Case{.counters = "256 7", .halfmove_clock = 0, .fullmove_number = 7},          // Above MAX_HALFMOVE_CLOCK
+           Case{.counters = "-1 7", .halfmove_clock = 0, .fullmove_number = 7},           // Negative halfmove clock
+           Case{.counters = "12 4096", .halfmove_clock = 12, .fullmove_number = 1},       // Above MAX_FULLMOVE_NUMBER
+           Case{.counters = "12 0", .halfmove_clock = 12, .fullmove_number = 1},          // Fullmove numbers start at 1
+           Case{.counters = "12 -1", .halfmove_clock = 12, .fullmove_number = 1},         // Negative fullmove number
+           Case{.counters = "12 x", .halfmove_clock = 12, .fullmove_number = 1},          // Unreadable fullmove number
+           Case{.counters = "99999999999 0", .halfmove_clock = 0, .fullmove_number = 1},  // Overflows an int
+       }) {
+    const Board board(std::string("4k3/8/8/8/8/8/8/4K3 w - - ") + test.counters);
+
+    EXPECT_EQ(board.get_state().get_halfmove_clock(), test.halfmove_clock) << test.counters;
+    EXPECT_EQ(board.get_state().get_fullmove_number(), test.fullmove_number) << test.counters;
+  }
 }
 
 }  // namespace bitbishop::testing
