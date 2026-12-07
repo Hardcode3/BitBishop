@@ -98,13 +98,28 @@ class Piece {
    *
    * The price is two unused entries. The type has 3 bits, so each color spans 8 entries, of which only 6 are pieces:
    * @code
-   *   color | type | index | piece
-   *     00  | 000  |   0   | p        Black: 0 to 5
-   *     00  | 101  |   5   | k
-   *     00  | 11x  |  6-7  | -        unused (no type)
-   *     01  | 000  |   8   | P        White: 8 to 13
-   *     01  | 101  |  13   | K
+   *   piece    | color           | type            | byte = index
+   *   ---------+-----------------+-----------------+--------------
+   *   p        | BLACK    00 = 0 | PAWN    000 = 0 | 00 000 =  0
+   *   n        | BLACK    00 = 0 | KNIGHT  001 = 1 | 00 001 =  1
+   *   b        | BLACK    00 = 0 | BISHOP  010 = 2 | 00 010 =  2
+   *   r        | BLACK    00 = 0 | ROOK    011 = 3 | 00 011 =  3
+   *   q        | BLACK    00 = 0 | QUEEN   100 = 4 | 00 100 =  4
+   *   k        | BLACK    00 = 0 | KING    101 = 5 | 00 101 =  5
+   *   -        | BLACK    00 = 0 | NO_TYPE 110 = 6 | 00 110 =  6  unused
+   *   -        | BLACK    00 = 0 | -       111 = 7 | 00 111 =  7  unused
+   *   P        | WHITE    01 = 1 | PAWN    000 = 0 | 01 000 =  8
+   *   N        | WHITE    01 = 1 | KNIGHT  001 = 1 | 01 001 =  9
+   *   B        | WHITE    01 = 1 | BISHOP  010 = 2 | 01 010 = 10
+   *   R        | WHITE    01 = 1 | ROOK    011 = 3 | 01 011 = 11
+   *   Q        | WHITE    01 = 1 | QUEEN   100 = 4 | 01 100 = 12
+   *   K        | WHITE    01 = 1 | KING    101 = 5 | 01 101 = 13
+   *   ---------+-----------------+-----------------+--------------
+   *   NO_PIECE | NO_COLOR 10 = 2 | NO_TYPE 110 = 6 | 10 110 = 22  out of the table
+   *   max      | -        11 = 3 | -       111 = 7 | 11 111 = 31  largest value of the 5 bits
    * @endcode
+   * Reading the byte: index = color * 8 + type (`color << 3 | type`), e.g. White queen 1 * 8 + 4 = 12. Bits 5-7
+   * are always 0.
    *
    * @pre `piece` is valid (see is_valid()): NO_PIECE is 22, out of the table.
    * @param piece The piece to convert
