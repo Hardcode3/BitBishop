@@ -410,17 +410,17 @@ inline void Board::set_state(BoardState state) noexcept {
   m_state = state;
 }
 
-inline Color Board::get_side_to_move() const noexcept { return m_state.side_to_move(); }
+inline Color Board::get_side_to_move() const noexcept { return m_state.get_side_to_move(); }
 
 inline void Board::set_side_to_move(Color us) noexcept {
-  if (m_state.side_to_move() == us) {
+  if (m_state.get_side_to_move() == us) {
     return;
   }
   m_state.set_side_to_move(us);
   m_zobrist_hash.toggle_side_to_move();
 }
 
-inline Square Board::en_passant_square() const noexcept { return m_state.en_passant_square(); }
+inline Square Board::en_passant_square() const noexcept { return m_state.get_en_passant_square(); }
 
 inline bool Board::has_kingside_castling_rights(Color side) const noexcept {
   return m_state.has_castling_right((side == Color::WHITE) ? CastlingRight::WHITE_KINGSIDE

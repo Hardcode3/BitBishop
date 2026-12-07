@@ -227,8 +227,8 @@ class Hash {
       toggle_castling_rights(next);
     }
 
-    const Square prev_epsq = prev.en_passant_square();
-    const Square next_epsq = next.en_passant_square();
+    const Square prev_epsq = prev.get_en_passant_square();
+    const Square next_epsq = next.get_en_passant_square();
     if (prev_epsq != next_epsq) {
       if (prev_epsq) {
         toggle_en_passant_square(prev_epsq);

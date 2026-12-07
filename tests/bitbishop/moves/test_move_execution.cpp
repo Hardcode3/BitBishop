@@ -194,12 +194,12 @@ TEST(MoveExecutionTest, EnPassantIsResetIfNotUsed) {
 
   exec.apply(board);
 
-  EXPECT_FALSE(board.get_state().en_passant_square().is_valid());
+  EXPECT_FALSE(board.get_state().get_en_passant_square().is_valid());
 
   exec.revert(board);
 
-  EXPECT_TRUE(board.get_state().en_passant_square().is_valid());
-  EXPECT_EQ(board.get_state().en_passant_square(), D6);
+  EXPECT_TRUE(board.get_state().get_en_passant_square().is_valid());
+  EXPECT_EQ(board.get_state().get_en_passant_square(), D6);
 }
 
 TEST(MoveExecutionTest, Promotion) {
@@ -418,14 +418,14 @@ TEST(MoveExecutionTest, DoublePawnPushSetsEnPassantSquare) {
   exec.apply(board);
 
   const BoardState state = board.get_state();
-  ASSERT_TRUE(state.en_passant_square().is_valid());
-  EXPECT_EQ(state.en_passant_square(), E3);
+  ASSERT_TRUE(state.get_en_passant_square().is_valid());
+  EXPECT_EQ(state.get_en_passant_square(), E3);
 
   exec.revert(board);
 
   EXPECT_TRUE(board.get_piece(E2).is_valid());
   EXPECT_EQ(board.get_piece(E2), WHITE_PAWN);
-  EXPECT_FALSE(board.get_state().en_passant_square().is_valid());
+  EXPECT_FALSE(board.get_state().get_en_passant_square().is_valid());
 }
 
 TEST(MoveExecutionTest, KingMoveRevokesCastlingRights) {
@@ -530,7 +530,7 @@ TEST(MoveExecutionTest, HalfMoveClockResetsOnPawnMove) {
 
   exec.apply(board);
 
-  EXPECT_EQ(board.get_state().halfmove_clock(), 0);
+  EXPECT_EQ(board.get_state().get_halfmove_clock(), 0);
 }
 
 TEST(MoveExecutionTest, HalfMoveClockResetsOnCapture) {
@@ -548,7 +548,7 @@ TEST(MoveExecutionTest, HalfMoveClockResetsOnCapture) {
 
   exec.apply(board);
 
-  EXPECT_EQ(board.get_state().halfmove_clock(), 0);
+  EXPECT_EQ(board.get_state().get_halfmove_clock(), 0);
 }
 
 TEST(MoveExecutionTest, HalfMoveClockResetsOnCaptureWithoutTheCaptureFlag) {
@@ -568,7 +568,7 @@ TEST(MoveExecutionTest, HalfMoveClockResetsOnCaptureWithoutTheCaptureFlag) {
   exec.apply(board);
 
   EXPECT_EQ(board.get_piece(C4), WHITE_ROOK);
-  EXPECT_EQ(board.get_state().halfmove_clock(), 0);
+  EXPECT_EQ(board.get_state().get_halfmove_clock(), 0);
 }
 
 TEST(MoveExecutionTest, HalfMoveClockIncrementsOnQuietMove) {
@@ -586,7 +586,7 @@ TEST(MoveExecutionTest, HalfMoveClockIncrementsOnQuietMove) {
 
   exec.apply(board);
 
-  EXPECT_EQ(board.get_state().halfmove_clock(), state.halfmove_clock() + 1);
+  EXPECT_EQ(board.get_state().get_halfmove_clock(), state.get_halfmove_clock() + 1);
 }
 
 TEST(MoveExecutionTest, HalfMoveClockIncrementsOverTwoQuietMoves) {
@@ -604,14 +604,14 @@ TEST(MoveExecutionTest, HalfMoveClockIncrementsOverTwoQuietMoves) {
   const MoveExecution wexec(board, wmove);
   wexec.apply(board);
 
-  EXPECT_EQ(board.get_state().halfmove_clock(), state.halfmove_clock() + 1);
+  EXPECT_EQ(board.get_state().get_halfmove_clock(), state.get_halfmove_clock() + 1);
 
   // Black quiet move
   const Move bmove = Move::make(G8, F6, false);
   const MoveExecution bexec(board, bmove);
   bexec.apply(board);
 
-  EXPECT_EQ(board.get_state().halfmove_clock(), state.halfmove_clock() + 2);
+  EXPECT_EQ(board.get_state().get_halfmove_clock(), state.get_halfmove_clock() + 2);
 }
 
 TEST(MoveExecutionTest, HalfMoveClockRestoredOnRevert) {
@@ -628,12 +628,12 @@ TEST(MoveExecutionTest, HalfMoveClockRestoredOnRevert) {
 
   exec.apply(board);
 
-  EXPECT_EQ(board.get_state().halfmove_clock(), before.halfmove_clock() + 1);
+  EXPECT_EQ(board.get_state().get_halfmove_clock(), before.get_halfmove_clock() + 1);
 
   exec.revert(board);
 
   const BoardState after = board.get_state();
-  EXPECT_EQ(after.halfmove_clock(), before.halfmove_clock());
+  EXPECT_EQ(after.get_halfmove_clock(), before.get_halfmove_clock());
   EXPECT_EQ(after.is_white_to_move(), before.is_white_to_move());
 }
 
@@ -653,7 +653,7 @@ TEST(MoveExecutionTest, HalfMoveClockIncrementThenResetOnCapture) {
     const MoveExecution exec1(board, move1);
     exec1.apply(board);
 
-    EXPECT_EQ(board.get_state().halfmove_clock(), state.halfmove_clock() + 1);
+    EXPECT_EQ(board.get_state().get_halfmove_clock(), state.get_halfmove_clock() + 1);
   }
 
   // Capture bishop
@@ -663,7 +663,7 @@ TEST(MoveExecutionTest, HalfMoveClockIncrementThenResetOnCapture) {
     exec2.apply(board);
 
     EXPECT_EQ(board.get_piece(E5), WHITE_KNIGHT);
-    EXPECT_EQ(board.get_state().halfmove_clock(), 0);
+    EXPECT_EQ(board.get_state().get_halfmove_clock(), 0);
   }
 }
 
@@ -700,7 +700,7 @@ TEST(MoveExecutionTest, FullMoveDoesNotIncrementOnWhiteMove) {
 
   exec.apply(board);
 
-  EXPECT_EQ(board.get_state().fullmove_number(), state.fullmove_number());
+  EXPECT_EQ(board.get_state().get_fullmove_number(), state.get_fullmove_number());
 }
 
 TEST(MoveExecutionTest, FullMoveIncrementsOnBlackMove) {
@@ -717,7 +717,7 @@ TEST(MoveExecutionTest, FullMoveIncrementsOnBlackMove) {
 
   exec.apply(board);
 
-  EXPECT_EQ(board.get_state().fullmove_number(), state.fullmove_number() + 1);
+  EXPECT_EQ(board.get_state().get_fullmove_number(), state.get_fullmove_number() + 1);
 }
 
 TEST(MoveExecutionTest, FullMoveNumberSequentialTurns) {
@@ -734,13 +734,13 @@ TEST(MoveExecutionTest, FullMoveNumberSequentialTurns) {
   const Move wmove = Move::make_double_pawn_push(E2, E4);
   const MoveExecution wexec(board, wmove);
   wexec.apply(board);
-  EXPECT_EQ(board.get_state().fullmove_number(), state.fullmove_number());
+  EXPECT_EQ(board.get_state().get_fullmove_number(), state.get_fullmove_number());
 
   // Black moves -> should increment to 5
   const Move bmove = Move::make_double_pawn_push(E7, E5);
   const MoveExecution bexec(board, bmove);
   bexec.apply(board);
-  EXPECT_EQ(board.get_state().fullmove_number(), state.fullmove_number() + 1);
+  EXPECT_EQ(board.get_state().get_fullmove_number(), state.get_fullmove_number() + 1);
 }
 
 TEST(MoveExecutionTest, FullMoveNumberRestoredOnRevert) {
@@ -757,11 +757,11 @@ TEST(MoveExecutionTest, FullMoveNumberRestoredOnRevert) {
   const MoveExecution exec(board, move);
 
   exec.apply(board);
-  ASSERT_EQ(board.get_state().fullmove_number(), before.fullmove_number() + 1);
+  ASSERT_EQ(board.get_state().get_fullmove_number(), before.get_fullmove_number() + 1);
 
   exec.revert(board);
 
-  EXPECT_EQ(board.get_state().fullmove_number(), before.fullmove_number());
+  EXPECT_EQ(board.get_state().get_fullmove_number(), before.get_fullmove_number());
   EXPECT_EQ(board.get_state().is_white_to_move(), before.is_white_to_move());
 }
 
@@ -801,8 +801,8 @@ TEST(MoveExecutionTest, CountersStopAtTheirLargestValue) {
   const MoveExecution exec(board, Move::make(E8, D8));
   exec.apply(board);
 
-  EXPECT_EQ(board.get_state().halfmove_clock(), BoardState::MAX_HALFMOVE_CLOCK);
-  EXPECT_EQ(board.get_state().fullmove_number(), BoardState::MAX_FULLMOVE_NUMBER);
+  EXPECT_EQ(board.get_state().get_halfmove_clock(), BoardState::MAX_HALFMOVE_CLOCK);
+  EXPECT_EQ(board.get_state().get_fullmove_number(), BoardState::MAX_FULLMOVE_NUMBER);
 }
 
 }  // namespace bitbishop::testing

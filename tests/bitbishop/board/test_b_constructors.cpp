@@ -45,9 +45,9 @@ TEST(BoardTest, FENWithoutClocksUsesDefaultCounters) {
 
   const BoardState state = board.get_state();
   EXPECT_FALSE(state.is_white_to_move());
-  EXPECT_FALSE(state.en_passant_square().is_valid());
-  EXPECT_EQ(state.halfmove_clock(), 0);
-  EXPECT_EQ(state.fullmove_number(), 1);
+  EXPECT_FALSE(state.get_en_passant_square().is_valid());
+  EXPECT_EQ(state.get_halfmove_clock(), 0);
+  EXPECT_EQ(state.get_fullmove_number(), 1);
 }
 
 /**
@@ -157,8 +157,8 @@ TEST(BoardTest, FENCountersAtTheirLargestValuesAreKept) {
   const std::string fen = "4k3/8/8/8/8/8/8/4K3 w - - 255 4095";
   const Board board(fen);
 
-  EXPECT_EQ(board.get_state().halfmove_clock(), BoardState::MAX_HALFMOVE_CLOCK);
-  EXPECT_EQ(board.get_state().fullmove_number(), BoardState::MAX_FULLMOVE_NUMBER);
+  EXPECT_EQ(board.get_state().get_halfmove_clock(), BoardState::MAX_HALFMOVE_CLOCK);
+  EXPECT_EQ(board.get_state().get_fullmove_number(), BoardState::MAX_FULLMOVE_NUMBER);
   EXPECT_EQ(board.get_fen(), fen);
 }
 

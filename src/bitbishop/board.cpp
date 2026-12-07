@@ -70,8 +70,8 @@ Board::Board(const std::string& fen) {
 
   // Fifth and sixth tokens: halfmove clock and fullmove number, kept at their default when the FEN omits them. Each is
   // stored on a few bits (see BoardState), so a value out of their range is refused.
-  int halfmove_clock = m_state.halfmove_clock();
-  int fullmove_number = m_state.fullmove_number();
+  int halfmove_clock = m_state.get_halfmove_clock();
+  int fullmove_number = m_state.get_fullmove_number();
   iss >> halfmove_clock >> fullmove_number;
   if (halfmove_clock < 0 || halfmove_clock > BoardState::MAX_HALFMOVE_CLOCK) {
     throw std::invalid_argument(std::format("Invalid FEN '{}', the halfmove clock must stay in range [0, {}]", fen,
@@ -232,7 +232,7 @@ bool Board::operator==(const Board& other) const noexcept {
   // Only the piece bitboards are compared: the mailbox and the side occupancy are caches derived from them.
   // Do not compare half-move clock and full-move number
   // This is not relevant for position identity and we don't care about game history equality
-  return m_pieces == other.m_pieces && m_state.same_position(other.m_state);
+  return m_pieces == other.m_pieces && m_state.is_same_position(other.m_state);
 }
 
 std::string Board::get_fen() const {
@@ -280,16 +280,16 @@ std::string Board::get_fen() const {
   fen += ' ';
 
   // En passant target
-  const Square epsq = m_state.en_passant_square();
+  const Square epsq = m_state.get_en_passant_square();
   fen += (epsq ? epsq.to_string() : "-");
   fen += ' ';
 
   // Halfmove clock
-  fen += std::to_string(m_state.halfmove_clock());
+  fen += std::to_string(m_state.get_halfmove_clock());
   fen += ' ';
 
   // Fullmove number
-  fen += std::to_string(m_state.fullmove_number());
+  fen += std::to_string(m_state.get_fullmove_number());
 
   return fen;
 }

@@ -166,7 +166,7 @@ TEST(BoardZobristTest, SetStateEnPassantUpdatesHash) {
   next.set_en_passant_square(squares::NO_SQUARE);
 
   zobrist::Hash expected = reference_hash;
-  expected.toggle_en_passant_square(prev.en_passant_square());
+  expected.toggle_en_passant_square(prev.get_en_passant_square());
 
   board.set_state(next);
   EXPECT_EQ(board.get_zobrist_hash(), expected);
@@ -201,8 +201,8 @@ TEST(BoardZobristTest, SetStateHistoryCountersDoNotAffectHash) {
   Board board = Board::StartingPosition();
 
   BoardState next = board.get_state();
-  next.set_halfmove_clock(next.halfmove_clock() + 1);
-  next.set_fullmove_number(next.fullmove_number() + 1);
+  next.set_halfmove_clock(next.get_halfmove_clock() + 1);
+  next.set_fullmove_number(next.get_fullmove_number() + 1);
 
   const zobrist::Hash reference_hash = board.get_zobrist_hash();
 

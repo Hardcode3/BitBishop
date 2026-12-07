@@ -49,44 +49,44 @@ TEST(BoardStateTest, FitsIn32Bits) { EXPECT_EQ(sizeof(BoardState), 4U); }
 TEST(BoardStateTest, DefaultStateIsWhiteToMoveWithoutRightsAtMoveOne) {
   const BoardState state;
 
-  EXPECT_EQ(state.side_to_move(), Color::WHITE);
+  EXPECT_EQ(state.get_side_to_move(), Color::WHITE);
   EXPECT_TRUE(state.is_white_to_move());
   EXPECT_EQ(state.castling_rights(), 0U);
-  EXPECT_EQ(state.en_passant_square(), NO_SQUARE);
-  EXPECT_EQ(state.halfmove_clock(), 0);
-  EXPECT_EQ(state.fullmove_number(), 1);
+  EXPECT_EQ(state.get_en_passant_square(), NO_SQUARE);
+  EXPECT_EQ(state.get_halfmove_clock(), 0);
+  EXPECT_EQ(state.get_fullmove_number(), 1);
 }
 
 TEST(BoardStateTest, PacksCastlingThenSideThenEnPassantThenCounters) {
   // Castling rights in bits 0-3, White to move in bit 4 (clear: Black), the en passant square in bits 5-11, the
   // halfmove clock in bits 12-19 and the fullmove number in bits 20-31. E3 is square 20, NO_SQUARE is 64.
-  VALIDATE_CX(full_state().raw() == (ALL_RIGHTS_MASK | (20U << 5U) | (static_cast<unsigned>(HALFMOVE_CLOCK) << 12U) |
+  VALIDATE_CX(full_state().get() == (ALL_RIGHTS_MASK | (20U << 5U) | (static_cast<unsigned>(HALFMOVE_CLOCK) << 12U) |
                                      (static_cast<unsigned>(FULLMOVE_NUMBER) << 20U)));
-  VALIDATE_CX(BoardState{}.raw() == ((1U << 4U) | (64U << 5U) | (1U << 20U)));
+  VALIDATE_CX(BoardState{}.get() == ((1U << 4U) | (64U << 5U) | (1U << 20U)));
 }
 
 TEST(BoardStateTest, EachFieldIsReadBackWithoutTouchingTheOthers) {
   const BoardState state = full_state();
 
-  EXPECT_EQ(state.side_to_move(), Color::BLACK);
+  EXPECT_EQ(state.get_side_to_move(), Color::BLACK);
   EXPECT_EQ(state.castling_rights(), ALL_RIGHTS_MASK);
-  EXPECT_EQ(state.en_passant_square(), E3);
-  EXPECT_EQ(state.halfmove_clock(), HALFMOVE_CLOCK);
-  EXPECT_EQ(state.fullmove_number(), FULLMOVE_NUMBER);
+  EXPECT_EQ(state.get_en_passant_square(), E3);
+  EXPECT_EQ(state.get_halfmove_clock(), HALFMOVE_CLOCK);
+  EXPECT_EQ(state.get_fullmove_number(), FULLMOVE_NUMBER);
 }
 
 TEST(BoardStateTest, SideToMoveCanBeSetAndFlipped) {
   BoardState state;
 
   state.set_side_to_move(Color::BLACK);
-  EXPECT_EQ(state.side_to_move(), Color::BLACK);
+  EXPECT_EQ(state.get_side_to_move(), Color::BLACK);
   EXPECT_FALSE(state.is_white_to_move());
 
-  state.flip_side_to_move();
-  EXPECT_EQ(state.side_to_move(), Color::WHITE);
+  state.toggle_side_to_move();
+  EXPECT_EQ(state.get_side_to_move(), Color::WHITE);
 
-  state.flip_side_to_move();
-  EXPECT_EQ(state.side_to_move(), Color::BLACK);
+  state.toggle_side_to_move();
+  EXPECT_EQ(state.get_side_to_move(), Color::BLACK);
 }
 
 TEST(BoardStateTest, CastlingRightsAreOneBitEachInFenOrder) {
@@ -111,8 +111,8 @@ TEST(BoardStateTest, KeepCastlingRightsRemovesOnlyTheRightsMissingFromTheMask) {
   state.keep_castling_rights(kept);
 
   EXPECT_EQ(state.castling_rights(), kept);
-  EXPECT_EQ(state.en_passant_square(), E3);  // The other fields are untouched
-  EXPECT_EQ(state.halfmove_clock(), HALFMOVE_CLOCK);
+  EXPECT_EQ(state.get_en_passant_square(), E3);  // The other fields are untouched
+  EXPECT_EQ(state.get_halfmove_clock(), HALFMOVE_CLOCK);
 }
 
 TEST(BoardStateTest, KeepCastlingRightsNeverGrantsARight) {
@@ -130,8 +130,8 @@ TEST(BoardStateTest, EveryEnPassantSquareRoundTrips) {
     const Square square(index, std::in_place);
     state.set_en_passant_square(square);
 
-    ASSERT_EQ(state.en_passant_square(), square);
-    ASSERT_EQ(state.halfmove_clock(), HALFMOVE_CLOCK);
+    ASSERT_EQ(state.get_en_passant_square(), square);
+    ASSERT_EQ(state.get_halfmove_clock(), HALFMOVE_CLOCK);
   }
 }
 
@@ -141,18 +141,18 @@ TEST(BoardStateTest, CountersHoldTheirWholeRange) {
   state.set_halfmove_clock(BoardState::MAX_HALFMOVE_CLOCK);
   state.set_fullmove_number(BoardState::MAX_FULLMOVE_NUMBER);
 
-  EXPECT_EQ(state.halfmove_clock(), 255);
-  EXPECT_EQ(state.fullmove_number(), 4095);
-  EXPECT_EQ(state.en_passant_square(), E3);
+  EXPECT_EQ(state.get_halfmove_clock(), 255);
+  EXPECT_EQ(state.get_fullmove_number(), 4095);
+  EXPECT_EQ(state.get_en_passant_square(), E3);
   EXPECT_EQ(state.castling_rights(), ALL_RIGHTS_MASK);
 }
 
 TEST(BoardStateTest, AccessorsAreConstantExpressions) {
-  VALIDATE_CX(full_state().side_to_move() == Color::BLACK);
+  VALIDATE_CX(full_state().get_side_to_move() == Color::BLACK);
   VALIDATE_CX(full_state().has_castling_right(CastlingRight::BLACK_QUEENSIDE));
-  VALIDATE_CX(full_state().en_passant_square() == E3);
-  VALIDATE_CX(full_state().halfmove_clock() == HALFMOVE_CLOCK);
-  VALIDATE_CX(full_state().fullmove_number() == FULLMOVE_NUMBER);
+  VALIDATE_CX(full_state().get_en_passant_square() == E3);
+  VALIDATE_CX(full_state().get_halfmove_clock() == HALFMOVE_CLOCK);
+  VALIDATE_CX(full_state().get_fullmove_number() == FULLMOVE_NUMBER);
 }
 
 TEST(BoardStateTest, IdenticalStatesEqual) {
@@ -164,15 +164,15 @@ TEST(BoardStateTest, DifferentInAnyFieldUnequal) {
   const BoardState reference = full_state();
 
   BoardState side = reference;
-  side.flip_side_to_move();
+  side.toggle_side_to_move();
   BoardState castling = reference;
   castling.set_castling_right(CastlingRight::BLACK_KINGSIDE, false);
   BoardState en_passant = reference;
   en_passant.set_en_passant_square(NO_SQUARE);
   BoardState halfmove = reference;
-  halfmove.set_halfmove_clock(reference.halfmove_clock() + 1);
+  halfmove.set_halfmove_clock(reference.get_halfmove_clock() + 1);
   BoardState fullmove = reference;
-  fullmove.set_fullmove_number(reference.fullmove_number() + 1);
+  fullmove.set_fullmove_number(reference.get_fullmove_number() + 1);
 
   for (const BoardState& other : {side, castling, en_passant, halfmove, fullmove}) {
     EXPECT_NE(reference, other);
@@ -186,18 +186,18 @@ TEST(BoardStateTest, SamePositionIgnoresOnlyTheMoveCounters) {
   BoardState counters = reference;
   counters.set_halfmove_clock(0);
   counters.set_fullmove_number(1);
-  EXPECT_TRUE(reference.same_position(counters));
+  EXPECT_TRUE(reference.is_same_position(counters));
   EXPECT_NE(reference, counters);
 
   BoardState side = reference;
-  side.flip_side_to_move();
+  side.toggle_side_to_move();
   BoardState castling = reference;
   castling.set_castling_right(CastlingRight::WHITE_KINGSIDE, false);
   BoardState en_passant = reference;
   en_passant.set_en_passant_square(E6);
-  EXPECT_FALSE(reference.same_position(side));
-  EXPECT_FALSE(reference.same_position(castling));
-  EXPECT_FALSE(reference.same_position(en_passant));
+  EXPECT_FALSE(reference.is_same_position(side));
+  EXPECT_FALSE(reference.is_same_position(castling));
+  EXPECT_FALSE(reference.is_same_position(en_passant));
 }
 
 }  // namespace bitbishop::testing

@@ -54,17 +54,17 @@ CX_INLINE std::array<std::uint8_t, BOARD_SIZE> CASTLING_RIGHTS_KEPT = [] CX_EXEC
 BoardState state_after(const BoardState& before, const Move& move, Piece moving, Piece captured) {
   BoardState after = before;
 
-  after.flip_side_to_move();
+  after.toggle_side_to_move();
 
   // FEN fullmove number: starts at 1 and is incremented after Black's move. Both counters stop at their largest value
   // rather than overflow their bits: a game never gets there, but a FEN may start close to it.
   if (!before.is_white_to_move()) {
-    after.set_fullmove_number(std::min(before.fullmove_number() + 1, BoardState::MAX_FULLMOVE_NUMBER));
+    after.set_fullmove_number(std::min(before.get_fullmove_number() + 1, BoardState::MAX_FULLMOVE_NUMBER));
   }
 
   // 50-move rule: a pawn move or a capture resets the clock
   after.set_halfmove_clock(
-      (moving.is_pawn() || captured) ? 0 : std::min(before.halfmove_clock() + 1, BoardState::MAX_HALFMOVE_CLOCK));
+      (moving.is_pawn() || captured) ? 0 : std::min(before.get_halfmove_clock() + 1, BoardState::MAX_HALFMOVE_CLOCK));
 
   // A double pawn push opens the square it crosses to en passant, for the next move only. On the file of the pawn,
   // that square is halfway between the two squares of the move.
