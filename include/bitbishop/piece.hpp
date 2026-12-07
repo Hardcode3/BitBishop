@@ -3,6 +3,7 @@
 #include <array>
 #include <bitbishop/color.hpp>
 #include <bitbishop/config.hpp>
+#include <cassert>
 #include <cctype>
 #include <cstddef>
 #include <cstdint>
@@ -20,10 +21,16 @@ namespace bitbishop {
  * - White pieces are uppercase (P, N, B, R, Q, K)
  * - Black pieces are lowercase (p, n, b, r, q, k)
  *
- * A piece is stored in one byte: its type in bits 0-2 and its color in bits 3-4 (`type | color << 3`).
+ * A piece is stored in one byte, `type | color << 3`. Layout, most significant bit on the left:
+ * @code
+ *   7  6  5 |  4  3  |  2  1  0
+ *   unused  | color  |   type
+ * @endcode
+ * That byte is also the table index of the piece, see to_index(Piece).
  *
  * pieces::NO_PIECE stands for "no piece" (empty square, no promotion, no capture): its type is NO_TYPE and its color
- * Color::NO_COLOR, so every `is_*()` predicate is false for it. It is also what the default constructor builds.
+ * Color::NO_COLOR, so every `is_*()` predicate is false for it. It is also what the default constructor builds, and
+ * the only piece without a real type or color: the constructor refuses a real type with NO_COLOR, or the reverse.
  * Test a piece before using it as an index (board bitboards, Zobrist tables) or converting it to a character, either
  * in a boolean context (`if (captured_piece)`) or with is_valid() where a bool value is needed. Both mean the same.
  */
@@ -65,14 +72,49 @@ class Piece {
   static CX_INLINE unsigned COLOR_SHIFT = 3;   ///< Position of the color
   static CX_INLINE unsigned TYPE_MASK = 0x7U;  ///< Bits of the type
 
+  /// Byte of NO_PIECE
+  static CX_INLINE std::uint8_t NO_PIECE_DATA = static_cast<std::uint8_t>(
+      static_cast<unsigned>(NO_TYPE) | (static_cast<unsigned>(Color::NO_COLOR) << COLOR_SHIFT));
+
   /// Packs a type and a color in the byte of a piece
   [[nodiscard]] static CX_FN std::uint8_t pack(Type type, Color color) noexcept {
     return static_cast<std::uint8_t>(static_cast<unsigned>(type) | (static_cast<unsigned>(color) << COLOR_SHIFT));
   }
 
-  std::uint8_t m_data = pack(NO_TYPE, Color::NO_COLOR);  ///< type | (color << COLOR_SHIFT)
+  std::uint8_t m_data = NO_PIECE_DATA;  ///< type | (color << COLOR_SHIFT)
 
  public:
+  /**
+   * @brief Size of a table indexed by to_index(Piece): `WHITE << 3` (8, the first white entry) + TYPE_COUNT (6) = 14.
+   */
+  static CX_VALUE std::size_t INDEX_COUNT = (static_cast<std::size_t>(Color::WHITE) << COLOR_SHIFT) + TYPE_COUNT;
+
+  /**
+   * @brief Converts a piece to an index, for tables of INDEX_COUNT entries.
+   *
+   * The index is the byte of the piece itself (see Piece): there is nothing to compute. A table laid out as
+   * `[color][type]` would need the color (`>> 3`), the type (`& 7`) and `color * 6 + type` on every access; board
+   * bitboards and Zobrist keys are looked up on every move.
+   *
+   * The price is two unused entries. The type has 3 bits, so each color spans 8 entries, of which only 6 are pieces:
+   * @code
+   *   color | type | index | piece
+   *     00  | 000  |   0   | p        Black: 0 to 5
+   *     00  | 101  |   5   | k
+   *     00  | 11x  |  6-7  | -        unused (no type)
+   *     01  | 000  |   8   | P        White: 8 to 13
+   *     01  | 101  |  13   | K
+   * @endcode
+   *
+   * @pre `piece` is valid (see is_valid()): NO_PIECE is 22, out of the table.
+   * @param piece The piece to convert
+   * @return The index of the piece, below INDEX_COUNT
+   */
+  [[nodiscard]] friend CX_FN std::size_t to_index(Piece piece) noexcept {
+    assert(piece.is_valid());
+    return piece.m_data;
+  }
+
   /**
    * @brief Constructs NO_PIECE, "no piece".
    */
@@ -80,10 +122,13 @@ class Piece {
 
   /**
    * @brief Constructs a piece from a type and color.
+   * @pre Both are real, or `type` is NO_TYPE and `color` Color::NO_COLOR (which builds NO_PIECE).
    * @param type Piece type
    * @param color Piece color
    */
-  explicit CX_FN Piece(Type type, Color color) noexcept : m_data(pack(type, color)) {}
+  explicit CX_FN Piece(Type type, Color color) noexcept : m_data(pack(type, color)) {
+    assert((type == NO_TYPE) == (color == Color::NO_COLOR));
+  }
 
   /**
    * @brief Constructs a piece from a character representation.
@@ -204,10 +249,13 @@ class Piece {
   }
 
   /**
-   * @brief Checks that the piece is a real piece: its type is not NO_TYPE and its color is not Color::NO_COLOR.
-   * @return false for NO_PIECE, true for any piece built from a real type and color
+   * @brief Checks that the piece is a real piece, i.e. not NO_PIECE.
+   *
+   * A single comparison: NO_PIECE is the only piece without a real type and color (see the constructor).
+   *
+   * @return false for NO_PIECE, true for any other piece
    */
-  [[nodiscard]] CX_FN bool is_valid() const noexcept { return type() != NO_TYPE && bitbishop::is_valid(color()); }
+  [[nodiscard]] CX_FN bool is_valid() const noexcept { return m_data != NO_PIECE_DATA; }
 
   /**
    * @brief Same as is_valid(), for boolean contexts: `if (captured_piece)`, `if (const Piece piece =

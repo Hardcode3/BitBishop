@@ -1,8 +1,10 @@
 #include <gtest/gtest.h>
 
 #include <bitbishop/color.hpp>
+#include <bitbishop/helpers/assertions.hpp>
 #include <bitbishop/piece.hpp>
 #include <stdexcept>
+#include <tuple>
 
 namespace bitbishop::testing {
 
@@ -218,8 +220,15 @@ TEST(PieceTest, NoPieceKeepsNoTypeAndNoColor) {
   EXPECT_EQ(pieces::NO_PIECE.type(), Piece::NO_TYPE);
   EXPECT_EQ(pieces::NO_PIECE.color(), Color::NO_COLOR);
   EXPECT_FALSE(pieces::NO_PIECE.is_valid());
-  EXPECT_FALSE(Piece(Piece::QUEEN, Color::NO_COLOR).is_valid());
-  EXPECT_FALSE(Piece(Piece::NO_TYPE, Color::WHITE).is_valid());
+  EXPECT_EQ(Piece(Piece::NO_TYPE, Color::NO_COLOR), pieces::NO_PIECE);
+}
+
+TEST(PieceDeathTest, RealTypeWithoutColorAsserts) {
+  EXPECT_ASSERTION_FAILURE(std::ignore = Piece(Piece::QUEEN, Color::NO_COLOR), "Assertion.*type == NO_TYPE");
+}
+
+TEST(PieceDeathTest, RealColorWithoutTypeAsserts) {
+  EXPECT_ASSERTION_FAILURE(std::ignore = Piece(Piece::NO_TYPE, Color::WHITE), "Assertion.*type == NO_TYPE");
 }
 
 }  // namespace bitbishop::testing

@@ -95,7 +95,7 @@ Board Board::Empty() { return Board("8/8/8/8/8/8/8/8 b - - 0 1"); }
 void Board::set_piece(Square square, Piece piece) noexcept {
   remove_piece(square);
 
-  m_pieces[to_index(piece.color())][to_index(piece.type())].set(square);
+  m_pieces[to_index(piece)].set(square);
   m_side_occupancy[to_index(piece.color())].set(square);
   m_mailbox[square.flat_index()] = piece;
   m_zobrist_hash.toggle_piece(square, piece);
@@ -107,7 +107,7 @@ void Board::remove_piece(Square square) noexcept {
     return;
   }
 
-  m_pieces[to_index(piece.color())][to_index(piece.type())].clear(square);
+  m_pieces[to_index(piece)].clear(square);
   m_side_occupancy[to_index(piece.color())].clear(square);
   m_mailbox[square.flat_index()] = pieces::NO_PIECE;
   m_zobrist_hash.toggle_piece(square, piece);

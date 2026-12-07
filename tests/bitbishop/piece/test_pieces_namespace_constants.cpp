@@ -1,8 +1,10 @@
 #include <gtest/gtest.h>
 
+#include <array>
 #include <bitbishop/color.hpp>
 #include <bitbishop/helpers/assertions.hpp>
 #include <bitbishop/piece.hpp>
+#include <cstddef>
 
 namespace bitbishop::testing {
 
@@ -84,17 +86,38 @@ TEST(PieceTest, NoPieceIsTheDefaultPieceAndIsNotValid) {
 }
 
 /**
- * @test Verifies is_valid() is true for every real piece, and false as soon as the type or the color is missing.
+ * @test Verifies is_valid() is true for every real piece and false for NO_PIECE only.
  */
-TEST(PieceTest, IsValidRequiresBothARealTypeAndARealColor) {
+TEST(PieceTest, IsValidIsFalseForNoPieceOnly) {
   for (const Color color : ALL_COLORS) {
     for (const Piece::Type type : Piece::ALL_TYPES) {
       EXPECT_TRUE(Piece(type, color).is_valid());
     }
   }
 
-  VALIDATE_CX(!Piece(Piece::NO_TYPE, Color::WHITE).is_valid());
-  VALIDATE_CX(!Piece(Piece::PAWN, Color::NO_COLOR).is_valid());
+  VALIDATE_CX(pieces::WHITE_KING.is_valid());
+  VALIDATE_CX(!pieces::NO_PIECE.is_valid());
+}
+
+/**
+ * @test Verifies to_index() gives each piece its own entry below INDEX_COUNT: 0 to 5 for Black, 8 to 13 for White.
+ */
+TEST(PieceTest, ToIndexGivesEachPieceItsOwnEntry) {
+  std::array<bool, Piece::INDEX_COUNT> taken{};
+  for (const Color color : ALL_COLORS) {
+    for (const Piece::Type type : Piece::ALL_TYPES) {
+      const std::size_t index = to_index(Piece(type, color));
+
+      ASSERT_LT(index, Piece::INDEX_COUNT);
+      EXPECT_FALSE(taken.at(index)) << "two pieces share entry " << index;
+      taken.at(index) = true;
+    }
+  }
+
+  VALIDATE_CX(to_index(pieces::BLACK_PAWN) == 0);
+  VALIDATE_CX(to_index(pieces::BLACK_KING) == 5);
+  VALIDATE_CX(to_index(pieces::WHITE_PAWN) == 8);
+  VALIDATE_CX(to_index(pieces::WHITE_KING) == Piece::INDEX_COUNT - 1);
 }
 
 /**
@@ -105,8 +128,7 @@ TEST(PieceTest, BoolConversionIsIsValid) {
 
   VALIDATE_CX(!static_cast<bool>(NO_PIECE));
   VALIDATE_CX(static_cast<bool>(WHITE_PAWN));
-  VALIDATE_CX(!static_cast<bool>(Piece(Piece::NO_TYPE, Color::WHITE)));
-  VALIDATE_CX(!static_cast<bool>(Piece(Piece::PAWN, Color::NO_COLOR)));
+  VALIDATE_CX(static_cast<bool>(BLACK_KING));
 }
 
 }  // namespace bitbishop::testing
