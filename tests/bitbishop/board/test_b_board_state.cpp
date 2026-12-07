@@ -154,6 +154,9 @@ TEST(BoardStateTest, AccessorsAreConstantExpressions) {
   VALIDATE_CX(full_state().get_en_passant_square() == E3);
   VALIDATE_CX(full_state().get_halfmove_clock() == HALFMOVE_CLOCK);
   VALIDATE_CX(full_state().get_fullmove_number() == FULLMOVE_NUMBER);
+  VALIDATE_CX(full_state() == full_state());
+  VALIDATE_CX(full_state().is_same_position(full_state()));
+  VALIDATE_CX(!BoardState{}.is_same_position(full_state()));
 }
 
 TEST(BoardStateTest, IdenticalStatesEqual) {
