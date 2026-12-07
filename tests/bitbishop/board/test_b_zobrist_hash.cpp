@@ -143,7 +143,7 @@ TEST(BoardZobristTest, SetStateCastlingRightsUpdatesHash) {
   const BoardState prev = board.get_state();
 
   BoardState next = prev;
-  next.m_white_castle_kingside = false;
+  next.unset_castling_right(CastlingRight::WHITE_KINGSIDE);
 
   zobrist::Hash expected = reference_hash;
   expected.toggle_castling_rights(prev).toggle_castling_rights(next);
@@ -163,10 +163,10 @@ TEST(BoardZobristTest, SetStateEnPassantUpdatesHash) {
   const BoardState prev = board.get_state();
 
   BoardState next = prev;
-  next.m_en_passant_sq = squares::NO_SQUARE;
+  next.set_en_passant_square(squares::NO_SQUARE);
 
   zobrist::Hash expected = reference_hash;
-  expected.toggle_en_passant_square(prev.m_en_passant_sq);
+  expected.toggle_en_passant_square(prev.get_en_passant_square());
 
   board.set_state(next);
   EXPECT_EQ(board.get_zobrist_hash(), expected);
@@ -183,7 +183,7 @@ TEST(BoardZobristTest, SetStateSideToMoveUpdatesHash) {
   const BoardState prev = board.get_state();
 
   BoardState next = prev;
-  next.m_is_white_turn = false;
+  next.set_side_to_move(Color::BLACK);
 
   zobrist::Hash expected = reference_hash;
   expected.toggle_side_to_move();
@@ -201,8 +201,8 @@ TEST(BoardZobristTest, SetStateHistoryCountersDoNotAffectHash) {
   Board board = Board::StartingPosition();
 
   BoardState next = board.get_state();
-  next.m_halfmove_clock += 1;
-  next.m_fullmove_number += 1;
+  next.set_halfmove_clock(next.get_halfmove_clock() + 1);
+  next.set_fullmove_number(next.get_fullmove_number() + 1);
 
   const zobrist::Hash reference_hash = board.get_zobrist_hash();
 

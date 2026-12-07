@@ -26,7 +26,7 @@ int quiesce(moves::Position& position, int alpha, int beta, SearchStats& stats, 
 
   const Board& board = position.get_board();
 
-  if (board.get_state().m_halfmove_clock >= MAX_HALF_MOVES_BEFORE_DRAW) {
+  if (board.get_state().get_halfmove_clock() >= MAX_HALF_MOVES_BEFORE_DRAW) {
     return 0;
   }
 
@@ -111,7 +111,7 @@ BestMove negamax(moves::Position& position, std::size_t depth, int alpha, int be
     return best;
   }
 
-  if (board.get_state().m_halfmove_clock >= MAX_HALF_MOVES_BEFORE_DRAW) {
+  if (board.get_state().get_halfmove_clock() >= MAX_HALF_MOVES_BEFORE_DRAW) {
     best.score = 0;
     return best;
   }

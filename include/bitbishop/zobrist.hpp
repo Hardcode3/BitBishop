@@ -10,6 +10,7 @@
 #include <bitbishop/square.hpp>
 #include <cstddef>
 #include <cstdint>
+#include <initializer_list>
 #include <iosfwd>
 #include <type_traits>
 
@@ -42,16 +43,17 @@ CX_INLINE uint64_t SEED = 0x994c3ac5e71fafcbULL;
  *
  * | Member       | One number for...                          | Count   | In the hash of a position...     |
  * |--------------|--------------------------------------------|---------|----------------------------------|
- * | `pieces`     | each piece (type and color) on each square | 12 × 64 | once per piece on the board      |
+ * | `pieces`     | each piece (type and color) on each square | 14 × 64 | once per piece on the board      |
  * | `castling`   | each combination of castling rights        | 16      | always, exactly once             |
  * | `en_passant` | each file (a–h) of the en-passant square   | 8       | if there is an en-passant square |
  * | `side`       | Black to move                              | 1       | if Black is to move              |
  *
- * The castling number is present even when no right is left (combination 0). piece_index() gives the row of a piece
- * in `pieces`, castling_rights_index() the entry of a combination in `castling`.
+ * The castling number is present even when no right is left (combination 0). Piece::index() gives the row of a piece
+ * in `pieces` (rows 6 and 7 belong to no piece and stay 0), castling_rights_index() the entry of a combination in
+ * `castling`.
  */
 struct Tables {
-  std::array<std::array<uint64_t, BOARD_SIZE>, Piece::DISTINCT_PIECES_COUNT> pieces{};
+  std::array<std::array<uint64_t, BOARD_SIZE>, Piece::TABLE_SIZE> pieces{};
   std::array<uint64_t, CASTLING_RIGHTS_STATES_COUNT> castling{};
   std::array<uint64_t, EN_PASSANT_STATES_COUNT> en_passant{};
   uint64_t side{};
@@ -68,9 +70,12 @@ CX_FN Tables generate() noexcept {
   Tables zobrist_tbl{};
   uint64_t seed = SEED;
 
-  for (std::size_t p_ind = 0; p_ind < Piece::DISTINCT_PIECES_COUNT; ++p_ind) {
-    for (std::size_t sq = 0; sq < BOARD_SIZE; ++sq) {
-      zobrist_tbl.pieces[p_ind][sq] = splitmix64(seed);
+  // White pieces first, then black ones, each in Piece::Type order
+  for (const Color color : {Color::WHITE, Color::BLACK}) {
+    for (const Piece::Type type : Piece::ALL_TYPES) {
+      for (std::size_t sq = 0; sq < BOARD_SIZE; ++sq) {
+        zobrist_tbl.pieces[Piece(type, color).index()][sq] = splitmix64(seed);
+      }
     }
   }
 
@@ -91,44 +96,16 @@ CX_FN Tables generate() noexcept {
 CX_INLINE Tables tables = generate();
 
 /**
- * @brief Returns the row of a piece in Tables::pieces.
- *
- * White pieces take rows 0 to 5 and black pieces rows 6 to 11, in Piece::Type order (pawn, knight, bishop, rook,
- * queen, king).
- *
- * @param piece Piece to look up.
- * @return Row of the piece, from 0 to 11.
- */
-[[nodiscard]] CX_FN int piece_index(Piece piece) noexcept {
-  const int base = (piece.color() == Color::WHITE) ? 0 : static_cast<int>(Piece::TYPE_COUNT);
-  const int piece_type_index = static_cast<int>(piece.type());
-  return base + piece_type_index;
-}
-
-/**
  * @brief Returns the entry of the castling rights of a state in Tables::castling.
  *
- * Each right sets one bit: White kingside 1, White queenside 2, Black kingside 4, Black queenside 8.
+ * Each right sets one bit: White kingside 1, White queenside 2, Black kingside 4, Black queenside 8. It is the mask
+ * the state stores (see CastlingRight).
  *
  * @param state Board state holding the castling rights.
  * @return Entry from 0 (no right left) to 15 (all four rights).
  */
 [[nodiscard]] CX_FN std::size_t castling_rights_index(const BoardState& state) noexcept {
-  std::size_t index = 0;
-  if (state.m_white_castle_kingside) {
-    index |= 1U;
-  }
-  if (state.m_white_castle_queenside) {
-    index |= 2U;
-  }
-  if (state.m_black_castle_kingside) {
-    index |= 4U;
-  }
-  if (state.m_black_castle_queenside) {
-    // The bit of this right, as documented above
-    index |= 8U;  // NOLINT(readability-magic-numbers,cppcoreguidelines-avoid-magic-numbers)
-  }
-  return index;
+  return state.get_castling_rights();
 }
 
 /**
@@ -176,7 +153,7 @@ class Hash {
    * @return This hash.
    */
   CX_FN Hash& toggle_piece(Square square, Piece piece) noexcept {
-    m_value ^= tables.pieces[piece_index(piece)][square.flat_index()];
+    m_value ^= tables.pieces[piece.index()][square.flat_index()];
     return *this;
   }
 
@@ -231,7 +208,7 @@ class Hash {
    * @return This hash.
    */
   CX_FN Hash& apply_state_change(const BoardState& prev, const BoardState& next) noexcept {
-    if (prev.m_is_white_turn != next.m_is_white_turn) {
+    if (prev.is_white_to_move() != next.is_white_to_move()) {
       toggle_side_to_move();
     }
 
@@ -240,12 +217,14 @@ class Hash {
       toggle_castling_rights(next);
     }
 
-    if (prev.m_en_passant_sq != next.m_en_passant_sq) {
-      if (prev.m_en_passant_sq) {
-        toggle_en_passant_square(prev.m_en_passant_sq);
+    const Square prev_epsq = prev.get_en_passant_square();
+    const Square next_epsq = next.get_en_passant_square();
+    if (prev_epsq != next_epsq) {
+      if (prev_epsq) {
+        toggle_en_passant_square(prev_epsq);
       }
-      if (next.m_en_passant_sq) {
-        toggle_en_passant_square(next.m_en_passant_sq);
+      if (next_epsq) {
+        toggle_en_passant_square(next_epsq);
       }
     }
     return *this;

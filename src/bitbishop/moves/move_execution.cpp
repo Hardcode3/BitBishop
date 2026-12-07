@@ -1,11 +1,15 @@
+#include <algorithm>
+#include <array>
 #include <bitbishop/board.hpp>
 #include <bitbishop/board_state.hpp>
+#include <bitbishop/config.hpp>
 #include <bitbishop/constants.hpp>
 #include <bitbishop/move.hpp>
 #include <bitbishop/moves/move_execution.hpp>
 #include <bitbishop/piece.hpp>
 #include <bitbishop/square.hpp>
 #include <cassert>
+#include <cstdint>
 #include <utility>
 
 namespace bitbishop::moves {
@@ -13,28 +17,31 @@ namespace bitbishop::moves {
 namespace {
 
 /**
- * @brief Removes the castling rights tied to a square: its king or rook home square.
+ * @brief Castling rights kept by a move that leaves or enters each square, as masks of CastlingRight bits.
  *
- * A right is lost for good as soon as its king or rook leaves its home square, or is captured there. Called with both
+ * A right is lost for good as soon as its king or rook leaves its home square, or is captured there. Applied with both
  * squares of every move, this covers king moves, rook moves and rook captures: while a right holds, its king and rook
- * stand on their home squares, so any move leaving or entering one of them moves or captures that piece.
+ * stand on their home squares, so any move leaving or entering one of them moves or captures that piece. Every other
+ * square keeps all the rights.
  */
-void revoke_castling_rights(BoardState& state, Square sq) noexcept {
-  using squares::A1, squares::E1, squares::H1, squares::A8, squares::E8, squares::H8;
+CX_INLINE std::array<std::uint8_t, BOARD_SIZE> CASTLING_RIGHTS_KEPT = [] CX_EXEC noexcept {
+  const unsigned all = to_mask(CastlingRight::WHITE_KINGSIDE) | to_mask(CastlingRight::WHITE_QUEENSIDE) |
+                       to_mask(CastlingRight::BLACK_KINGSIDE) | to_mask(CastlingRight::BLACK_QUEENSIDE);
 
-  if (sq == E1 || sq == H1) {
-    state.m_white_castle_kingside = false;
+  std::array<std::uint8_t, BOARD_SIZE> kept{};
+  for (std::uint8_t& rights : kept) {  // std::array::fill() is not noexcept
+    rights = static_cast<std::uint8_t>(all);
   }
-  if (sq == E1 || sq == A1) {
-    state.m_white_castle_queenside = false;
-  }
-  if (sq == E8 || sq == H8) {
-    state.m_black_castle_kingside = false;
-  }
-  if (sq == E8 || sq == A8) {
-    state.m_black_castle_queenside = false;
-  }
-}
+  const auto lose = [&](Square square, unsigned rights)
+                        CX_EXEC noexcept { kept[square.flat_index()] = static_cast<std::uint8_t>(all & ~rights); };
+  lose(squares::E1, to_mask(CastlingRight::WHITE_KINGSIDE) | to_mask(CastlingRight::WHITE_QUEENSIDE));
+  lose(squares::H1, to_mask(CastlingRight::WHITE_KINGSIDE));
+  lose(squares::A1, to_mask(CastlingRight::WHITE_QUEENSIDE));
+  lose(squares::E8, to_mask(CastlingRight::BLACK_KINGSIDE) | to_mask(CastlingRight::BLACK_QUEENSIDE));
+  lose(squares::H8, to_mask(CastlingRight::BLACK_KINGSIDE));
+  lose(squares::A8, to_mask(CastlingRight::BLACK_QUEENSIDE));
+  return kept;
+}();
 
 /**
  * @brief Game state after a move.
@@ -46,24 +53,26 @@ void revoke_castling_rights(BoardState& state, Square sq) noexcept {
 BoardState state_after(const BoardState& before, const Move& move, Piece moving, Piece captured) {
   BoardState after = before;
 
-  after.m_is_white_turn = !before.m_is_white_turn;
+  after.toggle_side_to_move();
 
-  // FEN fullmove number: starts at 1 and is incremented after Black's move
-  if (!before.m_is_white_turn) {
-    ++after.m_fullmove_number;
+  // FEN fullmove number: starts at 1 and is incremented after Black's move. Both counters stop at their largest value
+  // rather than overflow their bits: a game never gets there, but a FEN may start close to it.
+  if (!before.is_white_to_move()) {
+    after.set_fullmove_number(std::min(before.get_fullmove_number() + 1, BoardState::MAX_FULLMOVE_NUMBER));
   }
 
   // 50-move rule: a pawn move or a capture resets the clock
-  after.m_halfmove_clock = (moving.is_pawn() || captured) ? 0 : before.m_halfmove_clock + 1;
+  after.set_halfmove_clock(
+      (moving.is_pawn() || captured) ? 0 : std::min(before.get_halfmove_clock() + 1, BoardState::MAX_HALFMOVE_CLOCK));
 
   // A double pawn push opens the square it crosses to en passant, for the next move only. On the file of the pawn,
   // that square is halfway between the two squares of the move.
-  after.m_en_passant_sq = move.is_double_pawn_push()
-                              ? Square((move.from().flat_index() + move.to().flat_index()) / 2, std::in_place)
-                              : squares::NO_SQUARE;
+  after.set_en_passant_square(move.is_double_pawn_push()
+                                  ? Square((move.from().flat_index() + move.to().flat_index()) / 2, std::in_place)
+                                  : squares::NO_SQUARE);
 
-  revoke_castling_rights(after, move.from());
-  revoke_castling_rights(after, move.to());
+  after.keep_castling_rights(CASTLING_RIGHTS_KEPT[move.from().flat_index()] &
+                             CASTLING_RIGHTS_KEPT[move.to().flat_index()]);
 
   return after;
 }

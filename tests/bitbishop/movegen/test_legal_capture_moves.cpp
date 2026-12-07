@@ -2,6 +2,7 @@
 
 #include <bitbishop/board.hpp>
 #include <bitbishop/board_state.hpp>
+#include <bitbishop/color.hpp>
 #include <bitbishop/helpers/moves.hpp>
 #include <bitbishop/move.hpp>
 #include <bitbishop/movegen/legal_moves.hpp>
@@ -18,7 +19,7 @@ TEST(GenerateLegalCaptureMovesTest, StartingPositionHasNoCaptures) {
   Board board = Board::StartingPosition();
 
   BoardState state = board.get_state();
-  state.m_is_white_turn = true;
+  state.set_side_to_move(Color::WHITE);
   board.set_state(state);
 
   MoveList moves;
@@ -67,7 +68,7 @@ TEST(GenerateLegalCaptureMovesTest, IncludesCapturePromotionsOnly) {
   board.set_piece(H8, BLACK_ROOK);
 
   BoardState state = board.get_state();
-  state.m_is_white_turn = true;
+  state.set_side_to_move(Color::WHITE);
   board.set_state(state);
 
   MoveList moves;
@@ -94,7 +95,7 @@ TEST(GenerateLegalCaptureMovesTest, InCheckOnlyLegalCaptureResponses) {
   board.set_piece(A6, BLACK_PAWN);
 
   BoardState state = board.get_state();
-  state.m_is_white_turn = true;
+  state.set_side_to_move(Color::WHITE);
   board.set_state(state);
 
   MoveList moves;

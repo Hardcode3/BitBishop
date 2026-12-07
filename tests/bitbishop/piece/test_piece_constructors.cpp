@@ -1,8 +1,10 @@
 #include <gtest/gtest.h>
 
 #include <bitbishop/color.hpp>
+#include <bitbishop/helpers/assertions.hpp>
 #include <bitbishop/piece.hpp>
 #include <stdexcept>
+#include <tuple>
 
 namespace bitbishop::testing {
 
@@ -198,6 +200,35 @@ TEST(PieceTest, TypeColorConstructorSetsCorrectProperties) {
   EXPECT_EQ(white_queen.color(), Color::WHITE);
   EXPECT_TRUE(white_queen.is_white());
   EXPECT_FALSE(white_queen.is_black());
+}
+
+TEST(PieceTest, FitsInOneByte) { EXPECT_EQ(sizeof(Piece), 1U); }
+
+TEST(PieceTest, EveryTypeAndColorRoundTrips) {
+  for (const Piece::Type type : Piece::ALL_TYPES) {
+    for (const Color color : ALL_COLORS) {
+      const Piece piece(type, color);
+
+      EXPECT_EQ(piece.type(), type);
+      EXPECT_EQ(piece.color(), color);
+      EXPECT_TRUE(piece.is_valid());
+    }
+  }
+}
+
+TEST(PieceTest, NoPieceKeepsNoTypeAndNoColor) {
+  EXPECT_EQ(pieces::NO_PIECE.type(), Piece::NO_TYPE);
+  EXPECT_EQ(pieces::NO_PIECE.color(), Color::NO_COLOR);
+  EXPECT_FALSE(pieces::NO_PIECE.is_valid());
+  EXPECT_EQ(Piece(Piece::NO_TYPE, Color::NO_COLOR), pieces::NO_PIECE);
+}
+
+TEST(PieceDeathTest, RealTypeWithoutColorAsserts) {
+  EXPECT_ASSERTION_FAILURE(std::ignore = Piece(Piece::QUEEN, Color::NO_COLOR), "Assertion.*type == NO_TYPE");
+}
+
+TEST(PieceDeathTest, RealColorWithoutTypeAsserts) {
+  EXPECT_ASSERTION_FAILURE(std::ignore = Piece(Piece::NO_TYPE, Color::WHITE), "Assertion.*type == NO_TYPE");
 }
 
 }  // namespace bitbishop::testing

@@ -283,11 +283,11 @@ TEST(BoardEqualityTest, EnPassantSquaresOfTheSameFileWithEqualHashesAreUnequal) 
   Board board2 = Board::StartingPosition();
 
   BoardState state1 = board1.get_state();
-  state1.m_en_passant_sq = E3;
+  state1.set_en_passant_square(E3);
   board1.set_state(state1);
 
   BoardState state2 = board2.get_state();
-  state2.m_en_passant_sq = E6;
+  state2.set_en_passant_square(E6);
   board2.set_state(state2);
 
   ASSERT_EQ(board1.get_zobrist_hash(), board2.get_zobrist_hash());
