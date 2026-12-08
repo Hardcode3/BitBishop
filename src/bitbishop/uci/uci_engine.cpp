@@ -221,11 +221,12 @@ Its source code is published under the MIT license (see https://github.com/Hardc
 This chess engine can be used with a graphical user interface (GUI) and implements the Universal Chess Interface (UCI) protocol to communicate with a GUI or any kind of API.
 For any further information, visit its GitHub repository: https://github.com/Hardcode3/BitBishop.
 )";
-  out_stream << HELP_MSG;
+  out_stream << HELP_MSG << std::flush;
 }
 
 void UciEngine::send_startup_msg() {
-  out_stream << BITBISHOP_PROJECT_NAME << " " << BITBISHOP_VERSION << " " << "by Hardcode3 (Baptiste Penot).\n";
+  out_stream << BITBISHOP_PROJECT_NAME << " " << BITBISHOP_VERSION << " " << "by Hardcode3 (Baptiste Penot).\n"
+             << std::flush;
 }
 
 void UciEngine::handle_bench(const std::vector<std::string>& line) {
