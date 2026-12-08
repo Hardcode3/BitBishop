@@ -194,28 +194,6 @@ class Move {
   }
 
   /**
-   * @brief Creates a move instance from its UCI (Universal Chess Interface) string notation.
-   *
-   * @param str The UCI string representing the move. It must have either 4 or 5 characters:
-   *   - The first two characters denote the source square of the piece.
-   *   - The next two characters denote the destination square of the piece.
-   *   - The fifth character (optional) specifies the promoted piece type if this is a promotion move.
-   *
-   * @return Move A new Move object initialized with the provided UCI string.
-   *
-   * Note that promotion piece is always lowercase because its color is implicitly described by the destination
-   * square.
-   *
-   * @warning The move is built without a position: it is never a capture, an en passant capture or a double pawn
-   * push, and castling is guessed from the squares only (e1g1, e1c1, e8g8, e8c8), whatever piece moves. To play a
-   * move received from a GUI, use uci::find_legal_move(), which returns the legal move of the position with its
-   * flag set.
-   *
-   * @see https://www.chessprogramming.org/Algebraic_Chess_Notation
-   */
-  [[nodiscard]] static Move from_uci(const std::string& str);
-
-  /**
    * @brief Converts move to UCI notation.
    * @return String in UCI format (e.g., "e2e4", "e7e8q"), "0000" for the null move
    */

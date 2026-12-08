@@ -297,89 +297,6 @@ TEST(MoveTest, ToUciStringBlackPromotionIsLowercaseToo) {
   EXPECT_EQ(Move::make_promotion(B2, A1, Piece::QUEEN, true).to_uci(), "b2a1q");
 }
 
-TEST(MoveTest, FromUciRegularMove) {
-  const Move move = Move::from_uci("e2e4");
-
-  EXPECT_EQ(move.from(), E2);
-  EXPECT_EQ(move.to(), E4);
-  EXPECT_EQ(move.flag(), Flag::QUIET);  // Without a position, it cannot be known to be a double pawn push
-  EXPECT_FALSE(move.promotion().is_valid());
-  EXPECT_FALSE(move.is_capture());
-  EXPECT_FALSE(move.is_en_passant());
-  EXPECT_FALSE(move.is_castling());
-}
-
-TEST(MoveTest, FromUciWhiteKingsideCastlingMove) {
-  const std::array<Move, 4> castling_moves = {
-      Move::from_uci("e1g1"),
-      Move::from_uci("e1c1"),
-      Move::from_uci("e8g8"),
-      Move::from_uci("e8c8"),
-  };
-
-  for (const Move& move : castling_moves) {
-    EXPECT_EQ(move.from().file(), FILE_E_IND);
-    EXPECT_TRUE((move.to().file() == FILE_C_IND) || (move.to().file() == FILE_G_IND));
-    EXPECT_FALSE(move.promotion().is_valid());
-    EXPECT_FALSE(move.is_capture());
-    EXPECT_FALSE(move.is_en_passant());
-    EXPECT_TRUE(move.is_castling());
-  }
-}
-
-TEST(MoveTest, FromUciCastlingMovesAreTheGeneratedOnes) {
-  EXPECT_EQ(Move::from_uci("e1g1"), Move::make_castling(E1, G1));
-  EXPECT_EQ(Move::from_uci("e1c1"), Move::make_castling(E1, C1));
-  EXPECT_EQ(Move::from_uci("e8g8"), Move::make_castling(E8, G8));
-  EXPECT_EQ(Move::from_uci("e8c8"), Move::make_castling(E8, C8));
-}
-
-TEST(MoveTest, FromUciKingMoveFromCastlingSquareIsNotCastling) {
-  for (const char* uci : {"e1e2", "e1f1", "e8e7", "e8d8"}) {
-    const Move move = Move::from_uci(uci);
-    EXPECT_FALSE(move.is_castling()) << uci;
-  }
-}
-
-TEST(MoveTest, FromUciCastlingMoveWithPromotionThrows) {
-  EXPECT_THROW(std::ignore = Move::from_uci("e8g8p"), std::runtime_error);
-}
-
-TEST(MoveTest, FromUciPromotionWhite) {
-  const Move move = Move::from_uci("e7e8q");
-
-  EXPECT_EQ(move.from(), E7);
-  EXPECT_EQ(move.to(), E8);
-  ASSERT_TRUE(move.promotion().is_valid());
-  EXPECT_EQ(move.promotion().type(), Piece::Type::QUEEN);
-  EXPECT_TRUE(move.promotion().is_white());
-  EXPECT_FALSE(move.is_castling());
-}
-
-TEST(MoveTest, FromUciPromotionBlack) {
-  const Move move = Move::from_uci("a2a1n");
-
-  EXPECT_EQ(move.from(), A2);
-  EXPECT_EQ(move.to(), A1);
-  ASSERT_TRUE(move.promotion().is_valid());
-  EXPECT_EQ(move.promotion().type(), Piece::Type::KNIGHT);
-  EXPECT_TRUE(move.promotion().is_black());
-  EXPECT_FALSE(move.is_castling());
-}
-
-TEST(MoveTest, FromUciInvalidLengthThrows) {
-  EXPECT_THROW(std::ignore = Move::from_uci("e2e"), std::runtime_error);
-  EXPECT_THROW(std::ignore = Move::from_uci("e2e4q1"), std::runtime_error);
-}
-
-TEST(MoveTest, FromUciInvalidPromotionPieceThrows) {
-  EXPECT_THROW(std::ignore = Move::from_uci("e7e8p"), std::runtime_error);
-}
-
-TEST(MoveTest, FromUciInvalidPromotionRankThrows) {
-  EXPECT_THROW(std::ignore = Move::from_uci("e2e4q"), std::runtime_error);
-}
-
 TEST(MoveTest, EqualWhenEveryFieldIsEqual) {
   EXPECT_EQ(Move::make(E2, E4), Move::make(E2, E4));
   EXPECT_EQ(Move::make(D4, E5, true), Move::make(D4, E5, true));
@@ -405,8 +322,7 @@ TEST(MoveTest, DifferentPromotionPiecesAreDifferentMoves) {
 }
 
 TEST(MoveTest, SameSquaresWithDifferentFlagsAreDifferentMoves) {
-  // A capture and a quiet move between the same squares, as Move::from_uci() builds them without a position
-  EXPECT_NE(Move::make(E4, D5, true), Move::from_uci("e4d5"));
+  EXPECT_NE(Move::make(E4, D5, true), Move::make(E4, D5, false));
 }
 
 TEST(MoveTest, StreamOperatorWritesUciNotation) {

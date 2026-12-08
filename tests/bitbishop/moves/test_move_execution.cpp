@@ -560,7 +560,6 @@ TEST(MoveExecutionTest, HalfMoveClockResetsOnCaptureWithoutTheCaptureFlag) {
   state.set_halfmove_clock(HALFMOVE_CLOCK_BEFORE);
   board.set_state(state);
 
-  // As Move::from_uci() builds it: the capture is only known from the board
   const Move move = Move::make(E4, C4, false);
 
   const MoveExecution exec(board, move);
