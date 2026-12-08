@@ -1,14 +1,79 @@
 #include <gtest/gtest.h>
 
+#include <array>
+#include <bit>
 #include <bitbishop/board.hpp>
 #include <bitbishop/board_state.hpp>
+#include <bitbishop/constants.hpp>
 #include <bitbishop/piece.hpp>
 #include <bitbishop/square.hpp>
+#include <bitbishop/zobrist.hpp>
+#include <bitset>
+#include <cstddef>
+#include <cstdint>
+#include <utility>
 
 namespace bitbishop::testing {
 
 using namespace squares;
 using namespace pieces;
+
+namespace {
+
+/**
+ * @brief Builds two boards with different pieces but the same Zobrist hash: a real hash collision.
+ *
+ * The hash of a board is the XOR of the Zobrist keys of its pieces (plus keys of the state, equal on both boards
+ * here). Keys are 64-bit numbers, so any 65 of them are linearly dependent: some of them XOR to zero. Gaussian
+ * elimination over the keys of a white knight and of a black knight on every square finds such a subset. Its white
+ * knights go on the first board and its black knights on the second: the keys of both boards XOR to the same value.
+ *
+ * @return The two boards. Two empty boards, equal, if no subset was found: impossible, but the test then fails.
+ */
+std::pair<Board, Board> boards_with_colliding_hashes() {
+  constexpr auto SQUARE_COUNT = static_cast<std::size_t>(BOARD_SIZE);
+  constexpr std::size_t KEY_COUNT = 2 * SQUARE_COUNT;  // White knights on keys 0-63, black knights on keys 64-127
+  constexpr int BITS = 64;
+  const auto piece_of = [](std::size_t key) { return key < SQUARE_COUNT ? WHITE_KNIGHT : BLACK_KNIGHT; };
+  const auto square_of = [](std::size_t key) { return Square(static_cast<int>(key % SQUARE_COUNT), std::in_place); };
+
+  // basis[bit]: a XOR of keys whose highest set bit is `bit`, or 0. sources[bit]: the keys XOR-ed into it.
+  std::array<std::uint64_t, BITS> basis{};
+  std::array<std::bitset<KEY_COUNT>, BITS> sources{};
+
+  for (std::size_t key = 0; key < KEY_COUNT; ++key) {
+    std::uint64_t value = zobrist::tables.pieces[piece_of(key).index()][square_of(key).flat_index()];
+    std::bitset<KEY_COUNT> used;
+    used.set(key);
+
+    // Reduce the key by the basis, highest bit first, until it is 0 or has a new highest bit
+    while (value != 0) {
+      const auto bit = static_cast<std::size_t>(std::bit_width(value) - 1);
+      if (basis.at(bit) == 0) {
+        basis.at(bit) = value;
+        sources.at(bit) = used;
+        break;
+      }
+      value ^= basis.at(bit);
+      used ^= sources.at(bit);
+    }
+
+    if (value == 0) {  // The keys in `used` XOR to zero
+      Board white_knights = Board::Empty();
+      Board black_knights = Board::Empty();
+      for (std::size_t used_key = 0; used_key < KEY_COUNT; ++used_key) {
+        if (used.test(used_key)) {
+          (used_key < SQUARE_COUNT ? white_knights : black_knights).set_piece(square_of(used_key), piece_of(used_key));
+        }
+      }
+      return {white_knights, black_knights};
+    }
+  }
+
+  return {Board::Empty(), Board::Empty()};
+}
+
+}  // namespace
 
 /**
  * @test Empty boards are equal.
@@ -289,6 +354,18 @@ TEST(BoardEqualityTest, EnPassantSquaresOfTheSameFileWithEqualHashesAreUnequal) 
   BoardState state2 = board2.get_state();
   state2.set_en_passant_square(E6);
   board2.set_state(state2);
+
+  ASSERT_EQ(board1.get_zobrist_hash(), board2.get_zobrist_hash());
+  EXPECT_FALSE(board1 == board2);
+  EXPECT_TRUE(board1 != board2);
+}
+
+/**
+ * @test Boards with different pieces but equal Zobrist hashes are unequal.
+ * @brief Confirms the pieces are compared when the hashes are equal, which a hash collision makes possible.
+ */
+TEST(BoardEqualityTest, DifferentPiecesWithEqualHashesAreUnequal) {
+  const auto [board1, board2] = boards_with_colliding_hashes();
 
   ASSERT_EQ(board1.get_zobrist_hash(), board2.get_zobrist_hash());
   EXPECT_FALSE(board1 == board2);

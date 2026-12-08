@@ -210,4 +210,42 @@ TEST(BoardStateTest, SamePositionIgnoresOnlyTheMoveCounters) {
   EXPECT_FALSE(reference.is_same_position(en_passant));
 }
 
+TEST(BoardStateDeathTest, SettingNoColorToMoveAsserts) {
+  BoardState state;
+
+  EXPECT_ASSERTION_FAILURE(state.set_side_to_move(Color::NO_COLOR), "Assertion.*is_valid.side.");
+}
+
+TEST(BoardStateDeathTest, NegativeHalfmoveClockAsserts) {
+  BoardState state;
+
+  EXPECT_ASSERTION_FAILURE(state.set_halfmove_clock(-1), "Assertion.*clock >= 0");
+}
+
+TEST(BoardStateDeathTest, HalfmoveClockAboveItsMaximumAsserts) {
+  BoardState state;
+
+  EXPECT_ASSERTION_FAILURE(state.set_halfmove_clock(BoardState::MAX_HALFMOVE_CLOCK + 1), "Assertion.*clock >= 0");
+}
+
+TEST(BoardStateDeathTest, FullmoveNumberZeroAsserts) {
+  BoardState state;
+
+  EXPECT_ASSERTION_FAILURE(state.set_fullmove_number(0), "Assertion.*number >= 1");
+}
+
+TEST(BoardStateDeathTest, FullmoveNumberAboveItsMaximumAsserts) {
+  BoardState state;
+
+  EXPECT_ASSERTION_FAILURE(state.set_fullmove_number(BoardState::MAX_FULLMOVE_NUMBER + 1), "Assertion.*number >= 1");
+}
+
+TEST(BoardStateDeathTest, EnPassantSquareTooLargeForItsFieldAsserts) {
+  BoardState state;
+  // The std::in_place constructor does not check the index: 128 does not fit the 7 bits of the en passant field
+  const Square out_of_range(128, std::in_place);
+
+  EXPECT_ASSERTION_FAILURE(state.set_en_passant_square(out_of_range), "Assertion.*value & ~mask");
+}
+
 }  // namespace bitbishop::testing

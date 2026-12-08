@@ -271,6 +271,22 @@ TEST(MoveListDeathTest, EmplaceBackAssertsWhenFull) {
   EXPECT_ASSERTION_FAILURE(list.emplace_back(Move::make(E2, E4)), "Assertion.*m_size < MAX_MOVE_COUNT");
 }
 
+// emplace_back() is a template: coverage counts the assert of each instantiation on its own. The two tests below
+// cover the instantiations of the other tests of this file, which build the move from its squares or by default.
+TEST(MoveListDeathTest, EmplaceBackFromSquaresAssertsWhenFull) {
+  MoveList list;
+  fill_to_capacity(list);
+
+  EXPECT_ASSERTION_FAILURE(list.emplace_back(E2, E4, Move::Flag::QUIET), "Assertion.*m_size < MAX_MOVE_COUNT");
+}
+
+TEST(MoveListDeathTest, EmplaceBackOfADefaultMoveAssertsWhenFull) {
+  MoveList list;
+  fill_to_capacity(list);
+
+  EXPECT_ASSERTION_FAILURE(list.emplace_back(), "Assertion.*m_size < MAX_MOVE_COUNT");
+}
+
 TEST(MoveListDeathTest, IndexOperatorAssertsPastTheSize) {
   MoveList list;
   list.push_back(Move::make(E2, E4));
