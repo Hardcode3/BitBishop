@@ -92,9 +92,6 @@ behave wrongly in some situation; the others are improvements.
 - [ ] **Break the board/zobrist include cycle**: `zobrist.hpp` forward-declares `Board` because
   `zobrist::Hash::compute(const Board&)` needs it while `Board` stores a Zobrist key. Computing the full hash in
   `board.cpp` (or making it a `Board` member) would remove the cycle.
-- [ ] **Remove or fix `Move::from_uci()`**: it builds a move without a position, so it never sets the capture, en
-  passant or double pawn push flags, and guesses castling from the squares. Only tests use it since the UCI engine
-  goes through `uci::find_legal_move()`: tests could use the `make_*` factories, or it could take the `Board`.
 
 ## Tests
 
