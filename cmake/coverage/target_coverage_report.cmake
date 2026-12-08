@@ -2,7 +2,7 @@
 #
 # Run in script mode by the coverage report targets (see define_coverage_targets.cmake):
 #   cmake -DCOVERAGE_DIR=... -DPROFDATA_FILE=... -DCTEST_PRESET=... -DLLVM_COV=... -DPROJECT_SOURCE_DIR=...
-#         -DREPORT_MODE=... -P target_coverage_report.cmake
+#         -DPROJECT_NAME=... -DREPORT_MODE=... -P target_coverage_report.cmake
 #
 # Inputs:
 #   COVERAGE_DIR        directory of the reports
@@ -10,6 +10,7 @@
 #   CTEST_PRESET        test preset whose test executables are measured
 #   LLVM_COV            path to llvm-cov
 #   PROJECT_SOURCE_DIR  root of the repository
+#   PROJECT_NAME        name of the project, in the title of the HTML report
 #   REPORT_MODE         html, console, json, markdown or shieldsio
 
 # (No IN_LIST: script mode runs without cmake_minimum_required(), so with the policies of CMake 2.x)
@@ -18,7 +19,7 @@ list(FIND _valid_modes "${REPORT_MODE}" _mode_index)
 if(_mode_index EQUAL -1)
     message(FATAL_ERROR "REPORT_MODE is '${REPORT_MODE}', it must be one of: html, console, json, markdown, shieldsio")
 endif()
-foreach(_input COVERAGE_DIR PROFDATA_FILE CTEST_PRESET LLVM_COV PROJECT_SOURCE_DIR)
+foreach(_input COVERAGE_DIR PROFDATA_FILE CTEST_PRESET LLVM_COV PROJECT_SOURCE_DIR PROJECT_NAME)
     if(NOT DEFINED ${_input})
         message(FATAL_ERROR "${_input} must be defined")
     endif()
@@ -82,7 +83,9 @@ if(REPORT_MODE STREQUAL "html")
         COMMAND ${COV_COMMAND}
             "-format=html"
             "-output-dir=${COVERAGE_DIR}/html"
+            "-project-title=${PROJECT_NAME} (${CTEST_PRESET})"
             "-show-line-counts-or-regions"
+            "-show-branches=count"
             "-show-instantiations=false"
             "${PROJECT_SOURCE_DIR}/src"
             "${PROJECT_SOURCE_DIR}/include"

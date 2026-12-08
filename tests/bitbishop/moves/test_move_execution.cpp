@@ -779,6 +779,15 @@ TEST(MoveExecutionDeathTest, ApplyingTwiceAsserts) {
   EXPECT_ASSERTION_FAILURE(exec.apply(board), "Assertion.*prev_state");
 }
 
+TEST(MoveExecutionDeathTest, ApplyingAfterTheMovingPieceWasReplacedAsserts) {
+  Board board = capture_board();
+  const MoveExecution exec(board, CAPTURE);
+  // Same state as when the execution was built, but another piece on the origin square
+  board.set_piece(C3, WHITE_QUEEN);
+
+  EXPECT_ASSERTION_FAILURE(exec.apply(board), "Assertion.*prev_state");
+}
+
 TEST(MoveExecutionDeathTest, RevertingBeforeApplyingAsserts) {
   Board board = capture_board();
   const MoveExecution exec(board, CAPTURE);
@@ -791,6 +800,16 @@ TEST(MoveExecutionDeathTest, RevertingTwiceAsserts) {
   const MoveExecution exec(board, CAPTURE);
   exec.apply(board);
   exec.revert(board);
+
+  EXPECT_ASSERTION_FAILURE(exec.revert(board), "Assertion.*next_state");
+}
+
+TEST(MoveExecutionDeathTest, RevertingAfterThePlacedPieceWasReplacedAsserts) {
+  Board board = capture_board();
+  const MoveExecution exec(board, CAPTURE);
+  exec.apply(board);
+  // Same state as apply() left, but another piece on the destination square
+  board.set_piece(E5, WHITE_QUEEN);
 
   EXPECT_ASSERTION_FAILURE(exec.revert(board), "Assertion.*next_state");
 }

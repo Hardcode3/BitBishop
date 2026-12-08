@@ -5,6 +5,7 @@
 #include <bitbishop/helpers/assertions.hpp>
 #include <bitbishop/piece.hpp>
 #include <cstddef>
+#include <tuple>
 
 namespace bitbishop::testing {
 
@@ -129,6 +130,10 @@ TEST(PieceTest, BoolConversionIsIsValid) {
   VALIDATE_CX(!static_cast<bool>(NO_PIECE));
   VALIDATE_CX(static_cast<bool>(WHITE_PAWN));
   VALIDATE_CX(static_cast<bool>(BLACK_KING));
+}
+
+TEST(PieceDeathTest, IndexOfNoPieceAsserts) {
+  EXPECT_ASSERTION_FAILURE(std::ignore = pieces::NO_PIECE.index(), "Assertion.*is_valid");
 }
 
 }  // namespace bitbishop::testing

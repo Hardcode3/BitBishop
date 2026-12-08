@@ -52,6 +52,7 @@ function(_coverage_add_report_target TARGET_NAME REPORT_MODE COMMENT)
             "-DCTEST_PRESET=${CTEST_PRESET}"
             "-DLLVM_COV=${LLVM_COV}"
             "-DPROJECT_SOURCE_DIR=${PROJECT_SOURCE_DIR}"
+            "-DPROJECT_NAME=${PROJECT_NAME}"
             "-DREPORT_MODE=${REPORT_MODE}"
             -P "${CMAKE_SOURCE_DIR}/cmake/coverage/target_coverage_report.cmake"
         COMMENT "${COMMENT} (${CTEST_PRESET})"

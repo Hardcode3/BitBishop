@@ -417,4 +417,16 @@ TEST(MoveTest, StreamOperatorWritesUciNotation) {
   EXPECT_EQ(out.str(), "e2e4 e7e8q e8c8");
 }
 
+TEST(MoveDeathTest, NoSquareAsOriginAsserts) {
+  EXPECT_ASSERTION_FAILURE(std::ignore = Move::make(NO_SQUARE, E4), "Assertion.*from.is_valid");
+}
+
+TEST(MoveDeathTest, NoSquareAsDestinationAsserts) {
+  EXPECT_ASSERTION_FAILURE(std::ignore = Move::make(E2, NO_SQUARE), "Assertion.*from.is_valid");
+}
+
+TEST(MoveDeathTest, PromotionToAKingAsserts) {
+  EXPECT_ASSERTION_FAILURE(std::ignore = Move::make_promotion(E7, E8, Piece::KING), "Assertion.*is_promotion");
+}
+
 }  // namespace bitbishop::testing
