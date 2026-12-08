@@ -95,6 +95,7 @@ static_assert(std::same_as<std::iter_value_t<Bitboard::Iterator>, Square>);
 static_assert(std::ranges::forward_range<Bitboard>);
 static_assert(std::ranges::common_range<Bitboard>);
 static_assert(std::ranges::sized_range<Bitboard>);
+static_assert(std::sized_sentinel_for<Bitboard::Iterator, Bitboard::Iterator>);
 static_assert(std::ranges::borrowed_range<Bitboard>);
 
 /**
@@ -131,6 +132,26 @@ TEST(BitboardIteratorTest, CopiesIterateIndependently) {
 
   EXPECT_EQ(*copy, squares::A1);
   EXPECT_EQ(*it, squares::C3);
+}
+
+/**
+ * @test Subtracting two iterators gives the number of increments between them, in either order.
+ */
+TEST(BitboardIteratorTest, SubtractionCountsTheIncrementsBetweenIterators) {
+  Bitboard bb;
+  bb.set(Square::A1);
+  bb.set(Square::C3);
+  bb.set(Square::H8);
+
+  const auto first = bb.begin();
+  auto second = first;
+  ++second;
+
+  EXPECT_EQ(Bitboard::end() - first, 3);
+  EXPECT_EQ(first - Bitboard::end(), -3);
+  EXPECT_EQ(second - first, 1);
+  EXPECT_EQ(first - first, 0);
+  EXPECT_EQ(std::ranges::distance(second, Bitboard::end()), 2);
 }
 
 /**

@@ -148,9 +148,7 @@ class Bitboard {
    * @brief Number of squares the bitboard iterates over: count(), as a size.
    *
    * Makes Bitboard a `std::ranges::sized_range`, so `std::ranges::size()` and `std::ranges::distance()` take one
-   * popcount instead of walking the bits.
-   *
-   * @note Walking the bits in std::ranges::distance() also crashes MSVC 14.52 when it optimizes for ARM64 (C1001).
+   * popcount instead of walking the bits (the iterators, being subtractable, would take two).
    */
   [[nodiscard]] CX_FN std::size_t size() const noexcept { return static_cast<std::size_t>(count()); }
 
@@ -392,7 +390,8 @@ class Bitboard {
    * const auto on_rank_2 = std::ranges::count_if(bb, [](Square sq) { return sq.rank() == RANK_2_IND; });
    * @endcode
    * Dereferencing returns the Square by value, not a reference: for the pre-C++20 algorithms (std::iterator_traits),
-   * it is only an input iterator.
+   * it is only an input iterator. Two iterators over the same bitboard can be subtracted (std::sized_sentinel_for), but
+   * the iterator stays a forward one: it cannot jump ahead without walking the bits.
    */
   class Iterator {
    private:
@@ -400,7 +399,7 @@ class Bitboard {
 
    public:
     using value_type = Square;                           ///< Type of the squares the iterator gives
-    using difference_type = std::ptrdiff_t;              ///< Required of every iterator; never computed here
+    using difference_type = std::ptrdiff_t;              ///< Type of the distance between two iterators
     using iterator_concept = std::forward_iterator_tag;  ///< Copies iterate the same squares, independently
 
     /**
@@ -422,6 +421,21 @@ class Bitboard {
      * @return true if this iterator equals `other`.
      */
     [[nodiscard]] CX_FN bool operator==(const Iterator& other) const noexcept { return bits == other.bits; }
+
+    /**
+     * @brief Number of increments from `first` to this iterator, both over the same bitboard.
+     *
+     * Each increment clears one bit, so the distance is the difference of the bits left. This makes the iterator a
+     * `std::sized_sentinel_for` itself: `std::ranges::distance(first, last)` subtracts instead of walking the bits.
+     *
+     * @param first An iterator over the same bitboard, at or before this one (or after it, for a negative distance).
+     * @return The signed number of squares from `first` to this iterator.
+     *
+     * @note Walking the bits in std::ranges::distance() crashes MSVC 14.52 when it optimizes for ARM64 (C1001).
+     */
+    [[nodiscard]] CX_FN difference_type operator-(const Iterator& first) const noexcept {
+      return static_cast<difference_type>(std::popcount(first.bits)) - std::popcount(bits);
+    }
 
     /**
      * @brief Dereferences the iterator to return the current square.
