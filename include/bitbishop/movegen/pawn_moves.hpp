@@ -157,8 +157,8 @@ void generate_pawn_captures(MoveList& moves, Square from, Color us, const Bitboa
  *
  * @note Check and pin masks are deliberately not used here: en passant removes a pawn that is not on the
  * destination square (so a check given by the double-pushed pawn is not resolved through the check mask), and
- * it can expose the king along the rank of both pawns. The move is therefore validated by playing it on a
- * scratch board and looking for attacks on the king.
+ * it can expose the king along the rank of both pawns. The move is therefore validated by looking for attacks on
+ * the king with the occupancy after the move: sliders from the king square, plus knights and the other pawns.
  *
  * @param moves List to append generated moves to
  * @param from Source square of the pawn

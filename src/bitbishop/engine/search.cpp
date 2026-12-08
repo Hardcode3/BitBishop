@@ -1,5 +1,4 @@
 #include <algorithm>
-#include <atomic>
 #include <bitbishop/board.hpp>
 #include <bitbishop/constants.hpp>
 #include <bitbishop/engine/evaluation.hpp>
@@ -13,10 +12,10 @@ namespace bitbishop::engine {
 
 // https://www.chessprogramming.org/Quiescence_Search
 // NOLINTNEXTLINE(misc-no-recursion): one call per capture, so the recursion stops when no capture is left
-int quiesce(moves::Position& position, int alpha, int beta, SearchStats& stats, std::atomic<bool>* stop_flag) {
-  stats.quiescence_nodes++;
+int quiesce(moves::Position& position, int alpha, int beta, SearchContext& context) {
+  context.stats.quiescence_nodes++;
 
-  if (stop_flag != nullptr && stop_flag->load()) {
+  if (context.stop_requested()) {
     return alpha;
   }
 
@@ -47,17 +46,17 @@ int quiesce(moves::Position& position, int alpha, int beta, SearchStats& stats, 
   movegen::generate_legal_capture_moves(legal_moves, board);
 
   for (const Move& move : legal_moves) {
-    if (stop_flag != nullptr && stop_flag->load()) {
+    if (context.stop_requested()) {
       return alpha;
     }
     position.apply_move(move);
 
     // Quiescence window flip: child is searched with (-beta, -alpha) and the returned score is negated.
     // This relies on `ALPHA_INIT` not being `INT_MIN` (see `include/bitbishop/engine/search.hpp`).
-    const int score = -quiesce(position, -beta, -alpha, stats, stop_flag);
+    const int score = -quiesce(position, -beta, -alpha, context);
     position.revert_move();
 
-    if (stop_flag != nullptr && stop_flag->load()) {
+    if (context.stop_requested()) {
       return alpha;
     }
 
@@ -71,15 +70,14 @@ int quiesce(moves::Position& position, int alpha, int beta, SearchStats& stats, 
 }
 
 // NOLINTNEXTLINE(misc-no-recursion): one call per ply, down to the search depth
-BestMove negamax(moves::Position& position, std::size_t depth, int alpha, int beta, int ply, SearchStats& stats,
-                 std::atomic<bool>* stop_flag) {
-  stats.negamax_nodes++;
+BestMove negamax(moves::Position& position, std::size_t depth, int alpha, int beta, int ply, SearchContext& context) {
+  context.stats.negamax_nodes++;
 
   const Board& board = position.get_board();
 
   BestMove best;
 
-  if (stop_flag != nullptr && stop_flag->load()) {
+  if (context.stop_requested()) {
     best.score = 0;
     return best;
   }
@@ -90,17 +88,18 @@ BestMove negamax(moves::Position& position, std::size_t depth, int alpha, int be
   }
 
   if (depth == 0) {
-    best.score = quiesce(position, alpha, beta, stats, stop_flag);
+    best.score = quiesce(position, alpha, beta, context);
+    return best;
+  }
+
+  // A draw that needs no move: checked before generating them
+  if (board.has_insufficient_material()) {
+    best.score = 0;
     return best;
   }
 
   MoveList legal_moves;
   movegen::generate_legal_moves(legal_moves, board);
-
-  if (board.has_insufficient_material()) {
-    best.score = 0;
-    return best;
-  }
 
   if (legal_moves.empty()) {
     if (position.is_in_check()) {
@@ -118,17 +117,17 @@ BestMove negamax(moves::Position& position, std::size_t depth, int alpha, int be
 
   int bestScore = ALPHA_INIT;
   for (const Move& move : legal_moves) {
-    if (stop_flag != nullptr && stop_flag->load()) {
+    if (context.stop_requested()) {
       best.score = bestScore;
       return best;
     }
     position.apply_move(move);
     // Negamax window flip: child is searched with (-beta, -alpha) and the returned score is negated.
     // This relies on `ALPHA_INIT` not being `INT_MIN` (see `include/bitbishop/engine/search.hpp`).
-    const int score = -negamax(position, depth - 1, -beta, -alpha, ply + 1, stats, stop_flag).score;
+    const int score = -negamax(position, depth - 1, -beta, -alpha, ply + 1, context).score;
     position.revert_move();
 
-    if (stop_flag != nullptr && stop_flag->load()) {
+    if (context.stop_requested()) {
       best.score = bestScore;
       return best;
     }

@@ -75,11 +75,6 @@ behave wrongly in some situation; the others are improvements.
 
 ## Performance
 
-- [ ] **En passant legality** copies the whole `Board` and recomputes every enemy attack for each candidate pawn
-  (`generate_pawn_en_passant()`); only the rank of the two pawns (and the check situation) matters.
-- [ ] **Cheaper search nodes**: `negamax()` generates all legal moves before checking insufficient material (a draw
-  that needs no move), and the stop flag is read with the default sequentially consistent order at each node and
-  after each move, where `std::memory_order_relaxed` is enough.
 - [ ] **Placing a piece on an empty square**: `Board::set_piece()` always calls `remove_piece()` first, a mailbox
   read and a branch. `MoveExecution::apply()` and `revert()` only place pieces on squares they know to be empty:
   an unchecked placement (with an `assert` that the square is empty) would skip that work on every move.

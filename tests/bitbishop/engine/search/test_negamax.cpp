@@ -5,13 +5,13 @@
 #include <bitbishop/color.hpp>
 #include <bitbishop/engine/evaluation.hpp>
 #include <bitbishop/engine/search.hpp>
+#include <bitbishop/helpers/assertions.hpp>
 #include <bitbishop/helpers/repetition.hpp>
 #include <bitbishop/move.hpp>
 #include <bitbishop/moves/position.hpp>
 #include <bitbishop/piece.hpp>
 #include <bitbishop/square.hpp>
 #include <cstddef>
-#include <stdexcept>
 #include <tuple>
 
 namespace bitbishop::testing {
@@ -21,12 +21,13 @@ using namespace engine;
 using namespace pieces;
 using namespace squares;
 
-TEST(NegaMaxTest, EmptyBoardThrows) {
+TEST(NegaMaxDeathTest, BoardWithoutKingsAsserts) {
   Board board = Board::Empty();
   Position pos(board);
-  SearchStats stats;
+  SearchContext context;
 
-  EXPECT_THROW(std::ignore = negamax(pos, 1, ALPHA_INIT, BETA_INIT, 0, stats), std::invalid_argument);
+  EXPECT_ASSERTION_FAILURE(std::ignore = negamax(pos, 1, ALPHA_INIT, BETA_INIT, 0, context),
+                           "Assertion.*king.Color::WHITE..count");
 }
 
 TEST(NegaMaxTest, EmptyBoardWithBothKingsDontThrow) {
@@ -37,17 +38,17 @@ TEST(NegaMaxTest, EmptyBoardWithBothKingsDontThrow) {
   board.set_side_to_move(Color::WHITE);
   Position pos(board);
 
-  SearchStats stats;
-  EXPECT_NO_THROW(std::ignore = negamax(pos, 1, ALPHA_INIT, BETA_INIT, 0, stats));
+  SearchContext context;
+  EXPECT_NO_THROW(std::ignore = negamax(pos, 1, ALPHA_INIT, BETA_INIT, 0, context));
 }
 
 TEST(NegaMaxTest, FindsScolarsMateInOne) {
   // White to move, Queen can take on f7 for mate
   Board board = Board("r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR w KQkq - 0 1");
   Position pos(board);
-  SearchStats stats;
+  SearchContext context;
 
-  const BestMove best = negamax(pos, 2, ALPHA_INIT, BETA_INIT, 0, stats);
+  const BestMove best = negamax(pos, 2, ALPHA_INIT, BETA_INIT, 0, context);
 
   EXPECT_GT(best.score, engine::MATE_THRESHOLD);
   ASSERT_FALSE(best.move.is_null());
@@ -57,9 +58,9 @@ TEST(NegaMaxTest, FindsScolarsMateInOne) {
 TEST(NegaMaxTest, FindsCornerMateInOne) {
   Board board("7k/5K2/6Q1/8/8/8/8/8 w - - 0 1");
   Position pos(board);
-  SearchStats stats;
+  SearchContext context;
 
-  const BestMove best = negamax(pos, 2, ALPHA_INIT, BETA_INIT, 0, stats);
+  const BestMove best = negamax(pos, 2, ALPHA_INIT, BETA_INIT, 0, context);
 
   EXPECT_GT(best.score, engine::MATE_THRESHOLD);
   ASSERT_FALSE(best.move.is_null());
@@ -69,9 +70,9 @@ TEST(NegaMaxTest, FindsCornerMateInOne) {
 TEST(NegaMaxTest, FindsStaleMateByWhiteQueenInCorner) {
   Board board("K7/8/8/8/8/8/5Q2/7k b - - 0 1");
   Position pos(board);
-  SearchStats stats;
+  SearchContext context;
 
-  const BestMove best = negamax(pos, 2, ALPHA_INIT, BETA_INIT, 0, stats);
+  const BestMove best = negamax(pos, 2, ALPHA_INIT, BETA_INIT, 0, context);
 
   EXPECT_EQ(best.score, 0);
   EXPECT_TRUE(best.move.is_null());
@@ -80,9 +81,9 @@ TEST(NegaMaxTest, FindsStaleMateByWhiteQueenInCorner) {
 TEST(NegaMaxTest, FindsStaleMateByWhiteAllBlackPiecesBlocked) {
   Board board("k7/7R/8/7p/b4p1P/5N2/8/RQ5K b - - 0 1");
   Position pos(board);
-  SearchStats stats;
+  SearchContext context;
 
-  const BestMove best = negamax(pos, 2, ALPHA_INIT, BETA_INIT, 0, stats);
+  const BestMove best = negamax(pos, 2, ALPHA_INIT, BETA_INIT, 0, context);
 
   EXPECT_EQ(best.score, 0);
   EXPECT_TRUE(best.move.is_null());
@@ -91,9 +92,9 @@ TEST(NegaMaxTest, FindsStaleMateByWhiteAllBlackPiecesBlocked) {
 TEST(NegaMaxTest, KingVsKingIsInsufficientMaterialDraw) {
   Board board("8/8/8/8/8/8/8/K1k5 w - - 0 1");
   Position pos(board);
-  SearchStats stats;
+  SearchContext context;
 
-  const BestMove best = negamax(pos, 2, ALPHA_INIT, BETA_INIT, 0, stats);
+  const BestMove best = negamax(pos, 2, ALPHA_INIT, BETA_INIT, 0, context);
 
   EXPECT_EQ(best.score, 0);
   EXPECT_TRUE(best.move.is_null());
@@ -102,9 +103,9 @@ TEST(NegaMaxTest, KingVsKingIsInsufficientMaterialDraw) {
 TEST(NegaMaxTest, KingVsKingAndBishopIsInsufficientMaterialDraw) {
   Board board("8/8/8/8/8/8/8/KBk5 w - - 0 1");
   Position pos(board);
-  SearchStats stats;
+  SearchContext context;
 
-  const BestMove best = negamax(pos, 2, ALPHA_INIT, BETA_INIT, 0, stats);
+  const BestMove best = negamax(pos, 2, ALPHA_INIT, BETA_INIT, 0, context);
 
   EXPECT_EQ(best.score, 0);
   EXPECT_TRUE(best.move.is_null());
@@ -113,9 +114,9 @@ TEST(NegaMaxTest, KingVsKingAndBishopIsInsufficientMaterialDraw) {
 TEST(NegaMaxTest, KingVsKingAndKnightIsInsufficientMaterialDraw) {
   Board board("8/8/8/8/8/8/8/KNk5 w - - 0 1");
   Position pos(board);
-  SearchStats stats;
+  SearchContext context;
 
-  const BestMove best = negamax(pos, 2, ALPHA_INIT, BETA_INIT, 0, stats);
+  const BestMove best = negamax(pos, 2, ALPHA_INIT, BETA_INIT, 0, context);
 
   EXPECT_EQ(best.score, 0);
   EXPECT_TRUE(best.move.is_null());
@@ -124,9 +125,9 @@ TEST(NegaMaxTest, KingVsKingAndKnightIsInsufficientMaterialDraw) {
 TEST(NegaMaxTest, KingAndBishopVsKingAndSameColorBishopIsInsufficientMaterialDraw) {
   Board board("8/8/8/3b4/8/3B4/8/K1k5 w - - 0 1");
   Position pos(board);
-  SearchStats stats;
+  SearchContext context;
 
-  const BestMove best = negamax(pos, 2, ALPHA_INIT, BETA_INIT, 0, stats);
+  const BestMove best = negamax(pos, 2, ALPHA_INIT, BETA_INIT, 0, context);
 
   EXPECT_EQ(best.score, 0);
   EXPECT_TRUE(best.move.is_null());
@@ -141,10 +142,10 @@ TEST(QuiesceTest, ScoreIsRelativeToTheSideToMove) {
   Position black_pos(black_to_move);
   Board white_to_move("4k3/8/8/8/3q4/8/8/4K3 w - - 0 1");
   Position white_pos(white_to_move);
-  SearchStats stats;
+  SearchContext context;
 
-  EXPECT_GT(quiesce(black_pos, ALPHA_INIT, BETA_INIT, stats), 0);
-  EXPECT_LT(quiesce(white_pos, ALPHA_INIT, BETA_INIT, stats), 0);
+  EXPECT_GT(quiesce(black_pos, ALPHA_INIT, BETA_INIT, context), 0);
+  EXPECT_LT(quiesce(white_pos, ALPHA_INIT, BETA_INIT, context), 0);
 }
 
 /**
@@ -155,9 +156,9 @@ TEST(NegaMaxTest, WhiteCapturesHangingQueenAtEveryDepth) {
   for (std::size_t depth = 1; depth <= 4; ++depth) {
     Board board("4k3/8/8/3q4/4P3/8/8/4K3 w - - 0 1");
     Position pos(board);
-    SearchStats stats;
+    SearchContext context;
 
-    const BestMove best = negamax(pos, depth, ALPHA_INIT, BETA_INIT, 0, stats);
+    const BestMove best = negamax(pos, depth, ALPHA_INIT, BETA_INIT, 0, context);
 
     ASSERT_FALSE(best.move.is_null()) << "depth " << depth;
     EXPECT_EQ(best.move, Move::make(E4, D5, true)) << "depth " << depth;
@@ -169,9 +170,9 @@ TEST(NegaMaxTest, BlackCapturesHangingQueenAtEveryDepth) {
   for (std::size_t depth = 1; depth <= 4; ++depth) {
     Board board("4k3/8/8/4p3/3Q4/8/8/4K3 b - - 0 1");
     Position pos(board);
-    SearchStats stats;
+    SearchContext context;
 
-    const BestMove best = negamax(pos, depth, ALPHA_INIT, BETA_INIT, 0, stats);
+    const BestMove best = negamax(pos, depth, ALPHA_INIT, BETA_INIT, 0, context);
 
     ASSERT_FALSE(best.move.is_null()) << "depth " << depth;
     EXPECT_EQ(best.move, Move::make(E5, D4, true)) << "depth " << depth;
@@ -190,17 +191,17 @@ TEST(NegaMaxTest, BlackCapturesHangingQueenAtEveryDepth) {
 TEST(NegaMaxTest, ThreefoldRepetitionIsDraw) {
   Board board = Board::StartingPosition();
   Position pos(board);
-  SearchStats stats;
+  SearchContext context;
 
   apply_knight_repetition_cycle(pos);
   apply_knight_repetition_cycle(pos);
   EXPECT_TRUE(pos.is_threefold_repetition());
 
-  const BestMove best = negamax(pos, 2, ALPHA_INIT, BETA_INIT, 0, stats);
+  const BestMove best = negamax(pos, 2, ALPHA_INIT, BETA_INIT, 0, context);
   EXPECT_EQ(best.score, 0);
   EXPECT_TRUE(best.move.is_null());
 
-  EXPECT_EQ(quiesce(pos, ALPHA_INIT, BETA_INIT, stats), 0);
+  EXPECT_EQ(quiesce(pos, ALPHA_INIT, BETA_INIT, context), 0);
 }
 
 /**
@@ -210,12 +211,12 @@ TEST(NegaMaxTest, ThreefoldRepetitionIsDraw) {
 TEST(NegaMaxTest, TwofoldRepetitionDoesNotAutoDraw) {
   Board board = Board::StartingPosition();
   Position pos(board);
-  SearchStats stats;
+  SearchContext context;
 
   apply_knight_repetition_cycle(pos);
   EXPECT_FALSE(pos.is_threefold_repetition());
 
-  const BestMove best = negamax(pos, 1, ALPHA_INIT, BETA_INIT, 0, stats);
+  const BestMove best = negamax(pos, 1, ALPHA_INIT, BETA_INIT, 0, context);
   EXPECT_FALSE(best.move.is_null());
 }
 
@@ -226,13 +227,13 @@ TEST(NegaMaxTest, TwofoldRepetitionDoesNotAutoDraw) {
 TEST(NegaMaxTest, FiftyMoveRuleIsDraw) {
   Board board("8/8/8/8/8/8/8/RKk5 w - - 100 1");
   Position pos(board);
-  SearchStats stats;
+  SearchContext context;
 
-  const BestMove best = negamax(pos, 2, ALPHA_INIT, BETA_INIT, 0, stats);
+  const BestMove best = negamax(pos, 2, ALPHA_INIT, BETA_INIT, 0, context);
   EXPECT_EQ(best.score, 0);
   EXPECT_TRUE(best.move.is_null());
 
-  EXPECT_EQ(quiesce(pos, ALPHA_INIT, BETA_INIT, stats), 0);
+  EXPECT_EQ(quiesce(pos, ALPHA_INIT, BETA_INIT, context), 0);
 }
 
 /**
@@ -242,14 +243,14 @@ TEST(NegaMaxTest, FiftyMoveRuleIsDraw) {
 TEST(NegaMaxTest, StoppedSearchReturnsWithoutMove) {
   Board board = Board::StartingPosition();
   Position pos(board);
-  SearchStats stats;
-  std::atomic<bool> stop_flag{true};
+  const std::atomic<bool> stop_flag{true};
+  SearchContext context{.stop_flag = &stop_flag};
 
-  const BestMove best = negamax(pos, 3, ALPHA_INIT, BETA_INIT, 0, stats, &stop_flag);
+  const BestMove best = negamax(pos, 3, ALPHA_INIT, BETA_INIT, 0, context);
   EXPECT_TRUE(best.move.is_null());
   EXPECT_EQ(best.score, 0);
-  EXPECT_EQ(stats.negamax_nodes, 1U);
-  EXPECT_EQ(stats.quiescence_nodes, 0U);
+  EXPECT_EQ(context.stats.negamax_nodes, 1U);
+  EXPECT_EQ(context.stats.quiescence_nodes, 0U);
 }
 
 /**
@@ -259,11 +260,11 @@ TEST(NegaMaxTest, StoppedSearchReturnsWithoutMove) {
 TEST(QuiesceTest, StoppedSearchReturnsAlpha) {
   Board board("4k3/8/8/3q4/4P3/8/8/4K3 w - - 0 1");
   Position pos(board);
-  SearchStats stats;
-  std::atomic<bool> stop_flag{true};
+  const std::atomic<bool> stop_flag{true};
+  SearchContext context{.stop_flag = &stop_flag};
 
-  EXPECT_EQ(quiesce(pos, -100, 100, stats, &stop_flag), -100);
-  EXPECT_EQ(stats.quiescence_nodes, 1U);
+  EXPECT_EQ(quiesce(pos, -100, 100, context), -100);
+  EXPECT_EQ(context.stats.quiescence_nodes, 1U);
 }
 
 }  // namespace bitbishop::testing
