@@ -94,6 +94,7 @@ static_assert(std::forward_iterator<Bitboard::Iterator>);
 static_assert(std::same_as<std::iter_value_t<Bitboard::Iterator>, Square>);
 static_assert(std::ranges::forward_range<Bitboard>);
 static_assert(std::ranges::common_range<Bitboard>);
+static_assert(std::ranges::sized_range<Bitboard>);
 static_assert(std::ranges::borrowed_range<Bitboard>);
 
 /**
@@ -144,6 +145,7 @@ TEST(BitboardIteratorTest, WorksWithRangesAlgorithms) {
   EXPECT_EQ(std::ranges::count_if(bb, [](Square sq) { return sq.rank() == RANK_2_IND; }), 2);
   EXPECT_TRUE(std::ranges::any_of(bb, [](Square sq) { return sq == squares::E4; }));
   EXPECT_EQ(std::ranges::distance(bb), 3);
+  EXPECT_EQ(std::ranges::size(bb), 3);
 }
 
 /**

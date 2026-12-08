@@ -145,6 +145,16 @@ class Bitboard {
   [[nodiscard]] CX_FN int count() const noexcept { return std::popcount(m_bb); }
 
   /**
+   * @brief Number of squares the bitboard iterates over: count(), as a size.
+   *
+   * Makes Bitboard a `std::ranges::sized_range`, so `std::ranges::size()` and `std::ranges::distance()` take one
+   * popcount instead of walking the bits.
+   *
+   * @note Walking the bits in std::ranges::distance() also crashes MSVC 14.52 when it optimizes for ARM64 (C1001).
+   */
+  [[nodiscard]] CX_FN std::size_t size() const noexcept { return static_cast<std::size_t>(count()); }
+
+  /**
    * @brief Tells if any bit in the bitboard is set to one.
    *
    * @return True if at least one bit is set to one in the bitboard.
