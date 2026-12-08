@@ -49,8 +49,6 @@ behave wrongly in some situation; the others are improvements.
 - [ ] **Report rejected input**: `handle_position()` silently ignores an incomplete FEN, and silently stops at the
   first illegal move of `moves ...`. What `Board(fen)` throws (a bad piece letter, a bad square) already reaches
   the GUI as `info string error: ...`: these two cases could do the same.
-- [ ] **Flush `help` and the startup message**: `handle_help()` and `send_startup_msg()` do not flush, so through a
-  pipe their text only shows up with the next flushed answer.
 
 ## Rules and robustness
 
