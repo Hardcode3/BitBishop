@@ -49,11 +49,12 @@ struct SearchLimits {
   [[nodiscard]] std::optional<int> think_time_ms(Color side_to_move) const;
 
   /**
-   * @brief Returns whether the search runs until "stop", as with "go infinite".
+   * @brief Returns whether the search runs in infinite mode.
    *
-   * It does with "go infinite", and when nothing else would end it: no depth limit, and no time budget for the side
-   * to move (see think_time_ms()). A clock given for the other side only, such as "go wtime 1000" with Black to move
-   * or "go winc 100", gives no budget: without a depth limit, such a search is infinite too.
+   * The search goes infinite when:
+   * - "go infinite" command is used
+   * - no depth limit or and no time budget for the side to move have been specified
+   * Even in infinite mode, the search is bounded by a hardcoded depth limit.
    *
    * @param side_to_move Side that is searching.
    */
