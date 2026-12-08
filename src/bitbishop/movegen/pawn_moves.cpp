@@ -81,6 +81,56 @@ void generate_pawn_captures(MoveList& moves, Square from, Color us, const Bitboa
   }
 }
 
+namespace {
+
+/**
+ * @brief Returns the square of the pawn captured en passant.
+ *
+ * In en passant, the capturing pawn lands on `epsq` but the captured pawn stands one rank lower (for White) or one
+ * rank higher (for Black). Example: White plays e5xd6 e.p., `epsq` is d6 and the captured pawn is on d5.
+ *
+ * @param epsq En passant target square (where the capturing pawn lands)
+ * @param us Color of the capturing side
+ * @return Square of the enemy pawn removed by the capture
+ */
+Square en_passant_victim_square(Square epsq, Color us) {
+  return (us == Color::WHITE) ? Square(epsq.flat_index() - BOARD_WIDTH) : Square(epsq.flat_index() + BOARD_WIDTH);
+}
+
+/**
+ * @brief Tells whether the king would be in check if the board had a different set of occupied squares.
+ *
+ * Use it to check that a move is legal without playing it: pass the occupancy as it would be after the move. Slider
+ * attacks are traced through `occupied` instead of the real board, so a piece that moved away no longer blocks them.
+ *
+ * An enemy piece whose square is empty in `occupied` is treated as captured and ignored. This is how the pawn taken
+ * en passant is removed.
+ *
+ * @warning Attacks from the enemy king are not checked. That is enough for en passant, where the two kings can never
+ * be next to each other, but not for every move.
+ *
+ * @param board Current position, used for the piece locations
+ * @param king_sq Square of the king to test
+ * @param them Color of the attacking side
+ * @param occupied Occupied squares to use instead of `board.occupied()`
+ * @return true if at least one enemy piece would attack `king_sq`
+ */
+bool is_king_attacked_with_occupancy(const Board& board, Square king_sq, Color them, Bitboard occupied) {
+  const auto king_idx = king_sq.flat_index();
+  const Bitboard queens = board.queens(them);
+  const Bitboard pawn_attackers =
+      (them == Color::WHITE) ? lookups::WHITE_PAWN_ATTACKERS[king_idx] : lookups::BLACK_PAWN_ATTACKERS[king_idx];
+
+  Bitboard attackers = attacks::rook_attacks(king_sq, occupied) & (board.rooks(them) | queens);
+  attackers |= attacks::bishop_attacks(king_sq, occupied) & (board.bishops(them) | queens);
+  attackers |= lookups::KNIGHT_ATTACKERS[king_idx] & board.knights(them);
+  attackers |= pawn_attackers & board.pawns(them);
+
+  return (attackers & occupied).any();
+}
+
+}  // namespace
+
 void generate_pawn_en_passant(MoveList& moves, Square from, Color us, const Board& board, Square king_sq) {
   const Square epsq = board.en_passant_square();
 
@@ -88,25 +138,12 @@ void generate_pawn_en_passant(MoveList& moves, Square from, Color us, const Boar
     return;
   }
 
-  const Color them = opposite(us);
-  const Square cap_sq =
-      (us == Color::WHITE) ? Square(epsq.flat_index() - BOARD_WIDTH) : Square(epsq.flat_index() + BOARD_WIDTH);
+  Bitboard occupied_after = board.occupied();
+  occupied_after.clear(from);
+  occupied_after.clear(en_passant_victim_square(epsq, us));
+  occupied_after.set(epsq);
 
-  Bitboard occupied = board.occupied();
-  occupied.clear(from);
-  occupied.clear(cap_sq);
-  occupied.set(epsq);
-
-  const Bitboard queens = board.queens(them);
-  Bitboard attackers = attacks::rook_attacks(king_sq, occupied) & (board.rooks(them) | queens);
-  attackers |= attacks::bishop_attacks(king_sq, occupied) & (board.bishops(them) | queens);
-
-  Bitboard their_pawns = board.pawns(them);
-  their_pawns.clear(cap_sq);
-  attackers |= lookups::KNIGHT_ATTACKS[king_sq.flat_index()] & board.knights(them);
-  attackers |= lookups::PAWN_ATTACKS[to_index(us)][king_sq.flat_index()] & their_pawns;
-
-  if (attackers.empty()) {
+  if (!is_king_attacked_with_occupancy(board, king_sq, opposite(us), occupied_after)) {
     moves.emplace_back(Move::make_en_passant(from, epsq));
   }
 }
