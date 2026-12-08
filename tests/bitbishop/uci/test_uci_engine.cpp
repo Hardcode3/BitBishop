@@ -9,9 +9,14 @@
 #include <bitbishop/uci/search_limits.hpp>
 #include <bitbishop/uci/uci_engine.hpp>
 #include <chrono>
+#include <cstddef>
 #include <format>
+#include <ios>
 #include <memory>
+#include <ostream>
 #include <sstream>
+#include <streambuf>
+#include <string>
 #include <thread>
 
 namespace bitbishop::testing {
@@ -559,6 +564,70 @@ TEST_F(UciEngineTest, HelpMessageIsDisplayed) {
   assert_output_contains(output, "For any further information, ");
 }
 
+/**
+ * @brief Output stream buffer that, like a pipe, only delivers the text written before the last flush.
+ *
+ * Through a pipe, the GUI only reads what the engine has flushed (std::flush, std::endl): the rest waits in the
+ * buffer of the engine. Here, written text waits in a pending string, and a flush moves it to flushed().
+ */
+class PipeLikeStreamBuf : public std::streambuf {
+ public:
+  /** @brief Returns the text written before the last flush: what a GUI would have read. */
+  [[nodiscard]] const std::string& flushed() const { return m_flushed; }
+
+ protected:
+  int_type overflow(int_type character) override {
+    if (!traits_type::eq_int_type(character, traits_type::eof())) {
+      m_pending += traits_type::to_char_type(character);
+    }
+    return traits_type::not_eof(character);
+  }
+
+  std::streamsize xsputn(const char_type* text, std::streamsize count) override {
+    m_pending.append(text, static_cast<std::size_t>(count));
+    return count;
+  }
+
+  int sync() override {
+    m_flushed += m_pending;
+    m_pending.clear();
+    return 0;
+  }
+
+ private:
+  std::string m_pending;
+  std::string m_flushed;
+};
+
+/**
+ * @brief Runs the engine on @p commands until it quits, and returns the text it flushed.
+ *
+ * The engine runs on the calling thread, and returns when it reads "quit": the output needs no synchronization.
+ */
+std::string flushed_output_of(const std::string& commands) {
+  std::istringstream input(commands);
+  PipeLikeStreamBuf buffer;
+  std::ostream output(&buffer);
+
+  uci::UciEngine engine(input, output);
+  engine.loop();
+
+  return buffer.flushed();
+}
+
+TEST(UciEngineFlushTest, StartupMessageIsFlushed) {
+  const std::string flushed = flushed_output_of("quit\n");
+
+  EXPECT_TRUE(flushed.contains(BITBISHOP_VERSION)) << "Flushed output:\n" << flushed;
+}
+
+TEST(UciEngineFlushTest, HelpMessageIsFlushed) {
+  // "quit" writes nothing: a help text not flushed by "help" itself would never be flushed
+  const std::string flushed = flushed_output_of("help\nquit\n");
+
+  EXPECT_TRUE(flushed.contains("For any further information, ")) << "Flushed output:\n" << flushed;
+}
+
 TEST_F(UciEngineTest, BenchProducesBenchReport) {
   input.write("bench depth 2\n");
 
@@ -700,6 +769,26 @@ TEST_F(UciEngineTest, GoWtimeWincGoesInfiniteWhenItsBlackTurn) {
                   CLOCK_TIME_MS, CLOCK_INCREMENT_MS));
 
   assert_output_not_contains(output, "bestmove ", milliseconds(budget.value() * 2));
+}
+
+TEST_F(UciEngineTest, GoWithTheClockOfTheOtherSideGoesInfinite) {
+  input.write(
+      "position fen 7k/5KQ1/8/8/8/8/8/8 b - - 0 1\n"  // Black checkmated
+      "go wtime 1000\n");
+  assert_output_not_contains(output, "bestmove ", NO_EFFECT_WAIT);
+
+  input.write("stop\n");
+  assert_output_contains(output, "bestmove 0000");
+}
+
+TEST_F(UciEngineTest, GoInfiniteAnswersOnlyAfterStopEvenWhenTheSearchEnds) {
+  input.write(
+      "position fen 7k/5KQ1/8/8/8/8/8/8 b - - 0 1\n"
+      "go infinite\n");
+  assert_output_not_contains(output, "bestmove ", NO_EFFECT_WAIT);
+
+  input.write("stop\n");
+  assert_output_contains(output, "bestmove 0000");
 }
 
 TEST_F(UciEngineTest, GoBtimeBincGoesInfiniteWhenItsWhiteTurn) {

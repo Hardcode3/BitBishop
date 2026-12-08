@@ -171,6 +171,41 @@ TEST(SearchWorkerTest, CheckmatedSideReportsNoMove) {
   EXPECT_TRUE(reports.back().best.move.is_null());
 }
 
+// An infinite search on a checkmated side ends at once: each iteration finds no legal move. UCI still forbids
+// "bestmove" before "stop" in infinite mode, so the worker must wait for it.
+TEST(SearchWorkerTest, InfiniteSearchThatEndsOnItsOwnWaitsForStop) {
+  const Board board("7k/5KQ1/8/8/8/8/8/8 b - - 0 1");
+  uci::SearchLimits limits;
+  limits.infinite = true;
+
+  uci::SearchWorker worker(board, limits);
+  worker.start();
+  EXPECT_FALSE(wait_for([&] { return worker.is_finished(); }, SEARCH_TIME)) << "finished before stop";
+  worker.stop();
+
+  const auto reports = worker.drain_reports();
+  ASSERT_FALSE(reports.empty());
+  EXPECT_EQ(reports.back().kind, uci::SearchReportKind::Finish);
+  EXPECT_TRUE(reports.back().best.move.is_null());
+}
+
+// "go wtime 1000" with Black to move: no budget for Black and no depth limit, so the search is infinite
+TEST(SearchWorkerTest, ClockOfTheOtherSideOnlyMakesTheSearchInfinite) {
+  const Board board("7k/5KQ1/8/8/8/8/8/8 b - - 0 1");
+  uci::SearchLimits limits;
+  constexpr int one_second_ms = 1'000;
+  limits.wtime = one_second_ms;
+
+  uci::SearchWorker worker(board, limits);
+  worker.start();
+  EXPECT_FALSE(wait_for([&] { return worker.is_finished(); }, SEARCH_TIME)) << "finished before stop";
+  worker.stop();
+
+  const auto reports = worker.drain_reports();
+  ASSERT_FALSE(reports.empty());
+  EXPECT_EQ(reports.back().kind, uci::SearchReportKind::Finish);
+}
+
 TEST(SearchWorkerTest, MovetimeStopsSearchAutomatically) {
   const Board board = Board::StartingPosition();
   uci::SearchLimits limits;

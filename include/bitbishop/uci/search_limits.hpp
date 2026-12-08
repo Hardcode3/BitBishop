@@ -47,6 +47,18 @@ struct SearchLimits {
    * @return Think time budget in milliseconds, or std::nullopt if no clock is available.
    */
   [[nodiscard]] std::optional<int> think_time_ms(Color side_to_move) const;
+
+  /**
+   * @brief Returns whether the search runs in infinite mode.
+   *
+   * The search goes infinite when:
+   * - "go infinite" command is used
+   * - no depth limit or and no time budget for the side to move have been specified
+   * Even in infinite mode, the search is bounded by a hardcoded depth limit.
+   *
+   * @param side_to_move Side that is searching.
+   */
+  [[nodiscard]] bool is_infinite(Color side_to_move) const;
 };
 
 }  // namespace bitbishop::uci

@@ -67,6 +67,9 @@ There are currently three long-lived threads, plus a short-lived timer:
 - The **worker thread** (`SearchWorker`) handles best move search and currently works alone.
 - When the search has a time budget (`movetime`, `wtime`/`btime`), a **timer thread** (`TimeGuard`) sleeps until
   the budget is spent, then sets the worker's stop flag. It is cancelled and joined when the search ends.
+- An **infinite search** (`go infinite`, or no limit for the side to move, such as `go wtime 1000` with Black to
+  move) has no timer. UCI only allows its `bestmove` after `stop`: when it ends on its own (deepest iteration reached,
+  or no legal move), the worker thread waits for the stop flag before publishing its result.
 
 ```mermaid
 sequenceDiagram

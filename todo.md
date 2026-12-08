@@ -39,18 +39,12 @@ behave wrongly in some situation; the others are improvements.
 
 ## UCI
 
-- [ ] **(bug) `go` with the clock of the opponent only**: `go wtime 1000` with Black to move (or `go winc 100`) counts
-  as a time limit, so the search is not `infinite`, but `SearchLimits::think_time_ms()` finds no clock for the side
-  to move: no `TimeGuard` is started, and the search runs to depth 50. Fall back to a default budget, or treat it as
-  `infinite`.
 - [ ] **Richer UCI support**: `setoption` (hash size...), `go movestogo/nodes/mate/searchmoves/ponder`, and
   `position fen` with a 4-field (EPD style) FEN. `Board` already accepts it (the counters default to 0 and 1), but
   `UciEngine::handle_position()` requires six fields and ignores it.
 - [ ] **Report rejected input**: `handle_position()` silently ignores an incomplete FEN, and silently stops at the
   first illegal move of `moves ...`. What `Board(fen)` throws (a bad piece letter, a bad square) already reaches
   the GUI as `info string error: ...`: these two cases could do the same.
-- [ ] **Flush `help` and the startup message**: `handle_help()` and `send_startup_msg()` do not flush, so through a
-  pipe their text only shows up with the next flushed answer.
 
 ## Rules and robustness
 
@@ -101,8 +95,6 @@ behave wrongly in some situation; the others are improvements.
 - [ ] **Remove or fix `Move::from_uci()`**: it builds a move without a position, so it never sets the capture, en
   passant or double pawn push flags, and guesses castling from the squares. Only tests use it since the UCI engine
   goes through `uci::find_legal_move()`: tests could use the `make_*` factories, or it could take the `Board`.
-- [ ] **`Bitboard::Iterator` traits**: add `value_type`, `difference_type` and `iterator_concept` so that bitboards
-  work with `std::ranges` algorithms.
 
 ## Tests
 
