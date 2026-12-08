@@ -1,11 +1,8 @@
 #include <bitbishop/color.hpp>
-#include <bitbishop/constants.hpp>
 #include <bitbishop/move.hpp>
 #include <bitbishop/piece.hpp>
 #include <bitbishop/square.hpp>
-#include <format>
 #include <ostream>
-#include <stdexcept>
 #include <string>
 
 namespace bitbishop {
