@@ -75,9 +75,6 @@ behave wrongly in some situation; the others are improvements.
 
 ## Performance
 
-- [ ] **Placing a piece on an empty square**: `Board::set_piece()` always calls `remove_piece()` first, a mailbox
-  read and a branch. `MoveExecution::apply()` and `revert()` only place pieces on squares they know to be empty:
-  an unchecked placement (with an `assert` that the square is empty) would skip that work on every move.
 - [ ] **Sliding attacks**: the ray-table approach loops over directions; magic bitboards (or PEXT) would be faster
   once move ordering is in place.
 

@@ -126,14 +126,17 @@ void MoveExecution::apply(Board& board) const noexcept {
   // Fails when the board is not in the position the execution was built from (e.g. the move is applied twice)
   assert(board.get_state() == prev_state && board.get_piece(move.from()) == moving);
 
+  // Each piece is placed on a square left empty: the destination of a capture is cleared first, and the castling
+  // rook lands next to the king, on a square castling requires empty
   board.remove_piece(move.from());
   if (captured) {
     board.remove_piece(captured_square(move));
   }
-  board.set_piece(move.to(), placed());
+  board.add_piece(move.to(), placed());
   if (move.is_castling()) {
     const RookMove rook = castling_rook_move(move);
-    board.move_piece(rook.from, rook.to);
+    board.remove_piece(rook.from);
+    board.add_piece(rook.to, Piece(Piece::ROOK, moving.color()));
   }
   board.set_state(next_state);
 }
@@ -142,17 +145,19 @@ void MoveExecution::revert(Board& board) const noexcept {
   // Fails when the board is not in the position apply() left it in (e.g. the move is reverted twice)
   assert(board.get_state() == next_state && board.get_piece(move.to()) == placed());
 
-  // The exact mirror of apply(): the same steps, undone in reverse order
+  // The exact mirror of apply(): the same steps, undone in reverse order. Each piece goes back to a square apply()
+  // emptied.
   board.set_state(prev_state);
   if (move.is_castling()) {
     const RookMove rook = castling_rook_move(move);
-    board.move_piece(rook.to, rook.from);
+    board.remove_piece(rook.to);
+    board.add_piece(rook.from, Piece(Piece::ROOK, moving.color()));
   }
   board.remove_piece(move.to());
   if (captured) {
-    board.set_piece(captured_square(move), captured);
+    board.add_piece(captured_square(move), captured);
   }
-  board.set_piece(move.from(), moving);
+  board.add_piece(move.from(), moving);
 }
 
 }  // namespace bitbishop::moves
