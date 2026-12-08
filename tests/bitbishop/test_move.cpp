@@ -9,7 +9,6 @@
 #include <bitbishop/square.hpp>
 #include <regex>
 #include <sstream>
-#include <stdexcept>
 #include <string>
 #include <tuple>
 

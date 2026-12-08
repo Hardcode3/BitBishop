@@ -2,6 +2,7 @@
 
 #include <bitbishop/engine/search.hpp>
 #include <bitbishop/move.hpp>
+#include <bitbishop/square.hpp>
 #include <bitbishop/uci/search_reporter.hpp>
 #include <chrono>
 #include <cstdint>
