@@ -98,8 +98,6 @@ behave wrongly in some situation; the others are improvements.
 - [ ] **Remove or fix `Move::from_uci()`**: it builds a move without a position, so it never sets the capture, en
   passant or double pawn push flags, and guesses castling from the squares. Only tests use it since the UCI engine
   goes through `uci::find_legal_move()`: tests could use the `make_*` factories, or it could take the `Board`.
-- [ ] **`Bitboard::Iterator` traits**: add `value_type`, `difference_type` and `iterator_concept` so that bitboards
-  work with `std::ranges` algorithms.
 
 ## Tests
 

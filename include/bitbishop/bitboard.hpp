@@ -4,7 +4,10 @@
 #include <bitbishop/config.hpp>
 #include <bitbishop/constants.hpp>
 #include <bitbishop/square.hpp>
+#include <cstddef>
 #include <cstdint>
+#include <iterator>
+#include <ranges>
 #include <utility>
 
 namespace bitbishop {
@@ -140,6 +143,14 @@ class Bitboard {
    * @note Uses std::popcount (C++20 and later).
    */
   [[nodiscard]] CX_FN int count() const noexcept { return std::popcount(m_bb); }
+
+  /**
+   * @brief Number of squares the bitboard iterates over: count(), as a size.
+   *
+   * Makes Bitboard a `std::ranges::sized_range`, so `std::ranges::size()` and `std::ranges::distance()` take one
+   * popcount instead of walking the bits (the iterators, being subtractable, would take two).
+   */
+  [[nodiscard]] CX_FN std::size_t size() const noexcept { return static_cast<std::size_t>(count()); }
 
   /**
    * @brief Tells if any bit in the bitboard is set to one.
@@ -372,12 +383,32 @@ class Bitboard {
    * clear it efficiently.
    *
    * The iterator is designed to be lightweight and constexpr-compatible.
+   *
+   * It is a `std::forward_iterator`, so a Bitboard is a `std::ranges::forward_range` and works with the std::ranges
+   * algorithms and views:
+   * @code
+   * const auto on_rank_2 = std::ranges::count_if(bb, [](Square sq) { return sq.rank() == RANK_2_IND; });
+   * @endcode
+   * Dereferencing returns the Square by value, not a reference: for the pre-C++20 algorithms (std::iterator_traits),
+   * it is only an input iterator. Two iterators over the same bitboard can be subtracted (std::sized_sentinel_for), but
+   * the iterator stays a forward one: it cannot jump ahead without walking the bits.
    */
   class Iterator {
    private:
-    uint64_t bits;  ///< Internal copy of the bitboard bits being iterated.
+    uint64_t bits = 0ULL;  ///< Internal copy of the bitboard bits being iterated.
 
    public:
+    using value_type = Square;                           ///< Type of the squares the iterator gives
+    using difference_type = std::ptrdiff_t;              ///< Type of the distance between two iterators
+    using iterator_concept = std::forward_iterator_tag;  ///< Copies iterate the same squares, independently
+
+    /**
+     * @brief Constructs the end iterator, with no bit left.
+     *
+     * std::forward_iterator requires iterators to be default constructible.
+     */
+    CX_FN Iterator() noexcept = default;
+
     /**
      * @brief Constructs an iterator for a given bit pattern.
      * @param bitboard The 64-bit bitboard value to iterate over.
@@ -390,6 +421,21 @@ class Bitboard {
      * @return true if this iterator equals `other`.
      */
     [[nodiscard]] CX_FN bool operator==(const Iterator& other) const noexcept { return bits == other.bits; }
+
+    /**
+     * @brief Number of increments from `first` to this iterator, both over the same bitboard.
+     *
+     * Each increment clears one bit, so the distance is the difference of the bits left. This makes the iterator a
+     * `std::sized_sentinel_for` itself: `std::ranges::distance(first, last)` subtracts instead of walking the bits.
+     *
+     * @param first An iterator over the same bitboard, at or before this one (or after it, for a negative distance).
+     * @return The signed number of squares from `first` to this iterator.
+     *
+     * @note Walking the bits in std::ranges::distance() crashes MSVC 14.52 when it optimizes for ARM64 (C1001).
+     */
+    [[nodiscard]] CX_FN difference_type operator-(const Iterator& first) const noexcept {
+      return static_cast<difference_type>(std::popcount(first.bits)) - std::popcount(bits);
+    }
 
     /**
      * @brief Dereferences the iterator to return the current square.
@@ -409,6 +455,16 @@ class Bitboard {
       bits &= (bits - 1);
       return *this;
     }
+
+    /**
+     * @brief Advances the iterator to the next set bit, and returns its position before.
+     * @return A copy of the iterator before the increment.
+     */
+    CX_FN Iterator operator++(int) noexcept {
+      const Iterator before = *this;
+      ++*this;
+      return before;
+    }
   };
 
   /**
@@ -425,3 +481,13 @@ class Bitboard {
 };
 
 }  // namespace bitbishop
+
+/**
+ * @brief Makes Bitboard a borrowed range: its iterators hold a copy of its bits, not a pointer to it, so they stay
+ * valid after the bitboard is gone.
+ *
+ * The std::ranges algorithms can then return an iterator even into a temporary bitboard, such as
+ * `std::ranges::find(board.pawns(us), square)`, instead of std::ranges::dangling.
+ */
+template <>
+inline constexpr bool std::ranges::enable_borrowed_range<bitbishop::Bitboard> = true;

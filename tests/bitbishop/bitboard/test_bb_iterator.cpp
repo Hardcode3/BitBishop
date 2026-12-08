@@ -1,8 +1,13 @@
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <bitbishop/bitboard.hpp>
 #include <bitbishop/config.hpp>
+#include <bitbishop/constants.hpp>
 #include <bitbishop/square.hpp>
+#include <concepts>
+#include <iterator>
+#include <ranges>
 #include <vector>
 
 namespace bitbishop::testing {
@@ -82,6 +87,110 @@ TEST(BitboardIteratorTest, IteratorDereferenceIsConstexprCompatible) {
 
   ASSERT_EQ(indices.size(), 2);
   EXPECT_LT(indices[0], indices[1]);  // Should iterate in ascending order
+}
+
+// The concepts the std::ranges algorithms and views require
+static_assert(std::forward_iterator<Bitboard::Iterator>);
+static_assert(std::same_as<std::iter_value_t<Bitboard::Iterator>, Square>);
+static_assert(std::ranges::forward_range<Bitboard>);
+static_assert(std::ranges::common_range<Bitboard>);
+static_assert(std::ranges::sized_range<Bitboard>);
+static_assert(std::sized_sentinel_for<Bitboard::Iterator, Bitboard::Iterator>);
+static_assert(std::ranges::borrowed_range<Bitboard>);
+
+/**
+ * @test A default-constructed iterator is the end iterator.
+ */
+TEST(BitboardIteratorTest, DefaultConstructedIteratorIsTheEnd) { EXPECT_EQ(Bitboard::Iterator{}, Bitboard::end()); }
+
+/**
+ * @test Postfix increment advances the iterator and returns its position before.
+ */
+TEST(BitboardIteratorTest, PostfixIncrementReturnsThePositionBefore) {
+  Bitboard bb;
+  bb.set(Square::A1);
+  bb.set(Square::C3);
+
+  auto it = bb.begin();
+  const auto before = it++;
+
+  EXPECT_EQ(*before, squares::A1);
+  EXPECT_EQ(*it, squares::C3);
+}
+
+/**
+ * @test A copy of an iterator iterates independently of the original (multi-pass, as a forward iterator must).
+ */
+TEST(BitboardIteratorTest, CopiesIterateIndependently) {
+  Bitboard bb;
+  bb.set(Square::A1);
+  bb.set(Square::C3);
+
+  auto it = bb.begin();
+  const auto copy = it;
+  ++it;
+
+  EXPECT_EQ(*copy, squares::A1);
+  EXPECT_EQ(*it, squares::C3);
+}
+
+/**
+ * @test Subtracting two iterators gives the number of increments between them, in either order.
+ */
+TEST(BitboardIteratorTest, SubtractionCountsTheIncrementsBetweenIterators) {
+  Bitboard bb;
+  bb.set(Square::A1);
+  bb.set(Square::C3);
+  bb.set(Square::H8);
+
+  const auto first = bb.begin();
+  auto second = first;
+  ++second;
+
+  EXPECT_EQ(Bitboard::end() - first, 3);
+  EXPECT_EQ(first - Bitboard::end(), -3);
+  EXPECT_EQ(second - first, 1);
+  EXPECT_EQ(first - first, 0);
+  EXPECT_EQ(std::ranges::distance(second, Bitboard::end()), 2);
+}
+
+/**
+ * @test Bitboards work with the std::ranges algorithms.
+ */
+TEST(BitboardIteratorTest, WorksWithRangesAlgorithms) {
+  Bitboard bb;
+  bb.set(Square::B2);
+  bb.set(Square::G2);
+  bb.set(Square::E4);
+
+  EXPECT_EQ(std::ranges::count_if(bb, [](Square sq) { return sq.rank() == RANK_2_IND; }), 2);
+  EXPECT_TRUE(std::ranges::any_of(bb, [](Square sq) { return sq == squares::E4; }));
+  EXPECT_EQ(std::ranges::distance(bb), 3);
+  EXPECT_EQ(std::ranges::size(bb), 3);
+}
+
+/**
+ * @test Bitboards work with the std::ranges views.
+ */
+TEST(BitboardIteratorTest, WorksWithRangesViews) {
+  Bitboard bb;
+  bb.set(Square::B2);
+  bb.set(Square::E4);
+
+  std::vector<int> files;
+  std::ranges::copy(bb | std::views::transform([](Square sq) { return sq.file(); }), std::back_inserter(files));
+
+  EXPECT_EQ(files, (std::vector<int>{1, 4}));
+}
+
+/**
+ * @test An iterator into a temporary bitboard stays valid (borrowed range).
+ */
+TEST(BitboardIteratorTest, FindInATemporaryBitboardReturnsAValidIterator) {
+  const auto it = std::ranges::find(Bitboard(squares::C3), squares::C3);
+
+  ASSERT_NE(it, Bitboard::end());
+  EXPECT_EQ(*it, squares::C3);
 }
 
 }  // namespace bitbishop::testing
