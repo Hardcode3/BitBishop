@@ -23,30 +23,47 @@ namespace {
 /**
  * @brief Builds two boards with different pieces but the same Zobrist hash: a real hash collision.
  *
- * The hash of a board is the XOR of the Zobrist keys of its pieces (plus keys of the state, equal on both boards
- * here). Keys are 64-bit numbers, so any 65 of them are linearly dependent: some of them XOR to zero. Gaussian
- * elimination over the keys of a white knight and of a black knight on every square finds such a subset. Its white
- * knights go on the first board and its black knights on the second: the keys of both boards XOR to the same value.
+ * Board::operator== compares the hashes first, and only compares the pieces when the hashes are equal. Testing that
+ * second step needs two different boards with equal hashes.
  *
- * @return The two boards. Two empty boards, equal, if no subset was found: impossible, but the test then fails.
+ * **Idea.** The hash of a board is the XOR of one key per piece on the board (plus the keys of its state, the same on
+ * both boards here). If some keys XOR to zero, split them into two groups: both groups then XOR to the same value. Put
+ * the pieces of one group on a board and the pieces of the other group on a second board, and both boards have the
+ * same hash.
+ *
+ * **Such keys always exist.** Take 128 keys: a white knight on each square, and a black knight on each square. A key
+ * has 64 bits, and among more than 64 numbers of 64 bits, some always XOR to zero (in linear algebra terms: more than
+ * 64 vectors in a space of dimension 64 are linearly dependent). Gaussian elimination, where XOR plays the role of
+ * addition, finds them.
+ *
+ * **The split.** The white knights of the group go on the first board, its black knights on the second. Each board
+ * then has at most one piece per square.
+ *
+ * @return The two boards. If no keys XOR to zero, which cannot happen, two empty boards: they are equal, so the test
+ * fails instead of passing by accident.
  */
 std::pair<Board, Board> boards_with_colliding_hashes() {
   constexpr auto SQUARE_COUNT = static_cast<std::size_t>(BOARD_SIZE);
-  constexpr std::size_t KEY_COUNT = 2 * SQUARE_COUNT;  // White knights on keys 0-63, black knights on keys 64-127
+  // Keys are numbered 0 to 127: a white knight on squares 0 to 63, then a black knight on squares 0 to 63
+  constexpr std::size_t KEY_COUNT = 2 * SQUARE_COUNT;
   constexpr int BITS = 64;
   const auto piece_of = [](std::size_t key) { return key < SQUARE_COUNT ? WHITE_KNIGHT : BLACK_KNIGHT; };
   const auto square_of = [](std::size_t key) { return Square(static_cast<int>(key % SQUARE_COUNT), std::in_place); };
 
-  // basis[bit]: a XOR of keys whose highest set bit is `bit`, or 0. sources[bit]: the keys XOR-ed into it.
+  // The keys seen so far, reduced to at most one number per highest set bit:
+  // - basis[bit] is 0, or a XOR of some keys whose highest set bit is `bit`;
+  // - sources[bit] tells which keys were XOR-ed together to give basis[bit].
   std::array<std::uint64_t, BITS> basis{};
   std::array<std::bitset<KEY_COUNT>, BITS> sources{};
 
   for (std::size_t key = 0; key < KEY_COUNT; ++key) {
+    // `value` is always the XOR of the keys marked in `used`: for now, this key alone
     std::uint64_t value = zobrist::tables.pieces[piece_of(key).index()][square_of(key).flat_index()];
     std::bitset<KEY_COUNT> used;
     used.set(key);
 
-    // Reduce the key by the basis, highest bit first, until it is 0 or has a new highest bit
+    // Cancel the highest set bit of the key with the basis number that has the same highest bit, and repeat. This
+    // stops when the highest bit has no basis number yet (the key is new: store it), or when the key becomes 0.
     while (value != 0) {
       const auto bit = static_cast<std::size_t>(std::bit_width(value) - 1);
       if (basis.at(bit) == 0) {
@@ -58,7 +75,8 @@ std::pair<Board, Board> boards_with_colliding_hashes() {
       used ^= sources.at(bit);
     }
 
-    if (value == 0) {  // The keys in `used` XOR to zero
+    // `value` became 0, so the keys marked in `used` (this key and some earlier ones) XOR to zero
+    if (value == 0) {
       Board white_knights = Board::Empty();
       Board black_knights = Board::Empty();
       for (std::size_t used_key = 0; used_key < KEY_COUNT; ++used_key) {
