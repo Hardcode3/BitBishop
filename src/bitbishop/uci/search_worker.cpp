@@ -105,7 +105,8 @@ void SearchWorker::run() {
   // An infinite search may end on its own: at MAX_DEPTH, or at once in a position without legal moves. UCI only
   // allows "bestmove" after "stop" in that mode, so the worker waits for it. request_stop() wakes this wait.
   if (infinite) {
-    stop_flag.wait(false);
+    constexpr bool not_stopped = false;
+    stop_flag.wait(not_stopped);
   }
 
   // The search may have been stopped before any root move was fully searched (tiny time budget, early "stop"):
