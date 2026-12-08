@@ -89,6 +89,11 @@ Board Board::Empty() { return Board("8/8/8/8/8/8/8/8 b - - 0 1"); }
 
 void Board::set_piece(Square square, Piece piece) noexcept {
   remove_piece(square);
+  add_piece(square, piece);
+}
+
+void Board::add_piece(Square square, Piece piece) noexcept {
+  assert(!get_piece(square));
 
   m_pieces[piece.index()].set(square);
   m_side_occupancy[to_index(piece.color())].set(square);

@@ -23,9 +23,9 @@ namespace bitbishop {
  * - a mailbox, giving the piece standing on each square (cache for get_piece());
  * - one occupancy Bitboard per color (cache for friendly(), enemy() and occupied()).
  *
- * The three representations and the Zobrist hash are only modified together, by set_piece() and remove_piece():
- * every other edit (move_piece(), the FEN constructor) goes through them, so the caches can never drift from the
- * piece bitboards.
+ * The three representations and the Zobrist hash are only modified together, by add_piece() and remove_piece():
+ * every other edit (set_piece(), move_piece(), the FEN constructor) goes through them, so the caches can never drift
+ * from the piece bitboards.
  *
  * Additional game state is tracked in a BoardState:
  * - Active color (white to move or black to move)
@@ -220,6 +220,19 @@ class Board {
    * @param piece The piece type (including color).
    */
   void set_piece(Square square, Piece piece) noexcept;
+
+  /**
+   * @brief Places a piece on an empty square.
+   *
+   * Cheaper than set_piece(), which first removes the piece standing on the square, if any: for callers that know the
+   * square is empty, such as moves::MoveExecution.
+   *
+   * @pre `square` is empty (asserted).
+   * @pre `piece` is valid (see Piece::is_valid()).
+   * @param square The empty square where the piece will be placed.
+   * @param piece The piece type (including color).
+   */
+  void add_piece(Square square, Piece piece) noexcept;
 
   /**
    * @brief Removes any piece from a given square.

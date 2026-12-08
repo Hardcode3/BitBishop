@@ -1,6 +1,8 @@
 #include <gtest/gtest.h>
 
 #include <bitbishop/board.hpp>
+#include <bitbishop/color.hpp>
+#include <bitbishop/helpers/assertions.hpp>
 #include <bitbishop/piece.hpp>
 #include <bitbishop/square.hpp>
 
@@ -66,6 +68,31 @@ TEST(BoardTest, ReplacePiece) {
 
   EXPECT_TRUE(board.black_pieces().test(squares::A1));
   EXPECT_FALSE(board.white_pieces().test(squares::A1));
+}
+
+/**
+ * @test BoardTest.AddPieceOnAnEmptySquareMatchesSetPiece
+ * @brief Verifies that add_piece() updates the board exactly as set_piece() does, on an empty square: piece
+ * bitboards, mailbox, side occupancy and Zobrist hash.
+ */
+TEST(BoardTest, AddPieceOnAnEmptySquareMatchesSetPiece) {
+  Board added = Board::StartingPosition();
+  Board set = Board::StartingPosition();
+
+  added.add_piece(squares::E4, pieces::WHITE_KNIGHT);
+  set.set_piece(squares::E4, pieces::WHITE_KNIGHT);
+
+  EXPECT_EQ(added.get_piece(squares::E4), pieces::WHITE_KNIGHT);
+  EXPECT_TRUE(added.knights(Color::WHITE).test(squares::E4));
+  EXPECT_TRUE(added.white_pieces().test(squares::E4));
+  EXPECT_EQ(added.get_zobrist_hash(), set.get_zobrist_hash());
+  EXPECT_EQ(added, set);
+}
+
+TEST(BoardDeathTest, AddPieceOnAnOccupiedSquareAsserts) {
+  Board board = Board::StartingPosition();
+
+  EXPECT_ASSERTION_FAILURE(board.add_piece(squares::E2, pieces::WHITE_QUEEN), "Assertion.*!get_piece.square.");
 }
 
 }  // namespace bitbishop::testing
