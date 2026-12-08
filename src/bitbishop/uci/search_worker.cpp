@@ -57,7 +57,8 @@ void SearchWorker::run() {
   SearchReport current_best_report{.kind = SearchReportKind::Iteration};
 
   const auto side = board.get_side_to_move();
-  const auto think_time = limits.infinite ? std::nullopt : limits.think_time_ms(side);
+  const bool infinite = limits.is_infinite(side);
+  const auto think_time = infinite ? std::nullopt : limits.think_time_ms(side);
   std::optional<TimeGuard> timeguard;
   if (think_time) {
     timeguard.emplace(stop_flag, std::chrono::milliseconds(*think_time));
@@ -86,7 +87,7 @@ void SearchWorker::run() {
 
   // A depth limit is ignored by "go infinite" and kept within [1, MAX_DEPTH] otherwise
   // (depth 0 would only run a quiescence search, which never returns a move).
-  const bool has_depth_limit = limits.depth.has_value() && !limits.infinite;
+  const bool has_depth_limit = limits.depth.has_value() && !infinite;
   const int max_depth = has_depth_limit ? std::clamp(*limits.depth, 1, MAX_DEPTH) : MAX_DEPTH;
 
   if (has_depth_limit && !think_time) {
@@ -99,6 +100,12 @@ void SearchWorker::run() {
         break;
       }
     }
+  }
+
+  // An infinite search may end on its own: at MAX_DEPTH, or at once in a position without legal moves. UCI only
+  // allows "bestmove" after "stop" in that mode, so the worker waits for it. request_stop() wakes this wait.
+  if (infinite) {
+    stop_flag.wait(false);
   }
 
   // The search may have been stopped before any root move was fully searched (tiny time budget, early "stop"):
@@ -132,7 +139,10 @@ void SearchWorker::wait() {
   }
 }
 
-void SearchWorker::request_stop() { stop_flag.store(true); }
+void SearchWorker::request_stop() {
+  stop_flag.store(true);
+  stop_flag.notify_all();  // Wakes an infinite search waiting for "stop" (see run())
+}
 
 void SearchWorker::stop() {
   request_stop();

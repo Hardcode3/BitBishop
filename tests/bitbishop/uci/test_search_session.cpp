@@ -93,5 +93,21 @@ TEST(SearchSessionTest, StartBenchWithInfiniteLimitCompletesWithoutManualStop) {
   EXPECT_NE(output.str().find("bench nodes "), std::string::npos);
 }
 
+TEST(SearchSessionTest, StartBenchWithTheClockOfTheOtherSideOnlyCompletesWithoutManualStop) {
+  std::stringstream output;
+  uci::SearchSession session(output);
+
+  // Black to move, with a clock for White only: the search would run until "stop", so the bench gets a fixed depth.
+  // The stalemate keeps that depth very fast.
+  const Board board("K7/8/8/8/8/8/5Q2/7k b - - 0 1");
+
+  const uci::SearchLimits limits{.wtime = 1'000};
+
+  session.start_bench(board, limits);
+
+  ASSERT_TRUE(wait_until_idle(session, 1500ms));
+  EXPECT_NE(output.str().find("bench nodes "), std::string::npos);
+}
+
 }  // namespace
 }  // namespace bitbishop::testing

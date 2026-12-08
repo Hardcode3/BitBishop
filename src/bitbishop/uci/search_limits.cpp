@@ -86,4 +86,8 @@ std::optional<int> SearchLimits::think_time_ms(Color side_to_move) const {
   return estimate_clock_think_time_ms(*remaining_opt, increment_opt.value_or(0));
 }
 
+bool SearchLimits::is_infinite(Color side_to_move) const {
+  return infinite || (!depth.has_value() && !think_time_ms(side_to_move).has_value());
+}
+
 }  // namespace bitbishop::uci

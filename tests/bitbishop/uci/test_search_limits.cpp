@@ -75,6 +75,43 @@ TEST(SearchLimitsTest, ThinkTimeUsesDefaultRemainingTimeIfInvalidLowerEqZero) {
   EXPECT_GT(limits.think_time_ms(Color::BLACK), 0);
 }
 
+TEST(SearchLimitsTest, IsInfiniteWithoutAnyLimit) {
+  EXPECT_TRUE(uci::SearchLimits{}.is_infinite(Color::WHITE));
+  EXPECT_TRUE(uci::SearchLimits{}.is_infinite(Color::BLACK));
+}
+
+TEST(SearchLimitsTest, IsInfiniteWhenGoInfiniteEvenWithOtherLimits) {
+  const uci::SearchLimits limits{.depth = 5, .movetime = 1'000, .infinite = true};
+
+  EXPECT_TRUE(limits.is_infinite(Color::WHITE));
+  EXPECT_TRUE(limits.is_infinite(Color::BLACK));
+}
+
+TEST(SearchLimitsTest, IsNotInfiniteWithADepthOrAMovetime) {
+  EXPECT_FALSE(uci::SearchLimits{.depth = 5}.is_infinite(Color::WHITE));
+  EXPECT_FALSE(uci::SearchLimits{.movetime = 1'000}.is_infinite(Color::BLACK));
+}
+
+TEST(SearchLimitsTest, IsInfiniteWithTheClockOfTheOtherSideOnly) {
+  const uci::SearchLimits white_clock{.wtime = 10'000, .winc = 100};
+  EXPECT_FALSE(white_clock.is_infinite(Color::WHITE));
+  EXPECT_TRUE(white_clock.is_infinite(Color::BLACK));
+
+  const uci::SearchLimits black_clock{.btime = 10'000, .binc = 100};
+  EXPECT_TRUE(black_clock.is_infinite(Color::WHITE));
+  EXPECT_FALSE(black_clock.is_infinite(Color::BLACK));
+}
+
+TEST(SearchLimitsTest, IsInfiniteWithAnIncrementButNoRemainingTime) {
+  // "go winc 100": an increment alone gives no budget
+  EXPECT_TRUE(uci::SearchLimits{.winc = 100}.is_infinite(Color::WHITE));
+}
+
+TEST(SearchLimitsTest, IsNotInfiniteWithTheClockOfTheOtherSideAndADepth) {
+  // The depth limit still ends the search
+  EXPECT_FALSE((uci::SearchLimits{.depth = 5, .wtime = 10'000}.is_infinite(Color::BLACK)));
+}
+
 struct SearchLimitsFromUciTestCase {
   std::string test_name;
   std::vector<std::string> command_line;

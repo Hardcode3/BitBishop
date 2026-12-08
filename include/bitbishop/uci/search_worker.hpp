@@ -40,7 +40,7 @@ struct SearchReport {
  */
 class SearchWorker {
   std::thread worker;                  ///< Worker thread for search operations
-  std::atomic<bool> stop_flag{false};  ///< Flag used to forward the stop order to the worker(s)
+  std::atomic<bool> stop_flag{false};  ///< Stop order for the worker; request_stop() also notifies its waiters
   std::atomic<bool> finished{true};    ///< Indicates whether worker thread has completed
   Board board;                         ///< Current chess board
   moves::Position position;            ///< Game position associated to the current chess board
