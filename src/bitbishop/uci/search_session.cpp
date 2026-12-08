@@ -30,7 +30,7 @@ void SearchSession::start_go(Board board, SearchLimits limits) {
 void SearchSession::start_bench(Board board, SearchLimits limits) {
   stop_and_join();
 
-  if (limits.infinite) {
+  if (limits.is_infinite(board.get_side_to_move())) {
     limits.depth = DEFAULT_BENCH_DEPTH;
     limits.infinite = false;
   }
