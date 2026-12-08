@@ -702,11 +702,9 @@ TEST_F(UciEngineTest, GoWtimeWincGoesInfiniteWhenItsBlackTurn) {
   assert_output_not_contains(output, "bestmove ", milliseconds(budget.value() * 2));
 }
 
-TEST_F(UciEngineTest, GoWithTheClockOfTheOtherSideOnlyAnswersOnlyAfterStop) {
-  // Black is checkmated, so the search ends at once. With a clock for White only it is infinite: "bestmove" waits for
-  // "stop"
+TEST_F(UciEngineTest, GoWithTheClockOfTheOtherSideGoesInfinite) {
   input.write(
-      "position fen 7k/5KQ1/8/8/8/8/8/8 b - - 0 1\n"
+      "position fen 7k/5KQ1/8/8/8/8/8/8 b - - 0 1\n"  // Black checkmated
       "go wtime 1000\n");
   assert_output_not_contains(output, "bestmove ", NO_EFFECT_WAIT);
 
