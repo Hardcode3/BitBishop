@@ -73,9 +73,6 @@ class Move {
     QUEEN_PROMOTION_CAPTURE = 15,   ///< Pawn capture promoting to a queen
   };
 
-  static CX_INLINE std::size_t UCI_MOVE_CHAR_REPR_SIZE = 4;
-  static CX_INLINE std::size_t UCI_MOVE_PROMOTION_CHAR_REPR_SIZE = 5;
-
  private:
   static CX_INLINE unsigned TO_SHIFT = 6;                 ///< Position of the to square
   static CX_INLINE unsigned FLAG_SHIFT = 12;              ///< Position of the flag
