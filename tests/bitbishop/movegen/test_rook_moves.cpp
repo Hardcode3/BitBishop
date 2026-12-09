@@ -34,22 +34,22 @@ TEST(GenerateRookLegalMovesTest, CenterRookEmptyBoard) {
   EXPECT_EQ(moves.size(), 14);
 
   // Verify moves along file (north and south)
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, E1)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, E2)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, E3)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, E5)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, E6)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, E7)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, E8)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, E1)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, E2)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, E3)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, E5)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, E6)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, E7)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, E8)));
 
   // Verify moves along rank (east and west)
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, A4)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, B4)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, C4)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, D4)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, F4)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, G4)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, H4)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, A4)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, B4)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, C4)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, D4)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, F4)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, G4)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, H4)));
 }
 
 /**
@@ -70,10 +70,10 @@ TEST(GenerateRookLegalMovesTest, CornerRookMoves) {
   EXPECT_EQ(moves.size(), 14);
 
   // Verify moves along file
-  EXPECT_TRUE(contains_move(moves, Move::make(A1, A8)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(A1, A8)));
 
   // Verify moves along rank
-  EXPECT_TRUE(contains_move(moves, Move::make(A1, H1)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(A1, H1)));
 }
 
 /**
@@ -98,16 +98,16 @@ TEST(GenerateRookLegalMovesTest, FriendlyPiecesBlock) {
   EXPECT_EQ(moves.size(), 4);
 
   // Verify moves stop before friendly pieces
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, E5)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, E3)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, F4)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, D4)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, E5)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, E3)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, F4)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, D4)));
 
   // Verify blocked squares not in moves
-  EXPECT_FALSE(contains_move(moves, Move::make(E4, E6)));
-  EXPECT_FALSE(contains_move(moves, Move::make(E4, E2)));
-  EXPECT_FALSE(contains_move(moves, Move::make(E4, G4)));
-  EXPECT_FALSE(contains_move(moves, Move::make(E4, C4)));
+  EXPECT_FALSE(contains_move(moves, Move::make_quiet(E4, E6)));
+  EXPECT_FALSE(contains_move(moves, Move::make_quiet(E4, E2)));
+  EXPECT_FALSE(contains_move(moves, Move::make_quiet(E4, G4)));
+  EXPECT_FALSE(contains_move(moves, Move::make_quiet(E4, C4)));
 }
 
 /**
@@ -132,14 +132,14 @@ TEST(GenerateRookLegalMovesTest, RookCapturesEnemyPieces) {
   EXPECT_GT(moves.size(), 3);
 
   // Verify capture moves
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, E6, true)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, E2, true)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, G4, true)));
+  EXPECT_TRUE(contains_move(moves, Move::make_capture(E4, E6)));
+  EXPECT_TRUE(contains_move(moves, Move::make_capture(E4, E2)));
+  EXPECT_TRUE(contains_move(moves, Move::make_capture(E4, G4)));
 
   // Verify moves stop at enemy pieces (no x-ray)
-  EXPECT_FALSE(contains_move(moves, Move::make(E4, E7)));
-  EXPECT_FALSE(contains_move(moves, Move::make(E4, E1)));
-  EXPECT_FALSE(contains_move(moves, Move::make(E4, H4)));
+  EXPECT_FALSE(contains_move(moves, Move::make_quiet(E4, E7)));
+  EXPECT_FALSE(contains_move(moves, Move::make_quiet(E4, E1)));
+  EXPECT_FALSE(contains_move(moves, Move::make_quiet(E4, H4)));
 }
 
 /**
@@ -163,9 +163,9 @@ TEST(GenerateRookLegalMovesTest, CheckMaskRestriction) {
 
   EXPECT_EQ(moves.size(), 3);
 
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, E5)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, E6)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, E7)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, E5)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, E6)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, E7)));
 }
 
 /**
@@ -206,16 +206,16 @@ TEST(GenerateRookLegalMovesTest, PinnedRookAlongRay) {
   // Rook can only move along E-file (pin ray)
   EXPECT_EQ(moves.size(), 6);
 
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, E2)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, E3)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, E5)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, E6)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, E7)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, E8, true)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, E2)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, E3)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, E5)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, E6)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, E7)));
+  EXPECT_TRUE(contains_move(moves, Move::make_capture(E4, E8)));
 
   // Cannot move along rank
-  EXPECT_FALSE(contains_move(moves, Move::make(E4, D4)));
-  EXPECT_FALSE(contains_move(moves, Move::make(E4, F4)));
+  EXPECT_FALSE(contains_move(moves, Move::make_quiet(E4, D4)));
+  EXPECT_FALSE(contains_move(moves, Move::make_quiet(E4, F4)));
 }
 
 /**
@@ -236,7 +236,7 @@ TEST(GenerateRookLegalMovesTest, PinnedRookCapturesAttacker) {
   generate_rook_legal_moves(moves, board, Color::WHITE, check_mask, pins);
 
   // Verify capture of pinning piece is allowed
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, E8, true)));
+  EXPECT_TRUE(contains_move(moves, Move::make_capture(E4, E8)));
 }
 
 /**
@@ -281,12 +281,12 @@ TEST(GenerateRookLegalMovesTest, MultipleRooks) {
   EXPECT_EQ(moves.size(), 28);
 
   // Verify moves from A1
-  EXPECT_TRUE(contains_move(moves, Move::make(A1, A8)));
-  EXPECT_TRUE(contains_move(moves, Move::make(A1, H1)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(A1, A8)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(A1, H1)));
 
   // Verify moves from H8
-  EXPECT_TRUE(contains_move(moves, Move::make(H8, H1)));
-  EXPECT_TRUE(contains_move(moves, Move::make(H8, A8)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(H8, H1)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(H8, A8)));
 }
 
 /**
@@ -312,19 +312,19 @@ TEST(GenerateRookLegalMovesTest, OnePinnedOneFree) {
   EXPECT_EQ(moves.size(), 16);
 
   // Verify pinned rook restricted to file
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, E2)));
-  EXPECT_FALSE(contains_move(moves, Move::make(E4, D4)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, E2)));
+  EXPECT_FALSE(contains_move(moves, Move::make_quiet(E4, D4)));
 
   // Verify pinned rook can move towards the black pinning rook
   // and eventually capture it
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, E5)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, E6)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, E7)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, E8, true)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, E5)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, E6)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, E7)));
+  EXPECT_TRUE(contains_move(moves, Move::make_capture(E4, E8)));
 
   // Verify free rook moves normally
-  EXPECT_TRUE(contains_move(moves, Move::make(D1, D8)));
-  EXPECT_TRUE(contains_move(moves, Move::make(D1, A1)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(D1, D8)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(D1, A1)));
 }
 
 /**
@@ -345,13 +345,13 @@ TEST(GenerateRookLegalMovesTest, BlackRookMoves) {
   generate_rook_legal_moves(moves, board, Color::BLACK, check_mask, pins);
 
   // Verify E2 is blocked (friendly)
-  EXPECT_FALSE(contains_move(moves, Move::make(E4, E2)));
+  EXPECT_FALSE(contains_move(moves, Move::make_quiet(E4, E2)));
 
   // Verify E6 is a capture
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, E6, true)));
+  EXPECT_TRUE(contains_move(moves, Move::make_capture(E4, E6)));
 
   // Verify E3 is available
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, E3)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, E3)));
 }
 
 /**
@@ -377,7 +377,7 @@ TEST(GenerateRookLegalMovesTest, CaptureChecker) {
 
   EXPECT_EQ(moves.size(), 4);
 
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, E8, true)));
+  EXPECT_TRUE(contains_move(moves, Move::make_capture(E4, E8)));
 }
 
 /**
@@ -409,7 +409,7 @@ TEST(GenerateRookLegalMovesTest, MoveListAccumulates) {
 
   MoveList moves;
   // Add a dummy move first
-  moves.emplace_back(Move::make(A1, A2));
+  moves.push_back(Move::make_quiet(A1, A2));
 
   const Bitboard check_mask = Bitboard::Ones();
   const PinResult pins;
@@ -418,7 +418,7 @@ TEST(GenerateRookLegalMovesTest, MoveListAccumulates) {
 
   // Should have 1 dummy + 14 rook moves = 15 total
   EXPECT_EQ(moves.size(), 15);
-  EXPECT_TRUE(contains_move(moves, Move::make(A1, A2)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(A1, A2)));
 }
 
 /**
@@ -447,10 +447,10 @@ TEST(GenerateRookLegalMovesTest, CombinedRestrictions) {
   // Pinned to E-file, blocked at E3, check mask allows E5-E8
   EXPECT_EQ(moves.size(), 4);
 
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, E5)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, E6)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, E7)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, E8, true)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, E5)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, E6)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, E7)));
+  EXPECT_TRUE(contains_move(moves, Move::make_capture(E4, E8)));
 }
 
 /**
@@ -477,7 +477,7 @@ TEST(GenerateRookLegalMovesTest, MovePropertiesCorrect) {
   }
 
   // Verify capture flag specifically
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, E6, true)));
+  EXPECT_TRUE(contains_move(moves, Move::make_capture(E4, E6)));
 }
 
 /**

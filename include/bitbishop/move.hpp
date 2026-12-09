@@ -34,7 +34,8 @@ namespace bitbishop {
  * The promotion piece is stored without its color, which is the color of the promoting pawn: only a white pawn
  * reaches rank 8 and only a black one rank 1, so promotion() derives it from the destination square.
  *
- * Move::null(), the default move, is all zeros: from A1 to A1, never legal. It stands for "no move".
+ * Move::null() is all zeros: from A1 to A1, never legal. It stands for "no move". Move{} builds it too, but a
+ * default-initialized move (`Move move;`) holds no value at all, see Move().
  *
  * A move is a value: two moves are equal when they have the same squares and the same flag.
  */
@@ -94,7 +95,7 @@ class Move {
       Piece::QUEEN,
   };
 
-  std::uint16_t m_data = 0;  ///< from | (to << TO_SHIFT) | (flag << FLAG_SHIFT)
+  std::uint16_t m_data;  ///< from | (to << TO_SHIFT) | (flag << FLAG_SHIFT). No initializer: see Move().
 
   CX_FN explicit Move(std::uint16_t data) noexcept : m_data(data) {}
 
@@ -104,11 +105,22 @@ class Move {
   /// A flag as an integer, to compare with flag_bits()
   [[nodiscard]] static CX_FN unsigned bits_of(Flag flag) noexcept { return static_cast<unsigned>(flag); }
 
+  /**
+   * @brief The flag bits of a promotion to @p type, capture bit unset: the promotion bit and the piece in bits 0-1.
+   * @pre type is KNIGHT, BISHOP, ROOK or QUEEN.
+   */
+  [[nodiscard]] static CX_FN unsigned promotion_bits(Piece::Type type) noexcept {
+    assert(Piece(type, Color::WHITE).is_promotion());
+    return PROMOTION_FLAG_BIT | (static_cast<unsigned>(type) - PROMOTION_TYPE_OFFSET);
+  }
+
  public:
   /**
-   * @brief Builds Move::null().
+   * @brief Leaves the move uninitialized: `Move move;` holds no value until one is assigned.
    *
-   * The default value only exists so that MoveList can store its moves in a std::array.
+   * The constructor is trivial so that MoveList, a std::array of moves, costs nothing to create: with a zero
+   * initializer, every MoveList would be zero-filled (512 bytes) before move generation overwrites it.
+   * Value-initialization still zeroes the bits: Move{} is Move::null().
    */
   Move() noexcept = default;
 
@@ -129,7 +141,7 @@ class Move {
   /**
    * @brief The null move: all zeros, from A1 to A1, never legal.
    *
-   * It stands for "no move", and is what the default constructor builds. UCI writes it "0000".
+   * It stands for "no move", and is what Move{} builds. UCI writes it "0000".
    */
   [[nodiscard]] static CX_FN Move null() noexcept { return Move{}; }
 
@@ -139,14 +151,18 @@ class Move {
   [[nodiscard]] static CX_FN Move from_raw(std::uint16_t data) noexcept { return Move(data); }
 
   /**
-   * @brief Creates a quiet move or a capture: none of the special moves below.
+   * @brief Creates a quiet move: no capture, and none of the special moves below.
    * @param from The starting square of the move.
-   * @param to The target square of the move.
-   * @param is_capture True if the move captures an opponent's piece; false otherwise.
+   * @param to The target square of the move, empty.
    */
-  [[nodiscard]] static CX_FN Move make(Square from, Square to, bool is_capture = false) noexcept {
-    return {from, to, is_capture ? Flag::CAPTURE : Flag::QUIET};
-  }
+  [[nodiscard]] static CX_FN Move make_quiet(Square from, Square to) noexcept { return {from, to, Flag::QUIET}; }
+
+  /**
+   * @brief Creates a capture that is neither en passant nor a promotion.
+   * @param from The starting square of the move.
+   * @param to The target square of the move, holding the captured piece.
+   */
+  [[nodiscard]] static CX_FN Move make_capture(Square from, Square to) noexcept { return {from, to, Flag::CAPTURE}; }
 
   /**
    * @brief Creates a double pawn push, the move that opens the square it crosses to en passant.
@@ -158,18 +174,24 @@ class Move {
   }
 
   /**
-   * @brief Creates a pawn promotion move.
+   * @brief Creates a pawn promotion that does not capture.
    * @param from The starting square of the pawn.
-   * @param to The target square, on rank 8 or 1: it gives the color of the promotion piece.
+   * @param to The target square, empty, on rank 8 or 1: it gives the color of the promotion piece.
    * @param type The type to promote the pawn into: KNIGHT, BISHOP, ROOK or QUEEN.
-   * @param is_capture True if the move captures an opponent's piece; false otherwise.
    */
-  [[nodiscard]] static CX_FN Move make_promotion(Square from, Square to, Piece::Type type,
-                                                 bool is_capture = false) noexcept {
-    assert(Piece(type, Color::WHITE).is_promotion());
-    const unsigned flag = PROMOTION_FLAG_BIT | (is_capture ? CAPTURE_FLAG_BIT : 0U) |
-                          (static_cast<unsigned>(type) - PROMOTION_TYPE_OFFSET);
-    return {from, to, static_cast<Flag>(flag)};
+  [[nodiscard]] static CX_FN Move make_promotion(Square from, Square to, Piece::Type type) noexcept {
+    return {from, to, static_cast<Flag>(promotion_bits(type))};
+  }
+
+  /**
+   * @brief Creates a pawn promotion that captures.
+   * @param from The starting square of the pawn.
+   * @param to The target square, holding the captured piece, on rank 8 or 1: it gives the color of the promotion
+   * piece.
+   * @param type The type to promote the pawn into: KNIGHT, BISHOP, ROOK or QUEEN.
+   */
+  [[nodiscard]] static CX_FN Move make_promotion_capture(Square from, Square to, Piece::Type type) noexcept {
+    return {from, to, static_cast<Flag>(promotion_bits(type) | CAPTURE_FLAG_BIT)};
   }
 
   /**
@@ -270,12 +292,16 @@ class Move {
 
 static_assert(sizeof(Move) == 2, "A move fits in 16 bits");
 static_assert(std::is_trivially_copyable_v<Move>, "Moves are copied as plain integers");
+static_assert(std::is_trivially_default_constructible_v<Move>, "A MoveList is created without filling its storage");
 
 /**
  * @brief Fixed-capacity list of moves, stored inline: it never allocates.
  *
- * @note The capacity, MAX_MOVE_COUNT, is above the largest number of legal moves of any chess position (218), see
- * https://chessprogramming.org/Chess_Position.
+ * Creating a list costs nothing: its storage is left uninitialized, and only the moves appended are written.
+ *
+ * @note The capacity, MAX_MOVE_COUNT, is above the largest number of legal moves of any position a game can reach
+ * (218), see https://chessprogramming.org/Chess_Position. A position no game can reach (a FEN with 26 queens, say) can
+ * have more, so such positions must be rejected before generating their moves.
  * @note Appending to a full list, or accessing an element out of [0, size()), is caught by an assertion.
  */
 class MoveList {
@@ -293,23 +319,21 @@ class MoveList {
   using const_iterator = const Move*;
 
   /**
-   * @brief Appends a copy of @p move.
-   * @pre The list is not full.
+   * @brief Builds an empty list, its storage left uninitialized.
+   *
+   * The constructor is user-provided, and not defaulted, so that value-initialization (`MoveList list{};`) does not
+   * zero-fill the storage either, and so that a `const MoveList` can be default-initialized.
    */
-  void push_back(const Move& move) noexcept {
-    assert(m_size < MAX_MOVE_COUNT);
-    m_moves[m_size++] = move;
-  }
+  // NOLINTNEXTLINE(cppcoreguidelines-pro-type-member-init,modernize-use-equals-default): see above
+  MoveList() noexcept {}
 
   /**
-   * @brief Appends a move built from @p args, as Move(args...).
-   * @return The appended move.
+   * @brief Appends @p move.
    * @pre The list is not full.
    */
-  template <class... Args>
-  Move& emplace_back(Args&&... args) noexcept {
+  void push_back(Move move) noexcept {
     assert(m_size < MAX_MOVE_COUNT);
-    return m_moves[m_size++] = Move(std::forward<Args>(args)...);
+    m_moves[m_size++] = move;
   }
 
   /**

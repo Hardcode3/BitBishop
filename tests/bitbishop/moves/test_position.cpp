@@ -41,7 +41,7 @@ TEST(PositionTest, ApplyMovesKeepsFenCountersInSync) {
   pos.apply_move(Move::make_double_pawn_push(E7, E5));
   EXPECT_EQ(pos.get_board().get_fen(), "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq e6 0 2");
 
-  pos.apply_move(Move::make(G1, F3));
+  pos.apply_move(Move::make_quiet(G1, F3));
   EXPECT_EQ(pos.get_board().get_fen(), "rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2");
 }
 

@@ -17,7 +17,7 @@ using namespace uci;
 
 class SearchReporterTest : public ::testing::Test {
  protected:
-  Move fake_move = Move::make(squares::E2, squares::E4, false);
+  Move fake_move = Move::make_quiet(squares::E2, squares::E4);
 
   BestMove best_move{.move = fake_move};
   BestMove empty_move{.move = Move::null()};

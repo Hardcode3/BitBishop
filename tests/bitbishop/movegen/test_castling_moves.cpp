@@ -403,7 +403,7 @@ TEST(GenerateCastlingMovesTest, MoveListAccumulates) {
   const Board board("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
 
   MoveList moves;
-  moves.emplace_back(Move::make(A1, A2));
+  moves.push_back(Move::make_quiet(A1, A2));
 
   const Bitboard checkers = Bitboard::Zeros();
   const Bitboard enemy_attacks = Bitboard::Zeros();
@@ -411,7 +411,7 @@ TEST(GenerateCastlingMovesTest, MoveListAccumulates) {
   generate_castling_moves(moves, board, Color::WHITE, checkers, enemy_attacks);
 
   EXPECT_EQ(moves.size(), 3);
-  EXPECT_TRUE(contains_move(moves, Move::make(A1, A2)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(A1, A2)));
 }
 
 /**

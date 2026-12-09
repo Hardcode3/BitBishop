@@ -52,7 +52,7 @@ TEST(NegaMaxTest, FindsScolarsMateInOne) {
 
   EXPECT_GT(best.score, engine::MATE_THRESHOLD);
   ASSERT_FALSE(best.move.is_null());
-  EXPECT_EQ(best.move, Move::make(F3, F7, true));
+  EXPECT_EQ(best.move, Move::make_capture(F3, F7));
 }
 
 TEST(NegaMaxTest, FindsCornerMateInOne) {
@@ -64,7 +64,7 @@ TEST(NegaMaxTest, FindsCornerMateInOne) {
 
   EXPECT_GT(best.score, engine::MATE_THRESHOLD);
   ASSERT_FALSE(best.move.is_null());
-  EXPECT_EQ(best.move, Move::make(G6, H5));
+  EXPECT_EQ(best.move, Move::make_quiet(G6, H5));
 }
 
 TEST(NegaMaxTest, FindsStaleMateByWhiteQueenInCorner) {
@@ -161,7 +161,7 @@ TEST(NegaMaxTest, WhiteCapturesHangingQueenAtEveryDepth) {
     const BestMove best = negamax(pos, depth, ALPHA_INIT, BETA_INIT, 0, context);
 
     ASSERT_FALSE(best.move.is_null()) << "depth " << depth;
-    EXPECT_EQ(best.move, Move::make(E4, D5, true)) << "depth " << depth;
+    EXPECT_EQ(best.move, Move::make_capture(E4, D5)) << "depth " << depth;
     EXPECT_GT(best.score, 0) << "depth " << depth;
   }
 }
@@ -175,7 +175,7 @@ TEST(NegaMaxTest, BlackCapturesHangingQueenAtEveryDepth) {
     const BestMove best = negamax(pos, depth, ALPHA_INIT, BETA_INIT, 0, context);
 
     ASSERT_FALSE(best.move.is_null()) << "depth " << depth;
-    EXPECT_EQ(best.move, Move::make(E5, D4, true)) << "depth " << depth;
+    EXPECT_EQ(best.move, Move::make_capture(E5, D4)) << "depth " << depth;
     EXPECT_GT(best.score, 0) << "depth " << depth;
   }
 }

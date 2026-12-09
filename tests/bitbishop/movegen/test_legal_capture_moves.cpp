@@ -35,12 +35,12 @@ TEST(GenerateLegalCaptureMovesTest, ExcludesQuietMovesAndCastling) {
   generate_legal_capture_moves(moves, board);
 
   EXPECT_GT(moves.size(), 0);
-  EXPECT_TRUE(contains_move(moves, Move::make(A1, A4, true)));
-  EXPECT_TRUE(contains_move(moves, Move::make(H1, H8, true)));
+  EXPECT_TRUE(contains_move(moves, Move::make_capture(A1, A4)));
+  EXPECT_TRUE(contains_move(moves, Move::make_capture(H1, H8)));
 
   EXPECT_FALSE(contains_move(moves, Move::make_castling(E1, G1)));
   EXPECT_FALSE(contains_move(moves, Move::make_castling(E1, C1)));
-  EXPECT_FALSE(contains_move(moves, Move::make(A1, A2)));
+  EXPECT_FALSE(contains_move(moves, Move::make_quiet(A1, A2)));
 
   for (const Move& move : moves) {
     EXPECT_TRUE(move.is_capture());
@@ -75,10 +75,10 @@ TEST(GenerateLegalCaptureMovesTest, IncludesCapturePromotionsOnly) {
   generate_legal_capture_moves(moves, board);
 
   EXPECT_EQ(moves.size(), 4);
-  EXPECT_TRUE(contains_move(moves, Move::make_promotion(G7, H8, Piece::QUEEN, true)));
-  EXPECT_TRUE(contains_move(moves, Move::make_promotion(G7, H8, Piece::ROOK, true)));
-  EXPECT_TRUE(contains_move(moves, Move::make_promotion(G7, H8, Piece::BISHOP, true)));
-  EXPECT_TRUE(contains_move(moves, Move::make_promotion(G7, H8, Piece::KNIGHT, true)));
+  EXPECT_TRUE(contains_move(moves, Move::make_promotion_capture(G7, H8, Piece::QUEEN)));
+  EXPECT_TRUE(contains_move(moves, Move::make_promotion_capture(G7, H8, Piece::ROOK)));
+  EXPECT_TRUE(contains_move(moves, Move::make_promotion_capture(G7, H8, Piece::BISHOP)));
+  EXPECT_TRUE(contains_move(moves, Move::make_promotion_capture(G7, H8, Piece::KNIGHT)));
 
   EXPECT_FALSE(contains_move(moves, Move::make_promotion(G7, G8, Piece::QUEEN)));
   EXPECT_FALSE(contains_move(moves, Move::make_promotion(G7, G8, Piece::ROOK)));
@@ -102,19 +102,19 @@ TEST(GenerateLegalCaptureMovesTest, InCheckOnlyLegalCaptureResponses) {
   generate_legal_capture_moves(moves, board);
 
   EXPECT_EQ(moves.size(), 1);
-  EXPECT_TRUE(contains_move(moves, Move::make(B5, E8, true)));
-  EXPECT_FALSE(contains_move(moves, Move::make(B5, A6, true)));
+  EXPECT_TRUE(contains_move(moves, Move::make_capture(B5, E8)));
+  EXPECT_FALSE(contains_move(moves, Move::make_capture(B5, A6)));
 }
 
 TEST(GenerateLegalCaptureMovesTest, MoveListIsAppendedNotCleared) {
   const Board board = Board::StartingPosition();
   MoveList moves;
-  moves.emplace_back(Move::make(A1, A2));
+  moves.push_back(Move::make_quiet(A1, A2));
 
   generate_legal_capture_moves(moves, board);
 
   EXPECT_EQ(moves.size(), 1);
-  EXPECT_TRUE(contains_move(moves, Move::make(A1, A2)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(A1, A2)));
 }
 
 }  // namespace bitbishop::testing

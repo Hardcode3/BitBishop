@@ -121,7 +121,7 @@ TEST(GenerateLegalMovesTest, KingInDoubleCheck) {
   generate_legal_moves(moves, board);
 
   EXPECT_EQ(moves.size(), 1);
-  EXPECT_TRUE(contains_move(moves, Move::make(A1, B1)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(A1, B1)));
 }
 
 /**
@@ -143,11 +143,11 @@ TEST(GenerateLegalMovesTest, PinnedPiecesCanMove) {
   generate_legal_moves(moves, board);
 
   // Pinned rook can move along pin ray
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, E5)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, E8, true)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, E5)));
+  EXPECT_TRUE(contains_move(moves, Move::make_capture(E4, E8)));
 
   // Cannot move perpendicular to pin
-  EXPECT_FALSE(contains_move(moves, Move::make(E4, D4)));
+  EXPECT_FALSE(contains_move(moves, Move::make_quiet(E4, D4)));
 }
 
 /**
@@ -305,7 +305,7 @@ TEST(GenerateLegalMovesTest, CapturesIncluded) {
   MoveList moves;
   generate_legal_moves(moves, board);
 
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, E7, true)));
+  EXPECT_TRUE(contains_move(moves, Move::make_capture(E4, E7)));
 }
 
 /**
@@ -327,16 +327,16 @@ TEST(GenerateLegalMovesTest, NoIllegalMoves) {
   generate_legal_moves(moves, board);
 
   // White queen cannot move east or west as it would expose the king
-  EXPECT_FALSE(contains_move(moves, Move::make(E2, D2)));
-  EXPECT_FALSE(contains_move(moves, Move::make(E2, F2)));
+  EXPECT_FALSE(contains_move(moves, Move::make_quiet(E2, D2)));
+  EXPECT_FALSE(contains_move(moves, Move::make_quiet(E2, F2)));
 
   // White queen can move towards the black rook
-  EXPECT_TRUE(contains_move(moves, Move::make(E2, E3)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E2, E4)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E2, E5)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E2, E6)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E2, E7)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E2, E8, true)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E2, E3)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E2, E4)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E2, E5)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E2, E6)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E2, E7)));
+  EXPECT_TRUE(contains_move(moves, Move::make_capture(E2, E8)));
 }
 
 /**
@@ -353,13 +353,13 @@ TEST(GenerateLegalMovesTest, MoveListNotCleared) {
   board.set_state(state);
 
   MoveList moves;
-  moves.emplace_back(Move::make(A1, A2));
+  moves.push_back(Move::make_quiet(A1, A2));
 
   const size_t initial_size = moves.size();
   generate_legal_moves(moves, board);
 
   EXPECT_GT(moves.size(), initial_size);
-  EXPECT_TRUE(contains_move(moves, Move::make(A1, A2)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(A1, A2)));
 }
 
 /**

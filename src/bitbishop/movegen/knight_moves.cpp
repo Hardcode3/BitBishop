@@ -21,9 +21,11 @@ void generate_knight_legal_moves(MoveList& moves, const Board& board, Color us, 
     candidates &= check_mask;
     candidates &= allowed_targets;
 
-    for (const Square to : candidates) {
-      const bool is_capture = enemy.test(to);
-      moves.emplace_back(Move::make(from, to, is_capture));
+    for (const Square to : (candidates & enemy)) {
+      moves.push_back(Move::make_capture(from, to));
+    }
+    for (const Square to : (candidates & ~enemy)) {
+      moves.push_back(Move::make_quiet(from, to));
     }
   }
 }

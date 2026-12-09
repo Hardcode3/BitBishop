@@ -21,7 +21,7 @@
  * TEST(PositionDeathTest, RevertMoveAssertsWhenBoardWasModifiedAfterTheMove) {
  *   Board board = Board::StartingPosition();
  *   moves::Position pos(board);
- *   pos.apply_move(Move::make(E2, E4));
+ *   pos.apply_move(Move::make_double_pawn_push(E2, E4));
  *   board.remove_piece(A2);
  *
  *   EXPECT_ASSERTION_FAILURE(pos.revert_move(), "Assertion.*get_zobrist_hash");

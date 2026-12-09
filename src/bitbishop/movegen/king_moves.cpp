@@ -21,9 +21,11 @@ void generate_king_legal_moves(MoveList& moves, const Board& board, Color us, Sq
   candidates &= ~enemy_attacks;
   candidates &= allowed_targets;
 
-  for (const Square to : candidates) {
-    const bool is_capture = enemy.test(to);
-    moves.emplace_back(Move::make(king_sq, to, is_capture));
+  for (const Square to : (candidates & enemy)) {
+    moves.push_back(Move::make_capture(king_sq, to));
+  }
+  for (const Square to : (candidates & ~enemy)) {
+    moves.push_back(Move::make_quiet(king_sq, to));
   }
 }
 
