@@ -48,6 +48,19 @@ behave wrongly in some situation; the others are improvements.
 
 ## Rules and robustness
 
+- [ ] **(bug) Reject FENs whose positions have more moves than a `MoveList` holds.** `MoveList` stores at most 256
+  moves, above the 218 legal moves of any position a game can reach. `Board(fen)` accepts any piece placement, though,
+  and unreachable positions can have more: `QQQQQQQk/Q6Q/Q6Q/Q6Q/Q6Q/Q6Q/Q6Q/KQQQQQQQ w - - 0 1` (26 queens) has 277.
+  `position fen` with it, then `go depth 1`, fails the `m_size < MAX_MOVE_COUNT` assertion of `MoveList::push_back()`
+  in Debug, and in Release writes past the list: over its `m_size`, then over the stack. Checking the size in
+  `push_back()` would cost a branch on every generated move and leave nothing good to do on overflow; reject such
+  positions in `Board(fen)` instead, by throwing `std::invalid_argument` (`UciEngine` already catches it and ignores the
+  command): exactly one king per side, at most 8 pawns per side and none on ranks 1 or 8, no more promoted pieces
+  (queens, rooks, bishops, knights above 1/2/2/2) than missing pawns, and the side not to move not in check. The
+  material check is the one that bounds the move count: the check rule also rejects the 26-queen position, but a quick
+  search found positions passing it with 229 moves, too close to 256 to rely on. These checks do not prove that every
+  accepted position stays under 256 moves, but with at most 9 queens a side the margin over 218 is large. Add the FEN above as a regression
+  test, and keep the assertion in `push_back()`. Part of the next item.
 - [ ] **Validate FEN strings.** `Board(const std::string&)` only checks the two counters, and replaces a wrong one with
   its default. Otherwise a malformed FEN either throws from deep inside (`Square`, `Piece` constructors, whose messages
   wrongly say "at compile time") or silently builds an inconsistent board (for instance more than 8 ranks or 8 files). A
