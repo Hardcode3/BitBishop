@@ -4,7 +4,6 @@
 #include <bitbishop/constants.hpp>
 #include <bitbishop/helpers/assertions.hpp>
 #include <bitbishop/move.hpp>
-#include <bitbishop/piece.hpp>
 #include <bitbishop/square.hpp>
 #include <cstddef>
 #include <iterator>
@@ -17,7 +16,6 @@
 namespace bitbishop::testing {
 
 using namespace squares;
-using namespace pieces;
 
 namespace {
 
@@ -27,7 +25,7 @@ namespace {
 void fill_to_capacity(MoveList& list) {
   for (std::size_t i = 0; i < MoveList::MAX_MOVE_COUNT; ++i) {
     const int index = static_cast<int>(i);
-    list.push_back(Move::make(Square(index % BOARD_SIZE), Square((index / BOARD_SIZE) * BOARD_WIDTH)));
+    list.push_back(Move::make_quiet(Square(index % BOARD_SIZE), Square((index / BOARD_SIZE) * BOARD_WIDTH)));
   }
 }
 
@@ -49,6 +47,14 @@ TEST(MoveListTest, DefaultConstructedIsEmpty) {
   EXPECT_EQ(list.begin(), list.end());
 }
 
+TEST(MoveListTest, ValueInitializedIsEmpty) {
+  const MoveList list{};
+
+  EXPECT_TRUE(list.empty());
+  EXPECT_EQ(list.size(), 0U);
+  EXPECT_EQ(list.begin(), list.end());
+}
+
 TEST(MoveListTest, MaxSizeIsTheCapacity) {
   EXPECT_EQ(MoveList::max_size(), MoveList::MAX_MOVE_COUNT);
   EXPECT_EQ(MoveList::max_size(), 256U);
@@ -57,9 +63,9 @@ TEST(MoveListTest, MaxSizeIsTheCapacity) {
 TEST(MoveListTest, PushBackAppendsInOrder) {
   MoveList list;
 
-  list.push_back(Move::make(E2, E4));
-  list.push_back(Move::make(D7, D5));
-  list.push_back(Move::make(E4, D5, true));
+  list.push_back(Move::make_quiet(E2, E4));
+  list.push_back(Move::make_quiet(D7, D5));
+  list.push_back(Move::make_capture(E4, D5));
 
   ASSERT_EQ(list.size(), 3U);
   EXPECT_FALSE(list.empty());
@@ -69,63 +75,19 @@ TEST(MoveListTest, PushBackAppendsInOrder) {
   EXPECT_TRUE(list[2].is_capture());
 }
 
-TEST(MoveListTest, EmplaceBackCopiesAMove) {
-  MoveList list;
-
-  const Move& added = list.emplace_back(Move::make_promotion(E7, E8, Piece::QUEEN, false));
-
-  ASSERT_EQ(list.size(), 1U);
-  EXPECT_EQ(&added, &list[0]);
-  EXPECT_EQ(added.to_uci(), "e7e8q");
-  EXPECT_EQ(added.promotion(), WHITE_QUEEN);
-}
-
-TEST(MoveListTest, EmplaceBackBuildsAMoveFromItsSquaresAndFlag) {
-  MoveList list;
-
-  const Move& added = list.emplace_back(E1, G1, Move::Flag::KING_CASTLE);
-
-  ASSERT_EQ(list.size(), 1U);
-  EXPECT_EQ(&added, &list[0]);
-  EXPECT_EQ(added.from(), E1);
-  EXPECT_EQ(added.to(), G1);
-  EXPECT_TRUE(added.is_castling());
-  EXPECT_FALSE(added.is_capture());
-}
-
-TEST(MoveListTest, EmplaceBackWithoutArgumentsAppendsTheNullMove) {
-  MoveList list;
-  list.push_back(Move::make(E2, E4, true));
-
-  const Move& added = list.emplace_back();
-
-  ASSERT_EQ(list.size(), 2U);
-  EXPECT_TRUE(added.is_null());
-  EXPECT_EQ(added, Move::null());
-}
-
-TEST(MoveListTest, EmplaceBackReturnsAModifiableReference) {
-  MoveList list;
-
-  Move& added = list.emplace_back(Move::make(E2, E4));
-  added = Move::make(E2, E4, true);
-
-  EXPECT_TRUE(list[0].is_capture());
-}
-
 TEST(MoveListTest, IndexOperatorModifiesTheMove) {
   MoveList list;
-  list.push_back(Move::make(E2, E4));
+  list.push_back(Move::make_quiet(E2, E4));
 
-  list[0] = Move::make(D2, D4);
+  list[0] = Move::make_quiet(D2, D4);
 
   EXPECT_EQ(list[0].to_uci(), "d2d4");
 }
 
 TEST(MoveListTest, ConstIndexOperatorReadsTheMove) {
   MoveList list;
-  list.push_back(Move::make(E2, E4));
-  list.push_back(Move::make(G1, F3));
+  list.push_back(Move::make_quiet(E2, E4));
+  list.push_back(Move::make_quiet(G1, F3));
 
   const MoveList& const_list = list;
 
@@ -134,24 +96,24 @@ TEST(MoveListTest, ConstIndexOperatorReadsTheMove) {
 
 TEST(MoveListTest, FrontIsTheFirstMove) {
   MoveList list;
-  list.push_back(Move::make(E2, E4));
-  list.push_back(Move::make(D2, D4));
+  list.push_back(Move::make_quiet(E2, E4));
+  list.push_back(Move::make_quiet(D2, D4));
 
   EXPECT_EQ(list.front().to_uci(), "e2e4");
 }
 
 TEST(MoveListTest, BackIsTheLastMove) {
   MoveList list;
-  list.push_back(Move::make(E2, E4));
-  list.push_back(Move::make(D2, D4));
+  list.push_back(Move::make_quiet(E2, E4));
+  list.push_back(Move::make_quiet(D2, D4));
 
   EXPECT_EQ(list.back().to_uci(), "d2d4");
 }
 
 TEST(MoveListTest, ClearEmptiesTheList) {
   MoveList list;
-  list.push_back(Move::make(E2, E4));
-  list.push_back(Move::make(D2, D4));
+  list.push_back(Move::make_quiet(E2, E4));
+  list.push_back(Move::make_quiet(D2, D4));
 
   list.clear();
 
@@ -162,12 +124,12 @@ TEST(MoveListTest, ClearEmptiesTheList) {
 
 TEST(MoveListTest, ClearedListOnlyHoldsTheNewMoves) {
   MoveList list;
-  list.push_back(Move::make(E2, E4));
-  list.push_back(Move::make(D2, D4));
-  list.push_back(Move::make(C2, C4));
+  list.push_back(Move::make_quiet(E2, E4));
+  list.push_back(Move::make_quiet(D2, D4));
+  list.push_back(Move::make_quiet(C2, C4));
   list.clear();
 
-  list.push_back(Move::make(G1, F3));
+  list.push_back(Move::make_quiet(G1, F3));
 
   ASSERT_EQ(list.size(), 1U);
   EXPECT_EQ(list.front().to_uci(), "g1f3");
@@ -186,9 +148,9 @@ TEST(MoveListTest, HoldsUpToItsCapacity) {
 
 TEST(MoveListTest, RangeForVisitsTheMovesInOrder) {
   MoveList list;
-  list.push_back(Move::make(E2, E4));
-  list.push_back(Move::make(D2, D4));
-  list.push_back(Move::make(C2, C4));
+  list.push_back(Move::make_quiet(E2, E4));
+  list.push_back(Move::make_quiet(D2, D4));
+  list.push_back(Move::make_quiet(C2, C4));
 
   std::vector<std::string> visited;
   for (const Move& move : list) {
@@ -200,11 +162,11 @@ TEST(MoveListTest, RangeForVisitsTheMovesInOrder) {
 
 TEST(MoveListTest, NonConstIterationModifiesTheMoves) {
   MoveList list;
-  list.push_back(Move::make(E2, E4));
-  list.push_back(Move::make(D2, D4));
+  list.push_back(Move::make_quiet(E2, E4));
+  list.push_back(Move::make_quiet(D2, D4));
 
   for (Move& move : list) {
-    move = Move::make(move.from(), move.to(), true);
+    move = Move::make_capture(move.from(), move.to());
   }
 
   EXPECT_TRUE(std::ranges::all_of(list, [](const Move& move) { return move.is_capture(); }));
@@ -212,10 +174,10 @@ TEST(MoveListTest, NonConstIterationModifiesTheMoves) {
 
 TEST(MoveListTest, WorksWithRangesAlgorithms) {
   MoveList list;
-  list.push_back(Move::make(E2, E4));
-  list.push_back(Move::make(D4, E5, true));
-  list.push_back(Move::make(G1, F3));
-  list.push_back(Move::make(B5, C6, true));
+  list.push_back(Move::make_quiet(E2, E4));
+  list.push_back(Move::make_capture(D4, E5));
+  list.push_back(Move::make_quiet(G1, F3));
+  list.push_back(Move::make_capture(B5, C6));
 
   const auto is_g1f3 = [](const Move& move) { return move.to_uci() == "g1f3"; };
   EXPECT_EQ(std::distance(list.begin(), std::ranges::find_if(list, is_g1f3)), 2);
@@ -225,10 +187,10 @@ TEST(MoveListTest, WorksWithRangesAlgorithms) {
 
 TEST(MoveListTest, CanBeSorted) {
   MoveList list;
-  list.push_back(Move::make(E2, E4));
-  list.push_back(Move::make(D4, E5, true));
-  list.push_back(Move::make(G1, F3));
-  list.push_back(Move::make(B5, C6, true));
+  list.push_back(Move::make_quiet(E2, E4));
+  list.push_back(Move::make_capture(D4, E5));
+  list.push_back(Move::make_quiet(G1, F3));
+  list.push_back(Move::make_capture(B5, C6));
 
   // Captures first, as move ordering does
   std::ranges::stable_sort(list,
@@ -243,12 +205,12 @@ TEST(MoveListTest, CanBeSorted) {
 
 TEST(MoveListTest, CopyIsIndependent) {
   MoveList original;
-  original.push_back(Move::make(E2, E4));
-  original.push_back(Move::make(D2, D4));
+  original.push_back(Move::make_quiet(E2, E4));
+  original.push_back(Move::make_quiet(D2, D4));
 
   MoveList copy = original;
-  copy.push_back(Move::make(C2, C4));
-  copy[0] = Move::make(G1, F3);
+  copy.push_back(Move::make_quiet(C2, C4));
+  copy[0] = Move::make_quiet(G1, F3);
 
   ASSERT_EQ(original.size(), 2U);
   EXPECT_EQ(original[0].to_uci(), "e2e4");
@@ -261,36 +223,12 @@ TEST(MoveListDeathTest, PushBackAssertsWhenFull) {
   MoveList list;
   fill_to_capacity(list);
 
-  EXPECT_ASSERTION_FAILURE(list.push_back(Move::make(E2, E4)), "Assertion.*m_size < MAX_MOVE_COUNT");
-}
-
-TEST(MoveListDeathTest, EmplaceBackAssertsWhenFull) {
-  MoveList list;
-  fill_to_capacity(list);
-
-  EXPECT_ASSERTION_FAILURE(list.emplace_back(Move::make(E2, E4)), "Assertion.*m_size < MAX_MOVE_COUNT");
-}
-
-// emplace_back() is a template, so each set of argument types compiles to its own function, with its own copy of the
-// assert. Coverage counts the failure branch of each copy separately. The test above covers emplace_back(Move); the two
-// below cover emplace_back(Square, Square, Flag) and emplace_back(), which other tests of this file call.
-TEST(MoveListDeathTest, EmplaceBackFromSquaresAssertsWhenFull) {
-  MoveList list;
-  fill_to_capacity(list);
-
-  EXPECT_ASSERTION_FAILURE(list.emplace_back(E2, E4, Move::Flag::QUIET), "Assertion.*m_size < MAX_MOVE_COUNT");
-}
-
-TEST(MoveListDeathTest, EmplaceBackOfADefaultMoveAssertsWhenFull) {
-  MoveList list;
-  fill_to_capacity(list);
-
-  EXPECT_ASSERTION_FAILURE(list.emplace_back(), "Assertion.*m_size < MAX_MOVE_COUNT");
+  EXPECT_ASSERTION_FAILURE(list.push_back(Move::make_quiet(E2, E4)), "Assertion.*m_size < MAX_MOVE_COUNT");
 }
 
 TEST(MoveListDeathTest, IndexOperatorAssertsPastTheSize) {
   MoveList list;
-  list.push_back(Move::make(E2, E4));
+  list.push_back(Move::make_quiet(E2, E4));
 
   // Within the capacity, but past the size: the storage there holds no move of the list
   EXPECT_ASSERTION_FAILURE(std::ignore = list[1], "Assertion.*idx < m_size");
@@ -298,7 +236,7 @@ TEST(MoveListDeathTest, IndexOperatorAssertsPastTheSize) {
 
 TEST(MoveListDeathTest, ConstIndexOperatorAssertsPastTheSize) {
   MoveList list;
-  list.push_back(Move::make(E2, E4));
+  list.push_back(Move::make_quiet(E2, E4));
   const MoveList& const_list = list;
 
   EXPECT_ASSERTION_FAILURE(std::ignore = const_list[1], "Assertion.*idx < m_size");

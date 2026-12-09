@@ -88,18 +88,38 @@ CX_FN bool can_capture_en_passant(Square from, Square epsq, Color side) noexcept
 }
 
 /**
- * @brief Adds all four promotion moves (Queen, Rook, Bishop, Knight) to the move list.
+ * @brief Adds the four non-capturing promotion moves (Queen, Rook, Bishop, Knight) of a pawn push to the move list.
  *
  * When a pawn reaches the opposite end of the board (rank 8 for White, rank 1 for Black),
  * it must promote to another piece. This function adds all four possible promotions
- * for a single pawn move.
+ * for a single pawn push.
  *
  * @param moves List to append promotion moves to
  * @param from Source square of the promoting pawn
- * @param to Destination square (must be on the promotion rank)
- * @param is_capture Whether the promotion involves capturing an enemy piece
+ * @param to Destination square (must be empty and on the promotion rank)
+ * @see add_pawn_promotions_captures for a pawn that captures onto the promotion rank
  */
-void add_pawn_promotions(MoveList& moves, Square from, Square to, bool is_capture);
+CX_FN void add_pawn_promotions(MoveList& moves, Square from, Square to) noexcept {
+  for (const Piece::Type type : PROMOTION_TYPES) {
+    moves.push_back(Move::make_promotion(from, to, type));
+  }
+}
+
+/**
+ * @brief Adds the four capturing promotion moves (Queen, Rook, Bishop, Knight) of a pawn capture to the move list.
+ *
+ * Same as add_pawn_promotions(), for a pawn that reaches the promotion rank by capturing an enemy piece: the four
+ * moves carry the capture flag.
+ *
+ * @param moves List to append promotion moves to
+ * @param from Source square of the promoting pawn
+ * @param to Destination square (must hold an enemy piece and be on the promotion rank)
+ */
+CX_FN void add_pawn_promotions_captures(MoveList& moves, Square from, Square to) noexcept {
+  for (const Piece::Type type : PROMOTION_TYPES) {
+    moves.push_back(Move::make_promotion_capture(from, to, type));
+  }
+}
 
 /**
  * @brief Generates all single-square pawn pushes from the given square.

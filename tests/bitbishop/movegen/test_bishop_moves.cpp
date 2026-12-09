@@ -34,25 +34,25 @@ TEST(GenerateBishopLegalMovesTest, CenterBishopEmptyBoard) {
   EXPECT_EQ(moves.size(), 13);
 
   // Verify moves along NE diagonal
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, F5)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, G6)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, H7)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, F5)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, G6)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, H7)));
 
   // Verify moves along NW diagonal
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, D5)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, C6)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, B7)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, A8)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, D5)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, C6)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, B7)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, A8)));
 
   // Verify moves along SE diagonal
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, F3)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, G2)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, H1)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, F3)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, G2)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, H1)));
 
   // Verify moves along SW diagonal
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, D3)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, C2)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, B1)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, D3)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, C2)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, B1)));
 }
 
 /**
@@ -73,13 +73,13 @@ TEST(GenerateBishopLegalMovesTest, CornerBishopMoves) {
   EXPECT_EQ(moves.size(), 7);
 
   // Verify moves along diagonal from A1 to H8
-  EXPECT_TRUE(contains_move(moves, Move::make(A1, B2)));
-  EXPECT_TRUE(contains_move(moves, Move::make(A1, C3)));
-  EXPECT_TRUE(contains_move(moves, Move::make(A1, D4)));
-  EXPECT_TRUE(contains_move(moves, Move::make(A1, E5)));
-  EXPECT_TRUE(contains_move(moves, Move::make(A1, F6)));
-  EXPECT_TRUE(contains_move(moves, Move::make(A1, G7)));
-  EXPECT_TRUE(contains_move(moves, Move::make(A1, H8)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(A1, B2)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(A1, C3)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(A1, D4)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(A1, E5)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(A1, F6)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(A1, G7)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(A1, H8)));
 }
 
 /**
@@ -104,16 +104,16 @@ TEST(GenerateBishopLegalMovesTest, FriendlyPiecesBlock) {
   EXPECT_EQ(moves.size(), 4);
 
   // Verify moves stop before friendly pieces
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, F5)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, D5)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, F3)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, D3)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, F5)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, D5)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, F3)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, D3)));
 
   // Verify blocked squares not in moves
-  EXPECT_FALSE(contains_move(moves, Move::make(E4, G6)));
-  EXPECT_FALSE(contains_move(moves, Move::make(E4, C6)));
-  EXPECT_FALSE(contains_move(moves, Move::make(E4, G2)));
-  EXPECT_FALSE(contains_move(moves, Move::make(E4, C2)));
+  EXPECT_FALSE(contains_move(moves, Move::make_quiet(E4, G6)));
+  EXPECT_FALSE(contains_move(moves, Move::make_quiet(E4, C6)));
+  EXPECT_FALSE(contains_move(moves, Move::make_quiet(E4, G2)));
+  EXPECT_FALSE(contains_move(moves, Move::make_quiet(E4, C2)));
 }
 
 /**
@@ -138,14 +138,14 @@ TEST(GenerateBishopLegalMovesTest, BishopCapturesEnemyPieces) {
   EXPECT_GT(moves.size(), 3);
 
   // Verify capture moves
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, G6, true)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, C6, true)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, G2, true)));
+  EXPECT_TRUE(contains_move(moves, Move::make_capture(E4, G6)));
+  EXPECT_TRUE(contains_move(moves, Move::make_capture(E4, C6)));
+  EXPECT_TRUE(contains_move(moves, Move::make_capture(E4, G2)));
 
   // Verify moves stop at enemy pieces (no x-ray)
-  EXPECT_FALSE(contains_move(moves, Move::make(E4, H7)));
-  EXPECT_FALSE(contains_move(moves, Move::make(E4, B7)));
-  EXPECT_FALSE(contains_move(moves, Move::make(E4, H1)));
+  EXPECT_FALSE(contains_move(moves, Move::make_quiet(E4, H7)));
+  EXPECT_FALSE(contains_move(moves, Move::make_quiet(E4, B7)));
+  EXPECT_FALSE(contains_move(moves, Move::make_quiet(E4, H1)));
 }
 
 /**
@@ -169,9 +169,9 @@ TEST(GenerateBishopLegalMovesTest, CheckMaskRestriction) {
 
   EXPECT_EQ(moves.size(), 3);
 
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, F5)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, G6)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, H7)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, F5)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, G6)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, H7)));
 }
 
 /**
@@ -212,12 +212,12 @@ TEST(GenerateBishopLegalMovesTest, PinnedBishopAlongRay) {
   // Bishop can only move along NE-SW diagonal (pin ray)
   EXPECT_EQ(moves.size(), 2);
 
-  EXPECT_TRUE(contains_move(moves, Move::make(F2, G3)));
-  EXPECT_TRUE(contains_move(moves, Move::make(F2, H4, true)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(F2, G3)));
+  EXPECT_TRUE(contains_move(moves, Move::make_capture(F2, H4)));
 
   // Cannot move along other diagonal
-  EXPECT_FALSE(contains_move(moves, Move::make(F2, E3)));
-  EXPECT_FALSE(contains_move(moves, Move::make(F2, G1)));
+  EXPECT_FALSE(contains_move(moves, Move::make_quiet(F2, E3)));
+  EXPECT_FALSE(contains_move(moves, Move::make_quiet(F2, G1)));
 }
 
 /**
@@ -238,7 +238,7 @@ TEST(GenerateBishopLegalMovesTest, PinnedBishopCapturesAttacker) {
   generate_bishop_legal_moves(moves, board, Color::WHITE, check_mask, pins);
 
   // Verify capture of pinning piece is allowed
-  EXPECT_TRUE(contains_move(moves, Move::make(F2, H4, true)));
+  EXPECT_TRUE(contains_move(moves, Move::make_capture(F2, H4)));
 }
 
 /**
@@ -284,22 +284,22 @@ TEST(GenerateBishopLegalMovesTest, MultipleBishops) {
   EXPECT_EQ(moves.size(), 12);
 
   // Verify moves from A1
-  EXPECT_TRUE(contains_move(moves, Move::make(A1, B2)));
-  EXPECT_TRUE(contains_move(moves, Move::make(A1, C3)));
-  EXPECT_TRUE(contains_move(moves, Move::make(A1, D4)));
-  EXPECT_TRUE(contains_move(moves, Move::make(A1, E5)));
-  EXPECT_TRUE(contains_move(moves, Move::make(A1, F6)));
-  EXPECT_TRUE(contains_move(moves, Move::make(A1, G7)));
-  EXPECT_FALSE(contains_move(moves, Move::make(A1, H8)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(A1, B2)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(A1, C3)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(A1, D4)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(A1, E5)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(A1, F6)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(A1, G7)));
+  EXPECT_FALSE(contains_move(moves, Move::make_quiet(A1, H8)));
 
   // Verify moves from H8
-  EXPECT_TRUE(contains_move(moves, Move::make(H8, G7)));
-  EXPECT_TRUE(contains_move(moves, Move::make(H8, F6)));
-  EXPECT_TRUE(contains_move(moves, Move::make(H8, E5)));
-  EXPECT_TRUE(contains_move(moves, Move::make(H8, D4)));
-  EXPECT_TRUE(contains_move(moves, Move::make(H8, C3)));
-  EXPECT_TRUE(contains_move(moves, Move::make(H8, B2)));
-  EXPECT_FALSE(contains_move(moves, Move::make(H8, A1)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(H8, G7)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(H8, F6)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(H8, E5)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(H8, D4)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(H8, C3)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(H8, B2)));
+  EXPECT_FALSE(contains_move(moves, Move::make_quiet(H8, A1)));
 }
 
 /**
@@ -325,12 +325,12 @@ TEST(GenerateBishopLegalMovesTest, OnePinnedOneFree) {
   EXPECT_EQ(moves.size(), 9);
 
   // Verify pinned bishop restricted to diagonal
-  EXPECT_TRUE(contains_move(moves, Move::make(F2, G3)));
-  EXPECT_FALSE(contains_move(moves, Move::make(F2, E3)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(F2, G3)));
+  EXPECT_FALSE(contains_move(moves, Move::make_quiet(F2, E3)));
 
   // Verify free bishop moves normally
-  EXPECT_TRUE(contains_move(moves, Move::make(D1, A4)));
-  EXPECT_TRUE(contains_move(moves, Move::make(D1, H5)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(D1, A4)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(D1, H5)));
 }
 
 /**
@@ -351,14 +351,14 @@ TEST(GenerateBishopLegalMovesTest, BlackBishopMoves) {
   generate_bishop_legal_moves(moves, board, Color::BLACK, check_mask, pins);
 
   // Verify D5 is blocked (friendly)
-  EXPECT_FALSE(contains_move(moves, Move::make(E4, D5)));
+  EXPECT_FALSE(contains_move(moves, Move::make_quiet(E4, D5)));
 
   // Verify F5 is a capture
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, F5, true)));
+  EXPECT_TRUE(contains_move(moves, Move::make_capture(E4, F5)));
 
   // Verify other diagonals are available
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, D3)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, F3)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, D3)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, F3)));
 }
 
 /**
@@ -383,7 +383,7 @@ TEST(GenerateBishopLegalMovesTest, CaptureChecker) {
 
   EXPECT_EQ(moves.size(), 3);
 
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, H7, true)));
+  EXPECT_TRUE(contains_move(moves, Move::make_capture(E4, H7)));
 }
 
 /**
@@ -415,7 +415,7 @@ TEST(GenerateBishopLegalMovesTest, MoveListAccumulates) {
 
   MoveList moves;
   // Add a dummy move first
-  moves.emplace_back(Move::make(A1, A2));
+  moves.push_back(Move::make_quiet(A1, A2));
 
   const Bitboard check_mask = Bitboard::Ones();
   const PinResult pins;
@@ -424,7 +424,7 @@ TEST(GenerateBishopLegalMovesTest, MoveListAccumulates) {
 
   // Should have 1 dummy + 13 bishop moves = 14 total
   EXPECT_EQ(moves.size(), 14);
-  EXPECT_TRUE(contains_move(moves, Move::make(A1, A2)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(A1, A2)));
 }
 
 /**
@@ -464,8 +464,8 @@ TEST(GenerateBishopLegalMovesTest, CombinedRestrictions) {
   // Expects a single capture move for B5 bishop, taking E8 black rook
   // Expects a single move without capture for B5 bishop to E2 square
   EXPECT_EQ(moves.size(), 2);
-  EXPECT_TRUE(contains_move(moves, Move::make(B5, E2)));
-  EXPECT_TRUE(contains_move(moves, Move::make(B5, E8, true)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(B5, E2)));
+  EXPECT_TRUE(contains_move(moves, Move::make_capture(B5, E8)));
 }
 
 /**
@@ -492,7 +492,7 @@ TEST(GenerateBishopLegalMovesTest, MovePropertiesCorrect) {
   }
 
   // Verify capture flag specifically
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, G6, true)));
+  EXPECT_TRUE(contains_move(moves, Move::make_capture(E4, G6)));
 }
 
 /**
@@ -535,12 +535,12 @@ TEST(GenerateBishopLegalMovesTest, BishopOnEdge) {
   // Bishop on A4 has 7 moves (one diagonal only)
   EXPECT_EQ(moves.size(), 7);
 
-  EXPECT_TRUE(contains_move(moves, Move::make(A4, B5)));
-  EXPECT_TRUE(contains_move(moves, Move::make(A4, C6)));
-  EXPECT_TRUE(contains_move(moves, Move::make(A4, D7)));
-  EXPECT_TRUE(contains_move(moves, Move::make(A4, B3)));
-  EXPECT_TRUE(contains_move(moves, Move::make(A4, C2)));
-  EXPECT_TRUE(contains_move(moves, Move::make(A4, D1)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(A4, B5)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(A4, C6)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(A4, D7)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(A4, B3)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(A4, C2)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(A4, D1)));
 }
 
 }  // namespace bitbishop::testing

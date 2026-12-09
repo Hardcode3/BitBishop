@@ -24,9 +24,11 @@ void generate_rook_legal_moves(MoveList& moves, const Board& board, Color us, co
       candidates &= pins.pin_ray[from.value()];
     }
 
-    for (const Square to : candidates) {
-      const bool is_capture = enemy.test(to);
-      moves.emplace_back(Move::make(from, to, is_capture));
+    for (const Square to : (candidates & enemy)) {
+      moves.push_back(Move::make_capture(from, to));
+    }
+    for (const Square to : (candidates & ~enemy)) {
+      moves.push_back(Move::make_quiet(from, to));
     }
   }
 }

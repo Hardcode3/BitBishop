@@ -36,7 +36,7 @@ TEST_F(PawnPromotionTest, WhitePromotionAdds4Moves) {
   const Square from = squares::E7;
   const Square to = squares::E8;
 
-  add_pawn_promotions(moves, from, to, false);
+  add_pawn_promotions(moves, from, to);
 
   EXPECT_EQ(moves.size(), 4);
 }
@@ -48,7 +48,7 @@ TEST_F(PawnPromotionTest, WhitePromotionContainsAllPieces) {
   const Square from = squares::E7;
   const Square to = squares::E8;
 
-  add_pawn_promotions(moves, from, to, false);
+  add_pawn_promotions(moves, from, to);
 
   ASSERT_EQ(moves.size(), 4);
 
@@ -65,7 +65,7 @@ TEST_F(PawnPromotionTest, WhitePromotionContainsSpecificMoves) {
   const Square from = squares::E7;
   const Square to = squares::E8;
 
-  add_pawn_promotions(moves, from, to, false);
+  add_pawn_promotions(moves, from, to);
 
   const Move queen_promo = Move::make_promotion(from, to, Piece::QUEEN);
   const Move rook_promo = Move::make_promotion(from, to, Piece::ROOK);
@@ -85,7 +85,7 @@ TEST_F(PawnPromotionTest, WhitePromotionHasCorrectSquares) {
   const Square from = squares::A7;
   const Square to = squares::A8;
 
-  add_pawn_promotions(moves, from, to, false);
+  add_pawn_promotions(moves, from, to);
 
   ASSERT_EQ(moves.size(), 4);
 
@@ -102,7 +102,7 @@ TEST_F(PawnPromotionTest, WhitePromotionNonCaptureFlags) {
   const Square from = squares::E7;
   const Square to = squares::E8;
 
-  add_pawn_promotions(moves, from, to, false);
+  add_pawn_promotions(moves, from, to);
 
   ASSERT_EQ(moves.size(), 4);
 
@@ -121,7 +121,7 @@ TEST_F(PawnPromotionTest, WhitePromotionCaptureFlags) {
   const Square from = squares::E7;
   const Square to = squares::F8;
 
-  add_pawn_promotions(moves, from, to, true);
+  add_pawn_promotions_captures(moves, from, to);
 
   ASSERT_EQ(moves.size(), 4);
 
@@ -140,12 +140,12 @@ TEST_F(PawnPromotionTest, WhitePromotionCaptureContainsSpecificMoves) {
   const Square from = squares::E7;
   const Square to = squares::F8;
 
-  add_pawn_promotions(moves, from, to, true);
+  add_pawn_promotions_captures(moves, from, to);
 
-  const Move queen_promo = Move::make_promotion(from, to, Piece::QUEEN, true);
-  const Move rook_promo = Move::make_promotion(from, to, Piece::ROOK, true);
-  const Move bishop_promo = Move::make_promotion(from, to, Piece::BISHOP, true);
-  const Move knight_promo = Move::make_promotion(from, to, Piece::KNIGHT, true);
+  const Move queen_promo = Move::make_promotion_capture(from, to, Piece::QUEEN);
+  const Move rook_promo = Move::make_promotion_capture(from, to, Piece::ROOK);
+  const Move bishop_promo = Move::make_promotion_capture(from, to, Piece::BISHOP);
+  const Move knight_promo = Move::make_promotion_capture(from, to, Piece::KNIGHT);
 
   EXPECT_TRUE(contains_move(moves, queen_promo));
   EXPECT_TRUE(contains_move(moves, rook_promo));
@@ -160,7 +160,7 @@ TEST_F(PawnPromotionTest, BlackPromotionAdds4Moves) {
   const Square from = squares::A2;
   const Square to = squares::A1;
 
-  add_pawn_promotions(moves, from, to, false);
+  add_pawn_promotions(moves, from, to);
 
   EXPECT_EQ(moves.size(), 4);
 }
@@ -172,7 +172,7 @@ TEST_F(PawnPromotionTest, BlackPromotionContainsAllPieces) {
   const Square from = squares::A2;
   const Square to = squares::A1;
 
-  add_pawn_promotions(moves, from, to, false);
+  add_pawn_promotions(moves, from, to);
 
   ASSERT_EQ(moves.size(), 4);
 
@@ -189,7 +189,7 @@ TEST_F(PawnPromotionTest, BlackPromotionContainsSpecificMoves) {
   const Square from = squares::E2;
   const Square to = squares::E1;
 
-  add_pawn_promotions(moves, from, to, false);
+  add_pawn_promotions(moves, from, to);
 
   const Move queen_promo = Move::make_promotion(from, to, Piece::QUEEN);
   const Move rook_promo = Move::make_promotion(from, to, Piece::ROOK);
@@ -209,7 +209,7 @@ TEST_F(PawnPromotionTest, BlackPromotionHasCorrectSquares) {
   const Square from = squares::H2;
   const Square to = squares::H1;
 
-  add_pawn_promotions(moves, from, to, false);
+  add_pawn_promotions(moves, from, to);
 
   ASSERT_EQ(moves.size(), 4);
 
@@ -226,7 +226,7 @@ TEST_F(PawnPromotionTest, BlackPromotionNonCaptureFlags) {
   const Square from = squares::E2;
   const Square to = squares::E1;
 
-  add_pawn_promotions(moves, from, to, false);
+  add_pawn_promotions(moves, from, to);
 
   ASSERT_EQ(moves.size(), 4);
 
@@ -245,7 +245,7 @@ TEST_F(PawnPromotionTest, BlackPromotionCaptureFlags) {
   const Square from = squares::E2;
   const Square to = squares::D1;
 
-  add_pawn_promotions(moves, from, to, true);
+  add_pawn_promotions_captures(moves, from, to);
 
   ASSERT_EQ(moves.size(), 4);
 
@@ -264,12 +264,12 @@ TEST_F(PawnPromotionTest, BlackPromotionCaptureContainsSpecificMoves) {
   const Square from = squares::E2;
   const Square to = squares::D1;
 
-  add_pawn_promotions(moves, from, to, true);
+  add_pawn_promotions_captures(moves, from, to);
 
-  const Move queen_promo = Move::make_promotion(from, to, Piece::QUEEN, true);
-  const Move rook_promo = Move::make_promotion(from, to, Piece::ROOK, true);
-  const Move bishop_promo = Move::make_promotion(from, to, Piece::BISHOP, true);
-  const Move knight_promo = Move::make_promotion(from, to, Piece::KNIGHT, true);
+  const Move queen_promo = Move::make_promotion_capture(from, to, Piece::QUEEN);
+  const Move rook_promo = Move::make_promotion_capture(from, to, Piece::ROOK);
+  const Move bishop_promo = Move::make_promotion_capture(from, to, Piece::BISHOP);
+  const Move knight_promo = Move::make_promotion_capture(from, to, Piece::KNIGHT);
 
   EXPECT_TRUE(contains_move(moves, queen_promo));
   EXPECT_TRUE(contains_move(moves, rook_promo));
@@ -281,12 +281,12 @@ TEST_F(PawnPromotionTest, BlackPromotionCaptureContainsSpecificMoves) {
  * @test Verifies promotions are appended to existing moves without clearing the list.
  */
 TEST_F(PawnPromotionTest, PromotionAppendsToExistingMoves) {
-  moves.push_back(Move::make(squares::E2, squares::E4));
-  moves.push_back(Move::make(squares::D2, squares::D4));
+  moves.push_back(Move::make_quiet(squares::E2, squares::E4));
+  moves.push_back(Move::make_quiet(squares::D2, squares::D4));
 
   const size_t initial_size = moves.size();
 
-  add_pawn_promotions(moves, squares::E7, squares::E8, false);
+  add_pawn_promotions(moves, squares::E7, squares::E8);
 
   EXPECT_EQ(moves.size(), initial_size + 4);
 }
@@ -295,9 +295,9 @@ TEST_F(PawnPromotionTest, PromotionAppendsToExistingMoves) {
  * @test Verifies multiple promotion calls accumulate correctly (3 × 4 = 12 moves).
  */
 TEST_F(PawnPromotionTest, MultiplePromotionCalls) {
-  add_pawn_promotions(moves, squares::E7, squares::E8, false);
-  add_pawn_promotions(moves, squares::F7, squares::G8, true);
-  add_pawn_promotions(moves, squares::E2, squares::E1, false);
+  add_pawn_promotions(moves, squares::E7, squares::E8);
+  add_pawn_promotions_captures(moves, squares::F7, squares::G8);
+  add_pawn_promotions(moves, squares::E2, squares::E1);
 
   EXPECT_EQ(moves.size(), 12);
 }
@@ -315,7 +315,7 @@ TEST_F(PawnPromotionTest, PromotionWithDifferentSquareCombinations) {
 
   for (const auto& [from, to] : white_test_cases) {
     MoveList temp_moves;
-    add_pawn_promotions(temp_moves, from, to, false);
+    add_pawn_promotions(temp_moves, from, to);
     EXPECT_EQ(temp_moves.size(), 4);
   }
 
@@ -328,7 +328,7 @@ TEST_F(PawnPromotionTest, PromotionWithDifferentSquareCombinations) {
 
   for (const auto& [from, to] : black_test_cases) {
     MoveList temp_moves;
-    add_pawn_promotions(temp_moves, from, to, false);
+    add_pawn_promotions(temp_moves, from, to);
     EXPECT_EQ(temp_moves.size(), 4);
   }
 }
@@ -340,7 +340,7 @@ TEST_F(PawnPromotionTest, AllPromotionMovesHaveSameFromSquare) {
   const Square from = squares::E7;
   const Square to = squares::E8;
 
-  add_pawn_promotions(moves, from, to, false);
+  add_pawn_promotions(moves, from, to);
 
   for (const auto& move : moves) {
     EXPECT_EQ(move.from(), from);
@@ -354,7 +354,7 @@ TEST_F(PawnPromotionTest, AllPromotionMovesHaveSameToSquare) {
   const Square from = squares::E7;
   const Square to = squares::E8;
 
-  add_pawn_promotions(moves, from, to, false);
+  add_pawn_promotions(moves, from, to);
 
   for (const auto& move : moves) {
     EXPECT_EQ(move.to(), to);
@@ -368,7 +368,7 @@ TEST_F(PawnPromotionTest, AllPromotionMovesHaveSameCaptureFlag) {
   const Square from = squares::E7;
   const Square to = squares::E8;
 
-  add_pawn_promotions(moves, from, to, false);
+  add_pawn_promotions(moves, from, to);
   for (const auto& move : moves) {
     EXPECT_FALSE(move.is_capture());
   }
@@ -377,7 +377,7 @@ TEST_F(PawnPromotionTest, AllPromotionMovesHaveSameCaptureFlag) {
 
   const Square cap_from = squares::E7;
   const Square cap_to = squares::F8;
-  add_pawn_promotions(moves, cap_from, cap_to, true);
+  add_pawn_promotions_captures(moves, cap_from, cap_to);
   for (const auto& move : moves) {
     EXPECT_TRUE(move.is_capture());
   }
@@ -387,7 +387,7 @@ TEST_F(PawnPromotionTest, AllPromotionMovesHaveSameCaptureFlag) {
  * @test Verifies promotion moves never have en passant flag set.
  */
 TEST_F(PawnPromotionTest, NoPromotionMovesAreEnPassant) {
-  add_pawn_promotions(moves, squares::E7, squares::E8, false);
+  add_pawn_promotions(moves, squares::E7, squares::E8);
 
   for (const auto& move : moves) {
     EXPECT_FALSE(move.is_en_passant());
@@ -398,7 +398,7 @@ TEST_F(PawnPromotionTest, NoPromotionMovesAreEnPassant) {
  * @test Verifies promotion moves never have castling flag set.
  */
 TEST_F(PawnPromotionTest, NoPromotionMovesAreCastles) {
-  add_pawn_promotions(moves, squares::E7, squares::E8, false);
+  add_pawn_promotions(moves, squares::E7, squares::E8);
 
   for (const auto& move : moves) {
     EXPECT_FALSE(move.is_castling());
@@ -409,7 +409,7 @@ TEST_F(PawnPromotionTest, NoPromotionMovesAreCastles) {
  * @test Verifies all promotion moves have a promotion piece specified.
  */
 TEST_F(PawnPromotionTest, AllPromotionMovesHavePromotionPiece) {
-  add_pawn_promotions(moves, squares::E7, squares::E8, false);
+  add_pawn_promotions(moves, squares::E7, squares::E8);
 
   for (const auto& move : moves) {
     EXPECT_TRUE(move.promotion().is_valid()) << "All promotion moves must have a promotion piece";

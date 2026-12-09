@@ -48,10 +48,10 @@ TEST(MoveTest, FitsIn16Bits) { EXPECT_EQ(sizeof(Move), 2U); }
 
 TEST(MoveTest, PacksFromInLowBitsThenToThenFlag) {
   // E2 is square 12, E4 square 28, E7 square 52, F8 square 61
-  VALIDATE_CX(Move::make(E2, E4).raw() == (12U | (28U << 6U)));
+  VALIDATE_CX(Move::make_quiet(E2, E4).raw() == (12U | (28U << 6U)));
   VALIDATE_CX(Move::make_double_pawn_push(E2, E4).raw() == (12U | (28U << 6U) | (1U << 12U)));
-  VALIDATE_CX(Move::make_promotion(E7, F8, Piece::QUEEN, true).raw() == (52U | (61U << 6U) | (15U << 12U)));
-  VALIDATE_CX(Move::make(H8, H8, true).raw() == (63U | (63U << 6U) | (4U << 12U)));
+  VALIDATE_CX(Move::make_promotion_capture(E7, F8, Piece::QUEEN).raw() == (52U | (61U << 6U) | (15U << 12U)));
+  VALIDATE_CX(Move::make_capture(H8, H8).raw() == (63U | (63U << 6U) | (4U << 12U)));
 }
 
 TEST(MoveTest, EverySquarePairAndFlagRoundTrips) {
@@ -82,7 +82,7 @@ TEST(MoveTest, PredicatesFollowTheFlagBits) {
   }
 }
 
-TEST(MoveTest, DefaultConstructedMoveIsTheNullMove) {
+TEST(MoveTest, ValueInitializedMoveIsTheNullMove) {
   const Move move{};
 
   EXPECT_EQ(move, Move::null());
@@ -98,15 +98,15 @@ TEST(MoveTest, DefaultConstructedMoveIsTheNullMove) {
 }
 
 TEST(MoveTest, OnlyTheNullMoveIsNull) {
-  EXPECT_FALSE(Move::make(A1, A2).is_null());
-  EXPECT_FALSE(Move::make(A2, A1).is_null());
-  EXPECT_FALSE(Move::make(A1, A1, true).is_null());
+  EXPECT_FALSE(Move::make_quiet(A1, A2).is_null());
+  EXPECT_FALSE(Move::make_quiet(A2, A1).is_null());
+  EXPECT_FALSE(Move::make_capture(A1, A1).is_null());
 }
 
 TEST(MoveTest, NullMoveIsWritten0000) { EXPECT_EQ(Move::null().to_uci(), "0000"); }
 
 TEST(MoveTest, NormalMoveWithoutCapture) {
-  const Move move = Move::make(E3, E4);
+  const Move move = Move::make_quiet(E3, E4);
 
   EXPECT_EQ(move.from(), E3);
   EXPECT_EQ(move.to(), E4);
@@ -119,7 +119,7 @@ TEST(MoveTest, NormalMoveWithoutCapture) {
 }
 
 TEST(MoveTest, NormalMoveWithCapture) {
-  const Move move = Move::make(D4, E5, true);
+  const Move move = Move::make_capture(D4, E5);
 
   EXPECT_EQ(move.from(), D4);
   EXPECT_EQ(move.to(), E5);
@@ -156,7 +156,7 @@ TEST(MoveTest, PromotionMoveWithoutCapture) {
 }
 
 TEST(MoveTest, PromotionMoveWithCapture) {
-  const Move move = Move::make_promotion(D2, E1, Piece::KNIGHT, true);
+  const Move move = Move::make_promotion_capture(D2, E1, Piece::KNIGHT);
 
   EXPECT_EQ(move.from(), D2);
   EXPECT_EQ(move.to(), E1);
@@ -179,8 +179,8 @@ TEST(MoveTest, EveryPromotionTypeHasItsFlag) {
   };
 
   for (const auto& [type, quiet_flag, capture_flag] : expected) {
-    const Move quiet = Move::make_promotion(B7, B8, type, false);
-    const Move capture = Move::make_promotion(B7, A8, type, true);
+    const Move quiet = Move::make_promotion(B7, B8, type);
+    const Move capture = Move::make_promotion_capture(B7, A8, type);
 
     EXPECT_EQ(quiet.flag(), quiet_flag) << Piece::name(type);
     EXPECT_EQ(capture.flag(), capture_flag) << Piece::name(type);
@@ -192,8 +192,8 @@ TEST(MoveTest, EveryPromotionTypeHasItsFlag) {
 TEST(MoveTest, PromotionColorFollowsTheDestinationRank) {
   EXPECT_EQ(Move::make_promotion(A7, A8, Piece::ROOK).promotion(), WHITE_ROOK);
   EXPECT_EQ(Move::make_promotion(A2, A1, Piece::ROOK).promotion(), BLACK_ROOK);
-  EXPECT_EQ(Move::make_promotion(G7, H8, Piece::BISHOP, true).promotion(), WHITE_BISHOP);
-  EXPECT_EQ(Move::make_promotion(G2, H1, Piece::BISHOP, true).promotion(), BLACK_BISHOP);
+  EXPECT_EQ(Move::make_promotion_capture(G7, H8, Piece::BISHOP).promotion(), WHITE_BISHOP);
+  EXPECT_EQ(Move::make_promotion_capture(G2, H1, Piece::BISHOP).promotion(), BLACK_BISHOP);
 }
 
 TEST(MoveTest, NonPromotionHasNoPromotionPiece) {
@@ -238,8 +238,8 @@ TEST(MoveTest, CastlingSideIsInTheFlag) {
 }
 
 TEST(MoveTest, FactoriesAreConstantExpressions) {
-  VALIDATE_CX(Move::make(E2, E4).to() == E4);
-  VALIDATE_CX(Move::make(D4, E5, true).is_capture());
+  VALIDATE_CX(Move::make_quiet(E2, E4).to() == E4);
+  VALIDATE_CX(Move::make_capture(D4, E5).is_capture());
   VALIDATE_CX(Move::make_double_pawn_push(D7, D5).is_double_pawn_push());
   VALIDATE_CX(Move::make_promotion(E2, E1, Piece::QUEEN).promotion() == BLACK_QUEEN);
   VALIDATE_CX(Move::make_en_passant(E4, D3).is_en_passant());
@@ -248,7 +248,7 @@ TEST(MoveTest, FactoriesAreConstantExpressions) {
 }
 
 TEST(MoveTest, ToUciStringRegularMove) {
-  const Move move = Move::make(D4, E5);
+  const Move move = Move::make_quiet(D4, E5);
 
   const std::string res = move.to_uci();
 
@@ -257,7 +257,7 @@ TEST(MoveTest, ToUciStringRegularMove) {
 }
 
 TEST(MoveTest, ToUciStringQueenPromotion) {
-  const Move move = Move::make_promotion(E7, E8, Piece::QUEEN, false);
+  const Move move = Move::make_promotion(E7, E8, Piece::QUEEN);
 
   const std::string res = move.to_uci();
 
@@ -266,7 +266,7 @@ TEST(MoveTest, ToUciStringQueenPromotion) {
 }
 
 TEST(MoveTest, ToUciStringRookPromotion) {
-  const Move move = Move::make_promotion(E7, E8, Piece::ROOK, false);
+  const Move move = Move::make_promotion(E7, E8, Piece::ROOK);
 
   const std::string res = move.to_uci();
 
@@ -275,7 +275,7 @@ TEST(MoveTest, ToUciStringRookPromotion) {
 }
 
 TEST(MoveTest, ToUciStringBishopPromotion) {
-  const Move move = Move::make_promotion(E7, E8, Piece::BISHOP, false);
+  const Move move = Move::make_promotion(E7, E8, Piece::BISHOP);
 
   const std::string res = move.to_uci();
 
@@ -284,7 +284,7 @@ TEST(MoveTest, ToUciStringBishopPromotion) {
 }
 
 TEST(MoveTest, ToUciStringKnightPromotion) {
-  const Move move = Move::make_promotion(E7, E8, Piece::KNIGHT, false);
+  const Move move = Move::make_promotion(E7, E8, Piece::KNIGHT);
 
   const std::string res = move.to_uci();
 
@@ -293,23 +293,23 @@ TEST(MoveTest, ToUciStringKnightPromotion) {
 }
 
 TEST(MoveTest, ToUciStringBlackPromotionIsLowercaseToo) {
-  EXPECT_EQ(Move::make_promotion(B2, A1, Piece::QUEEN, true).to_uci(), "b2a1q");
+  EXPECT_EQ(Move::make_promotion_capture(B2, A1, Piece::QUEEN).to_uci(), "b2a1q");
 }
 
 TEST(MoveTest, EqualWhenEveryFieldIsEqual) {
-  EXPECT_EQ(Move::make(E2, E4), Move::make(E2, E4));
-  EXPECT_EQ(Move::make(D4, E5, true), Move::make(D4, E5, true));
-  EXPECT_EQ(Move::make_promotion(E7, E8, Piece::QUEEN, true), Move::make_promotion(E7, E8, Piece::QUEEN, true));
+  EXPECT_EQ(Move::make_quiet(E2, E4), Move::make_quiet(E2, E4));
+  EXPECT_EQ(Move::make_capture(D4, E5), Move::make_capture(D4, E5));
+  EXPECT_EQ(Move::make_promotion_capture(E7, E8, Piece::QUEEN), Move::make_promotion_capture(E7, E8, Piece::QUEEN));
   EXPECT_EQ(Move::make_en_passant(E5, D6), Move::make_en_passant(E5, D6));
   EXPECT_EQ(Move::make_castling(E1, G1), Move::make_castling(E1, G1));
 }
 
 TEST(MoveTest, DifferentWhenOneFieldDiffers) {
-  const Move reference = Move::make(E2, E4);
+  const Move reference = Move::make_quiet(E2, E4);
 
-  EXPECT_NE(reference, Move::make(D2, E4));                         // from
-  EXPECT_NE(reference, Move::make(E2, E3));                         // to
-  EXPECT_NE(reference, Move::make(E2, E4, true));                   // capture
+  EXPECT_NE(reference, Move::make_quiet(D2, E4));                   // from
+  EXPECT_NE(reference, Move::make_quiet(E2, E3));                   // to
+  EXPECT_NE(reference, Move::make_capture(E2, E4));                 // capture
   EXPECT_NE(reference, Move::make_double_pawn_push(E2, E4));        // double pawn push
   EXPECT_NE(reference, Move(E2, E4, Flag::EN_PASSANT));             // en passant
   EXPECT_NE(reference, Move(E2, E4, Flag::KING_CASTLE));            // castling
@@ -317,27 +317,27 @@ TEST(MoveTest, DifferentWhenOneFieldDiffers) {
 }
 
 TEST(MoveTest, DifferentPromotionPiecesAreDifferentMoves) {
-  EXPECT_NE(Move::make_promotion(E7, E8, Piece::QUEEN, false), Move::make_promotion(E7, E8, Piece::KNIGHT, false));
+  EXPECT_NE(Move::make_promotion(E7, E8, Piece::QUEEN), Move::make_promotion(E7, E8, Piece::KNIGHT));
 }
 
 TEST(MoveTest, SameSquaresWithDifferentFlagsAreDifferentMoves) {
-  EXPECT_NE(Move::make(E4, D5, true), Move::make(E4, D5, false));
+  EXPECT_NE(Move::make_capture(E4, D5), Move::make_quiet(E4, D5));
 }
 
 TEST(MoveTest, StreamOperatorWritesUciNotation) {
   std::ostringstream out;
-  out << Move::make(E2, E4) << " " << Move::make_promotion(E7, E8, Piece::QUEEN, false) << " "
+  out << Move::make_quiet(E2, E4) << " " << Move::make_promotion(E7, E8, Piece::QUEEN) << " "
       << Move::make_castling(E8, C8);
 
   EXPECT_EQ(out.str(), "e2e4 e7e8q e8c8");
 }
 
 TEST(MoveDeathTest, NoSquareAsOriginAsserts) {
-  EXPECT_ASSERTION_FAILURE(std::ignore = Move::make(NO_SQUARE, E4), "Assertion.*from.is_valid");
+  EXPECT_ASSERTION_FAILURE(std::ignore = Move::make_quiet(NO_SQUARE, E4), "Assertion.*from.is_valid");
 }
 
 TEST(MoveDeathTest, NoSquareAsDestinationAsserts) {
-  EXPECT_ASSERTION_FAILURE(std::ignore = Move::make(E2, NO_SQUARE), "Assertion.*from.is_valid");
+  EXPECT_ASSERTION_FAILURE(std::ignore = Move::make_quiet(E2, NO_SQUARE), "Assertion.*from.is_valid");
 }
 
 TEST(MoveDeathTest, PromotionToAKingAsserts) {

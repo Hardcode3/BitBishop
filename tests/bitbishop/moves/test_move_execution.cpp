@@ -34,7 +34,7 @@ Board capture_board() {
   return board;
 }
 
-const Move CAPTURE = Move::make(C3, E5, true);
+const Move CAPTURE = Move::make_capture(C3, E5);
 }  // namespace
 
 TEST(MoveExecutionTest, ApplyPlaysTheMove) {
@@ -121,7 +121,7 @@ TEST(MoveExecutionTest, Capture) {
   board.set_piece(E5, BLACK_KNIGHT);
   board.set_piece(C3, WHITE_BISHOP);
 
-  const Move move = Move::make(C3, E5, true);
+  const Move move = Move::make_capture(C3, E5);
 
   const Board before = board;
   const MoveExecution exec(board, move);
@@ -188,7 +188,7 @@ TEST(MoveExecutionTest, EnPassantIsResetIfNotUsed) {
   state.set_side_to_move(Color::WHITE);
   board.set_state(state);
 
-  const Move move = Move::make(G1, F3);
+  const Move move = Move::make_quiet(G1, F3);
 
   const MoveExecution exec(board, move);
 
@@ -230,7 +230,7 @@ TEST(MoveExecutionTest, PromotionWithCapture) {
   board.set_piece(E7, WHITE_PAWN);
   board.set_piece(F8, BLACK_QUEEN);
 
-  const Move move = Move::make_promotion(E7, F8, Piece::QUEEN, true);
+  const Move move = Move::make_promotion_capture(E7, F8, Piece::QUEEN);
 
   const Board before = board;
   const MoveExecution exec(board, move);
@@ -260,7 +260,7 @@ TEST(MoveExecutionTest, BlackPromotionPlacesAPieceOfThePawnColor) {
   board.set_state(state);
 
   // The move stores the promotion type only: the piece takes the color of the pawn
-  const Move move = Move::make_promotion(B2, A1, Piece::KNIGHT, true);
+  const Move move = Move::make_promotion_capture(B2, A1, Piece::KNIGHT);
 
   const Board before = board;
   const MoveExecution exec(board, move);
@@ -437,7 +437,7 @@ TEST(MoveExecutionTest, KingMoveRevokesCastlingRights) {
   state.set_castling_right(CastlingRight::WHITE_QUEENSIDE);
   board.set_state(state);
 
-  const Move move = Move::make(E1, E2);
+  const Move move = Move::make_quiet(E1, E2);
 
   const MoveExecution exec(board, move);
 
@@ -470,7 +470,7 @@ TEST(MoveExecutionTest, RookMoveRevokesCastlingRights) {
   state.set_castling_right(CastlingRight::WHITE_QUEENSIDE);
   board.set_state(state);
 
-  const Move move = Move::make(A1, A2);
+  const Move move = Move::make_quiet(A1, A2);
 
   const MoveExecution exec(board, move);
 
@@ -502,7 +502,7 @@ TEST(MoveExecutionTest, RookCaptureRevokesTheCastlingRightOfThatRook) {
   state.set_side_to_move(Color::BLACK);
   board.set_state(state);
 
-  const Move move = Move::make(B2, A1, true);
+  const Move move = Move::make_capture(B2, A1);
   const MoveExecution exec(board, move);
 
   exec.apply(board);
@@ -524,7 +524,7 @@ TEST(MoveExecutionTest, HalfMoveClockResetsOnPawnMove) {
 
   board.set_piece(E2, WHITE_PAWN);
 
-  const Move move = Move::make(E2, E3);
+  const Move move = Move::make_quiet(E2, E3);
 
   const MoveExecution exec(board, move);
 
@@ -542,7 +542,7 @@ TEST(MoveExecutionTest, HalfMoveClockResetsOnCapture) {
   state.set_halfmove_clock(HALFMOVE_CLOCK_BEFORE);
   board.set_state(state);
 
-  const Move move = Move::make(E4, C4, true);
+  const Move move = Move::make_capture(E4, C4);
 
   const MoveExecution exec(board, move);
 
@@ -560,7 +560,7 @@ TEST(MoveExecutionTest, HalfMoveClockResetsOnCaptureWithoutTheCaptureFlag) {
   state.set_halfmove_clock(HALFMOVE_CLOCK_BEFORE);
   board.set_state(state);
 
-  const Move move = Move::make(E4, C4, false);
+  const Move move = Move::make_quiet(E4, C4);
 
   const MoveExecution exec(board, move);
 
@@ -579,7 +579,7 @@ TEST(MoveExecutionTest, HalfMoveClockIncrementsOnQuietMove) {
   state.set_side_to_move(Color::WHITE);
   board.set_state(state);
 
-  const Move move = Move::make(G1, F3, false);  // quiet knight move
+  const Move move = Move::make_quiet(G1, F3);  // quiet knight move
 
   const MoveExecution exec(board, move);
 
@@ -599,14 +599,14 @@ TEST(MoveExecutionTest, HalfMoveClockIncrementsOverTwoQuietMoves) {
   board.set_state(state);
 
   // White quiet move
-  const Move wmove = Move::make(G1, F3, false);
+  const Move wmove = Move::make_quiet(G1, F3);
   const MoveExecution wexec(board, wmove);
   wexec.apply(board);
 
   EXPECT_EQ(board.get_state().get_halfmove_clock(), state.get_halfmove_clock() + 1);
 
   // Black quiet move
-  const Move bmove = Move::make(G8, F6, false);
+  const Move bmove = Move::make_quiet(G8, F6);
   const MoveExecution bexec(board, bmove);
   bexec.apply(board);
 
@@ -622,7 +622,7 @@ TEST(MoveExecutionTest, HalfMoveClockRestoredOnRevert) {
   before.set_side_to_move(Color::WHITE);
   board.set_state(before);
 
-  const Move move = Move::make(G1, F3, false);
+  const Move move = Move::make_quiet(G1, F3);
   const MoveExecution exec(board, move);
 
   exec.apply(board);
@@ -648,7 +648,7 @@ TEST(MoveExecutionTest, HalfMoveClockIncrementThenResetOnCapture) {
 
   // Quiet knight move
   {
-    const Move move1 = Move::make(G1, F3, false);
+    const Move move1 = Move::make_quiet(G1, F3);
     const MoveExecution exec1(board, move1);
     exec1.apply(board);
 
@@ -657,7 +657,7 @@ TEST(MoveExecutionTest, HalfMoveClockIncrementThenResetOnCapture) {
 
   // Capture bishop
   {
-    const Move move2 = Move::make(F3, E5, true);
+    const Move move2 = Move::make_capture(F3, E5);
     const MoveExecution exec2(board, move2);
     exec2.apply(board);
 
@@ -674,7 +674,7 @@ TEST(MoveExecutionTest, SideToMoveFlipsCorrectly) {
   prev_state.set_side_to_move(Color::WHITE);
   board.set_state(prev_state);
 
-  const Move move = Move::make(E2, E3);
+  const Move move = Move::make_quiet(E2, E3);
 
   const MoveExecution exec(board, move);
 
@@ -767,7 +767,7 @@ TEST(MoveExecutionTest, FullMoveNumberRestoredOnRevert) {
 TEST(MoveExecutionDeathTest, BuildingAssertsWithoutAPieceOnTheOriginSquare) {
   const Board board = Board::Empty();
 
-  EXPECT_ASSERTION_FAILURE(std::ignore = MoveExecution(board, Move::make(E2, E4)), "Assertion.*moving.is_valid");
+  EXPECT_ASSERTION_FAILURE(std::ignore = MoveExecution(board, Move::make_quiet(E2, E4)), "Assertion.*moving.is_valid");
 }
 
 TEST(MoveExecutionDeathTest, ApplyingTwiceAsserts) {
@@ -816,7 +816,7 @@ TEST(MoveExecutionDeathTest, RevertingAfterThePlacedPieceWasReplacedAsserts) {
 TEST(MoveExecutionTest, CountersStopAtTheirLargestValue) {
   Board board("4k3/8/8/8/8/8/8/4K3 b - - 255 4095");
 
-  const MoveExecution exec(board, Move::make(E8, D8));
+  const MoveExecution exec(board, Move::make_quiet(E8, D8));
   exec.apply(board);
 
   EXPECT_EQ(board.get_state().get_halfmove_clock(), BoardState::MAX_HALFMOVE_CLOCK);

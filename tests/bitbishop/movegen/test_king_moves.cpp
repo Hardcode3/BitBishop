@@ -32,14 +32,14 @@ TEST(GenerateLegalKingMovesTest, CenterKingEmptyBoard) {
   EXPECT_EQ(moves.size(), 8);
 
   // Verify all 8 surrounding squares are in moves
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, D3)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, D4)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, D5)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, E3)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, E5)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, F3)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, F4)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, F5)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, D3)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, D4)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, D5)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, E3)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, E5)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, F3)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, F4)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, F5)));
 }
 
 /**
@@ -59,9 +59,9 @@ TEST(GenerateLegalKingMovesTest, CornerKingLimitedMoves) {
   EXPECT_EQ(moves.size(), 3);
 
   // Corner king can only move to 3 squares
-  EXPECT_TRUE(contains_move(moves, Move::make(A1, A2)));
-  EXPECT_TRUE(contains_move(moves, Move::make(A1, B1)));
-  EXPECT_TRUE(contains_move(moves, Move::make(A1, B2)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(A1, A2)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(A1, B1)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(A1, B2)));
 }
 
 /**
@@ -81,11 +81,11 @@ TEST(GenerateLegalKingMovesTest, EdgeKingLimitedMoves) {
   EXPECT_EQ(moves.size(), 5);
 
   // Edge king can move to 5 squares
-  EXPECT_TRUE(contains_move(moves, Move::make(E1, D1)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E1, D2)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E1, E2)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E1, F1)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E1, F2)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E1, D1)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E1, D2)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E1, E2)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E1, F1)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E1, F2)));
 }
 
 /**
@@ -108,16 +108,16 @@ TEST(GenerateLegalKingMovesTest, FriendlyPiecesBlocked) {
   EXPECT_EQ(moves.size(), 5);
 
   // Verify blocked squares are not in moves
-  EXPECT_FALSE(contains_move(moves, Move::make(E4, D3)));
-  EXPECT_FALSE(contains_move(moves, Move::make(E4, E5)));
-  EXPECT_FALSE(contains_move(moves, Move::make(E4, F4)));
+  EXPECT_FALSE(contains_move(moves, Move::make_quiet(E4, D3)));
+  EXPECT_FALSE(contains_move(moves, Move::make_quiet(E4, E5)));
+  EXPECT_FALSE(contains_move(moves, Move::make_quiet(E4, F4)));
 
   // Verify remaining moves are present
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, D4)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, D5)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, E3)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, F3)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, F5)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, D4)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, D5)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, E3)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, F3)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, F5)));
 }
 
 /**
@@ -141,16 +141,16 @@ TEST(GenerateLegalKingMovesTest, EnemyAttacksBlocked) {
   EXPECT_EQ(moves.size(), 5);
 
   // Verify attacked squares are not in moves
-  EXPECT_FALSE(contains_move(moves, Move::make(E4, D3)));
-  EXPECT_FALSE(contains_move(moves, Move::make(E4, D4)));
-  EXPECT_FALSE(contains_move(moves, Move::make(E4, D5)));
+  EXPECT_FALSE(contains_move(moves, Move::make_quiet(E4, D3)));
+  EXPECT_FALSE(contains_move(moves, Move::make_quiet(E4, D4)));
+  EXPECT_FALSE(contains_move(moves, Move::make_quiet(E4, D5)));
 
   // Verify remaining moves are present
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, E3)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, E5)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, F3)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, F4)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, F5)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, E3)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, E5)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, F3)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, F4)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, F5)));
 }
 
 /**
@@ -173,16 +173,16 @@ TEST(GenerateLegalKingMovesTest, KingCapturesEnemyPieces) {
   EXPECT_EQ(moves.size(), 8);
 
   // Verify capture moves
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, D3, true)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, E5, true)));
+  EXPECT_TRUE(contains_move(moves, Move::make_capture(E4, D3)));
+  EXPECT_TRUE(contains_move(moves, Move::make_capture(E4, E5)));
 
   // Verify non-capture moves
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, D4)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, D5)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, E3)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, F3)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, F4)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, F5)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, D4)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, D5)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, E3)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, F3)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, F4)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, F5)));
 }
 
 /**
@@ -205,7 +205,7 @@ TEST(GenerateLegalKingMovesTest, CannotCaptureOnAttackedSquare) {
   // Should generate 7 moves (D3 is excluded)
   EXPECT_EQ(moves.size(), 7);
 
-  EXPECT_FALSE(contains_move(moves, Move::make(E4, D3, true)));
+  EXPECT_FALSE(contains_move(moves, Move::make_capture(E4, D3)));
 }
 
 /**
@@ -232,10 +232,10 @@ TEST(GenerateLegalKingMovesTest, AllRestrictionsCombined) {
   // Available: D5, E3, F4, F5 (4 moves)
   EXPECT_EQ(moves.size(), 4);
 
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, D5)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, E3)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, F4)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, F5)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, D5)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, E3)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, F4)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E4, F5)));
 }
 
 /**
@@ -261,7 +261,7 @@ TEST(GenerateLegalKingMovesTest, MovePropertiesCorrect) {
   }
 
   // Verify capture flag specifically
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, D3, true)));
+  EXPECT_TRUE(contains_move(moves, Move::make_capture(E4, D3)));
 }
 
 /**
@@ -284,15 +284,15 @@ TEST(GenerateLegalKingMovesTest, BlackKingMoves) {
   EXPECT_EQ(moves.size(), 4);
 
   // Verify D7 not in moves
-  EXPECT_FALSE(contains_move(moves, Move::make(E8, D7)));
+  EXPECT_FALSE(contains_move(moves, Move::make_quiet(E8, D7)));
 
   // Verify E7 is a capture
-  EXPECT_TRUE(contains_move(moves, Move::make(E8, E7, true)));
+  EXPECT_TRUE(contains_move(moves, Move::make_capture(E8, E7)));
 
   // Verify other moves
-  EXPECT_TRUE(contains_move(moves, Move::make(E8, D8)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E8, F7)));
-  EXPECT_TRUE(contains_move(moves, Move::make(E8, F8)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E8, D8)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E8, F7)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(E8, F8)));
 }
 
 /**
@@ -357,7 +357,7 @@ TEST(GenerateLegalKingMovesTest, MoveListAccumulates) {
 
   MoveList moves;
   // Add a dummy move first
-  moves.emplace_back(Move::make(A1, A2));
+  moves.push_back(Move::make_quiet(A1, A2));
 
   const Bitboard enemy_attacks = Bitboard::Zeros();
 
@@ -365,7 +365,7 @@ TEST(GenerateLegalKingMovesTest, MoveListAccumulates) {
 
   // Should have 1 dummy + 8 king moves = 9 total
   EXPECT_EQ(moves.size(), 9);
-  EXPECT_TRUE(contains_move(moves, Move::make(A1, A2)));
+  EXPECT_TRUE(contains_move(moves, Move::make_quiet(A1, A2)));
 }
 
 /**
@@ -387,10 +387,10 @@ TEST(GenerateLegalKingMovesTest, CaptureUndefendedOnly) {
   generate_king_legal_moves(moves, board, Color::WHITE, E4, enemy_attacks);
 
   // Verify D3 capture is allowed
-  EXPECT_TRUE(contains_move(moves, Move::make(E4, D3, true)));
+  EXPECT_TRUE(contains_move(moves, Move::make_capture(E4, D3)));
 
   // E5 should not be in moves
-  EXPECT_FALSE(contains_move(moves, Move::make(E4, E5, true)));
+  EXPECT_FALSE(contains_move(moves, Move::make_capture(E4, E5)));
 }
 
 }  // namespace bitbishop::testing

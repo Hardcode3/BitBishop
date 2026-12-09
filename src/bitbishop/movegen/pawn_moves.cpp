@@ -9,16 +9,9 @@
 #include <bitbishop/move.hpp>
 #include <bitbishop/movegen/pawn_moves.hpp>
 #include <bitbishop/movegen/pins.hpp>
-#include <bitbishop/piece.hpp>
 #include <bitbishop/square.hpp>
 
 namespace bitbishop::movegen {
-
-void add_pawn_promotions(MoveList& moves, Square from, Square to, bool is_capture) {
-  for (const Piece::Type type : PROMOTION_TYPES) {
-    moves.emplace_back(Move::make_promotion(from, to, type, is_capture));
-  }
-}
 
 // NOLINTNEXTLINE(bugprone-easily-swappable-parameters): masks with distinct roles, a swap fails the perft tests
 void generate_pawn_single_push(MoveList& moves, Square from, Color us, const Bitboard& occupied,
@@ -33,9 +26,9 @@ void generate_pawn_single_push(MoveList& moves, Square from, Color us, const Bit
   if (bb) {
     const Square to = bb.pop_lsb();
     if (is_promotion_rank(to, us)) {
-      add_pawn_promotions(moves, from, to, false);
+      add_pawn_promotions(moves, from, to);
     } else {
-      moves.emplace_back(Move::make(from, to));
+      moves.push_back(Move::make_quiet(from, to));
     }
   }
 }
@@ -58,7 +51,7 @@ void generate_pawn_double_push(MoveList& moves, Square from, Color us, const Bit
   const Bitboard single_bb = single_push[from.flat_index()] & occupied;
   if (single_bb.empty() && bb) {
     const Square to = bb.pop_lsb();
-    moves.emplace_back(Move::make_double_pawn_push(from, to));
+    moves.push_back(Move::make_double_pawn_push(from, to));
   }
 }
 
@@ -71,12 +64,11 @@ void generate_pawn_captures(MoveList& moves, Square from, Color us, const Bitboa
   bb &= check_mask;
   bb &= pin_mask;
 
-  const bool is_capture = true;
   for (const Square to : bb) {
     if (is_promotion_rank(to, us)) {
-      add_pawn_promotions(moves, from, to, is_capture);
+      add_pawn_promotions_captures(moves, from, to);
     } else {
-      moves.emplace_back(Move::make(from, to, is_capture));
+      moves.push_back(Move::make_capture(from, to));
     }
   }
 }
@@ -144,7 +136,7 @@ void generate_pawn_en_passant(MoveList& moves, Square from, Color us, const Boar
   occupied_after.set(epsq);
 
   if (!is_king_attacked_with_occupancy(board, king_sq, opposite(us), occupied_after)) {
-    moves.emplace_back(Move::make_en_passant(from, epsq));
+    moves.push_back(Move::make_en_passant(from, epsq));
   }
 }
 
