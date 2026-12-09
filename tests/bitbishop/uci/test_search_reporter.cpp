@@ -2,6 +2,7 @@
 
 #include <bitbishop/engine/search.hpp>
 #include <bitbishop/move.hpp>
+#include <bitbishop/square.hpp>
 #include <bitbishop/uci/search_reporter.hpp>
 #include <chrono>
 #include <cstdint>
@@ -16,7 +17,7 @@ using namespace uci;
 
 class SearchReporterTest : public ::testing::Test {
  protected:
-  Move fake_move = Move::from_uci("e2e4");
+  Move fake_move = Move::make(squares::E2, squares::E4, false);
 
   BestMove best_move{.move = fake_move};
   BestMove empty_move{.move = Move::null()};
