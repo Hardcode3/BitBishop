@@ -2,6 +2,7 @@
 
 #include <atomic>
 #include <bitbishop/config.hpp>
+#include <bitbishop/engine/ordering.hpp>
 #include <bitbishop/move.hpp>
 #include <cstddef>
 #include <cstdint>
@@ -30,6 +31,7 @@ struct SearchStats {
 struct SearchContext {
   SearchStats stats{};                           ///< Nodes explored so far
   const std::atomic<bool>* stop_flag = nullptr;  ///< Set by another thread to stop the search; nullptr: never stops
+  OrderingTables ordering_tbl;
 
   /**
    * @brief Whether the search must stop: read at every node and after every move.

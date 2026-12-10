@@ -14,11 +14,14 @@
 #include <optional>
 #include <vector>
 
+#include "bitbishop/engine/ordering.hpp"
+
 namespace bitbishop::uci {
 
 namespace {
 
 constexpr int MAX_DEPTH = 50;  ///< Deepest iteration of an iterative deepening search
+static_assert(static_cast<std::size_t>(MAX_DEPTH) < engine::MAX_PLY, "Killer moves are stored for every ply searched");
 
 }  // namespace
 
