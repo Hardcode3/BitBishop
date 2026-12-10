@@ -8,6 +8,8 @@
 #include <bitbishop/moves/position.hpp>
 #include <cstddef>
 
+#include "bitbishop/engine/ordering.hpp"
+
 namespace bitbishop::engine {
 
 // https://www.chessprogramming.org/Quiescence_Search
@@ -45,7 +47,7 @@ int quiesce(moves::Position& position, int alpha, int beta, SearchContext& conte
   MoveList legal_moves;
   movegen::generate_legal_capture_moves(legal_moves, board);
 
-  for (const Move& move : legal_moves) {
+  for (const Move move : OrderedMoves(legal_moves, board)) {
     if (context.stop_requested()) {
       return alpha;
     }
@@ -116,7 +118,7 @@ BestMove negamax(moves::Position& position, std::size_t depth, int alpha, int be
   }
 
   int bestScore = ALPHA_INIT;
-  for (const Move& move : legal_moves) {
+  for (const Move move : OrderedMoves(legal_moves, board, context.ordering_tbl, ply, context.previous_best_move)) {
     if (context.stop_requested()) {
       best.score = bestScore;
       return best;
@@ -140,6 +142,10 @@ BestMove negamax(moves::Position& position, std::size_t depth, int alpha, int be
     alpha = std::max(score, alpha);
 
     if (alpha >= beta) {
+      if (!move.is_capture() && !move.is_promotion()) {  // MVV-LVA already orders these moves
+        context.ordering_tbl.store_killer(ply, move);
+        context.ordering_tbl.update_history(board.get_side_to_move(), move, depth);
+      }
       best.score = beta;
       return best;
     }

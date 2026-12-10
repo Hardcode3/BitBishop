@@ -4,6 +4,7 @@
 #include <bitbishop/board.hpp>
 #include <bitbishop/move.hpp>
 #include <cstddef>
+#include <iterator>
 
 #include "bitbishop/color.hpp"
 #include "bitbishop/config.hpp"
@@ -36,7 +37,7 @@ inline CX_VALUE int MVV_LVA_MIN = (MVV_LVA_SCORE_STEP * static_cast<int>(Piece::
 inline CX_VALUE int MVV_LVA_MAX = (MVV_LVA_SCORE_STEP * static_cast<int>(Piece::QUEEN)) - static_cast<int>(Piece::PAWN);
 
 // Deepest ply (half-moves count) the ordering table covers: the depth cap of SearchWorker must stay below it
-inline CX_VALUE int MAX_PLY = 64;
+inline CX_VALUE std::size_t MAX_PLY = 64;
 
 static_assert(MVV_LVA_SCORE_STEP > static_cast<int>(Piece::KING), "Victims never overlap");
 static_assert(OrderingScores::PRIORITY > OrderingScores::CAPTURE + MVV_LVA_MAX + OrderingScores::QUEEN_PROMOTION_BONUS);
@@ -106,5 +107,74 @@ inline int score_move(const Move& move, const Board& board, const OrderingTables
   }
   return OrderingScores::QUIET + tables.get_history_score(board.get_side_to_move(), move);
 }
+
+/**
+ * @brief The moves of a MoveList, iterated best score first: 'for (const Move& move: OrderedMoves(...))'.
+ *
+ * The constructor scores every move once. Iterating then swaps the best remaining move into place (lazy selection
+ * sort): a move that cuts off after one or two moves never pays for ordering the others. The MoveList is reordered in
+ * place and must outlive OrderedMoves.
+ */
+class OrderedMoves {
+ private:
+  MoveList& m_moves;
+  std::array<int, MoveList::MAX_MOVE_COUNT> m_scores;
+
+  /**
+   * @brief Swaps the best-scored move of [index, size) into index. Does nothing past the end of the list.
+   */
+  void bring_best_to(std::size_t index) noexcept;
+
+ public:
+  /**
+   * @brief Orders captures by MVV-LVA for the quiescence search.
+   * @pre Every move of @p moves is a capture.
+   */
+  OrderedMoves(MoveList& moves, const Board& board) noexcept;
+
+  /**
+   * @brief Orders every legal move (via score_move) for the main search.
+   */
+  OrderedMoves(MoveList& moves, const Board& board, const OrderingTables& tables, int ply, Move priority_move) noexcept;
+
+  ~OrderedMoves() = default;
+
+  // Iterators point to the range: it must stay where it was built
+  OrderedMoves& operator=(const OrderedMoves&) = delete;
+  OrderedMoves(const OrderedMoves&) = delete;
+  OrderedMoves& operator=(OrderedMoves&&) = delete;
+  OrderedMoves(OrderedMoves&&) = delete;
+
+  /**
+   * @brief Input (forward) iterator over the moves, best first.
+   * Incrementing selects the next best move.
+   */
+  class iterator {
+   public:
+    using value_type = Move;
+    using difference_type = std::ptrdiff_t;
+
+    iterator() = default;
+    iterator(OrderedMoves* owner, std::size_t index) noexcept : m_owner(owner), m_index(index) {
+      m_owner->bring_best_to(index);
+    }
+    [[nodiscard]] Move operator*() const noexcept { return m_owner->m_moves[m_index]; }
+    iterator& operator++() noexcept {
+      m_owner->bring_best_to(++m_index);
+      return *this;
+    }
+    void operator++(int /*unused*/) noexcept { ++*this; }
+    [[nodiscard]] bool operator==(std::default_sentinel_t /*end*/) const noexcept {
+      return m_index == m_owner->m_moves.size();
+    }
+
+   private:
+    OrderedMoves* m_owner = nullptr;  ///< Range iterated; it holds the moves and their scores
+    std::size_t m_index = 0;          ///< Position of the current move in the list
+  };
+
+  [[nodiscard]] iterator begin() noexcept { return {this, 0}; }
+  [[nodiscard]] static std::default_sentinel_t end() noexcept { return {}; }
+};
 
 }  // namespace bitbishop::engine

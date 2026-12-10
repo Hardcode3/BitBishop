@@ -31,7 +31,8 @@ struct SearchStats {
 struct SearchContext {
   SearchStats stats{};                           ///< Nodes explored so far
   const std::atomic<bool>* stop_flag = nullptr;  ///< Set by another thread to stop the search; nullptr: never stops
-  OrderingTables ordering_tbl;
+  OrderingTables ordering_tbl{};                 ///< Killer moves and history learned across iterations
+  Move previous_best_move = Move::null();        ///< Searched first at the root: best move of the previous iteration
 
   /**
    * @brief Whether the search must stop: read at every node and after every move.
