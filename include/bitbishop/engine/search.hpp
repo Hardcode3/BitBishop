@@ -107,9 +107,10 @@ struct BestMove {
  * @param depth Remaining search depth
  * @param alpha Lower bound, aka. minimum score we already guaranteed to get.
  * @param beta Upper bound, aka. maximum score the opponent is willing to let us have.
- * @param ply Number of half-moves from root used for mate distance
- * @param context State of the search: node counts and stop flag
+ * @param ply Number of half-moves from root, used for mate distance and to select the killer moves of the node
+ * @param context State of the search: node counts, stop flag and move ordering tables
  *
+ * @pre ply + depth <= MAX_PLY: every node that orders its moves has killer moves (see OrderingTables).
  * @pre Each side has exactly one king (see Board::has_insufficient_material()). The UCI engine refuses to search
  * other positions.
  * @return Move and score in a BestMove object

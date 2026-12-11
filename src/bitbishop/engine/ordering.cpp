@@ -9,7 +9,7 @@
 namespace bitbishop::engine {
 
 void OrderingTables::store_killer(int ply, Move move) noexcept {
-  assert(ply >= 0 && static_cast<std::size_t>(ply) < MAX_PLY);
+  assert(ply >= 0 && std::cmp_less(ply, MAX_PLY));
   auto& slots = killers[static_cast<std::size_t>(ply)];
   if (slots[0] == move) {
     return;
@@ -28,8 +28,8 @@ void OrderingTables::update_history(Color side, Move move, std::size_t depth) no
   entry += static_cast<int>(depth * depth);
 
   // Capping each entry at HISTORY_MAX would make all strong moves tie at the cap.
-  // Halving the side's whole table keeps every relative order and slowly forgets old cutoffs which may come
-  // from parts of the tree that no longer matters
+  // Halving the side's whole table keeps every relative order and slowly forgets old cutoffs, which may come
+  // from parts of the tree that no longer matter.
   const auto halve_scores = [&table] {
     for (auto& row : table) {
       for (int& value : row) {

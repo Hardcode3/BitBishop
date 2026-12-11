@@ -118,7 +118,8 @@ BestMove negamax(moves::Position& position, std::size_t depth, int alpha, int be
   }
 
   int bestScore = ALPHA_INIT;
-  for (const Move move : OrderedMoves(legal_moves, board, context.ordering_tbl, ply, context.previous_best_move)) {
+  const Move priority_move = (ply == 0) ? context.previous_best_move : Move::null();
+  for (const Move move : OrderedMoves(legal_moves, board, context.ordering_tbl, ply, priority_move)) {
     if (context.stop_requested()) {
       best.score = bestScore;
       return best;

@@ -14,36 +14,39 @@
 namespace bitbishop::engine {
 
 /**
- * @brief Move ordering scores: higher tier moves are always searched before lower tier ones.
+ * @brief Move ordering scores, in tiers whose ranges never overlap: a move of a higher tier is always searched
+ * before a move of a lower one.
  */
 struct OrderingScores {
-  static CX_VALUE int PRIORITY = 1'000'000;        ///< Best move of the previous iteration
-  static CX_VALUE int CAPTURE = 100'000;           ///< Base of captures and queen promotions plus mvv-lva
-  static CX_VALUE int QUEEN_PROMOTION_BONUS = 50;  // Added to capture for a queen promotion
+  static CX_VALUE int PRIORITY = 1'000'000;        ///< Best move of the previous iteration, searched first at the root
+  static CX_VALUE int CAPTURE = 100'000;           ///< Base of captures and queen promotions, plus mvv_lva()
+  static CX_VALUE int QUEEN_PROMOTION_BONUS = 50;  ///< Added to CAPTURE for a queen promotion: before every capture
   static CX_VALUE int KILLER_1 = 90'000;           ///< Most recent killer move of the ply
   static CX_VALUE int KILLER_2 = 80'000;           ///< Older killer move of the ply
-  static CX_VALUE int HISTORY_MAX = 50'000;        ///< History scores of quiet moves stay within [QUIET, HISTORY_MAX]
+  static CX_VALUE int HISTORY_MAX = 50'000;        ///< Other quiet moves score in [QUIET, QUIET + HISTORY_MAX)
   static CX_VALUE int QUIET = 0;                   ///< Quiet move that never caused a cutoff
-  static CX_VALUE int UNDERPROMOTION = -1;         ///< Promotion to a knight, bishop, rook, capture or not
+  static CX_VALUE int UNDERPROMOTION = -1;         ///< Promotion to a knight, bishop or rook, capture or not
 };
 
-// Difference between the scores of two victims; above largest attacker index so that attackers only break tiers
+/// Gap between the scores of two victims: above the largest attacker index, so that the attacker only breaks ties
+/// between captures of the same victim
 inline CX_VALUE int MVV_LVA_SCORE_STEP = 10;
 
-// Lowest mvv-lva score: king takes pawn
+/// Lowest mvv_lva() score: king takes pawn
 inline CX_VALUE int MVV_LVA_MIN = (MVV_LVA_SCORE_STEP * static_cast<int>(Piece::PAWN)) - static_cast<int>(Piece::KING);
 
-// Hightst mvv-lva score: pawn takes queen
+/// Highest mvv_lva() score: pawn takes queen
 inline CX_VALUE int MVV_LVA_MAX = (MVV_LVA_SCORE_STEP * static_cast<int>(Piece::QUEEN)) - static_cast<int>(Piece::PAWN);
 
-// Deepest ply (half-moves count) the ordering table covers: the depth cap of SearchWorker must stay below it
+/// Number of plies (half-moves from the root) the killer table covers, 0 to MAX_PLY - 1: the depth cap of
+/// SearchWorker must stay below it
 inline CX_VALUE std::size_t MAX_PLY = 64;
 
 static_assert(MVV_LVA_SCORE_STEP > static_cast<int>(Piece::KING), "Victims never overlap");
 static_assert(OrderingScores::PRIORITY > OrderingScores::CAPTURE + MVV_LVA_MAX + OrderingScores::QUEEN_PROMOTION_BONUS);
 static_assert(OrderingScores::QUEEN_PROMOTION_BONUS > MVV_LVA_MAX, "Queen promotion before any capture");
 static_assert(OrderingScores::CAPTURE + MVV_LVA_MIN > OrderingScores::KILLER_1,
-              "Every captures before the killer moves");
+              "Every capture before the killer moves");
 static_assert(OrderingScores::KILLER_1 > OrderingScores::KILLER_2);
 static_assert(OrderingScores::KILLER_2 > OrderingScores::HISTORY_MAX + static_cast<int>(MAX_PLY * MAX_PLY));
 static_assert(OrderingScores::QUIET > OrderingScores::UNDERPROMOTION);
@@ -64,12 +67,19 @@ struct OrderingTables {
   std::array<std::array<std::array<int, BOARD_SIZE>, BOARD_SIZE>, COLOR_COUNT> history{};
 
   /**
-   * @brief Records @p move, a quiet move that caused a beta cutoff at @p ply, as its first killer.
+   * @brief Records @p move, a quiet move that caused a beta cutoff at @p ply, as its most recent killer.
+   *
+   * The previous most recent killer moves to the second slot, unless it is @p move itself: the two killers of a ply
+   * stay different.
+   * @pre 0 <= ply < MAX_PLY.
    */
   void store_killer(int ply, Move move) noexcept;
 
   /**
-   * @brief Rewards @p move, a quiet move of @p side that caused a beta cutoff with @p depth plies left.
+   * @brief Rewards @p move, a quiet move of @p side that caused a beta cutoff with @p depth plies left, by depth².
+   *
+   * When the entry reaches HISTORY_MAX, the whole table of @p side is halved: every entry is below HISTORY_MAX again.
+   * @pre depth < MAX_PLY: one reward never lifts an entry to the killer scores (see the static_assert on KILLER_2).
    */
   void update_history(Color side, Move move, std::size_t depth) noexcept;
 
@@ -79,6 +89,14 @@ struct OrderingTables {
   [[nodiscard]] int get_history_score(Color side, Move move) const noexcept;
 };
 
+/**
+ * @brief MVV-LVA score of a capture: the most valuable victim first, then the least valuable attacker.
+ *
+ * MVV_LVA_SCORE_STEP × victim - attacker, with the pieces indexed in the order of Piece::Type (pawn 0 to king 5): from
+ * MVV_LVA_MIN (king takes pawn) to MVV_LVA_MAX (pawn takes queen). En passant lands on an empty square: its victim
+ * is read as a pawn.
+ * @pre @p move is a capture of the side to move of @p board, not played yet.
+ */
 inline int mvv_lva(const Board& board, const Move& move) noexcept {
   const Piece victim = board.get_piece(move.to());
   const Piece::Type victim_type = victim ? victim.type() : Piece::PAWN;  // En passant lands on an empty square
@@ -86,6 +104,19 @@ inline int mvv_lva(const Board& board, const Move& move) noexcept {
   return (MVV_LVA_SCORE_STEP * static_cast<int>(to_index(victim_type))) - static_cast<int>(to_index(attacker_type));
 }
 
+/**
+ * @brief Ordering score of @p move for the main search: the tier of OrderingScores it belongs to.
+ *
+ * The tiers are tested in order: the priority move, underpromotions (so that capturing ones are last as well),
+ * captures and queen promotions (with mvv_lva()), the two killers of @p ply, then the history score of the other
+ * quiet moves.
+ * @param move Legal move of @p board, not played yet
+ * @param board Position the move is played from
+ * @param tables Killer moves and history learned so far
+ * @param ply Half-moves from the root: selects the killer moves
+ * @param priority_move Move searched first, whatever its tier; Move::null() when there is none
+ * @pre 0 <= ply < MAX_PLY.
+ */
 inline int score_move(const Move& move, const Board& board, const OrderingTables& tables, int ply,
                       Move priority_move) noexcept {
   if (move == priority_move) {
@@ -109,16 +140,17 @@ inline int score_move(const Move& move, const Board& board, const OrderingTables
 }
 
 /**
- * @brief The moves of a MoveList, iterated best score first: 'for (const Move& move: OrderedMoves(...))'.
+ * @brief The moves of a MoveList, iterated best score first: `for (const Move move : OrderedMoves(...))`.
  *
- * The constructor scores every move once. Iterating then swaps the best remaining move into place (lazy selection
- * sort): a move that cuts off after one or two moves never pays for ordering the others. The MoveList is reordered in
- * place and must outlive OrderedMoves.
+ * The constructor scores every move once, before any of them is played. Iterating then swaps the best remaining move
+ * into place (a lazy selection sort): a node that cuts off after one or two moves never pays for ordering the others.
+ * The order of equal scores only depends on the list, so it is deterministic and node counts are reproducible. The
+ * MoveList is reordered in place and must outlive the OrderedMoves.
  */
 class OrderedMoves {
  private:
-  MoveList& m_moves;
-  std::array<int, MoveList::MAX_MOVE_COUNT> m_scores;
+  MoveList& m_moves;                                   ///< Moves to order, reordered in place
+  std::array<int, MoveList::MAX_MOVE_COUNT> m_scores;  ///< Score of each move of m_moves; unset past its size
 
   /**
    * @brief Swaps the best-scored move of [index, size) into index. Does nothing past the end of the list.
@@ -127,13 +159,14 @@ class OrderedMoves {
 
  public:
   /**
-   * @brief Orders captures by MVV-LVA for the quiescence search.
+   * @brief Orders the captures of @p board by mvv_lva(), for the quiescence search.
    * @pre Every move of @p moves is a capture.
    */
   OrderedMoves(MoveList& moves, const Board& board) noexcept;
 
   /**
-   * @brief Orders every legal move (via score_move) for the main search.
+   * @brief Orders the legal moves of @p board by score_move(), for the main search.
+   * @pre 0 <= ply < MAX_PLY.
    */
   OrderedMoves(MoveList& moves, const Board& board, const OrderingTables& tables, int ply, Move priority_move) noexcept;
 
@@ -146,8 +179,8 @@ class OrderedMoves {
   OrderedMoves(OrderedMoves&&) = delete;
 
   /**
-   * @brief Input (forward) iterator over the moves, best first.
-   * Incrementing selects the next best move.
+   * @brief Input iterator over the moves, best first: incrementing selects the next best move, so the range can only
+   * be walked once.
    */
   class iterator {
    public:
@@ -173,7 +206,9 @@ class OrderedMoves {
     std::size_t m_index = 0;          ///< Position of the current move in the list
   };
 
+  /// Iterator on the best move: selecting it is the first step of the ordering
   [[nodiscard]] iterator begin() noexcept { return {this, 0}; }
+  /// Sentinel, reached once every move has been handed out
   [[nodiscard]] static std::default_sentinel_t end() noexcept { return {}; }
 };
 
