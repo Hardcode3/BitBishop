@@ -50,7 +50,7 @@ CX_INLINE std::array<std::uint8_t, BOARD_SIZE> CASTLING_RIGHTS_KEPT = [] CX_EXEC
  * @param moving Piece that moves
  * @param captured Piece the move captures, or NO_PIECE
  */
-BoardState state_after(const BoardState& before, const Move& move, Piece moving, Piece captured) {
+BoardState state_after(const BoardState& before, Move move, Piece moving, Piece captured) {
   BoardState after = before;
 
   after.toggle_side_to_move();
@@ -81,7 +81,7 @@ BoardState state_after(const BoardState& before, const Move& move, Piece moving,
  * @brief Square of the piece a move captures, if any: its destination, or for an en passant capture the square of the
  * pawn taken, beside the moving pawn (on the file it moves to, on the rank it leaves).
  */
-Square captured_square(const Move& move) noexcept {
+Square captured_square(Move move) noexcept {
   if (!move.is_en_passant()) {
     return move.to();
   }
@@ -99,7 +99,7 @@ struct RookMove {
  * G file and the rook goes from H to F, queenside the king lands on the C file and the rook goes from A to D.
  * @pre move.is_castling()
  */
-RookMove castling_rook_move(const Move& move) noexcept {
+RookMove castling_rook_move(Move move) noexcept {
   const int king_to = move.to().flat_index();
   if (move.flag() == Move::Flag::KING_CASTLE) {
     return {.from = Square(king_to + 1, std::in_place), .to = Square(king_to - 1, std::in_place)};
@@ -109,7 +109,7 @@ RookMove castling_rook_move(const Move& move) noexcept {
 
 }  // namespace
 
-MoveExecution::MoveExecution(const Board& board, const Move& move)
+MoveExecution::MoveExecution(const Board& board, Move move)
     : move(move),
       moving(board.get_piece(move.from())),
       captured(board.get_piece(captured_square(move))),

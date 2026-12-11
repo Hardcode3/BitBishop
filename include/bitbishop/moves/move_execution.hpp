@@ -31,7 +31,7 @@ class MoveExecution {
    * @param move Move to record, legal on @p board, with its flag: as the move generator builds it
    * @pre A piece stands on move.from().
    */
-  MoveExecution(const Board& board, const Move& move);
+  MoveExecution(const Board& board, Move move);
 
   /**
    * @brief Plays the move.

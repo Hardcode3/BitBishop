@@ -427,7 +427,7 @@ TEST(GenerateCastlingMovesTest, CastlingMovePropertiesCorrect) {
 
   generate_castling_moves(moves, board, Color::WHITE, checkers, enemy_attacks);
 
-  for (const Move& move : moves) {
+  for (const Move move : moves) {
     EXPECT_EQ(move.from(), E1);
     EXPECT_TRUE(move.is_castling());
     EXPECT_FALSE(move.is_capture());

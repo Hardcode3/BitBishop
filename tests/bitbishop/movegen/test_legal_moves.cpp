@@ -217,7 +217,7 @@ TEST(GenerateLegalMovesTest, AllPieceTypesGenerate) {
   bool has_rook_move = false;
   bool has_queen_move = false;
 
-  for (const Move& move : moves) {
+  for (const Move move : moves) {
     if (move.from() == E1) {
       has_king_move = true;
     }
@@ -435,7 +435,7 @@ TEST(GenerateLegalMovesTest, DiscoveredCheckRestriction) {
   generate_legal_moves(moves, board);
 
   // Bishop pinned, cannot move
-  for (const Move& move : moves) {
+  for (const Move move : moves) {
     EXPECT_NE(move.from(), E4);
   }
 }
@@ -474,7 +474,7 @@ TEST(GenerateLegalMovesTest, OnlyKingMovesInDoubleCheck) {
   generate_legal_moves(moves, board);
 
   // All moves should be from the king
-  for (const Move& move : moves) {
+  for (const Move move : moves) {
     EXPECT_EQ(move.from(), E1);
   }
 }
@@ -498,7 +498,7 @@ TEST(GenerateLegalMovesTest, BlockingMovesIncluded) {
 
   // Bishop can block on E file
   bool has_blocking_move = false;
-  for (const Move& move : moves) {
+  for (const Move move : moves) {
     if (move.from() == D2 &&
         (move.to() == E3 || move.to() == E4 || move.to() == E5 || move.to() == E6 || move.to() == E7)) {
       has_blocking_move = true;
@@ -571,7 +571,7 @@ TEST(GenerateLegalMovesTest, KnightMovesIncluded) {
 
   // Knight should have moves
   bool has_knight_move = false;
-  for (const Move& move : moves) {
+  for (const Move move : moves) {
     if (move.from() == D4) {
       has_knight_move = true;
       break;
@@ -598,7 +598,7 @@ TEST(GenerateLegalMovesTest, PinnedKnightNoMoves) {
   generate_legal_moves(moves, board);
 
   // Pinned knight cannot move
-  for (const Move& move : moves) {
+  for (const Move move : moves) {
     EXPECT_NE(move.from(), E3);
   }
 }

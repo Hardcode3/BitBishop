@@ -47,7 +47,7 @@ class Position {
    * @brief Applies a move to the board and records it for undo.
    * @param move Move to apply
    */
-  void apply_move(const Move& move);
+  void apply_move(Move move);
 
   /**
    * @brief Reverts the last applied move.

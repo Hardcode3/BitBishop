@@ -97,7 +97,7 @@ struct OrderingTables {
  * is read as a pawn.
  * @pre @p move is a capture of the side to move of @p board, not played yet.
  */
-inline int mvv_lva(const Board& board, const Move& move) noexcept {
+inline int mvv_lva(const Board& board, Move move) noexcept {
   const Piece victim = board.get_piece(move.to());
   const Piece::Type victim_type = victim ? victim.type() : Piece::PAWN;  // En passant lands on an empty square
   const Piece::Type attacker_type = board.get_piece(move.from()).type();
@@ -117,7 +117,7 @@ inline int mvv_lva(const Board& board, const Move& move) noexcept {
  * @param priority_move Move searched first, whatever its tier; Move::null() when there is none
  * @pre 0 <= ply < MAX_PLY.
  */
-inline int score_move(const Move& move, const Board& board, const OrderingTables& tables, int ply,
+inline int score_move(Move move, const Board& board, const OrderingTables& tables, int ply,
                       Move priority_move) noexcept {
   if (move == priority_move) {
     return OrderingScores::PRIORITY;

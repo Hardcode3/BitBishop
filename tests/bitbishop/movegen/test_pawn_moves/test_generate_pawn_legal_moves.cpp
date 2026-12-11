@@ -522,7 +522,7 @@ TEST(GeneratePawnLegalMovesTest, MovePropertiesCorrect) {
 
   generate_pawn_legal_moves(moves, board, Color::WHITE, E1, check_mask, pins);
 
-  for (const Move& move : moves) {
+  for (const Move move : moves) {
     EXPECT_EQ(move.from(), E2);
     EXPECT_FALSE(move.is_castling());
     EXPECT_FALSE(move.is_en_passant());
@@ -751,7 +751,7 @@ TEST(GeneratePawnLegalMovesTest, EnPassantMoveProperties) {
 
   // Find en passant move
   bool found = false;
-  for (const Move& move : moves) {
+  for (const Move move : moves) {
     if (move.from() == D5 && move.to() == E6) {
       EXPECT_TRUE(move.is_capture());
       EXPECT_TRUE(move.is_en_passant());

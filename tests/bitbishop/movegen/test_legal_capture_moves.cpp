@@ -42,7 +42,7 @@ TEST(GenerateLegalCaptureMovesTest, ExcludesQuietMovesAndCastling) {
   EXPECT_FALSE(contains_move(moves, Move::make_castling(E1, C1)));
   EXPECT_FALSE(contains_move(moves, Move::make_quiet(A1, A2)));
 
-  for (const Move& move : moves) {
+  for (const Move move : moves) {
     EXPECT_TRUE(move.is_capture());
   }
 }
@@ -55,7 +55,7 @@ TEST(GenerateLegalCaptureMovesTest, IncludesEnPassantCapture) {
 
   EXPECT_TRUE(contains_move(moves, Move::make_en_passant(D5, E6)));
   EXPECT_EQ(count_en_passant(moves), 1);
-  for (const Move& move : moves) {
+  for (const Move move : moves) {
     EXPECT_TRUE(move.is_capture());
   }
 }

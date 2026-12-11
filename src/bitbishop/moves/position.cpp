@@ -11,7 +11,7 @@
 
 namespace bitbishop::moves {
 
-void Position::apply_move(const Move& move) {
+void Position::apply_move(Move move) {
   move_execution_history.emplace_back(board, move).apply(board);
   zobrist_hashes_history.emplace_back(board.get_zobrist_hash());
 }

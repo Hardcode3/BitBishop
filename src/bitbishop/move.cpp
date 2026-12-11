@@ -24,6 +24,6 @@ std::string Move::to_uci() const {
   return uci;
 }
 
-std::ostream& operator<<(std::ostream& out, const Move& move) { return out << move.to_uci(); }
+std::ostream& operator<<(std::ostream& out, Move move) { return out << move.to_uci(); }
 
 }  // namespace bitbishop

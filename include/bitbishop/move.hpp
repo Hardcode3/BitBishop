@@ -287,7 +287,7 @@ class Move {
   /**
    * @brief Writes the move in UCI notation (e.g. "e2e4", "e7e8q"), as Move::to_uci() returns it.
    */
-  friend std::ostream& operator<<(std::ostream& out, const Move& move);
+  friend std::ostream& operator<<(std::ostream& out, Move move);
 };
 
 static_assert(sizeof(Move) == 2, "A move fits in 16 bits");

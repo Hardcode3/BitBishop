@@ -454,7 +454,7 @@ TEST(GenerateQueenLegalMovesTest, MovePropertiesCorrect) {
 
   generate_queen_legal_moves(moves, board, Color::WHITE, check_mask, pins);
 
-  for (const Move& move : moves) {
+  for (const Move move : moves) {
     EXPECT_EQ(move.from(), E4);
     EXPECT_FALSE(move.promotion().is_valid());
     EXPECT_FALSE(move.is_en_passant());
