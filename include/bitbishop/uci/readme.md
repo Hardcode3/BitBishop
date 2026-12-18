@@ -53,7 +53,7 @@ Everything in this folder lives in the `bitbishop::uci` namespace.
 | `search_limits.hpp`        | `SearchLimits`: arguments of `go`/`bench` and think time budget             |
 | `search_session.hpp`       | `SearchSession`: lifecycle of the active search and of its reporter         |
 | `search_worker.hpp`        | `SearchWorker`: search thread (iterative deepening) and report queue        |
-| `search_reporter.hpp`      | `SearchReporter` interface, `UciReporter` (`bestmove`), `BenchReporter`     |
+| `search_reporter.hpp`      | `SearchReporter`, `UciReporter` (`info`, `bestmove`), `BenchReporter`       |
 | `time_guard.hpp`           | `TimeGuard`: timer thread raising the stop flag when the think time is over |
 
 ### Thread Lifecycle (runtime)
@@ -107,7 +107,7 @@ sequenceDiagram
                     Worker-->>Session: push_report(Iteration/Finish)
                     Main->>Session: poll()
                     Session->>Session: emit_reports()
-                    Session-->>IO: reporter output (bestmove / bench)
+                    Session-->>IO: reporter output (info / bestmove / bench)
                 end
             else stop
                 Main->>Session: request_stop()
@@ -245,11 +245,12 @@ classDiagram
 
     class SearchReporter {
       <<interface>>
-      +on_iteration(best, depth, stats)
+      +on_iteration(best, depth, stats, elapsed)
       +on_finish(best, stats)
     }
 
     class UciReporter {
+      +on_iteration(best, depth, stats, elapsed)
       +on_finish(best, stats)
     }
 
