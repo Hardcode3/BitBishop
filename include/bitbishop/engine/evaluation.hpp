@@ -52,7 +52,11 @@ struct MaterialValue {
   static CX_VALUE int KING = 20'000;
 };
 
+/// Score of being checkmated, negated: a mate found @c ply half-moves from the root scores <tt>MATE_SCORE - ply</tt>
+/// for the mating side, so a shorter mate scores higher
 CX_INLINE int MATE_SCORE = 1'000'000;
+/// Scores beyond it (in absolute value) are mate scores: far above any evaluation, and below MATE_SCORE by more than
+/// the deepest search
 CX_INLINE int MATE_THRESHOLD = 999'000;
 
 /**
