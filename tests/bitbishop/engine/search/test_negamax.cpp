@@ -4,6 +4,7 @@
 #include <bitbishop/board.hpp>
 #include <bitbishop/color.hpp>
 #include <bitbishop/engine/evaluation.hpp>
+#include <bitbishop/engine/ordering.hpp>
 #include <bitbishop/engine/search.hpp>
 #include <bitbishop/helpers/assertions.hpp>
 #include <bitbishop/helpers/repetition.hpp>
@@ -13,6 +14,7 @@
 #include <bitbishop/square.hpp>
 #include <cstddef>
 #include <tuple>
+#include <vector>
 
 namespace bitbishop::testing {
 
@@ -265,6 +267,58 @@ TEST(QuiesceTest, StoppedSearchReturnsAlpha) {
 
   EXPECT_EQ(quiesce(pos, -100, 100, context), -100);
   EXPECT_EQ(context.stats.quiescence_nodes, 1U);
+}
+
+/**
+ * @test A quiet move that causes a beta cutoff teaches the ordering tables.
+ * @brief Every move of the start position scores above beta: the first one searched cuts off, becomes the first
+ * killer of its ply, and gains depth² in history. At depth 1 the children are quiescence nodes, which never cut off
+ * into the tables: the root is the only node that teaches them.
+ */
+TEST(NegaMaxTest, QuietCutoffMoveBecomesKillerAndGainsHistory) {
+  Board board = Board::StartingPosition();
+  Position pos(board);
+  SearchContext context;
+  constexpr std::size_t PLY = 3;
+  constexpr std::size_t DEPTH = 1;
+  constexpr int BETA = -1000;
+
+  const BestMove best = negamax(pos, DEPTH, ALPHA_INIT, BETA, static_cast<int>(PLY), context);
+
+  EXPECT_EQ(best.score, BETA);
+  ASSERT_FALSE(best.move.is_null());
+  EXPECT_FALSE(best.move.is_capture() || best.move.is_promotion());
+  EXPECT_EQ(context.ordering_tbl.killers[PLY][0], best.move);
+  EXPECT_TRUE(context.ordering_tbl.killers[PLY][1].is_null());
+  EXPECT_EQ(context.ordering_tbl.get_history_score(Color::WHITE, best.move), static_cast<int>(DEPTH * DEPTH));
+}
+
+/**
+ * @test Captures and promotions that cause a beta cutoff leave the ordering tables untouched.
+ * @brief In each position the move searched first, a capture or a queen promotion, scores above beta and cuts off.
+ * MVV-LVA already orders these moves: they are neither killers nor history.
+ */
+TEST(NegaMaxTest, CaptureOrPromotionCutoffMoveIsNotKiller) {
+  const std::vector<const char*> fens = {
+      "7k/8/8/8/8/8/1p6/K7 w - - 0 1",  // The king takes the pawn b2
+      "7k/P7/8/8/8/8/8/K7 w - - 0 1",   // The pawn a7 promotes to a queen
+  };
+  constexpr std::size_t PLY = 3;
+  constexpr std::size_t DEPTH = 1;
+  constexpr int BETA = -1000;
+
+  for (const char* fen : fens) {
+    Board board(fen);
+    Position pos(board);
+    SearchContext context;
+
+    const BestMove best = negamax(pos, DEPTH, ALPHA_INIT, BETA, static_cast<int>(PLY), context);
+
+    EXPECT_EQ(best.score, BETA) << fen;
+    EXPECT_TRUE(best.move.is_capture() || best.move.is_promotion()) << fen;
+    EXPECT_TRUE(context.ordering_tbl.killers[PLY][0].is_null()) << fen;
+    EXPECT_EQ(context.ordering_tbl.get_history_score(Color::WHITE, best.move), 0) << fen;
+  }
 }
 
 }  // namespace bitbishop::testing

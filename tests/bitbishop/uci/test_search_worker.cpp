@@ -103,8 +103,8 @@ TEST(SearchWorkerTest, TinyTimeBudgetStillProducesALegalMove) {
 
   MoveList legal_moves;
   movegen::generate_legal_moves(legal_moves, board);
-  const Move& played = reports.back().best.move;
-  EXPECT_TRUE(std::ranges::any_of(legal_moves, [&](const Move& move) { return move == played; }))
+  const Move played = reports.back().best.move;
+  EXPECT_TRUE(std::ranges::any_of(legal_moves, [&](Move move) { return move == played; }))
       << played << " is not a legal move";
 }
 

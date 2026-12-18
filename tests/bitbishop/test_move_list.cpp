@@ -153,7 +153,7 @@ TEST(MoveListTest, RangeForVisitsTheMovesInOrder) {
   list.push_back(Move::make_quiet(C2, C4));
 
   std::vector<std::string> visited;
-  for (const Move& move : list) {
+  for (const Move move : list) {
     visited.push_back(move.to_uci());
   }
 
@@ -169,7 +169,7 @@ TEST(MoveListTest, NonConstIterationModifiesTheMoves) {
     move = Move::make_capture(move.from(), move.to());
   }
 
-  EXPECT_TRUE(std::ranges::all_of(list, [](const Move& move) { return move.is_capture(); }));
+  EXPECT_TRUE(std::ranges::all_of(list, [](Move move) { return move.is_capture(); }));
 }
 
 TEST(MoveListTest, WorksWithRangesAlgorithms) {
@@ -179,10 +179,10 @@ TEST(MoveListTest, WorksWithRangesAlgorithms) {
   list.push_back(Move::make_quiet(G1, F3));
   list.push_back(Move::make_capture(B5, C6));
 
-  const auto is_g1f3 = [](const Move& move) { return move.to_uci() == "g1f3"; };
+  const auto is_g1f3 = [](Move move) { return move.to_uci() == "g1f3"; };
   EXPECT_EQ(std::distance(list.begin(), std::ranges::find_if(list, is_g1f3)), 2);
 
-  EXPECT_EQ(std::ranges::count_if(list, [](const Move& move) { return move.is_capture(); }), 2);
+  EXPECT_EQ(std::ranges::count_if(list, [](Move move) { return move.is_capture(); }), 2);
 }
 
 TEST(MoveListTest, CanBeSorted) {
@@ -193,8 +193,7 @@ TEST(MoveListTest, CanBeSorted) {
   list.push_back(Move::make_capture(B5, C6));
 
   // Captures first, as move ordering does
-  std::ranges::stable_sort(list,
-                           [](const Move& lhs, const Move& rhs) { return lhs.is_capture() && !rhs.is_capture(); });
+  std::ranges::stable_sort(list, [](Move lhs, Move rhs) { return lhs.is_capture() && !rhs.is_capture(); });
 
   ASSERT_EQ(list.size(), 4U);
   EXPECT_EQ(list[0].to_uci(), "d4e5");

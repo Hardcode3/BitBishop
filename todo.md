@@ -6,10 +6,6 @@ behave wrongly in some situation; the others are improvements.
 
 ## Search and engine strength
 
-- [ ] **Order moves before searching them.** Moves are searched in generation order, so alpha-beta and the
-  quiescence search cut very little: Kiwipete at depth 1 still visits about 5.4 million quiescence nodes (2.7 s in
-  Release). Most Valuable Victim / Least Valuable Attacker ordering for captures is the first step, then killer moves
-  and a history heuristic for quiet moves (`src/bitbishop/engine/search.cpp`).
 - [ ] **(bug) Pass the game history to the search.** `SearchSession::start_go()` copies the board into a new
   `SearchWorker`, whose `moves::Position` starts with an empty history: repetitions with positions played before `go`
   are invisible to `Position::is_threefold_repetition()`, so the engine can walk into (or fail to claim) a threefold
