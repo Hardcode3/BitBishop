@@ -55,7 +55,7 @@ void SearchSession::emit_reports() {
   const auto reports = worker->drain_reports();
   for (const SearchReport& report : reports) {
     if (report.kind == SearchReportKind::Iteration) {
-      reporter->on_iteration(report.best, report.depth, report.stats);
+      reporter->on_iteration(report.best, report.depth, report.stats, report.elapsed);
     } else {  // SearchReportKind::Finish
       reporter->on_finish(report.best, report.stats);
     }

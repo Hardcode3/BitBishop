@@ -48,6 +48,7 @@ void SearchWorker::run() {
     FinishGuard& operator=(FinishGuard&&) = delete;
   };
   const FinishGuard guard{finished};
+  const auto search_start = std::chrono::steady_clock::now();
 
   // Move generation needs the king of the side to move, and the draw rules (Board::has_insufficient_material()) need
   // the king of each side: a position without exactly one king per side is not searched, and gets "bestmove 0000".
@@ -76,6 +77,7 @@ void SearchWorker::run() {
       current_best_report.best = result;
       current_best_report.depth = depth;
       current_best_report.stats = context.stats;
+      current_best_report.elapsed = std::chrono::steady_clock::now() - search_start;
       push_report(current_best_report);
       return true;
     }
@@ -124,6 +126,7 @@ void SearchWorker::run() {
   }
 
   current_best_report.kind = SearchReportKind::Finish;
+  current_best_report.elapsed = std::chrono::steady_clock::now() - search_start;
   push_report(current_best_report);
 }
 

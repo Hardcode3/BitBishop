@@ -5,6 +5,7 @@
 #include <bitbishop/engine/search.hpp>
 #include <bitbishop/moves/position.hpp>
 #include <bitbishop/uci/search_limits.hpp>
+#include <chrono>
 #include <cstdint>
 #include <mutex>
 #include <thread>
@@ -30,6 +31,9 @@ struct SearchReport {
   engine::BestMove best{};
   int depth = 0;
   engine::SearchStats stats{};
+  /// From the start of the search to the report: taken by the worker, as the control thread only reads the reports
+  /// from time to time
+  std::chrono::steady_clock::duration elapsed{};
 };
 
 /**

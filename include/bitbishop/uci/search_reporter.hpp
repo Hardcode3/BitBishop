@@ -4,8 +4,20 @@
 #include <chrono>
 #include <functional>
 #include <ostream>
+#include <string>
 
 namespace bitbishop::uci {
+
+/**
+ * @brief Formats a search score as the score field of a UCI "info" line.
+ *
+ * A mate score (beyond engine::MATE_THRESHOLD) gives "mate N": N full moves to mate, negative when the side to move
+ * is the one mated, 0 when it is already checkmated. Any other score gives "cp N", in centipawns.
+ *
+ * @param score Score for the side to move, as negamax() returns it: a mate found @c ply half-moves from the root
+ * scores <tt>MATE_SCORE - ply</tt> for the mating side.
+ */
+[[nodiscard]] std::string uci_score(int score);
 
 /**
  * @brief Interface for reporting progress and results of a search.
@@ -22,11 +34,13 @@ struct SearchReporter {
   /**
    * @brief Called after each completed search iteration.
    *
-   * @param best  Current best move found so far.
-   * @param depth Depth reached in the current iteration.
-   * @param stats Accumulated search statistics.
+   * @param best    Current best move found so far.
+   * @param depth   Depth reached in the current iteration.
+   * @param stats   Accumulated search statistics.
+   * @param elapsed Time from the start of the search to the end of the iteration.
    */
-  virtual void on_iteration(const engine::BestMove& /*best*/, int /*depth*/, const engine::SearchStats& /*stats*/) {}
+  virtual void on_iteration(const engine::BestMove& /*best*/, int /*depth*/, const engine::SearchStats& /*stats*/,
+                            std::chrono::steady_clock::duration /*elapsed*/) {}
 
   /**
    * @brief Called once when the search finishes.
@@ -49,9 +63,9 @@ struct SearchReporter {
 /**
  * @brief Reporter that outputs results in UCI (Universal Chess Interface) format.
  *
- * UciReporter writes the final best move to the provided output stream
- * following the UCI protocol specification. Intended for communication
- * with chess GUIs or other UCI-compatible tools.
+ * UciReporter writes one "info" line per completed iteration, then the final best move, to the provided output
+ * stream following the UCI protocol specification. Intended for communication with chess GUIs or other
+ * UCI-compatible tools.
  */
 struct UciReporter : SearchReporter {
  private:
@@ -72,6 +86,22 @@ struct UciReporter : SearchReporter {
   UciReporter& operator=(const UciReporter&) = delete;
   UciReporter(UciReporter&&) = delete;
   UciReporter& operator=(UciReporter&&) = delete;
+
+  /**
+   * @brief Outputs the result of a completed iteration in UCI format.
+   *
+   * Prints a line of the form:
+   *   "info depth <depth> score <cp N | mate N> nodes <nodes> nps <nps> time <ms> pv <move>"
+   * The nodes count negamax and quiescence nodes, and nps is 0 when no time has elapsed. The principal variation only
+   * holds the best root move, as the search keeps no other: it is left out when there is none (no legal move).
+   *
+   * @param best    Best move and score of the iteration (see uci_score()).
+   * @param depth   Depth of the iteration.
+   * @param stats   Search statistics accumulated since the start of the search.
+   * @param elapsed Time from the start of the search to the end of the iteration.
+   */
+  void on_iteration(const engine::BestMove& best, int depth, const engine::SearchStats& stats,
+                    std::chrono::steady_clock::duration elapsed) override;
 
   /**
    * @brief Outputs the final best move in UCI format.
