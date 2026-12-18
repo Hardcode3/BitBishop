@@ -52,6 +52,22 @@ TEST(SearchWorkerTest, StartPublishesFinishReportWithInfiniteSearch) {
       reports, [](const uci::SearchReport& report) { return report.kind == uci::SearchReportKind::Iteration; }));
 }
 
+TEST(SearchWorkerTest, ReportsAreTimedFromTheStartOfTheSearch) {
+  const Board board = Board::StartingPosition();
+  uci::SearchLimits limits;
+  limits.movetime = static_cast<int>(SEARCH_TIME.count());
+
+  uci::SearchWorker worker(board, limits);
+  worker.start();
+  worker.wait();
+
+  const auto reports = worker.drain_reports();
+  ASSERT_GE(reports.size(), 3U) << "a few iterations, then the finish report";
+  EXPECT_GT(reports.front().elapsed, std::chrono::steady_clock::duration::zero());
+  EXPECT_TRUE(std::ranges::is_sorted(reports, {}, &uci::SearchReport::elapsed)) << "each report comes after the last";
+  EXPECT_GE(reports.back().elapsed, SEARCH_TIME) << "the search stops once its time is spent";
+}
+
 TEST(SearchWorkerTest, DepthLimitIsHonoredWithATimeLimit) {
   const Board board = Board::StartingPosition();
   uci::SearchLimits limits;

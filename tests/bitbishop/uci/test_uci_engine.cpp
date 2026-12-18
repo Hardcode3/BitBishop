@@ -321,6 +321,32 @@ TEST_F(UciEngineTest, GoWithoutPositionProducesBestMove) {
   assert_output_contains(output, "bestmove ");
 }
 
+TEST_F(UciEngineTest, GoReportsTheIterationBeforeTheBestMove) {
+  // Black mates in one with Ra1#
+  input.write(
+      "position fen r6k/4N1pp/8/8/8/8/5PPP/6K1 b - - 0 1\n"
+      "go depth 2\n");
+
+  assert_output_contains(output, "bestmove a8a1");
+  const std::string text = output.str();
+  const auto info = text.find("info depth 2 score mate 1 nodes ");
+  ASSERT_NE(info, std::string::npos) << text;
+  EXPECT_LT(info, text.find("bestmove ")) << text;
+  EXPECT_TRUE(text.contains(" pv a8a1\n")) << text;
+}
+
+TEST_F(UciEngineTest, GoWithTimeReportsEveryIteration) {
+  input.write(
+      "position startpos\n"
+      "go movetime 200\n");
+
+  constexpr milliseconds search_end_timeout(1'000);
+  assert_output_contains(output, "bestmove ", search_end_timeout);
+  const std::string text = output.str();
+  EXPECT_TRUE(text.contains("info depth 1 score cp ")) << text;
+  EXPECT_TRUE(text.contains("info depth 2 score cp ")) << text;
+}
+
 TEST_F(UciEngineTest, UnknownCommandProducesNoOutput) {
   // Clear the output containing the startup message.
   assert_output_contains(output, " by ");
