@@ -21,9 +21,9 @@ behave wrongly in some situation; the others are improvements.
   `Move::from_raw()` store the best move of an entry in 16 bits. A move read back from an entry must be checked
   against the legal moves before it is played: a hash collision can return any 16 bits, unused flags 6 and 7 included.
 - [ ] **Prune the quiescence search**: static exchange evaluation (skip losing captures) and delta pruning.
-- [ ] **Report search progress**: `UciReporter` ignores `on_iteration()`. GUIs expect
-  `info depth ... score cp ... nodes ... nps ... pv ...` lines, and `score mate N` for mate scores
-  (`MATE_THRESHOLD` is defined for that, but nothing uses it yet).
+- [ ] **Report the whole principal variation**: the `info` lines of `UciReporter::on_iteration()` give `pv` with the
+  best root move only, as `negamax()` keeps no other. A triangular PV table (or the moves of the transposition table)
+  would give the whole line the engine expects.
 - [ ] **Tapered evaluation**: only a middlegame king table exists; interpolate middlegame/endgame tables with a game
   phase.
 - [ ] **Bench suite**: `bench` searches the current position only. A fixed list of positions and depth would give a
